@@ -2237,7 +2237,7 @@ html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .p
 <section id="tutbattles" role="tabpanel" aria-labelledby="pe-tab-tutbattles" hidden>
     <h2>TUT Battles</h2>
     <p class="tut-theme" id="tbTutLine"><strong>Keep the tension going.</strong> The clock is counting it.</p>
-    <p class="lead" data-app-copy='[["each top hold counts for at most 10 seconds", "each plank push press counts for at most 10 seconds"]]'>Three minutes, head to head. Both tap ready. A shared countdown ("Set up, go on three. One, two, three, Go.") starts the clock. Then a 3:00 clock runs on both phones, and each phone counts its own reps. Stay in plank: push-ups or resting at the top are fine, but each top hold counts for at most 10 seconds of time under tension. Drop a knee or leave the frame for 10 seconds and you lose on the spot. If nobody breaks, more time under tension at 3:00 wins, then more reps; still tied is a draw. Video never uploads. Optional ZAB wager: set a stake when you create the room, both lock it in before the countdown, and the winner takes the pot. A tie refunds both stakes. Leaving or 30 seconds of silence is a forfeit.</p>
+    <p class="lead" data-app-copy='[["each top hold counts for at most 10 seconds", "each plank push press counts for at most 10 seconds"]]'>Three minutes, head to head. Both tap ready. A shared countdown ("Set up, go on three. One, two, three, Go.") starts the clock. Then a 3:00 clock runs on both phones, and each phone counts its own reps. Stay in plank: push-ups or resting at the top are fine, but each top hold counts for at most 10 seconds of time under tension. Drop a knee, stand up, or leave the frame and you lose on the spot. If nobody breaks, more time under tension at 3:00 wins, then more reps; still tied is a draw. Video never uploads. Optional ZAB wager: set a stake when you create the room, both lock it in before the countdown, and the winner takes the pot. A tie refunds both stakes. Leaving or 30 seconds of silence is a forfeit.</p>
     <p class="note" id="tbSignIn"><a href="#play">Sign in</a> to create or join a TUT battle.</p>
     <div id="tbStart" hidden>
       <div class="row"><button class="btn" id="tbCreate" type="button">Create arena</button></div>
@@ -2751,7 +2751,7 @@ const pushChallenge = window.ZabbadatChallenge && window.ZabbadatChallenge.creat
 let challengeFlags = { standing: 0, knees: 0 };
 const postureGuard = window.ZabbadatSession ? window.ZabbadatSession.createPostureGuard() : null;
 // TUT failure watch (One long set + Two-minute challenge only): knees / stood up / form ends the set. Out of frame does not (skipFrame). Regular Sets still end on 10 s out of frame.
-const failWatch = window.ZabbadatSession && window.ZabbadatSession.createFailureWatch ? window.ZabbadatSession.createFailureWatch() : null;
+const failWatch = window.ZabbadatSession && window.ZabbadatSession.createFailureWatch ? window.ZabbadatSession.createFailureWatch({ startGraceMs: window.ZabbadatSession.START_GRACE_MS }) : null;
 // Two-minute challenge: its own watch with the plank-hold breaks on (sag / pike / arms giving out), push-up sets untouched.
 const twoMinWatch = window.ZabbadatSession && window.ZabbadatSession.createFailureWatch && window.ZabbadatChallenge && window.ZabbadatChallenge.HOLD_FAIL_OPTS ? window.ZabbadatSession.createFailureWatch(window.ZabbadatChallenge.HOLD_FAIL_OPTS) : null;
 function modeWatch() { return pushMode === "challenge" && typeof twoMinWatch !== "undefined" && twoMinWatch ? twoMinWatch : failWatch; }
@@ -5846,7 +5846,7 @@ function tbGoLive(r) {
   if (typeof camFs === "function") camFs("tbCamWrap", true); // battle live: full screen the lobby so the arcade board and all controls stay visible
   tbMine = { reps: 0, tutMs: 0 }; tbLostSent = false; tbEnded = false; tbDraw = null; clearTimeout(tbSettleTimer); if (tbRepVoice) tbRepVoice.reset(); if (tbTimeVoice) tbTimeVoice.reset();
   tbChal = TBC.createChallenge({ durationMs: TBm.RULES.durationMs, topCapMs: TBm.RULES.topCapMs }); tbChal.start(tbLiveT0);
-  tbJudge = TBm.createJudge(window.ZabbadatSession.createPostureGuard({ holdMs: TBm.RULES.postureHoldMs })); tbJudge.reset(performance.now());
+  tbJudge = TBm.createJudge(window.ZabbadatSession.createPostureGuard({ holdMs: TBm.RULES.postureHoldMs }), { startGraceMs: window.ZabbadatSession.START_GRACE_MS }); tbJudge.reset(performance.now());
   tbSetEnd = window.ZabbadatSession.createSetEnd ? window.ZabbadatSession.createSetEnd() : null; if (tbSetEnd) tbSetEnd.reset(performance.now());
   tbPub = TBm.throttle(TBm.RULES.publishMs, () => performance.now());
   tbStat(tbStream ? "Go! Keep repping." : "Camera is off: turn it on to stay in the battle.");
@@ -5943,7 +5943,7 @@ async function tbPose() {
           // loses as "standing" (left plank). Top rests still never lose.
           const p0 = poses && poses[0];
           if (p0 && (p0.knee3D || (p0.pose3d && p0.pose3d.kneeAngleDeg)) && tbJudge.setKnee3D) tbJudge.setKnee3D(p0.knee3D || p0.pose3d.kneeAngleDeg);
-          const lost = tbJudge.update(kps, now, st.topSize ? st.topSize * w : 0, w, TBC.atTopFrom(st)) || (tbSetEnd && tbSetEnd.update({ mode: "battle", reps: tbMine.reps, t: now, atTop: TBC.atTopFrom(st), counter: st, kps }) === "stalled" ? "standing" : null);
+          const lost = tbJudge.update(kps, now, st.topSize ? st.topSize * w : 0, w, TBC.atTopFrom(st), { reps: tbMine.reps }) || (tbSetEnd && tbSetEnd.update({ mode: "battle", reps: tbMine.reps, t: now, atTop: TBC.atTopFrom(st), counter: st, kps }) === "stalled" ? "standing" : null);
           if (lost) tbEndMySet(lost);
           else {
             if (tbPub()) TBm.publishLive(tbFs, tbCodeCur, currentUser.uid, tbMine).catch(() => {});

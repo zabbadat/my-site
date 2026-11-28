@@ -11,7 +11,7 @@
   // settleMs: wait after 3:00 so both phones' final reps/TUT reach the room before the time-up result is decided.
   // gapMs: a dropout shorter than this never restarts a loss window (noisy tracking cannot hide a real break). uprightMs: a clear
   // stand-up (straight legs running down the frame, off the top) for this long loses as "standing" (same rule as solo sets).
-  const RULES = { gapMs: 300, uprightMs: 1000, postureHoldMs: 750, outOfFrameMs: 2500, publishMs: 1000, minScore: 0.3, durationMs: 180000, topCapMs: 10000, settleMs: 3000 };
+  const RULES = { startGraceMs: 0, gapMs: 300, uprightMs: 1000, postureHoldMs: 750, outOfFrameMs: 2500, publishMs: 1000, minScore: 0.3, durationMs: 180000, topCapMs: 10000, settleMs: 3000 };
   // Published rules only allow loseReason in [standing, knees, frame, stopped, left] and only a self-reported loss.
   // Time-up therefore reuses the allowed value "stopped" = "lost on time (less TUT, then fewer reps)".
   const TIME_UP = "stopped";
@@ -40,6 +40,14 @@
     function update(kps, t, topWidth, frameW, atTop, extra) {
       if (st.lost) return st.lost;
       const seen = hasUpperBody(kps, o.minScore);
+      // Set-up grace (owner Nov 28): until the first rep, or startGraceMs after the clock starts, getting into plank
+      // (not in view yet, rising from the floor) never loses. Detectors start clean after it.
+      const repsNow = extra && typeof extra.reps === "number" ? extra.reps : null;
+      if (o.startGraceMs > 0 && !(repsNow != null && repsNow >= 1) && t - st.t0 < o.startGraceMs) {
+        if (seen) st.lastSeen = t;
+        nextKnee3D = null; if (guard) guard.reset(); if (view) view.reset(); if (giveUp) giveUp.reset(t); st.upSince = null; st.upN = 0;
+        return null;
+      }
       if (seen) st.lastSeen = t;
       const g = seen && guard ? guard.update(kps, t, topWidth) : (guard ? guard.state() : null);
       const v = seen && view ? view.update(kps, t, typeof frameW === "number" ? frameW : 640, atTop === true) : null;

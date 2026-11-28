@@ -67,7 +67,7 @@
   var HOLD_CHALLENGE = { durationMs: 120000 };
   // Form-break watch for the hold (owner spec: sag, pike, knees down, collapse / arms giving out, stood up all end it). Push-up
   // sets end only on a definitive break (push-session.js FAIL.endOn: form / elbows off); the plank hold opts back in to both.
-  var HOLD_FAIL_OPTS = { endOn: { form: true, elbows: true } };
+  var HOLD_FAIL_OPTS = { startGraceMs: 8000, endOn: { form: true, elbows: true } }; // startGraceMs = push-session START_GRACE_MS: getting into plank never ends the hold (owner Nov 28)
   // Start-button intro: the card and the spoken line go up together, before the One, two, three, Hold count.
   var INTRO = {
     spoken: "Hold a push-up plank, arms straight, for two minutes.",
