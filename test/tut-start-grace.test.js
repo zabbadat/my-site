@@ -6,7 +6,7 @@ const SS = require("../push-session.js"), TB = require("../tut-battle.js"), SY =
 let pass = 0, fail = 0;
 const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? "PASS " : "FAIL ") + n + (x != null ? "  [" + x + "]" : "")); };
 const G = SS.START_GRACE_MS;
-check("grace is 8 s, and the 2-minute hold watch uses the same 8 s", G === 8000 && require("../push-challenge.js").HOLD_FAIL_OPTS.startGraceMs === G, G);
+check("grace is 8 s", G === 8000, G);
 // scenario driver: body(t) -> keypoints ([] = not in view); reps(t) -> counter reps at t
 function runWatch(opts, body, reps, T) {
   const w = SS.createFailureWatch(opts); w.reset(0); let r = null;
@@ -37,6 +37,12 @@ check("grace: rising from the floor into plank at Go: no end", runWatch({ startG
   check("grace: knees on the floor for the first 4 s (getting set): no end", runWatch({ startGraceMs: G }, early, null, 20000) === null);
   check("old behaviour: the same 4 s kneel ended it", runWatch({}, early, null, 20000) === "knees");
   check("grace: kneeling past the grace ends it", runWatch({ startGraceMs: G }, () => kneel(), null, 14000) === "knees"); }
+// 5b. the 2-minute hold: kneel / stand stay immediate (hold time is credited); only "not in view yet" gets longer (15 s)
+{ const HF = require("../push-challenge.js").HOLD_FAIL_OPTS;
+  const run = (body, T) => { const w = SS.createFailureWatch(HF); w.reset(0); let r = null; for (let t = 0; t <= T && !r; t += 33) r = w.update(body(t), t, 128, { frameW: 640, reps: 2, atTop: false }); return r; };
+  check("2-minute hold: not in view until 7 s then plank: no end (was 'frame' at 6 s)", run(unseenUntil(7000), 20000) === null);
+  check("2-minute hold: never in view still ends as frame (15 s)", run(() => [], 20000) === "frame");
+  check("2-minute hold: leaves the frame after being seen: still ends fast", run((t) => (t < 2000 ? plank(t) : []), 8000) === "frame"); }
 // 6. TUT Battle judge
 { const run = (opts, body, reps, T) => { const j = TB.createJudge(SS.createPostureGuard({ holdMs: TB.RULES.postureHoldMs }), opts); j.reset(0); let r = null;
     for (let t = 0; t <= T && !r; t += 33) r = j.update(body(t), t, 128, 640, false, { reps: reps ? reps(t) : 0 }); return r; };
