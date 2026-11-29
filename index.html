@@ -129,8 +129,8 @@
   }
 ]
   </script>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Outfit:wght@300;400;500;600;700;800&family=Press+Start+2P&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Outfit:wght@300;400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet"></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@300;400;500;600&family=Press+Start+2P&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@300;400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet"></noscript>
   <style>
     /* base links: low specificity so classed links keep their look */
     :where(a):link, :where(a):visited { color: var(--accent); text-decoration: none; }
@@ -283,17 +283,7 @@
     .footer-explore { margin-top: .8rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1rem; }
     .footer-explore-label { color: var(--muted); }
     h1, h2, h3 { font-family: 'Cormorant Garamond', serif; font-weight: 500; }
-    .hero h1 { font-size: clamp(2.55rem, 6.8vw, 4.35rem); font-weight: 800; font-style: normal; line-height: 1.12; max-width: 100%; margin-bottom: 1.3rem; color: #fff; background: #ff2d95; padding: .55rem .75rem .65rem; overflow-wrap: normal; word-break: normal; hyphens: none; text-wrap: wrap; letter-spacing: -0.01em; }
-    @media (max-width: 700px) {
-      .hero h1 {
-        width: calc(100vw - 16px);
-        max-width: calc(100vw - 16px);
-        margin-left: calc(50% - 50vw + 8px);
-        box-sizing: border-box;
-        padding-left: .55rem;
-        padding-right: .55rem;
-      }
-    }
+    .hero h1 { font-size: clamp(2.6rem, 7vw, 5.2rem); line-height: 1.08; max-width: 18ch; margin-bottom: 1.3rem; }
     [hidden] { display: none !important; }
     .motto, .hero .motto { font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); font-size: .8rem; line-height: 1.6; margin: 0 0 .8rem; overflow-wrap: anywhere; }
     .motto a, a.tut-link { color: var(--accent-2); font-weight: 800; text-transform: uppercase; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
@@ -314,7 +304,7 @@
     .tut-stats span { color: var(--muted); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
     .hero .tut-best { font-size: .88rem; margin: -.3rem 0 .9rem; }
     .tut-hero .actions { margin: 0; }
-    .hero h1 em { font-style: normal; font-weight: inherit; color: inherit; }
+    .hero h1 em { font-style: italic; color: var(--accent-2); }
 
     .tut-theme { color: var(--accent-2); font-weight: 700; font-size: 1.05rem; max-width: 36rem; margin: -0.6rem 0 1.5rem; line-height: 1.45; }
     .tut-theme strong { color: var(--accent); font-weight: 800; }
@@ -351,36 +341,59 @@
     section[id] { scroll-margin-top: 4.5rem; } /* no-JS fallback; overridden below with the live nav height */
     section[id], #push .stats, #plank .stats, #push .stat, #plank .stat { scroll-margin-top: calc(var(--navh, 4.5rem) + .5rem); }
     h2 { font-size: clamp(2rem, 4vw, 2.7rem); margin-bottom: .7rem; }
-    #push > .push-masthead {
-      background: #ff2d95;
-      color: #fff;
-      width: 100%;
-      box-sizing: border-box;
-      padding: .7rem .85rem .8rem;
-      margin: 0 0 .7rem;
+    #push > h2.push-brand {
+      font-weight: 700;
+      font-size: clamp(2.25rem, 7.2vw, 3.25rem);
+      line-height: 1.15;
+      letter-spacing: .02em;
+      max-width: 100%;
+      margin-bottom: .35rem;
+      color: #fff6d0;
+      text-shadow: 0 0 10px rgba(255,45,149,.35);
     }
-    #push > .push-masthead > h2.push-brand {
+    #push > h2.push-brand .tuts-brand {
       font-weight: 800;
       font-style: normal;
-      font-size: clamp(1.95rem, 6vw, 3.4rem);
-      line-height: 1.15;
-      letter-spacing: .01em;
-      max-width: 100%;
-      margin: 0 0 .28rem;
-      color: #fff;
-      text-wrap: pretty;
+      color: #ffe566;
+      letter-spacing: .06em;
+      text-shadow:
+        0 0 6px #fff6a8,
+        0 0 14px #ffe566,
+        0 0 26px rgba(255,45,149,.85),
+        0 0 42px rgba(255,45,149,.45);
+      animation: push-tuts-glow 1.8s ease-in-out infinite;
     }
-    #push > .push-masthead > .push-tagline {
-      margin: 0;
+    @keyframes push-tuts-glow {
+      0%, 100% {
+        text-shadow:
+          0 0 6px #fff6a8,
+          0 0 14px #ffe566,
+          0 0 26px rgba(255,45,149,.85),
+          0 0 42px rgba(255,45,149,.45);
+      }
+      50% {
+        text-shadow:
+          0 0 8px #fff6a8,
+          0 0 20px #ffe566,
+          0 0 36px rgba(255,45,149,.95),
+          0 0 58px rgba(255,45,149,.55);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #push > h2.push-brand .tuts-brand { animation: none; }
+    }
+    #push > .push-tagline {
+      margin: 0 0 .2rem;
       max-width: 100%;
       font-family: Outfit, sans-serif;
-      font-size: clamp(1.2rem, 3.2vw, 1.4rem);
-      font-weight: 800;
-      line-height: 1.3;
-      letter-spacing: 0;
-      color: #fff;
+      font-size: clamp(.88rem, 2.5vw, 1.05rem);
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: .08em;
+      color: rgba(255,246,168,.88);
+      text-shadow: 0 0 10px rgba(255,45,149,.3);
     }
-    #push > .push-masthead + .tut-theme { margin-top: .45rem; }
+    #push > .push-tagline + .tut-theme { margin-top: .45rem; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.15rem; }
     #approach .grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
     .card { background: var(--card); padding: 1.5rem; border-radius: 16px; border: 1px solid rgba(143,191,168,.1); }
@@ -680,7 +693,7 @@
     @media (max-width: 700px) {
       nav { flex-wrap: wrap; gap: .4rem; }
       nav a:not(.logo) { margin-left: .55rem; }
-      /* links: one swipeable row instead of a crowded wrap */
+      /* nine links: one swipeable row instead of a crowded wrap */
       nav > div { display:flex; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; width:100%; padding-bottom:.25rem; }
       nav > div::-webkit-scrollbar { display:none; }
       /* swipe hint: fade the edge that has more links behind it */
@@ -690,6 +703,40 @@
       nav > div a:not(.logo) { flex:0 0 auto; white-space:nowrap; padding:.35rem 0; }
       nav > div a:not(.logo):first-child { margin-left:0; }
     }
+
+    /* Quiet nav cues: thin muted-gold ink, slight hover lift + color shift. No static size/weight/color change. */
+    nav > div { position: relative; }
+    nav > div a:not(.logo) {
+      display: inline-block;
+      transition: transform .18s ease, color .18s ease;
+    }
+    nav > div a:not(.logo):hover { transform: translateY(-2px); color: var(--text); }
+    nav > div a:not(.logo):active { transform: translateY(1px); }
+    nav > div a[href="#push"]:hover,
+    nav > div a[href="#push"]:active { color: #fff3a8; }
+    .nav-ink {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2px;
+      width: 0;
+      background: #c9b45a;
+      border-radius: 1px;
+      pointer-events: none;
+      transform: translateX(0);
+      transition: transform .25s ease, width .25s ease;
+      z-index: 1;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      nav > div a:not(.logo) { transition: none; }
+      nav > div a:not(.logo):hover,
+      nav > div a:not(.logo):active { transform: none; }
+      .nav-ink { transition: none; }
+    }
+    html.zab-solo-cam-fs nav > div a:not(.logo):hover,
+    html.zab-solo-cam-fs nav > div a:not(.logo):active,
+    html.zab-cooling-fs nav > div a:not(.logo):hover,
+    html.zab-cooling-fs nav > div a:not(.logo):active { transform: none; }
   @media (max-width: 700px) {
     /* clear the taller wrapped mobile header so the hero mark is fully visible */
     .hero { padding-top: 11rem; justify-content: flex-start; }
@@ -1192,14 +1239,13 @@ body.arcade-live #playEarn10k{display:none}
 </a>
     <a class="zt-badge" id="ztBadge" href="#play" aria-label="Sign in">Sign in</a>
     <div>
+    <a href="#approach">The Practice</a>
+    <a href="#washers">Zabba Washers</a>
+    <a href="#push">TUTS</a>
+    <a href="#zab"><span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></a>
     <a href="#steps">Step Equity</a>
     <a href="#cooling-box">Breath Equity</a>
     <a href="#battles-hub">Battles</a>
-    <a href="#todays-hide">Today's Hide</a>
-    <a href="#washers">Washers</a>
-    <a href="#approach">The Practice</a>
-    <a href="#push">TUTS</a>
-    <a href="#zab"><span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></a>
     <a href="#plank">Plank House</a>
     <a href="#league">League</a>
     <a href="#corporate">Companies</a>
@@ -1220,7 +1266,64 @@ body.arcade-live #playEarn10k{display:none}
 <script>
 (function(){var n=document.querySelector("nav > div");if(!n)return;
 function f(){var m=n.scrollWidth-n.clientWidth;n.classList.toggle("fade-l",n.scrollLeft>2);n.classList.toggle("fade-r",m>2&&n.scrollLeft<m-2);}
-n.addEventListener("scroll",f,{passive:true});window.addEventListener("resize",f);f();})();
+n.addEventListener("scroll",f,{passive:true});window.addEventListener("resize",f);f();
+function reduce(){try{return window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){return false;}}
+function inFs(){return /\bzab-solo-cam-fs\b|\bzab-cooling-fs\b/.test(document.documentElement.className);}
+var ink=document.createElement("span");
+ink.className="nav-ink";
+ink.setAttribute("aria-hidden","true");
+n.appendChild(ink);
+var links=[].slice.call(n.querySelectorAll('a[href^="#"]'));
+function place(a){
+  if(!a){ink.style.width="0px";return;}
+  ink.style.width=a.offsetWidth+"px";
+  ink.style.transform="translateX("+a.offsetLeft+"px)";
+}
+function current(){
+  if((window.scrollY||0)<12)return null;
+  var nav=document.querySelector("nav");
+  var line=(nav?nav.offsetHeight:72)+8;
+  var pick=null;
+  for(var i=0;i<links.length;i++){
+    var el=document.getElementById((links[i].getAttribute("href")||"").slice(1));
+    if(el&&el.getBoundingClientRect().top-line<=0)pick=links[i];
+  }
+  return pick;
+}
+function spy(){place(current());}
+if(window.IntersectionObserver){
+  var io=new IntersectionObserver(function(){spy();},{rootMargin:"-15% 0px -70% 0px",threshold:[0,0.25,0.5,1]});
+  links.forEach(function(a){var el=document.getElementById((a.getAttribute("href")||"").slice(1));if(el)io.observe(el);});
+}
+window.addEventListener("scroll",spy,{passive:true});
+window.addEventListener("resize",spy);
+window.addEventListener("hashchange",spy);
+spy();
+try{
+  if(!reduce()&&!inFs()&&window.matchMedia("(max-width: 700px)").matches&&!sessionStorage.getItem("zd-nav-peek")){
+    var max=n.scrollWidth-n.clientWidth;
+    if(max>=60){
+      sessionStorage.setItem("zd-nav-peek","1");
+      setTimeout(function(){
+        if(inFs()||reduce())return;
+        var from=n.scrollLeft,start=0,dur=900,dist=Math.min(60,max);
+        function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
+        function frame(now){
+          if(!start)start=now;
+          if(inFs()){n.scrollLeft=from;f();return;}
+          var t=now-start;
+          var p=t<dur/2?ease(t/(dur/2)):1-ease((t-dur/2)/(dur/2));
+          n.scrollLeft=from+dist*p;
+          f();
+          if(t<dur)requestAnimationFrame(frame);
+          else{n.scrollLeft=from;f();}
+        }
+        requestAnimationFrame(frame);
+      },600);
+    }
+  }
+}catch(e){}
+})();
 </script>
   <div class="pe-10k" id="playEarn10k">
     <a class="pe-10k-main" href="#steps">
@@ -1458,7 +1561,7 @@ n.addEventListener("scroll",f,{passive:true});window.addEventListener("resize",f
       <div class="hero-copy">
         <img class="hero-mark" src="/zd-v2-mark.svg" width="88" height="88" alt="">
         <div class="eyebrow">Movement · Breath · 10,000 steps</div>
-        <h1>Zabbadat: Health Equity &amp; Gamified Wellness</h1>
+        <h1>Zabbadat: gamified <em>wellness</em></h1>
         <div class="tut-hero unboxed" id="tutHero">
           <p class="motto">BREATHE. ACTIVATE. <a href="#tut-board">TUT</a>. SCORE. WIN. RANK. REWARD.</p>
           <h2><span class="tuts-l">T</span>ime <span class="tuts-l">U</span>nder <span class="tuts-l">T</span>ension <span class="tuts-l">S</span>et: <em>how long can you stay under tension?</em></h2>
@@ -1980,10 +2083,8 @@ html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .p
     <p class="fine">Stop if you get dizzy. Same 4-count as the cooling box.</p>
   </section>
 <section id="push">
-    <div class="push-masthead">
-    <h2 class="push-brand">TUTS &amp; PUSH up sets</h2>
-    <p class="push-tagline">Step equity, breath equity, battles, Today's Hide, Washers</p>
-    </div>
+    <h2 class="push-brand"><span class="tuts-brand">TUTS</span> &amp; PUSH up sets</h2>
+    <p class="push-tagline">Step equity, breath equity</p>
     <p class="tut-theme" id="pushTutLine"><strong>Stay under tension the whole set.</strong> Every second in position counts.</p>
     <ul class="lead push-rules">
       <li data-app-copy='[["holding yourself up in a push-press plank", "holding yourself up in a plank push press"]]'>As many good-form push-ups as you can in a minute and twenty seconds, or hold a plank push press. Use a controlled tempo, not too fast. Even holding yourself up in a push-press plank never fails the set.</li>
