@@ -20,15 +20,31 @@ check("plank prompt ends with the clock line, with the TUT line before the hold 
   promptTxt === "Phone on the floor, on its side, off to your side. Step back until you're head to heels. Get into a proper plank first — nothing starts until then. Bad form fails the plank. You're under tension the whole hold, so breathe through it. " + FULL_CUE + " The clock runs from hold. Clock starts on a proper plank." &&
   promptTxt.endsWith("Clock starts on a proper plank.") && promptTxt.indexOf("You're under tension the whole hold, so breathe through it.") < promptTxt.indexOf(FULL_CUE) && promptTxt.indexOf(FULL_CUE) < promptTxt.indexOf("The clock runs from hold."));
 function themeEl(id) { const m = html.match(new RegExp("<p class=\"tut-theme\" id=\"" + id + "\">[\\s\\S]*?</p>")); return m ? m[0] : ""; }
-check("push section heading is TUTS & PUSH up sets, with larger gold TUTS and a pink arcade glow",
-  /<section id="push">\s*<h2 class="push-brand"><span class="tuts-brand">TUTS<\/span> &amp; PUSH up sets<\/h2>\s*<p class="push-tagline">Step equity, breath equity<\/p>/.test(html) &&
-  /#push > h2\.push-brand \.tuts-brand \{[^}]*color:\s*#ffe566/.test(html) &&
-  /#push > h2\.push-brand \.tuts-brand \{[^}]*rgba\(255,45,149/.test(html) &&
-  /@keyframes push-tuts-glow/.test(html) &&
-  /prefers-reduced-motion: reduce\) \{\s*#push > h2\.push-brand \.tuts-brand \{ animation: none; \}/.test(html));
-check("push heading tagline is Step equity, breath equity, under the title, and the earlier wording is gone",
-  /#push > \.push-tagline \{/.test(html) &&
+check("push section heading is TUTS & PUSH up sets, all words equal, white on a solid site-pink block",
+  /<section id="push">\s*<div class="push-masthead">\s*<h2 class="push-brand">TUTS &amp; PUSH up sets<\/h2>\s*<p class="push-tagline">Step equity, breath equity<\/p>\s*<\/div>/.test(html) &&
+  /#push > \.push-masthead \{[^}]*background:\s*#ff2d95/.test(html) &&
+  /#push > \.push-masthead > h2\.push-brand \{[^}]*color:\s*#fff/.test(html) &&
+  /#push > \.push-masthead > h2\.push-brand \{[^}]*font-weight:\s*800/.test(html) &&
+  !/tuts-brand/.test(html) &&
+  !/@keyframes push-tuts-glow/.test(html));
+check("push heading tagline is Step equity, breath equity, under the title, white and bolder on the same block",
+  /#push > \.push-masthead > \.push-tagline \{/.test(html) &&
+  /#push > \.push-masthead > \.push-tagline \{[^}]*color:\s*#fff/.test(html) &&
+  /#push > \.push-masthead > \.push-tagline \{[^}]*font-weight:\s*800/.test(html) &&
   !/Breath equity behind step equity/.test(html));
+check("hero h1 is Zabbadat; health equity, gamified wellness, white on the same solid block",
+  /<h1>Zabbadat; health equity, gamified wellness<\/h1>/.test(html) &&
+  /\.hero h1 \{[^}]*background:\s*#ff2d95/.test(html) &&
+  /\.hero h1 \{[^}]*color:\s*#fff/.test(html) &&
+  /\.hero h1 \{[^}]*font-weight:\s*800/.test(html) &&
+  !/<h1>Zabbadat: gamified/.test(html));
+check("promo banner is Holiday Frenzy with holiday still life, starter-pack line unchanged",
+  /<span class="ff-name">Holiday Frenzy<\/span>/.test(html) &&
+  /Get a free Zabba washer starter pack\./.test(html) &&
+  /data-holiday="wreath"/.test(html) &&
+  !/Fall Frenzy/.test(html) &&
+  !/data-harvest=/.test(html) &&
+  !/cornucopia/.test(html));
 check("plank section has a highlighted TUT line inside the prompt, before the cue", /id="plankTutLine"/.test(html) && /You're under tension the whole hold, so breathe through it/.test(html) && html.indexOf("plankTutLine") < html.indexOf(FULL_CUE));
 check("Plank House has the same highlighted TUT line", /You're under tension the whole hold, so breathe through it/.test(themeEl("plankHouseTutLine")));
 check("TUT / push section has a highlighted line", /Stay under tension the whole set/.test(themeEl("pushTutLine")));

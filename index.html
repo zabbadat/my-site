@@ -129,8 +129,8 @@
   }
 ]
   </script>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@300;400;500;600&family=Press+Start+2P&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@300;400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet"></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Outfit:wght@300;400;500;600;700;800&family=Press+Start+2P&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Outfit:wght@300;400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet"></noscript>
   <style>
     /* base links: low specificity so classed links keep their look */
     :where(a):link, :where(a):visited { color: var(--accent); text-decoration: none; }
@@ -283,7 +283,7 @@
     .footer-explore { margin-top: .8rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1rem; }
     .footer-explore-label { color: var(--muted); }
     h1, h2, h3 { font-family: 'Cormorant Garamond', serif; font-weight: 500; }
-    .hero h1 { font-size: clamp(2.6rem, 7vw, 5.2rem); line-height: 1.08; max-width: 18ch; margin-bottom: 1.3rem; }
+    .hero h1 { font-size: clamp(2.05rem, 5.2vw, 3.35rem); font-weight: 800; font-style: normal; line-height: 1.12; max-width: 100%; margin-bottom: 1.3rem; color: #fff; background: #ff2d95; padding: .55rem .75rem .65rem; overflow-wrap: break-word; text-wrap: pretty; letter-spacing: -0.01em; }
     [hidden] { display: none !important; }
     .motto, .hero .motto { font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); font-size: .8rem; line-height: 1.6; margin: 0 0 .8rem; overflow-wrap: anywhere; }
     .motto a, a.tut-link { color: var(--accent-2); font-weight: 800; text-transform: uppercase; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
@@ -304,7 +304,7 @@
     .tut-stats span { color: var(--muted); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
     .hero .tut-best { font-size: .88rem; margin: -.3rem 0 .9rem; }
     .tut-hero .actions { margin: 0; }
-    .hero h1 em { font-style: italic; color: var(--accent-2); }
+    .hero h1 em { font-style: normal; font-weight: inherit; color: inherit; }
 
     .tut-theme { color: var(--accent-2); font-weight: 700; font-size: 1.05rem; max-width: 36rem; margin: -0.6rem 0 1.5rem; line-height: 1.45; }
     .tut-theme strong { color: var(--accent); font-weight: 800; }
@@ -341,59 +341,36 @@
     section[id] { scroll-margin-top: 4.5rem; } /* no-JS fallback; overridden below with the live nav height */
     section[id], #push .stats, #plank .stats, #push .stat, #plank .stat { scroll-margin-top: calc(var(--navh, 4.5rem) + .5rem); }
     h2 { font-size: clamp(2rem, 4vw, 2.7rem); margin-bottom: .7rem; }
-    #push > h2.push-brand {
-      font-weight: 700;
-      font-size: clamp(2.25rem, 7.2vw, 3.25rem);
-      line-height: 1.15;
-      letter-spacing: .02em;
-      max-width: 100%;
-      margin-bottom: .35rem;
-      color: #fff6d0;
-      text-shadow: 0 0 10px rgba(255,45,149,.35);
+    #push > .push-masthead {
+      background: #ff2d95;
+      color: #fff;
+      width: 100%;
+      box-sizing: border-box;
+      padding: .7rem .85rem .8rem;
+      margin: 0 0 .7rem;
     }
-    #push > h2.push-brand .tuts-brand {
+    #push > .push-masthead > h2.push-brand {
       font-weight: 800;
       font-style: normal;
-      color: #ffe566;
-      letter-spacing: .06em;
-      text-shadow:
-        0 0 6px #fff6a8,
-        0 0 14px #ffe566,
-        0 0 26px rgba(255,45,149,.85),
-        0 0 42px rgba(255,45,149,.45);
-      animation: push-tuts-glow 1.8s ease-in-out infinite;
+      font-size: clamp(1.95rem, 6vw, 3.4rem);
+      line-height: 1.15;
+      letter-spacing: .01em;
+      max-width: 100%;
+      margin: 0 0 .28rem;
+      color: #fff;
+      text-wrap: pretty;
     }
-    @keyframes push-tuts-glow {
-      0%, 100% {
-        text-shadow:
-          0 0 6px #fff6a8,
-          0 0 14px #ffe566,
-          0 0 26px rgba(255,45,149,.85),
-          0 0 42px rgba(255,45,149,.45);
-      }
-      50% {
-        text-shadow:
-          0 0 8px #fff6a8,
-          0 0 20px #ffe566,
-          0 0 36px rgba(255,45,149,.95),
-          0 0 58px rgba(255,45,149,.55);
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #push > h2.push-brand .tuts-brand { animation: none; }
-    }
-    #push > .push-tagline {
-      margin: 0 0 .2rem;
+    #push > .push-masthead > .push-tagline {
+      margin: 0;
       max-width: 100%;
       font-family: Outfit, sans-serif;
-      font-size: clamp(.88rem, 2.5vw, 1.05rem);
-      font-weight: 600;
-      line-height: 1.35;
-      letter-spacing: .08em;
-      color: rgba(255,246,168,.88);
-      text-shadow: 0 0 10px rgba(255,45,149,.3);
+      font-size: clamp(1.2rem, 3.2vw, 1.4rem);
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: .06em;
+      color: #fff;
     }
-    #push > .push-tagline + .tut-theme { margin-top: .45rem; }
+    #push > .push-masthead + .tut-theme { margin-top: .45rem; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.15rem; }
     #approach .grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
     .card { background: var(--card); padding: 1.5rem; border-radius: 16px; border: 1px solid rgba(143,191,168,.1); }
@@ -1100,7 +1077,7 @@ a.card[data-battle="tutbattles"] .tuts-l{color:#ffe566;text-shadow:0 0 6px #fff6
 .wg-ask{font-weight:700;margin:.3rem 0}
 /* ARC-END */
 
-/* Home layout layer (Nov 10 2026): B&W art flush on Fall Frenzy, lockup, game tiles. */
+/* Home layout layer (Nov 10 2026): B&W art flush on Holiday Frenzy, lockup, game tiles. */
 /* 10K strip: first in-flow page content, directly under the fixed nav. Not fixed; scrolls away. --navh tracks signed-in PFP row height. */
 #playEarn10k.pe-10k{margin:calc(var(--navh,4.6rem) + .2rem) 8% .55rem;position:relative;z-index:1}
 @media (max-width:700px){#playEarn10k.pe-10k{margin-left:6%;margin-right:6%}}
@@ -1260,178 +1237,196 @@ n.addEventListener("scroll",f,{passive:true});window.addEventListener("resize",f
   <p class="home-line">Breathe. Activate. Score. Win. Rank. Reward.</p>
   <aside class="promo-banner" id="promoBanner" aria-label="Giveaway">
     <svg class="promo-fall" viewBox="0 0 410 146" width="410" height="146" aria-hidden="true" focusable="false">
-      <!-- Overflowing cornucopia still life: produce, turkey, and pilgrim hat nestled together. -->
+      <!-- Holiday still life in the harvest scene's arrangement: wreath, gifts, ornaments, snowflakes, candy cane, evergreen. -->
       <ellipse cx="210" cy="134" rx="176" ry="9" fill="#0b1410" opacity=".18"/>
 
-      <g data-harvest="back-maples">
-        <g transform="translate(96,34) rotate(-18)">
-          <path fill="#b44e22" d="M28 32 16 27l5-8-12-1 4-9 12 4-3-11 10 8 4-12 5 12 10-8-3 11 12-4 4 9-12 1 5 8-12 5Z"/>
-          <path d="M32 8v26" fill="none" stroke="#7a3416" stroke-width="1.4" stroke-linecap="round"/>
+      <g data-holiday="back-snow">
+        <g transform="translate(110,48)" fill="none" stroke="#f2e6c8" stroke-width="1.4" stroke-linecap="round">
+          <path d="M0-13v26M-11.3-6.5 11.3 6.5M-11.3 6.5 11.3-6.5"/>
+          <path d="M-3.6-9.4 0-13 3.6-9.4M-3.6 9.4 0 13 3.6 9.4M-10-2.6-11.3-6.5-7.4-7.4M10-2.6 11.3-6.5 7.4-7.4M-10 2.6-11.3 6.5-7.4 7.4M10 2.6 11.3 6.5 7.4 7.4"/>
         </g>
-        <g transform="translate(152,38) rotate(6)">
-          <path fill="#c45a28" d="M28 32 16 27l5-8-12-1 4-9 12 4-3-11 10 8 4-12 5 12 10-8-3 11 12-4 4 9-12 1 5 8-12 5Z"/>
-          <path d="M32 8v26" fill="none" stroke="#8a3d18" stroke-width="1.4" stroke-linecap="round"/>
+        <g transform="translate(168,52)" fill="none" stroke="#fff6d0" stroke-width="1.3" stroke-linecap="round">
+          <path d="M0-11v22M-9.5-5.5 9.5 5.5M-9.5 5.5 9.5-5.5"/>
+          <path d="M-3-8 0-11 3-8M-3 8 0 11 3 8M-8.5-2.2-9.5-5.5-6.2-6.3M8.5-2.2 9.5-5.5 6.2-6.3M-8.5 2.2-9.5 5.5-6.2 6.3M8.5 2.2 9.5 5.5 6.2 6.3"/>
+        </g>
+        <g transform="translate(300,28)" fill="none" stroke="#f2e6c8" stroke-width="1.2" stroke-linecap="round">
+          <path d="M0-8v16M-7-4 7 4M-7 4 7-4"/>
+          <path d="M-2.2-5.8 0-8 2.2-5.8M-2.2 5.8 0 8 2.2 5.8M-6.2-1.6-7-4-4.6-4.6M6.2-1.6 7-4 4.6-4.6M-6.2 1.6-7 4-4.6 4.6M6.2 1.6 7 4 4.6 4.6"/>
         </g>
       </g>
 
-      <g data-harvest="wheat" transform="translate(8,16) scale(1.22)" stroke="#b18430" stroke-width="1.3" fill="#e0b653" stroke-linecap="round">
-        <path fill="none" d="M44 48Q42 26 33 10M52 46Q54 24 58 6M58 48Q65 30 76 20"/>
-        <path d="M34 13q-8-1-7-7 7 0 7 7Zm3 7q-8 0-8-6 7-1 8 6Zm3 8q-8 0-8-6 7-1 8 6Zm-5-12q0-8 6-9 2 6-6 9Zm4 8q0-8 6-9 2 6-6 9ZM57 12q-6-4-3-9 6 3 3 9Zm-2 8q-7-3-5-8 7 2 5 8Zm-1 9q-7-3-5-8 7 2 5 8Zm4-14q2-8 8-7 0 6-8 7Zm-2 9q2-8 8-7 0 6-8 7ZM72 25q-3-7 2-10 5 5-2 10Zm-5 7q-4-7 1-10 5 5-1 10Zm4-4q7-5 11-1-3 5-11 1Z"/>
-      </g>
-
-      <g data-harvest="horn" transform="translate(8,18) scale(1.22)">
-        <path fill="#603716" d="M12 37C-1 18 5 17 14 25c9 8 18 8 31 6 16-3 29 0 35 10l4 37C58 92 34 87 21 73 9 61 13 49 12 37Z"/>
-        <path fill="#98632e" d="M13 32c10 12 21 9 34 6 13-3 23 0 28 6l3 30C57 85 37 79 26 68 16 58 19 44 13 32Z"/>
-        <g fill="none" stroke="#d0a058" stroke-width="1.5">
-          <path d="M20 43q20 7 46-4M22 54q20 8 48-5M27 66q19 7 45-6M38 76q18 2 36-7"/>
-          <path stroke="#6f421d" d="M29 38q-5 17 8 36M43 36q-5 20 8 43M57 36q-4 22 7 41"/>
+      <g data-holiday="wreath" transform="translate(8,18) scale(1.22)">
+        <g fill="#3d5530">
+          <ellipse cx="54" cy="24" rx="11" ry="16" transform="rotate(-8 54 24)"/>
+          <ellipse cx="72" cy="32" rx="11" ry="16" transform="rotate(28 72 32)" fill="#4e6a3d"/>
+          <ellipse cx="82" cy="50" rx="12" ry="16" transform="rotate(62 82 50)" fill="#54683b"/>
+          <ellipse cx="78" cy="70" rx="11" ry="16" transform="rotate(100 78 70)" fill="#3d5530"/>
+          <ellipse cx="62" cy="84" rx="12" ry="16" transform="rotate(140 62 84)" fill="#4e6a3d"/>
+          <ellipse cx="42" cy="84" rx="11" ry="16" transform="rotate(180 42 84)" fill="#54683b"/>
+          <ellipse cx="26" cy="70" rx="12" ry="16" transform="rotate(220 26 70)" fill="#3d5530"/>
+          <ellipse cx="22" cy="50" rx="11" ry="16" transform="rotate(258 22 50)" fill="#4e6a3d"/>
+          <ellipse cx="32" cy="32" rx="12" ry="16" transform="rotate(298 32 32)" fill="#54683b"/>
+          <ellipse cx="42" cy="24" rx="10" ry="15" transform="rotate(-28 42 24)" fill="#4e6a3d"/>
         </g>
-        <ellipse cx="78" cy="56" rx="13" ry="25" fill="#d0a058" transform="rotate(-8 78 56)"/>
-        <ellipse cx="79" cy="56" rx="9.5" ry="21" fill="#392110" transform="rotate(-8 79 56)"/>
-        <path d="M76 38q10 16 5 35" fill="none" stroke="#6f421d" stroke-width="2"/>
+        <g fill="#5a7444">
+          <ellipse cx="62" cy="22" rx="8" ry="12" transform="rotate(12 62 22)"/>
+          <ellipse cx="80" cy="40" rx="8" ry="12" transform="rotate(50 80 40)"/>
+          <ellipse cx="72" cy="78" rx="8" ry="12" transform="rotate(120 72 78)"/>
+          <ellipse cx="32" cy="80" rx="8" ry="12" transform="rotate(200 32 80)"/>
+          <ellipse cx="20" cy="42" rx="8" ry="12" transform="rotate(250 20 42)"/>
+        </g>
+        <circle cx="52" cy="54" r="18" fill="#C6FF00"/>
+        <g fill="#912d36" stroke="#682a30" stroke-width=".6">
+          <circle cx="54" cy="22" r="2.4"/><circle cx="74" cy="34" r="2.3"/>
+          <circle cx="84" cy="56" r="2.4"/><circle cx="74" cy="78" r="2.2"/>
+          <circle cx="52" cy="88" r="2.4"/><circle cx="30" cy="78" r="2.3"/>
+          <circle cx="20" cy="56" r="2.4"/><circle cx="30" cy="34" r="2.2"/>
+          <circle cx="64" cy="28" r="2"/><circle cx="40" cy="28" r="2"/>
+        </g>
+        <g transform="translate(52,96)">
+          <path fill="#b4232a" d="M0-2c-8 8-16 6-18 2 6-2 12 0 18-2 6 8 16 6 18 2-2 4-10 6-18-2Z"/>
+          <path fill="#d4a84b" d="M-2-4 0 10 2-4Z"/>
+          <path fill="#912d36" d="M0-2c-10-10-4-16 0-10 4-6 10 0 0 10Z"/>
+          <path fill="#b4232a" d="M-12 6q6-4 12 2 6-6 12-2-8 6-12 1-4 5-12-1Z"/>
+        </g>
       </g>
 
-      <g data-harvest="vine" transform="translate(18,16)" fill="none" stroke="#54683b" stroke-width="1.6" stroke-linecap="round">
+      <g data-holiday="garland" transform="translate(18,16)" fill="none" stroke="#54683b" stroke-width="1.6" stroke-linecap="round">
         <path d="M72 42C82 26 98 22 112 32"/>
         <path d="M90 30c6-10 16-12 22-4"/>
-        <path fill="#4e6a3d" stroke="#3d5530" stroke-width=".8" d="M92 24q4-9 12-5-3 9-12 5Z"/>
-        <path fill="#5a7444" stroke="#3d5530" stroke-width=".8" d="M108 26q5-10 13-4-5 9-13 4Z"/>
+        <path fill="#3d5530" stroke="#2e4224" stroke-width=".8" d="M92 24q2-10 11-4-4 9-11 4Z"/>
+        <path fill="#4e6a3d" stroke="#2e4224" stroke-width=".8" d="M108 26q4-11 13-3-6 9-13 3Z"/>
+        <path fill="#5a7444" stroke="#2e4224" stroke-width=".8" d="M84 32q-2-9 8-8-2 10-8 8Z"/>
       </g>
 
-      <g data-harvest="corn" transform="translate(16,22)">
-        <path fill="#6a8a3e" d="M79 16l7 5-3 18-9-4 5-19Z"/>
-        <path fill="#e6c453" stroke="#c9a33a" stroke-width=".6" d="M82 23c-4 1-6 15-1 20 6 5 11 1 10-8 0-8-4-13-9-12Z"/>
-        <g fill="#f0d56a">
-          <circle cx="83" cy="30" r="1.15"/><circle cx="87" cy="30" r="1.15"/>
-          <circle cx="82" cy="34" r="1.15"/><circle cx="85.5" cy="34" r="1.15"/><circle cx="89" cy="34" r="1.15"/>
-          <circle cx="83" cy="38" r="1.15"/><circle cx="87" cy="38" r="1.15"/>
-        </g>
-        <path fill="#7b9548" d="M78 19q-3 11 3 18 3-9 0-18Zm11 3q5 11 1 18-5-7-1-18Z"/>
+      <g data-holiday="ornament-gold" transform="translate(16,22)">
+        <rect x="84" y="16" width="5" height="5" rx=".6" fill="#7a4f22" stroke="#5a3a18" stroke-width=".6"/>
+        <path d="M86.5 16v-5" fill="none" stroke="#d4a84b" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="86.5" cy="36" r="14" fill="#d4a84b"/>
+        <circle cx="86.5" cy="36" r="11" fill="#e0b653"/>
+        <path d="M78 30q4-5 9-3" fill="none" stroke="#f2e6c8" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M86.5 22v28" fill="none" stroke="#b18430" stroke-width="1"/>
       </g>
 
-      <g data-harvest="oak-leaf" transform="translate(12,8)">
-        <path fill="#a6602f" d="M202 23q-5-9 1-10l7 2q-4-9 2-10l7 7q4-10 8-5l-1 10q11-3 11 3l-10 6q8 4 4 8l-12-1q1 8-4 7l-5-10Z"/>
-        <path d="m207 35 19-21m-13 14-6-7m11 1 8 1" fill="none" stroke="#714322" stroke-width="1.3" stroke-linecap="round"/>
+      <g data-holiday="ornament-red" transform="translate(12,8)">
+        <rect x="204" y="14" width="5" height="5" rx=".6" fill="#5a3a18"/>
+        <path d="M206.5 14v-4" fill="none" stroke="#d4a84b" stroke-width="1.4" stroke-linecap="round"/>
+        <circle cx="206.5" cy="32" r="13" fill="#912d36"/>
+        <circle cx="206.5" cy="32" r="10" fill="#b4232a"/>
+        <path d="M198 26q4-5 9-2" fill="none" stroke="#d08080" stroke-width="2" stroke-linecap="round"/>
       </g>
 
-      <g data-harvest="pear" transform="translate(28,20)">
-        <path fill="#bba44e" d="M143 14c-7 0-5 10-10 16-12 16 13 23 20 12 6-9-4-15-5-22-1-4-2-6-5-6Z"/>
-        <path d="M141 22q-1 8-5 13" fill="none" stroke="#ddc979" stroke-width="2.5" stroke-linecap="round"/>
-        <path d="M144 16q-2-6 2-10" fill="none" stroke="#694a27" stroke-width="2"/>
-        <path fill="#527044" d="M146 11q3-8 12-5-4 8-12 5Z"/>
+      <g data-holiday="ornament-green" transform="translate(28,20)">
+        <rect x="140" y="8" width="4.5" height="4.5" rx=".5" fill="#5a3a18"/>
+        <path d="M142.2 8v-4" fill="none" stroke="#d4a84b" stroke-width="1.3" stroke-linecap="round"/>
+        <circle cx="142.2" cy="24" r="11.5" fill="#3d5530"/>
+        <circle cx="142.2" cy="24" r="8.5" fill="#4e6a3d"/>
+        <path d="M135 19q3-4 8-2" fill="none" stroke="#7b9548" stroke-width="2" stroke-linecap="round"/>
       </g>
 
-      <g data-harvest="apple" transform="translate(26,26)">
-        <path fill="#912d36" d="M109 22c-16-6-19 9-12 20 4 6 8 6 12 4 5 2 10 1 14-5 7-12 1-24-14-19Z"/>
-        <path d="M101 26q-6 4-2 11" fill="none" stroke="#c76566" stroke-width="3" stroke-linecap="round"/>
-        <path d="M109 24q-2-8 2-12" fill="none" stroke="#56351c" stroke-width="2.5"/>
-        <path fill="#42643a" d="M111 18q2-11 14-9-2 11-14 9Z"/>
+      <g data-holiday="gift-center" transform="translate(14,20)">
+        <rect x="158" y="44" width="52" height="38" rx="2" fill="#912d36" stroke="#682a30" stroke-width="1.1"/>
+        <rect x="159" y="45" width="50" height="10" rx="1" fill="#b4232a"/>
+        <rect x="180" y="44" width="8" height="38" fill="#d4a84b"/>
+        <rect x="158" y="59" width="52" height="8" fill="#d4a84b"/>
+        <path fill="#e0b653" d="M184 44c-8-10-2-16 4-10 6-8 12-1 4 10l-4 3-4-3Z"/>
+        <path fill="#b4232a" d="M176 42q6 4 8 1 3 4 8-1-6 8-8 3-3 6-8-3Z"/>
+        <path d="M162 52q4-3 8 1" fill="none" stroke="#d08080" stroke-width="1.6" stroke-linecap="round"/>
       </g>
 
-      <g data-harvest="pumpkin" transform="translate(14,20)">
-        <path fill="#59633b" d="m179 38-1-13 7-3 2 15Z"/>
-        <path fill="#3d6338" d="M187 31q6-15 17-9-4 13-17 9Z"/>
-        <ellipse cx="183" cy="62" rx="29" ry="25" fill="#b85a1c"/>
-        <ellipse cx="183" cy="62" rx="22" ry="25" fill="#c96620"/>
-        <ellipse cx="183" cy="62" rx="14" ry="24" fill="#d27228"/>
-        <ellipse cx="183" cy="62" rx="6" ry="23" fill="#dc7d30"/>
-        <g fill="none" stroke="#934615" stroke-width="1.2">
-          <path d="M170 42q-13 20 0 40M196 42q13 20 0 40M180 39q-11 23 0 46M186 39q11 23 0 46"/>
-        </g>
-        <path d="M160 57q1-7 5-10" fill="none" stroke="#e39847" stroke-width="2" stroke-linecap="round"/>
+      <g data-holiday="gift-small-gold" transform="translate(24,26)">
+        <rect x="90" y="62" width="24" height="18" rx="1.5" fill="#d4a84b" stroke="#b18430" stroke-width=".9"/>
+        <rect x="100" y="62" width="5" height="18" fill="#912d36"/>
+        <rect x="90" y="69" width="24" height="4.5" fill="#912d36"/>
+        <path fill="#b4232a" d="M102.5 62c-5-6-1-10 2.5-6 3.5-5 8 0 2.5 6Z"/>
       </g>
 
-      <g data-harvest="grapes" transform="translate(24,26)" fill="#694368" stroke="#4a2b4f" stroke-width=".8">
-        <path d="M99 57q0-6 7-8" fill="none" stroke="#4c663b" stroke-width="2"/>
-        <circle cx="96" cy="60" r="5"/><circle cx="105" cy="60" r="5"/>
-        <circle cx="92" cy="68" r="5"/><circle cx="101" cy="68" r="5"/><circle cx="110" cy="68" r="5"/>
-        <circle cx="96" cy="76" r="5"/><circle cx="105" cy="76" r="5"/><circle cx="101" cy="83" r="4.5"/>
-        <path d="m94 58 2-1m7 9 2-1m-9 8 2-1" stroke="#ac80a0" stroke-width="1.5" stroke-linecap="round"/>
+      <g data-holiday="gift-gourd-spot" transform="translate(6,26)">
+        <rect x="120" y="58" width="20" height="22" rx="1.4" fill="#3d5530" stroke="#2e4224" stroke-width=".9"/>
+        <rect x="128" y="58" width="4.5" height="22" fill="#e0b653"/>
+        <rect x="120" y="67" width="20" height="4" fill="#e0b653"/>
+        <path fill="#d4a84b" d="M130.2 58c-4-6 0-9 2.3-5 3-5 6.5 0 2.2 5Z"/>
       </g>
 
-      <g data-harvest="gourd" transform="translate(6,26)">
-        <path fill="#b78732" d="M128 59c-2-7 1-11 5-12l3 2c-4 4-3 8 1 12 14 14 7 23-4 23-13 0-18-13-5-25Z"/>
-        <path d="M131 59c-11 15-8 20 2 22 8-3 7-12-1-19" fill="#d6ac52"/>
-        <path d="M130 64q-6 10-1 15m5-15q6 10 2 15" fill="none" stroke="#8a6a2e" stroke-width="1.3"/>
+      <g data-holiday="gift-squash-spot" transform="translate(28,26)">
+        <rect x="136" y="70" width="22" height="14" rx="1.3" fill="#b4232a" stroke="#682a30" stroke-width=".8"/>
+        <rect x="145" y="70" width="4" height="14" fill="#f2e6c8"/>
+        <rect x="136" y="75.5" width="22" height="3.4" fill="#f2e6c8"/>
       </g>
 
-      <g data-harvest="squash" transform="translate(28,26)">
-        <ellipse cx="147" cy="78" rx="11" ry="8.5" fill="#738c3e"/>
-        <ellipse cx="147" cy="78" rx="7" ry="8.5" fill="#84994a"/>
-        <path d="M147 70q-2-6 3-8" fill="none" stroke="#5a6e30" stroke-width="2"/>
-        <path d="M139 76q8 2 16 0M140 81q7 2 14 0" fill="none" stroke="#5c7034" stroke-width="1"/>
+      <g data-holiday="bauble-acorn-spot" transform="translate(16,14)">
+        <rect x="213" y="36" width="3.4" height="3.2" rx=".4" fill="#5a3a18"/>
+        <circle cx="214.7" cy="48" r="7" fill="#d4a84b"/>
+        <circle cx="214.7" cy="48" r="5.2" fill="#e8b84a"/>
+        <path d="M210 45q2-3 5-1" fill="none" stroke="#f2e6c8" stroke-width="1.5" stroke-linecap="round"/>
       </g>
 
-      <g data-harvest="acorn" transform="translate(16,14)">
-        <ellipse cx="216" cy="48" rx="5.5" ry="7" fill="#b07a32"/>
-        <path fill="#7a4f22" d="M209.5 44q6.5-8 13 0-6.5 4-13 0Z"/>
-        <path d="M216 37v-5" fill="none" stroke="#5a3a18" stroke-width="1.6" stroke-linecap="round"/>
-      </g>
-
-      <g data-harvest="cranberries" transform="translate(4,28)" fill="#912d36" stroke="#682a30" stroke-width=".7">
+      <g data-holiday="baubles-berry-spot" transform="translate(4,28)" fill="#912d36" stroke="#682a30" stroke-width=".7">
         <path d="m220 69 12-13m-8 8-5-6" fill="none" stroke="#54683b" stroke-width="1.5"/>
-        <path d="M227 60q-1-10 8-10 2 8-8 10Z" fill="#42643a" stroke="none"/>
-        <circle cx="221" cy="73" r="4"/><circle cx="231" cy="70" r="4"/><circle cx="229" cy="80" r="4"/>
-        <path d="m220 71 1-1m9-2 1-1m-3 11 1-1" stroke="#d08080" stroke-width="1.2" stroke-linecap="round"/>
+        <circle cx="221" cy="73" r="5" fill="#b4232a"/>
+        <circle cx="231" cy="70" r="5" fill="#d4a84b" stroke="#b18430"/>
+        <circle cx="229" cy="80" r="4.6" fill="#3d5530" stroke="#2e4224"/>
+        <path d="m219 71 2-1m9-2 1-1m-3 11 1-1" stroke="#f2e6c8" stroke-width="1.2" stroke-linecap="round"/>
       </g>
 
-      <g data-harvest="baby-pumpkin" transform="translate(0,30)">
-        <path fill="#59633b" d="m250 46 0-8 5-2 1 10Z"/>
-        <ellipse cx="252" cy="64" rx="14" ry="13" fill="#c25f1c"/>
-        <ellipse cx="252" cy="64" rx="9" ry="13" fill="#d07024"/>
-        <ellipse cx="252" cy="64" rx="4" ry="12" fill="#dc7d30"/>
-        <g fill="none" stroke="#934615" stroke-width="1">
-          <path d="M246 54q-6 10 0 20M258 54q6 10 0 20"/>
+      <g data-holiday="gift-baby-spot" transform="translate(0,30)">
+        <rect x="240" y="52" width="26" height="20" rx="1.5" fill="#5a3a18" stroke="#3d2914" stroke-width=".8"/>
+        <rect x="250" y="52" width="5.5" height="20" fill="#d4a84b"/>
+        <rect x="240" y="60" width="26" height="4.5" fill="#d4a84b"/>
+        <path fill="#e0b653" d="M252.7 52c-5-6 0-10 2.4-6 3.2-5 7 0 2.4 6Z"/>
+      </g>
+
+      <g data-holiday="snowflake-mid" transform="translate(20,22)">
+        <g transform="translate(170,28)" fill="none" stroke="#f2e6c8" stroke-width="1.3" stroke-linecap="round">
+          <path d="M0-12v24M-10.4-6 10.4 6M-10.4 6 10.4-6"/>
+          <path d="M-3.4-8.6 0-12 3.4-8.6M-3.4 8.6 0 12 3.4 8.6M-9.3-2.4-10.4-6-6.8-6.8M9.3-2.4 10.4-6 6.8-6.8M-9.3 2.4-10.4 6-6.8 6.8M9.3 2.4 10.4 6 6.8 6.8"/>
         </g>
       </g>
 
-      <g data-harvest="maple-leaf" transform="translate(20,22)">
-        <path fill="#c45a28" d="M166 30 156 26l4-7-10-1 3-8 10 3-2-10 8 7 4-11 4 11 8-7-2 10 10-3 3 8-10 1 4 7-10 4Z"/>
-        <path d="M170 10v22" fill="none" stroke="#8a3d18" stroke-width="1.3" stroke-linecap="round"/>
+      <g data-holiday="gifts-right" transform="translate(238,44)">
+        <rect x="18" y="52" width="58" height="36" rx="2" fill="#3d5530" stroke="#2e4224" stroke-width="1.1"/>
+        <rect x="19" y="53" width="56" height="9" fill="#4e6a3d"/>
+        <rect x="42" y="52" width="9" height="36" fill="#d4a84b"/>
+        <rect x="18" y="66" width="58" height="8" fill="#d4a84b"/>
+        <path fill="#e0b653" d="M46.5 52c-9-11-2-17 4.5-11 6.5-8 13-1 4.5 11l-4.5 3-4.5-3Z"/>
+        <rect x="8" y="28" width="36" height="26" rx="1.8" fill="#912d36" stroke="#682a30" stroke-width="1"/>
+        <rect x="22" y="28" width="7" height="26" fill="#f2e6c8"/>
+        <rect x="8" y="38" width="36" height="6" fill="#f2e6c8"/>
+        <path fill="#fff6d0" d="M25.5 28c-6-8 0-12 3-7 4-6 9 0 3 7Z"/>
+        <rect x="40" y="16" width="28" height="22" rx="1.5" fill="#b18430" stroke="#7a4f22" stroke-width=".9"/>
+        <rect x="51" y="16" width="6" height="22" fill="#912d36"/>
+        <rect x="40" y="25" width="28" height="5" fill="#912d36"/>
+        <path fill="#b4232a" d="M54 16c-5-7 0-10 2.5-6 3.2-5 7.5 0 2.5 6Z"/>
+        <path d="M22 62q6-3 12 1" fill="none" stroke="#7b9548" stroke-width="1.6" stroke-linecap="round"/>
       </g>
 
-      <g data-harvest="turkey" transform="translate(238,44)">
-        <g transform="translate(48,58)">
-    <ellipse cx="0" cy="-30" rx="7.2" ry="30" fill="#3f2412" transform="rotate(-18)"/>
-    <ellipse cx="0" cy="-30" rx="7.2" ry="30" fill="#5c2e14" transform="rotate(-5)"/>
-    <ellipse cx="0" cy="-30" rx="7.2" ry="30" fill="#7a3218" transform="rotate(8)"/>
-    <ellipse cx="0" cy="-30" rx="7.2" ry="30" fill="#8b3a1a" transform="rotate(21)"/>
-    <ellipse cx="0" cy="-30" rx="7.2" ry="30" fill="#c45a28" transform="rotate(34)"/>
-    <ellipse cx="0" cy="-30" rx="7.2" ry="30" fill="#d4921a" transform="rotate(47)"/>
-    <ellipse cx="0" cy="-30" rx="7.2" ry="30" fill="#e0b653" transform="rotate(60)"/>
-    <ellipse cx="0" cy="-30" rx="7.2" ry="30" fill="#c45a28" transform="rotate(73)"/>
-    <ellipse cx="0" cy="-30" rx="7.2" ry="30" fill="#8b3a1a" transform="rotate(86)"/>
-    <ellipse cx="0" cy="-30" rx="7.2" ry="30" fill="#5c2e14" transform="rotate(99)"/>
+      <g data-holiday="ornament-hat-spot" transform="translate(173,23) rotate(-14)">
+        <rect x="20" y="8" width="6" height="6" rx=".7" fill="#5a3a18"/>
+        <path d="M23 8v-6" fill="none" stroke="#d4a84b" stroke-width="1.7" stroke-linecap="round"/>
+        <circle cx="23" cy="32" r="18" fill="#d4a84b"/>
+        <circle cx="23" cy="32" r="14" fill="#e0b653"/>
+        <path d="M12 24q6-8 14-4" fill="none" stroke="#f2e6c8" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M23 14v36M9 32h28" fill="none" stroke="#b18430" stroke-width="1.1"/>
+      </g>
+
+      <g data-holiday="front-evergreen" transform="translate(204,86) rotate(18)">
+        <path fill="#3d5530" stroke="#2e4224" stroke-width=".9" d="M12 28 20 4l8 24-8-6z"/>
+        <path fill="#4e6a3d" d="M16 22 20 8l4 14-4-3z"/>
+        <path d="M20 26v8" fill="none" stroke="#5a3a18" stroke-width="1.6" stroke-linecap="round"/>
+      </g>
+      <g data-holiday="candy-canes">
+        <path d="M28 128c0-50 0-78 0-90 0-16 20-24 32-10 6 7 5 16-2 21" fill="none" stroke="#f2e6c8" stroke-width="11" stroke-linecap="round"/>
+        <path d="M28 128c0-50 0-78 0-90 0-16 20-24 32-10 6 7 5 16-2 21" fill="none" stroke="#b4232a" stroke-width="11" stroke-linecap="round" stroke-dasharray="6 8" stroke-dashoffset="3"/>
+        <path d="M46 130c4-48 10-76 16-88 10-16 30-14 36 4 3 9-2 17-10 20" fill="none" stroke="#f2e6c8" stroke-width="9" stroke-linecap="round"/>
+        <path d="M46 130c4-48 10-76 16-88 10-16 30-14 36 4 3 9-2 17-10 20" fill="none" stroke="#912d36" stroke-width="9" stroke-linecap="round" stroke-dasharray="5 7" stroke-dashoffset="2"/>
+        <g fill="#3d5530" stroke="#2e4224" stroke-width="1" stroke-linecap="round">
+          <path d="M18 108c-12-28-4-48 12-42 4 14-2 30-12 42Z"/>
+          <path d="M14 116c-14-22-8-42 8-36 2 14-2 26-8 36Z" fill="#4e6a3d"/>
+          <path d="M22 112c10-24 24-32 28-16-12 8-20 24-28 16Z" fill="#5a7444"/>
         </g>
-        <ellipse cx="36" cy="74" rx="32" ry="23" fill="#6b3e22"/>
-        <ellipse cx="28" cy="70" rx="20" ry="16" fill="#8a542c"/>
-        <ellipse cx="40" cy="78" rx="18" ry="12" fill="#5a341c" transform="rotate(-18 40 78)"/>
-        <path d="M28 74q12 3 24-1" fill="none" stroke="#4a2a16" stroke-width="1.2"/>
-        <ellipse cx="10" cy="52" rx="9" ry="18" fill="#7a4a28" transform="rotate(-38 10 52)"/>
-        <ellipse cx="2" cy="36" rx="10" ry="9" fill="#6b3e22"/>
-        <path d="M-6 38l-8 2 8 3z" fill="#e8b84a"/>
-        <ellipse cx="-2" cy="33" rx="3.2" ry="4" fill="#b4232a"/>
-        <path d="M2 40q-1 9 4 12" fill="#b4232a"/>
-        <circle cx="5" cy="34" r="1.5" fill="#1a120c"/>
-        <circle cx="5.5" cy="33.5" r=".5" fill="#f2e6c8"/>
-      </g>
-
-      <g data-harvest="pilgrim-hat" transform="translate(173,23) rotate(-14)">
-        <ellipse cx="24" cy="36" rx="26" ry="7" fill="#14110e"/>
-        <ellipse cx="24" cy="33.5" rx="26" ry="7" fill="#2c261f"/>
-        <path d="M10 33C10 33 11 7 14 5c4-3 16-3 20 0 3 2 4 28 4 28Z" fill="#1f1b16"/>
-        <path d="M14 30C14 18 16 9 18 8c2-1 4 1 4 10" fill="none" stroke="#3a342c" stroke-width="2"/>
-        <path d="M10.5 22h27v6h-27z" fill="#3d3428"/>
-        <rect x="20" y="20" width="9" height="9" rx="1" fill="none" stroke="#d4a84b" stroke-width="1.7"/>
-        <rect x="23" y="22.5" width="3" height="4" fill="#3d3428"/>
-      </g>
-
-      <g data-harvest="front-leaf" transform="translate(204,86) rotate(18)">
-        <path fill="#a6602f" d="M12 22q6-14 16-6-5 12-14 11-5 1-7-1 1-7 5-4Z"/>
-        <path d="M14 24q7-10 14-7" fill="none" stroke="#714322" stroke-width="1.1" stroke-linecap="round"/>
       </g>
     </svg>
-    <p><span class="ff-name">Fall Frenzy</span><strong>Get a free Zabba washer starter pack.</strong></p>
+    <p><span class="ff-name">Holiday Frenzy</span><strong>Get a free Zabba washer starter pack.</strong></p>
     <span class="claim-wrap"><a class="btn" href="#claim">Claim my free set</a><span class="promo-cloud" aria-hidden="false"><span class="promo-tag">While supplies last</span></span></span>
     <a class="btn promo-ghost" href="#play" onclick="var b=document.getElementById('ztBadge');if(b){b.click();}">Start game, challenge a friend</a>
     <a class="walk-bubble" href="#steps"><span class="walk-dot" aria-hidden="true"></span>Pitch, push &amp; step - earn <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></a>
@@ -1452,7 +1447,7 @@ n.addEventListener("scroll",f,{passive:true});window.addEventListener("resize",f
       <div class="hero-copy">
         <img class="hero-mark" src="/zd-v2-mark.svg" width="88" height="88" alt="">
         <div class="eyebrow">Movement · Breath · 10,000 steps</div>
-        <h1>Zabbadat: gamified <em>wellness</em></h1>
+        <h1>Zabbadat; health equity, gamified wellness</h1>
         <div class="tut-hero unboxed" id="tutHero">
           <p class="motto">BREATHE. ACTIVATE. <a href="#tut-board">TUT</a>. SCORE. WIN. RANK. REWARD.</p>
           <h2><span class="tuts-l">T</span>ime <span class="tuts-l">U</span>nder <span class="tuts-l">T</span>ension <span class="tuts-l">S</span>et: <em>how long can you stay under tension?</em></h2>
@@ -1974,8 +1969,10 @@ html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .p
     <p class="fine">Stop if you get dizzy. Same 4-count as the cooling box.</p>
   </section>
 <section id="push">
-    <h2 class="push-brand"><span class="tuts-brand">TUTS</span> &amp; PUSH up sets</h2>
+    <div class="push-masthead">
+    <h2 class="push-brand">TUTS &amp; PUSH up sets</h2>
     <p class="push-tagline">Step equity, breath equity</p>
+    </div>
     <p class="tut-theme" id="pushTutLine"><strong>Stay under tension the whole set.</strong> Every second in position counts.</p>
     <ul class="lead push-rules">
       <li data-app-copy='[["holding yourself up in a push-press plank", "holding yourself up in a plank push press"]]'>As many good-form push-ups as you can in a minute and twenty seconds, or hold a plank push press. Use a controlled tempo, not too fast. Even holding yourself up in a push-press plank never fails the set.</li>
