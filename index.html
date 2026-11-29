@@ -382,6 +382,18 @@
     @media (prefers-reduced-motion: reduce) {
       #push > h2.push-brand .tuts-brand { animation: none; }
     }
+    #push > .push-tagline {
+      margin: 0 0 .2rem;
+      max-width: 100%;
+      font-family: Outfit, sans-serif;
+      font-size: clamp(.88rem, 2.5vw, 1.05rem);
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: .08em;
+      color: rgba(255,246,168,.88);
+      text-shadow: 0 0 10px rgba(255,45,149,.3);
+    }
+    #push > .push-tagline + .tut-theme { margin-top: .45rem; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.15rem; }
     #approach .grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
     .card { background: var(--card); padding: 1.5rem; border-radius: 16px; border: 1px solid rgba(143,191,168,.1); }
@@ -1942,6 +1954,7 @@ html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .p
   </section>
 <section id="push">
     <h2 class="push-brand"><span class="tuts-brand">TUTS</span> &amp; PUSH up sets</h2>
+    <p class="push-tagline">Step equity, breath equity</p>
     <p class="tut-theme" id="pushTutLine"><strong>Stay under tension the whole set.</strong> Every second in position counts.</p>
     <ul class="lead push-rules">
       <li data-app-copy='[["holding yourself up in a push-press plank", "holding yourself up in a plank push press"]]'>As many good-form push-ups as you can in a minute and twenty seconds, or hold a plank push press. Use a controlled tempo, not too fast. Even holding yourself up in a push-press plank never fails the set.</li>
