@@ -32,12 +32,12 @@ check("plank start cue is the exact owner line, once (no doubled count)",
   && !/one, two, three, hold/i.test(G.PLANK_SIDE_LINE));
 check("spoken TUT line comes before the go-cue, never after it", C.theme === "You're under tension the whole hold, so breathe through it." && /COACH\.plank\.theme\).*COACH\.plank\.next/.test(html.replace(/\s+/g, "")));
 const promptTxt = html.match(/id="plankPrompt">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, "");
-check("homepage plank prompt sits above TUTS & PUSH up sets and ends with the exact cue, once, with the TUT line before that ending",
+check("homepage plank prompt sits above TUTS & PUSH up sets, keeps the cue once, and ends with the clock line, with the TUT line before the cue",
   html.indexOf('id="cooling-box"') < html.indexOf('id="plank-prompt"') &&
   html.indexOf('id="plank-prompt"') < html.indexOf('<section id="push">') &&
   /TUTS &amp; PUSH up sets/.test(html.slice(html.indexOf('<section id="push">'), html.indexOf('<section id="push">') + 80)) &&
-  promptTxt === "Phone on the floor, on its side, off to your side. Step back until you're head to heels. Clock starts on a proper plank. Bad form fails the plank. You're under tension the whole hold, so breathe through it. Go on, hold on three. One, two, three, hold. Clock starts on a proper plank." &&
-  promptTxt.endsWith(FULL_CUE + " Clock starts on a proper plank.") && promptTxt.indexOf("You're under tension the whole hold, so breathe through it.") < promptTxt.indexOf(FULL_CUE) &&
+  promptTxt === "Phone on the floor, on its side, off to your side. Step back until you're head to heels. Get into a proper plank first — nothing starts until then. Bad form fails the plank. You're under tension the whole hold, so breathe through it. Go on, hold on three. One, two, three, hold. The clock runs from hold. Clock starts on a proper plank." &&
+  promptTxt.endsWith("Clock starts on a proper plank.") && promptTxt.indexOf("You're under tension the whole hold, so breathe through it.") < promptTxt.indexOf(FULL_CUE) && promptTxt.indexOf(FULL_CUE) < promptTxt.indexOf("The clock runs from hold.") && promptTxt.includes("Get into a proper plank first — nothing starts until then.") &&
   html.split("Go on, hold on three. One, two, three, hold.").length === 3 /* prompt + challengeNote, not a third */ &&
   !/id="magicEye"/.test(html) && !/magic-eye\.js/.test(html));
 
