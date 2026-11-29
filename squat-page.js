@@ -191,6 +191,7 @@
       if (!live()) { H.stopCamTracks(stream); return; }
       st.stream = stream;
       var vid = $("sqVid"); await H.attachCam(vid, stream);
+      msg("Loading pose tracker…"); // visible until the model is loaded and warmed; nothing counts before
       await H.ensurePose();
       if (!live()) return;
       st.counter = SQ.createCounter(); paintReps(0);
@@ -210,7 +211,7 @@
       st.coachAt = {}; st.missSince = 0; st.halfUntil = 0; setStartLabel(false);
       status("Sit back to parallel, stand all the way up. Keep your glutes working the whole rep: down, hold, up and squeeze. A set is ten reps.");
       if (cadence) st.cadenceTimer = setTimeout(function () { st.cadenceTimer = null; if (st.running && live()) cadence.start(); }, CADENCE_LEAD_MS);
-    } catch (e) { if (live()) cancelStart(H.camErrorText ? H.camErrorText(e) : "Camera or pose blocked."); }
+    } catch (e) { if (live()) { if ($("sqMsg") && $("sqMsg").textContent === "Loading pose tracker…") msg("Ready"); cancelStart(H.camErrorText ? H.camErrorText(e) : "Camera or pose blocked."); } }
   }
   $("sqStartBtn").addEventListener("click", start);
   if ($("sqEndBtn")) $("sqEndBtn").addEventListener("click", endNow);
