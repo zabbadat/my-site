@@ -4361,6 +4361,10 @@ const MOVENET_URL = "/models/movenet-lightning-4/model.json";
 // iOS app's Apple Vision path (no download there).
 const POSE_WARM_SECTIONS = ["push", "plank", "squats", "tutbattles", "battles"];
 let poseWarmState = "";
+// Ad landing speed (Nov 29): the face-logo setting defaults ON for everyone, so a signed-out visitor on the bare homepage
+// was downloading TF.js + the 4.6 MB MoveNet model on every first visit. The face-logo warm-up now waits for a signed-in
+// user (as the note above intends); camera sections, hash links and taps into them still warm it, and Start still loads it.
+let poseWarmUser = false;
 function poseWarmAllowed() {
   try { const c = navigator.connection; if (c && (c.saveData || /(^|-)2g$/.test(String(c.effectiveType || "")))) return false; } catch (e) {}
   try { if (useVision()) return false; } catch (e) {}
@@ -4379,7 +4383,7 @@ function poseWarmCheck() {
   try {
     const name = typeof peHashName === "function" ? peHashName(location.hash) : String(location.hash || "").replace(/^#/, "");
     const tab = typeof peTabFor === "function" ? peTabFor(name) : "";
-    if (poseWarmSection(name) || poseWarmSection(tab) || (window.ZabPfp && window.ZabPfp.isOn && window.ZabPfp.isOn())) poseWarmNow("page");
+    if (poseWarmSection(name) || poseWarmSection(tab) || (poseWarmUser && window.ZabPfp && window.ZabPfp.isOn && window.ZabPfp.isOn())) poseWarmNow("page");
   } catch (e) {}
 }
 (function poseWarmWire() {
@@ -4610,11 +4614,13 @@ async function openCam() {
       vid.setAttribute("playsinline", "");
       await vid.play();
       if (!current()) return false;
-      $("camNote").textContent = "Get into a push-press plank. After Go, your first full push-up counts.";
+      const camReadyNote = "Get into a push-press plank. After Go, your first full push-up counts.";
+      $("camNote").textContent = (typeof poseDetector === "undefined" || poseDetector) ? camReadyNote : "Loading pose model…"; // the model now loads on the Start tap for signed-out visitors: say so while it does
       await loadCamLibs();
       if (!current()) return false;
       await ensurePose();
       if (!current()) return false;
+      $("camNote").textContent = camReadyNote;
       camOn = true;
       poseLoopOn = true;
       resetPoseBaseline();
@@ -7024,6 +7030,7 @@ function zmOnUser(u) {
   else zmPaint();
 }
 onAuthStateChanged(auth, zmOnUser);
+onAuthStateChanged(auth, (u) => { poseWarmUser = !!u; if (u) poseWarmCheck(); });
 /* ---- Live tab (zabba-live.js): players "Go live" from the match panel (phone camera -> viewers, WebRTC mesh, Firestore
    signaling under matches/{code}/casters + /peers); anyone with the code watches both cameras + live score (#zabbaLive,
    ?live=CODE / #live=CODE, signed-out allowed). Separate camera stream: never touches push-up / plank / TUT cameras. ---- */
