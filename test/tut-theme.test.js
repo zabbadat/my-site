@@ -21,19 +21,20 @@ check("plank prompt ends with the clock line, with the TUT line before the hold 
   promptTxt.endsWith("Clock starts on a proper plank.") && promptTxt.indexOf("You're under tension the whole hold, so breathe through it.") < promptTxt.indexOf(FULL_CUE) && promptTxt.indexOf(FULL_CUE) < promptTxt.indexOf("The clock runs from hold."));
 function themeEl(id) { const m = html.match(new RegExp("<p class=\"tut-theme\" id=\"" + id + "\">[\\s\\S]*?</p>")); return m ? m[0] : ""; }
 check("push section heading is TUTS & PUSH up sets, all words equal, white on a solid site-pink block",
-  /<section id="push">\s*<div class="push-masthead">\s*<h2 class="push-brand">TUTS &amp; PUSH up sets<\/h2>\s*<p class="push-tagline">Step equity, breath equity<\/p>\s*<\/div>/.test(html) &&
+  /<section id="push">\s*<div class="push-masthead">\s*<h2 class="push-brand">TUTS &amp; PUSH up sets<\/h2>\s*<p class="push-tagline">Step equity, breath equity, battles, Today\'s Hide, Zabba Washers<\/p>\s*<\/div>/.test(html) &&
   /#push > \.push-masthead \{[^}]*background:\s*#ff2d95/.test(html) &&
   /#push > \.push-masthead > h2\.push-brand \{[^}]*color:\s*#fff/.test(html) &&
   /#push > \.push-masthead > h2\.push-brand \{[^}]*font-weight:\s*800/.test(html) &&
   !/tuts-brand/.test(html) &&
   !/@keyframes push-tuts-glow/.test(html));
-check("push heading tagline is Step equity, breath equity, under the title, white and bolder on the same block",
+check("push heading tagline is Step equity, breath equity, battles, plus site sections, white and bolder on the same block",
   /#push > \.push-masthead > \.push-tagline \{/.test(html) &&
   /#push > \.push-masthead > \.push-tagline \{[^}]*color:\s*#fff/.test(html) &&
   /#push > \.push-masthead > \.push-tagline \{[^}]*font-weight:\s*800/.test(html) &&
+  /<p class="push-tagline">Step equity, breath equity, battles, Today's Hide, Zabba Washers<\/p>/.test(html) &&
   !/Breath equity behind step equity/.test(html));
-check("hero h1 is Zabbadat; health equity, gamified wellness, white on the same solid block",
-  /<h1>Zabbadat; health equity, gamified wellness<\/h1>/.test(html) &&
+check("hero h1 is Zabbadat; health equity & gamified wellness, white on the same solid block",
+  /<h1>Zabbadat; health equity &amp; gamified wellness<\/h1>/.test(html) &&
   /\.hero h1 \{[^}]*background:\s*#ff2d95/.test(html) &&
   /\.hero h1 \{[^}]*color:\s*#fff/.test(html) &&
   /\.hero h1 \{[^}]*font-weight:\s*800/.test(html) &&
