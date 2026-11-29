@@ -26,9 +26,9 @@ check("Live tab camera (zabba-live.js) is its own getUserMedia in zlCam / Go liv
 check("getUserMedia only in openCam, startPlankCam, tbCamOn (app + browser branch each: 6) + the Live tab block", (html.replace(liveBlk, "").match(/getUserMedia/g) || []).length === 6 && [openAll, plankAll, tbAll].every((x) => (x.match(/getUserMedia/g) || []).length === 2));
 check("each camera start branches on the native app check", [openAll, plankAll, tbAll, sliceFn("async function startPush()", "function beginPushClock()")].every((x) => x.includes(NATIVE_LINE)));
 check("browser openCam: getUserMedia first (feed does not wait for libs) and copy", first(openWeb, "getUserMedia", "await loadCamLibs") && first(openWeb, "ZabPfp.prepare", "getUserMedia") && openWeb.includes('"Camera or pose blocked."') && !openWeb.includes("camErrorText"));
-check("browser startPlankCam: getUserMedia first and copy", first(plankWeb, "getUserMedia", "await loadCamLibs") && /native \? camErrorText\(e\) : "Camera or pose blocked\."/.test(plankAll));
+check("browser startPlankCam: getUserMedia first and copy", first(plankWeb, "getUserMedia", "await loadCamLibs") && /native \? camErrorText\(e\) : \(\(typeof poseFailText === "function" && poseFailText\(\)\) \|\| "Camera or pose blocked\."\)/.test(plankAll));
 check("browser tbCamOn: getUserMedia first and copy", first(tbWeb, "getUserMedia", "await loadCamLibs") && tbWeb.includes('"Camera unavailable: "'));
-check("browser startPush: dffac32 copy", (startPushSrc.match(/: "Camera or pose blocked\."/g) || []).length === 2);
+check("browser startPush: dffac32 copy (or the pose-engine reason, Nov 29)", (startPushSrc.match(/: \(\(typeof poseFailText === "function" && poseFailText\(\)\) \|\| "Camera or pose blocked\."\)/g) || []).length === 2);
 check("prefetch is app-only", /function prefetchCamLibs\(\) \{[^\n]*\n\s*if \(!\(typeof window !== "undefined" && window\.Capacitor/.test(html));
 check("openCam: getUserMedia before loadCamLibs and ensurePose", first(openSrc, "getUserMedia", "loadCamLibs") && first(openSrc, "getUserMedia", "ensurePose"));
 check("openCam: preview (#camWrap) shown before loadCamLibs", first(openSrc, "showCamBox(\"camWrap\"", "loadCamLibs") || first(openSrc, '$("camWrap").hidden = false', "loadCamLibs"));

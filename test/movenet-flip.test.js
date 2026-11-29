@@ -22,7 +22,7 @@ let pass = 0, fail = 0; const check = (n, c) => { console.log((c ? "PASS  " : "F
   const dd = PF.honorFlip({ estimatePoses: async () => [{ keypoints: K(raw) }] }), q = await dd.estimatePoses(vid, { flipHorizontal: true }), c = PF.headCircle(q[0].keypoints, 640, 480);
   check(`cover centre on the mirrored head (x ${c.x.toFixed(0)} = 640 - 410)`, Math.abs(c.x - 230) < 1);
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"), mt = fs.readFileSync(path.join(__dirname, "..", "match-pfp-cam.js"), "utf8");
-  check("index.html: the shared MoveNet detector (push, plank, squats, TUT, Live Match, iOS rescue) gets honorFlip", /moveNetOpts\(null\)\); \}\n  if \(window\.ZabPfp && window\.ZabPfp\.honorFlip\) window\.ZabPfp\.honorFlip\(poseDetector\);/.test(html));
+  check("index.html: the shared MoveNet detector (push, plank, squats, TUT, Live Match, iOS rescue) gets honorFlip", /moveNetOpts\(null\)\);[^\n]*\}\n  if \(window\.ZabPfp && window\.ZabPfp\.honorFlip\) window\.ZabPfp\.honorFlip\(poseDetector\);/.test(html));
   check("match-pfp-cam.js: its own fallback MoveNet gets honorFlip", /root\.ZabPfp\.honorFlip\(d\)/.test(mt));
   console.log(`${pass}/${pass + fail} passed`); if (fail) process.exitCode = 1;
 })();

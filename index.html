@@ -4318,7 +4318,7 @@ async function startPush() {
     const restart = twoMin || sessionPlan(coachKind) === "restart"; /* restart: short next-set intro, no first-time coaching */
     const placed = twoMin ? showTwoMinIntro(() => !live()) : restart ? true : showPositioning(coachKind, $("pushStatus"), () => !live(), "place"); // spoken inside the tap
     if (restart && !camOn) $("pushStatus").textContent = "Starting camera…";
-    if (!camOn) { const ok = await openCam(); if (!live()) { if (ok && camOn) stopCam(); return; } if (!ok) return fail(native ? (($("camNote") && $("camNote").textContent) || camErrorText()) : "Camera or pose blocked."); }
+    if (!camOn) { const ok = await openCam(); if (!live()) { if (ok && camOn) stopCam(); return; } if (!ok) return fail(native ? (($("camNote") && $("camNote").textContent) || camErrorText()) : ((typeof poseFailText === "function" && poseFailText()) || "Camera or pose blocked.")); }
     if (!live()) return;
     if (!(await placed)) return;
     if (!live()) return;
@@ -4333,7 +4333,7 @@ async function startPush() {
     pushStarting = false;
     beginPushClock();
     syncPushStartBtn();
-  } catch (e) { fail(native ? camErrorText(e) : "Camera or pose blocked."); }
+  } catch (e) { fail(native ? camErrorText(e) : ((typeof poseFailText === "function" && poseFailText()) || "Camera or pose blocked.")); }
 }
 function beginPushClock() {
   if (pushState.finished || pushState.running) return;
@@ -4514,12 +4514,39 @@ async function ensurePose() {
   if (!posePromise) posePromise = loadPoseModel().catch((e) => { posePromise = null; throw e; });
   return posePromise;
 }
+// Pose backend (Nov 29): WebGL as before. A browser without working WebGL (GPU blocklisted, hardware acceleration off) used to
+// fail every camera start with "Camera or pose blocked."; it now runs the same MoveNet weights on WebAssembly, then on the
+// plain CPU backend, and only if none of the three start does the camera show why (poseFailText). The WebGL path is unchanged.
+const TFJS_WASM_DIR = "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-wasm@4.22.0/dist/";
+const TFJS_CPU_SRC = "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-cpu@4.22.0/dist/tf-backend-cpu.min.js";
+const POSE_FAIL = {
+  backend: "Pose tracking can't run in this browser (no WebGL or WebAssembly). Try Chrome or Safari, or turn on hardware acceleration.",
+  load: "Couldn't load the pose tracker. Check your connection and tap Start again."
+};
+let poseFail = "";
+function poseFailText() { return poseFail; }
+function poseErr(kind, cause) { const e = new Error(POSE_FAIL[kind]); e.zabPose = kind; e.cause = cause; poseFail = POSE_FAIL[kind]; return e; }
+async function pickPoseBackend() {
+  try { if ((await tf.setBackend("webgl")) && tf.getBackend() === "webgl") { await tf.ready(); return "webgl"; } } catch (e) {}
+  try {
+    if (typeof WebAssembly === "object" && WebAssembly) {
+      if (!(tf.findBackendFactory && tf.findBackendFactory("wasm"))) await loadScript(TFJS_WASM_DIR + "tf-backend-wasm.min.js");
+      if (tf.wasm && tf.wasm.setWasmPaths) tf.wasm.setWasmPaths(TFJS_WASM_DIR);
+      if ((await tf.setBackend("wasm")) && tf.getBackend() === "wasm") { await tf.ready(); if (typeof console !== "undefined") console.info("Pose: no WebGL, using the WebAssembly backend"); return "wasm"; }
+    }
+  } catch (e) {}
+  try {
+    if (!(tf.findBackendFactory && tf.findBackendFactory("cpu"))) await loadScript(TFJS_CPU_SRC);
+    if ((await tf.setBackend("cpu")) && tf.getBackend() === "cpu") { await tf.ready(); if (typeof console !== "undefined") console.info("Pose: no WebGL or WebAssembly, using the CPU backend"); return "cpu"; }
+  } catch (e) {}
+  throw poseErr("backend");
+}
 async function loadPoseModel() {
-  await loadCamLibs();
+  poseFail = "";
+  try { await loadCamLibs(); } catch (e) { throw poseErr("load", e); }
   if (!window.poseDetection && isNativeApp()) await loadTfLibs(); // app only: iOS Vision path loads TF.js only when MoveNet is needed
   if (!window.poseDetection) throw new Error("Pose library not loaded");
-  await tf.setBackend("webgl");
-  await tf.ready();
+  await pickPoseBackend();
   const moveNetOpts = (url) => Object.assign({
     modelType: poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING,
     enableSmoothing: false // the counter has its own speed-adaptive One Euro filter: one smoother, not two
@@ -4527,7 +4554,7 @@ async function loadPoseModel() {
   // Same MoveNet Lightning v4 weights, self-hosted (same origin, no tfhub redirect, cached a year: /models/* in _headers).
   // If they can't load (e.g. an app bundle without them), fall back to the tfhub copy exactly as before.
   try { poseDetector = await poseDetection.createDetector(poseDetection.SupportedModels.MoveNet, moveNetOpts(MOVENET_URL)); }
-  catch (e) { poseDetector = await poseDetection.createDetector(poseDetection.SupportedModels.MoveNet, moveNetOpts(null)); }
+  catch (e) { try { poseDetector = await poseDetection.createDetector(poseDetection.SupportedModels.MoveNet, moveNetOpts(null)); } catch (e2) { throw poseErr("load", e2); } }
   if (window.ZabPfp && window.ZabPfp.honorFlip) window.ZabPfp.honorFlip(poseDetector); // MoveNet ignores flipHorizontal: make it mirror like every caller expects (pfp.js)
   if (window.ZabPfp && window.ZabPfp.warmDetector) await window.ZabPfp.warmDetector(poseDetector); // blank-frame warm-up (pfp.js)
   return poseDetector;
@@ -4677,6 +4704,7 @@ async function poseTick(id = poseLoopId) {
 
 const CAM_CONSTRAINTS = { video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false };
 function camErrorText(e) {
+  if (e && e.zabPose && e.message) return String(e.message); // pose engine could not start (no backend / no model): say so, not "camera"
   const name = e && e.name ? String(e.name) : "", msg = e && e.message ? String(e.message) : "";
   if (name === "NotAllowedError" || name === "PermissionDeniedError") return "Camera blocked. Enable Camera in Settings > ZabbaDat.";
   return "Camera or pose blocked (" + (name || "Error") + ")" + (msg && msg !== name ? ": " + msg : "") + (msg && /[.!?]$/.test(msg) ? "" : ".");
@@ -4741,7 +4769,7 @@ async function openCam() {
       if (camStream) camStream.getTracks().forEach((t) => t.stop()); camStream = null; if ($("camVid")) $("camVid").srcObject = null; // a failed open never leaves a live track
       $("camWrap").hidden = true; $("camStopBtn").hidden = true; if (typeof camFs === "function") camFs("camWrap", false);
       if (camWake && !camOn) camWake.stop().catch(() => {});
-      $("camNote").textContent = "Camera or pose blocked.";
+      $("camNote").textContent = (typeof poseFailText === "function" && poseFailText()) || "Camera or pose blocked.";
       return false;
     }
   }
@@ -5103,7 +5131,7 @@ async function startPlankCam() {
     plankPreview = false;
     if (!plankLoop) { plankLoop = true; plankTick(++plankLoopId); }
     else plankLoop = true;
-  } catch (e) { if (live()) { cancelPlankStart(); $("plankStatus").textContent = native ? camErrorText(e) : "Camera or pose blocked."; } }
+  } catch (e) { if (live()) { cancelPlankStart(); $("plankStatus").textContent = native ? camErrorText(e) : ((typeof poseFailText === "function" && poseFailText()) || "Camera or pose blocked."); } }
 }
 let plankStarting = false, plankStartSeq = 0;
 function cancelPlankStart() {
