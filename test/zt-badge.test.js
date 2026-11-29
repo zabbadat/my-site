@@ -29,7 +29,7 @@ function env(user) {
 check("static: badge defaults to #play / Sign in; click handler wired", html.includes('<a class="zt-badge" id="ztBadge" href="#play" aria-label="Sign in">Sign in</a>') && html.includes('$("ztBadge").onclick = ztBadgeClick;'));
 check("the ZAB page label stays above #ztBalance, styled like the stat labels", html.includes('<div class="stat"><span class="zt-bag-label" id="ztBagLabel">ZAB bag</span><span class="zt-bal-row"><b id="ztBalance">') && /\.stat \.zt-bag-label \{ display:/.test(html));
 check("header badge no longer says 'Zabba Bag:' and the name has a CSS ellipsis", !/Zabba Bag:/.test(html) && /\.zt-badge \.zt-name\{[^}]*text-overflow:ellipsis/.test(html));
-check("desktop header keeps the status bubble at the right corner", /@media \(min-width: 701px\) \{\s*nav > div \{ order: 2; margin-left: auto; \}\s*nav > \.zt-badge \{ order: 3; \}/.test(html));
+check("desktop header keeps the status bubble at the right corner", /@media \(min-width: 701px\) \{\s*nav > div \{ order: 2; margin-left: auto;(?: flex-wrap: wrap;)? \}\s*nav > \.zt-badge \{ order: 3; \}/.test(html));
 const zabFn = html.slice(html.indexOf("function zabOnUser(u)"), html.indexOf("function showUser(user)"));
 check("a signed-in session does not paint the corner bubble back to Sign in", zabFn.indexOf("if (!u || !ZT)") !== -1 && zabFn.indexOf("paintZab(null)") > zabFn.indexOf("if (!u || !ZT)"));
 check("same-tab Google sign-in shows the session and subscribes ZAB", /if \(auth\.currentUser\) \{ showUser\(auth\.currentUser\); zabOnUser\(auth\.currentUser\); \}/.test(html) && /startPhoneGoogle\(\)/.test(html) && !/signInWithPopup\(auth, provider\)/.test(html));
