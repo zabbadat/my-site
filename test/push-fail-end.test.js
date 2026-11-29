@@ -43,7 +43,16 @@ check("shoulder shrink at the top (long press) does not end the set", run(seq(0,
   check("hands leave the floor ends as standing", r.out === "standing", r.out + "@" + r.at); }
 { const dropped = () => plank({ left_shoulder: [256, 420], right_shoulder: [384, 420], nose: [320, 390] });
   const r = run(seq(0, 500, () => plank()).concat(seq(500, 6000, dropped)));
-  check("chest stays at/below the hands 4 s with no press ends as collapse (owner, Nov 16)", r.out === "collapse" && r.at >= 4400, r.out + "@" + r.at);
+  // Nov 29 (owner): the chest at the floor is never a fail by itself (no more 4 s "collapse"); only chest AND hips flat is a give-up.
+  check("chest at/below the hands 5.5 s, hips not on the floor: does NOT end (old 4 s collapse removed, Nov 29)", r.out === null, r.out + "@" + r.at);
+  const flat = () => plank({ left_shoulder: [256, 372], right_shoulder: [384, 372], nose: [320, 360], left_hip: [270, 372], right_hip: [370, 372] });
+  const rl = run(seq(0, 500, () => plank()).concat(seq(500, 7000, flat)));
+  check("lay-down: chest AND hips flat on the floor 5 s, no push ends as gaveup ('Gave up')", rl.out === "gaveup" && rl.at >= 5500 && rl.at < 5800 && SS.FAIL_TEXT.gaveup === "Gave up", rl.out + "@" + rl.at);
+  const rb = run(seq(0, 500, () => plank()).concat(seq(500, 2500, flat), seq(2500, 7000, () => plank())));
+  check("lay-down: chest and hips at the floor 2 s (bottom of a chest-down rep / pause) then up: does not end", rb.out === null, rb.out + "@" + rb.at);
+  const grind = (t) => { const y = 372 - Math.floor((t - 500) / 1000) * 12; return plank({ left_shoulder: [256, y], right_shoulder: [384, y], nose: [320, y - 12], left_hip: [270, 372], right_hip: [370, 372] }); };
+  const rg = run(seq(0, 500, () => plank()).concat(seq(500, 9000, grind)));
+  check("lay-down: a slow grind up from the floor (12 px a second) never ends as gaveup", rg.out !== "gaveup", rg.out + "@" + rg.at);
   const r2 = run(seq(0, 500, () => plank()).concat(seq(500, 3500, dropped), seq(3500, 6000, () => plank())));
   check("chest down 3 s then pressed back up: does not end", r2.out === null, r2.out + "@" + r2.at); }
 

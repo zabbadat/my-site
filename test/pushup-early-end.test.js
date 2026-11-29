@@ -92,7 +92,7 @@ const every = (period, first) => (t) => (t < (first || 0) ? 0 : 1 + Math.floor((
     check(`chest down ${hold / 1000} s then presses up: no end`, r2.end === null, JSON.stringify(r2));
   }
   const fail = sim((t) => kpsOf(t >= 9000 ? TOUCH : rep(t)), 20000, (t) => Math.min(repsAt(t), 3), (t) => t < 9000 && (t % REP) / REP < 0.4);
-  check("chest stays on the floor 4 s+ with no press: ends as collapse at ~4 s", fail.end === "collapse" && fail.at >= 12900 && fail.at <= 13600, JSON.stringify(fail));
+  check("chest stays on the floor 11 s, hips held up: never a fail (Nov 29: the 4 s chest collapse is gone; lay-down needs hips flat too)", fail.end === null, JSON.stringify(fail));
   const HARD = Object.assign({}, P.top, { hip: [345, 360], knee: [440, 346] }); // hips ~75 px below the shoulder-ankle line
   const sagEnd = sim((t) => kpsOf(t >= 9000 ? HARD : rep(t)), 20000, (t) => Math.min(repsAt(t), 3), () => false);
   check("hard hip sag held: ends as collapse after >= 1.5 s", sagEnd.end === "collapse" && sagEnd.at - 9000 >= 1450 && sagEnd.at - 9000 <= 2500, JSON.stringify(sagEnd));
@@ -119,9 +119,9 @@ const every = (period, first) => (t) => (t < (first || 0) ? 0 : 1 + Math.floor((
   for (let t = 0; t <= 140000 && !g3; t += 33) { g3 = e3.update({ mode: "sets", reps: 1, t, atTop: (t % 40000) < 30000 || t > 80000, kps: K1 }); if (g3) at3 = t; }
   check(`45 s timer restarts on every return to the top (dips off and back every 40 s keep it alive; ends 45 s after the last return, at ${at3})`, g3 === "stalled" && at3 >= 125000 && at3 <= 126000, at3);
 }
-check("final end rules: knees, frame, collapse (hip sag 35 deg / 1.5 s; chest on the floor 4 s no press), standing, 15 s / 45 s timers; no elbows / pike-form ends",
-  SS.FAIL.endOn.knees && SS.FAIL.endOn.sag && SS.FAIL.endOn.left && SS.FAIL.endOn.upright && SS.FAIL.endOn.frame && !SS.FAIL.endOn.elbows && !SS.FAIL.endOn.form && !SS.FAIL.endOn.lifted &&
-  SS.FAIL.sagDeg === 35 && SS.FAIL.sagMs === 1500 && SS.VIEW.chestMs === 4000 && SS.SET_END.stallMs === 15000 && SS.SET_END.setsIdleMs === 45000);
+check("final end rules (Nov 29): knees, frame, collapse = hip sag 35 deg / 1.5 s only, lay-down give-up 5 s, standing, 15 s / 45 s timers; no elbows / pike-form / chest-only ends",
+  SS.FAIL.endOn.knees && SS.FAIL.endOn.sag && SS.FAIL.endOn.left && SS.FAIL.endOn.upright && SS.FAIL.endOn.frame && SS.FAIL.endOn.layDown && !("elbows" in SS.FAIL.endOn) && !("form" in SS.FAIL.endOn) && !SS.FAIL.endOn.lifted &&
+  SS.FAIL.sagDeg === 35 && SS.FAIL.sagMs === 1500 && !SS.VIEW.chestMs && SS.VIEW_CHEST.chestMs === 4000 && SS.LAY_DOWN.layMs === 5000 && SS.SET_END.stallMs === 15000 && SS.SET_END.setsIdleMs === 45000);
 // ---- plank hold rules unchanged: plank does not opt in to the push-up hidden-knee fold check ----
 {
   const PL = require("../plank-session.js"), { execSync } = require("child_process"), os = require("os"), fs = require("fs"), path = require("path");

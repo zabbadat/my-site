@@ -217,7 +217,8 @@ var GUARD = { hiddenKneeFold: true, minScore: 0.4, kneeMin: 0.5, minFrames: 5, h
   // top (press plank, elbows up) is allowed a larger rise and hand-jitter than that, so locking out or a front
   // camera wobbling the wrists is not read as standing up. A clear stand-up or hands leaving the floor still is.
   // Shoulder WIDTH shrinking is not one of these (a front camera does that on a long press) and is not read here.
-  var VIEW = { minScore: 0.3, lockMs: 350, liftMs: 450, badMs: 1000, deadFrac: 0.045, moveFrac: 0.18, agreeFrac: 0.11, rotDeg: 34, riseFrac: 0.12, handFrac: 0.16, holdRiseFrac: 0.20, holdHandFrac: 0.24, chestMs: 4000, chestFloorFrac: 0.02, chestUpFrac: 0.015 };
+  var VIEW = { minScore: 0.3, lockMs: 350, liftMs: 450, badMs: 1000, deadFrac: 0.045, moveFrac: 0.18, agreeFrac: 0.11, rotDeg: 34, riseFrac: 0.12, handFrac: 0.16, holdRiseFrac: 0.20, holdHandFrac: 0.24 };
+  var VIEW_CHEST = { chestMs: 4000, chestFloorFrac: 0.02, chestUpFrac: 0.015 }; // TUT Battle only (opt-in, see createViewWatch)
   function angDiff(a, b) { var d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; }
   function lineDiff(a, b) { var d = Math.abs(angDiff(a, b)); return d > Math.PI / 2 ? Math.PI - d : d; } // a shoulder line has no direction: left/right swap is not a tilt
   function createViewWatch(opts) {
@@ -265,13 +266,15 @@ var GUARD = { hiddenKneeFold: true, minScore: 0.4, kneeMin: 0.5, minFrames: 5, h
       }
       var rose = s.riseY == null ? 0 : s.riseY - sample.y;
       if (rose > 0 && rose < o.deadFrac * W) s.riseY -= Math.min(rose, 0.4);
+      // Nov 29 (owner): OFF by default, so push-up sets, the two-minute hold and tuck sets never end on it (a lay-down is the
+      // give-up, createLayDownWatch). Only TUT Battle (tut-battle.js) passes VIEW_CHEST to keep its loss rules unchanged.
       // Chest on the floor (owner, Nov 16): a proper rep brings the chest near the floor, so being there never ends a set by
       // itself. It is a collapse only when the shoulders stay at floor level (within chestFloorFrac x frame width of the hand
       // line, or below it) with NO upward progress for chestMs (4 s) continuous. Any rise of chestUpFrac x frame width above
       // the lowest point in that stretch (pressing back up), or leaving floor level, restarts the 4 s.
       // Checked on its own, before the pickup / standing reads: a noisy side-on shoulder line (the two shoulders a few px apart)
       // can read as a tilt, and that must not restart the clock.
-      if (sample.n >= 1 && sample.wy != null && sample.y >= sample.wy - o.chestFloorFrac * W) {
+      if (o.chestMs > 0 && sample.n >= 1 && sample.wy != null && sample.y >= sample.wy - o.chestFloorFrac * W) {
         if (!s.chest || s.chest.lowY - sample.y > o.chestUpFrac * W) s.chest = { since: t, lowY: sample.y };
         else if (sample.y > s.chest.lowY) s.chest.lowY = sample.y;
         if (t - s.chest.since >= o.chestMs) return "collapse";
@@ -329,10 +332,11 @@ var GUARD = { hiddenKneeFold: true, minScore: 0.4, kneeMin: 0.5, minFrames: 5, h
   //    with the shoulders still up, or a front-view drop-to-knees with the knees on the floor line even if the hips stay up.
   //    A weak / missing knee on a straight body never counts.
   //  - "collapse": hard hip sag (hips below the shoulder-ankle line, line >= sagDeg 35 deg worse than the first-rep baseline, held
-  //    sagMs 1.5 s), or the chest staying at floor level with no upward progress for 4 s (createViewWatch chestMs).
+  //    sagMs 1.5 s). Unchanged. (The chest-at-floor-for-4-s collapse was removed Nov 29: lying down is the give-up below.)
+  //  - "gaveup": lay-down give-up, chest AND hips flat on the floor with no push attempt for 5 s (createLayDownWatch).
   //  - "standing": stood all the way up (straight legs running down the frame, off the top), or shoulders rose / hands came up.
-  // NOT ends: elbows, pike, knee-bend drift, minor wobbles, out of frame (losing tracking pauses counting), phone pickup, rep target.
-  // (endOn.elbows / form / frame stay available as options, all off.) A bad pose must last badMs (1 s) unless noted.
+  // NOT ends (owner, Nov 29: the only fails are knees down, a give-up and the hip sag): elbows, pike, arch / form drift, knee-bend
+  // drift, shakiness, phone pickup, rep target. The elbows / form options were removed. A bad pose must last badMs (1 s) unless noted.
   // Holding the top must never end a set. Shoulder-width shrink is only a flag (endOn.standing is off).
   // update(kps, t, topWidth, extra). extra may be a frame width, or { frameW, atTop }.
   // gapMs (Nov 16): a dropout shorter than this (no shoulder seen: a missed frame, a brief occlusion) neither counts toward nor
@@ -398,10 +402,40 @@ var GUARD = { hiddenKneeFold: true, minScore: 0.4, kneeMin: 0.5, minFrames: 5, h
     }
     return { update: update, reset: reset, out: function () { return st.out; }, failedAt: function () { return st.outAt; }, state: function () { return st; }, options: o };
   }
+  // Lay-down give-up (owner, Nov 29): the user lies down on the floor like they are done. Every frame must show the planted
+  // hands (wrists = floor line), both shoulders AND a hip confidently seen, the chest (shoulder midpoint) within chestFloorFrac
+  // x frame width of the floor line and the hip within hipFloorFrac of it, i.e. chest AND hips flat. It ends only after layMs
+  // (5 s) of that with no push attempt: any rise of the shoulders by riseFrac x frame width above the lowest point of the
+  // stretch restarts it, so the bottom of a normal chest-down rep (well under 5 s), a pause there, and a slow grind back up
+  // (always rising) never end a set. A frame that is not flat ends the stretch after okGraceMs; frames with no body in view
+  // pause it (neither count nor reset). update(kps, t, frameW) -> null | "gaveup" (sticky until reset); since() = stretch start.
+  var LAY_DOWN = { minScore: 0.3, hipMin: 0.5, layMs: 5000, chestFloorFrac: 0.03, hipFloorFrac: 0.04, riseFrac: 0.015, okGraceMs: 150, minFrames: 10 };
+  function createLayDownWatch(opts) {
+    var o = Object.assign({}, LAY_DOWN, opts || {}), s;
+    function reset() { s = { run: null, out: null, prevT: null }; }
+    reset();
+    function update(kps, t, frameW) {
+      if (s.out) return s.out;
+      var W = frameW > 1 ? frameW : 640, dt = s.prevT != null && t > s.prevT ? t - s.prevT : 0; s.prevT = t;
+      var ls = pt(kps, "left_shoulder", o.minScore), rs = pt(kps, "right_shoulder", o.minScore), fy = floorY(kps, o.minScore);
+      var lh = pt(kps, "left_hip", Math.max(o.minScore, o.hipMin)), rh = pt(kps, "right_hip", Math.max(o.minScore, o.hipMin));
+      if (!ls && !rs) { if (s.run && dt) s.run.since += dt; return null; } // no body in view: pause
+      if (!(ls && rs && (lh || rh) && fy != null)) { if (s.run) { if (s.run.okT == null) s.run.okT = t; if (t - s.run.okT > o.okGraceMs) s.run = null; } return null; }
+      var sy = (ls.y + rs.y) / 2, hy = lh && rh ? Math.max(lh.y, rh.y) : (lh || rh).y;
+      var flat = sy >= fy - o.chestFloorFrac * W && hy >= fy - o.hipFloorFrac * W;
+      if (!flat) { if (s.run) { if (s.run.okT == null) s.run.okT = t; if (t - s.run.okT > o.okGraceMs) s.run = null; } return null; }
+      if (!s.run || s.run.lowY - sy > o.riseFrac * W) s.run = { since: t, lowY: sy, n: 0, okT: null }; // new stretch, or a push attempt
+      else if (sy > s.run.lowY) s.run.lowY = sy;
+      s.run.n += 1; s.run.okT = null;
+      if (t - s.run.since >= o.layMs && s.run.n >= o.minFrames) { s.out = "gaveup"; s.outAt = s.run.since; }
+      return s.out;
+    }
+    return { update: update, reset: reset, since: function () { return s.outAt != null ? s.outAt : s.run ? s.run.since : null; }, options: o };
+  }
   var START_GRACE_MS = 8000; // a set that has not counted a rep is still being set up: nothing ends it in this window
-  var FAIL = { startGraceMs: 0, neverSeenMs: 6000, hiddenKneeFold: true, sagDeg: 35, sagMs: 1500, gapMs: 300, formKeep: 0.8, okGraceMs: 150, badRatio: 0.75, badMs: 1000, frameMs: 2500, minScore: 0.3, kneeMin: 0.5, minFrames: 5, kneeAngle: 140, foldFrac: 0.45, endOn: { knees: true, frame: true, standing: false, lifted: false, left: true, upright: true, elbows: false, form: false, sag: true }, elbowFrac: 0.12, lineDeg: 30, kneeDeg: 35, baseSamples: 8, weakKneeMin: 0.28, floorFrac: 0.12, hipUpFrac: 0.18, frontHipFrac: 0.22, frontSwFrac: 0.4 };
+  var FAIL = { startGraceMs: 0, neverSeenMs: 6000, hiddenKneeFold: true, sagDeg: 35, sagMs: 1500, gapMs: 300, formKeep: 0.8, okGraceMs: 150, badRatio: 0.75, badMs: 1000, frameMs: 2500, minScore: 0.3, kneeMin: 0.5, minFrames: 5, kneeAngle: 140, foldFrac: 0.45, endOn: { knees: true, frame: true, standing: false, lifted: false, left: true, upright: true, sag: true, layDown: true }, elbowFrac: 0.12, baseSamples: 8, weakKneeMin: 0.28, floorFrac: 0.12, hipUpFrac: 0.18, frontHipFrac: 0.22, frontSwFrac: 0.4 };
   function createFailureWatch(opts) {
-    var o = Object.assign({}, FAIL, opts || {}), guard, seen, failed, failAt, view, upSince, upN, base, acc, badSince, foldSince, k3Since, k3N, giveUp, t0s;
+    var o = Object.assign({}, FAIL, opts || {}), guard, seen, failed, failAt, view, upSince, upN, base, acc, badSince, foldSince, k3Since, k3N, giveUp, t0s, layDown;
     o.endOn = Object.assign({}, FAIL.endOn, (opts && opts.endOn) || {});
     o.guard = Object.assign({}, o.guard || {}, { foldFrac: o.foldFrac });
     function formFeats(kps, min) { return formFeatures(kps, min, o.elbowFrac, o.kneeMin); }
@@ -418,6 +452,7 @@ var GUARD = { hiddenKneeFold: true, minScore: 0.4, kneeMin: 0.5, minFrames: 5, h
       guard = createPostureGuard(Object.assign({}, o.guard || {}, { holdMs: o.badMs, minScore: o.minScore, kneeMin: o.kneeMin, minFrames: o.minFrames, kneeAngle: o.kneeAngle, foldFrac: o.foldFrac, weakKneeMin: o.weakKneeMin, floorFrac: o.floorFrac, hipUpFrac: o.hipUpFrac, frontHipFrac: o.frontHipFrac, frontSwFrac: o.frontSwFrac, hiddenKneeFold: o.hiddenKneeFold }));
       giveUp = createGiveUpWatch({ kneelMs: o.badMs, leaveMs: o.frameMs, neverSeenMs: Math.max(o.frameMs, o.neverSeenMs), minFrames: o.minFrames, badRatio: o.badRatio, gapMs: o.gapMs, okGraceMs: o.okGraceMs, leaveReason: "frame" });
       if (t0 != null) giveUp.reset(t0);
+      layDown = createLayDownWatch(o.layDown || {});
       t0s = t0 == null ? null : t0;
       seen = t0 == null ? null : t0; failed = null; failAt = null; upSince = null; upN = 0; base = null; acc = []; badSince = null; foldSince = null; k3Since = null; k3N = 0; view = createViewWatch({ minScore: o.minScore, badMs: o.badMs }); view.reset();
     }
@@ -439,7 +474,7 @@ var GUARD = { hiddenKneeFold: true, minScore: 0.4, kneeMin: 0.5, minFrames: 5, h
       var repsNow = extra && typeof extra === "object" && typeof extra.reps === "number" ? extra.reps : null;
       if (o.startGraceMs > 0 && !(repsNow != null && repsNow >= 1) && t - t0s < o.startGraceMs) {
         if (upper(kps)) seen = t;
-        guard.reset(); view.reset(); giveUp.reset(t); upSince = null; upN = 0; k3Since = null; k3N = 0; badSince = null; foldSince = null;
+        guard.reset(); view.reset(); giveUp.reset(t); layDown.reset(); upSince = null; upN = 0; k3Since = null; k3N = 0; badSince = null; foldSince = null;
         return null;
       }
       var isSeen = upper(kps);
@@ -472,13 +507,10 @@ var GUARD = { hiddenKneeFold: true, minScore: 0.4, kneeMin: 0.5, minFrames: 5, h
         if (atTop || reps >= 2) { acc.push(f); }
         if (acc.length >= o.baseSamples || (reps >= 2 && acc.length)) base = avgFeats(acc);
       }
+      // Lay-down give-up: chest AND hips flat on the floor, no push attempt, 5 s (createLayDownWatch). Shows "Gave up".
+      if (o.endOn.layDown && layDown.update(kps, t, frameW)) return mark("gaveup", layDown.since());
+      // Owner, Nov 29: elbows, pike / arch / form drift never end a set (removed). The hip sag check below is unchanged.
       var bad = null;
-      if (!atTop && o.endOn.elbows && f && f.elbowsDown) bad = "elbows";
-      else if (base && f && o.endOn.form) {
-        var hk = badSince && badSince.kind === "form" ? o.formKeep : 1;
-        if (base.line != null && f.line != null && base.line - f.line > o.lineDeg * hk) bad = "form";
-        else if (base.knee != null && f.knee != null && base.knee - f.knee > o.kneeDeg * hk) bad = "form";
-      }
       if (!bad && base && f && o.endOn.sag && base.line != null && f.line != null && f.sag) {
         var sk = badSince && badSince.kind === "collapse" ? o.formKeep : 1;
         if (base.line - f.line > o.sagDeg * sk) bad = "collapse";
@@ -487,7 +519,6 @@ var GUARD = { hiddenKneeFold: true, minScore: 0.4, kneeMin: 0.5, minFrames: 5, h
       if (bad) { if (!badSince || badSince.kind !== bad) badSince = { kind: bad, t: t, n: 0, tot: 0, okT: null }; badSince.n += 1; badSince.tot += 1; badSince.okT = null; if (t - badSince.t >= needMs && badSince.n >= (o.minFrames || 1) && badSince.n >= o.badRatio * badSince.tot) return mark(bad, badSince.t); }
       else if (badSince) { badSince.tot += 1; if (badSince.okT == null) badSince.okT = t; if (t - badSince.okT > o.okGraceMs) badSince = null; }
       if (v === "standing" && o.endOn.left) return mark("standing", t - o.badMs);
-      if (v === "collapse" && o.endOn.knees) return mark("collapse", t - (view.options.chestMs || o.badMs));
       if (uprightNow) { if (upSince == null) { upSince = t; upN = 0; } upN += 1; if (t - upSince >= o.badMs && upN >= (o.minFrames || 1)) return mark("standing", upSince); }
       else { upSince = null; upN = 0; }
       return null;
@@ -734,7 +765,7 @@ var GUARD = { hiddenKneeFold: true, minScore: 0.4, kneeMin: 0.5, minFrames: 5, h
     function stop(t) { if (t != null) tick(t, false); last = null; return ms; }
     return { tick: tick, reset: reset, stop: stop, ms: function () { return ms; }, loaded: function () { return loaded; } };
   }
-  var api = { START_GRACE_MS: START_GRACE_MS, GIVE_UP: GIVE_UP, createGiveUpWatch: createGiveUpWatch, createTutClock: createTutClock, SET_END: SET_END, createSetEnd: createSetEnd, TUT_DONE: TUT_DONE, tutCompleted: tutCompleted, isTutSetDoc: isTutSetDoc, isPlankTutDoc: isPlankTutDoc, tutLifetime: tutLifetime, plankTutLifetime: plankTutLifetime, plankMark: plankMark, tutAllTime: tutAllTime, tutDaily: tutDaily, tutBoardStats: tutBoardStats, tutHistory: tutHistory, rankTut: rankTut, tutToAdd: tutToAdd, postOnFailure: postOnFailure, postOnCameraStop: postOnCameraStop, setsToAdd: setsToAdd, canSwitchMode: canSwitchMode, classify: classify, foldedLegs: foldedLegs, rawPt: rawPt, floorY: floorY, kneesFallback: kneesFallback, minKnee3D: minKnee3D, createPostureGuard: createPostureGuard, createFailureWatch: createFailureWatch, createViewWatch: createViewWatch, isUpright: isUpright, formFeatures: formFeatures, elbowsDown: elbowsDown, createHoldReward: createHoldReward, HOLD_REWARD: HOLD_REWARD, FAIL: FAIL, FAIL_TEXT: FAIL_TEXT, GUARD: GUARD, VIEW: VIEW };
+  var api = { VIEW_CHEST: VIEW_CHEST, LAY_DOWN: LAY_DOWN, createLayDownWatch: createLayDownWatch, START_GRACE_MS: START_GRACE_MS, GIVE_UP: GIVE_UP, createGiveUpWatch: createGiveUpWatch, createTutClock: createTutClock, SET_END: SET_END, createSetEnd: createSetEnd, TUT_DONE: TUT_DONE, tutCompleted: tutCompleted, isTutSetDoc: isTutSetDoc, isPlankTutDoc: isPlankTutDoc, tutLifetime: tutLifetime, plankTutLifetime: plankTutLifetime, plankMark: plankMark, tutAllTime: tutAllTime, tutDaily: tutDaily, tutBoardStats: tutBoardStats, tutHistory: tutHistory, rankTut: rankTut, tutToAdd: tutToAdd, postOnFailure: postOnFailure, postOnCameraStop: postOnCameraStop, setsToAdd: setsToAdd, canSwitchMode: canSwitchMode, classify: classify, foldedLegs: foldedLegs, rawPt: rawPt, floorY: floorY, kneesFallback: kneesFallback, minKnee3D: minKnee3D, createPostureGuard: createPostureGuard, createFailureWatch: createFailureWatch, createViewWatch: createViewWatch, isUpright: isUpright, formFeatures: formFeatures, elbowsDown: elbowsDown, createHoldReward: createHoldReward, HOLD_REWARD: HOLD_REWARD, FAIL: FAIL, FAIL_TEXT: FAIL_TEXT, GUARD: GUARD, VIEW: VIEW };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.ZabbadatSession = api;
 })(this);

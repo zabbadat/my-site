@@ -105,9 +105,9 @@ function bodySim(frame, ms, mode) {
   check(`sets: knees down and stayed -> 'knees' within ~2 s (${kn.end} at ${kn.at})`, kn.end === "knees" && kn.at <= B + 2500, JSON.stringify(kn));
   const st = bodySim((t) => (t < B ? pre(t) : BS.kpsOf(moveTo(BS.POSE.top, BS.POSE.stand, B, 800)(t))), B + 10000, "sets");
   check(`sets: stood up -> 'standing' within ~3 s (${st.end} at ${st.at})`, st.end === "standing" && st.at <= B + 3000, JSON.stringify(st));
-  // FAILURE seen side-on (full body): chest down on the floor and no press back up -> collapse (existing 4 s rule, unchanged).
+  // FAILURE seen side-on (full body): chest AND hips down on the floor, no press back up -> lay-down give-up (Nov 29: 5 s, 'Gave up').
   const flat = bodySim((t) => (t < B ? pre(t) : BS.kpsOf(moveTo(BS.POSE.bottom, BS.POSE.collapse, B, 500)(t))), B + 10000, "sets");
-  check(`sets (side-on): collapsed onto the floor, can't push back up -> 'collapse' within ~5 s (${flat.end} at ${flat.at})`, flat.end === "collapse" && flat.at <= B + 5000, JSON.stringify(flat));
+  check(`sets (side-on): lay down flat on the floor, no press back up -> 'gaveup' within ~6 s (${flat.end} at ${flat.at})`, flat.end === "gaveup" && flat.at >= B + 5000 && flat.at <= B + 6000, JSON.stringify(flat));
   const walk = bodySim((t) => (t < B ? pre(t) : t < B + 300 ? BS.kpsOf(BS.POSE.top) : []), B + 15000, "sets");
   check(`sets: walked out of the picture -> 'frame' 2.5 s after the body left (${walk.end} at ${walk.at})`, walk.end === "frame" && walk.at >= B + 2500 && walk.at <= B + 3200, JSON.stringify(walk));
   const walkT = bodySim((t) => (t < B ? pre(t) : t < B + 300 ? BS.kpsOf(BS.POSE.top) : []), B + 15000, "long");

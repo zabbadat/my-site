@@ -65,9 +65,9 @@
   }
   // ---- Two-minute challenge (solo hold) ----
   var HOLD_CHALLENGE = { durationMs: 120000 };
-  // Form-break watch for the hold (owner spec: sag, pike, knees down, collapse / arms giving out, stood up all end it). Push-up
-  // sets end only on a definitive break (push-session.js FAIL.endOn: form / elbows off); the plank hold opts back in to both.
-  var HOLD_FAIL_OPTS = { neverSeenMs: 15000, endOn: { form: true, elbows: true } }; // neverSeenMs: 15 s to first get into view after Hold (owner Nov 28); knees / standing stay immediate
+  // Failure watch for the hold: the same three fails as push-up sets (owner, Nov 29): knees on the ground, a give-up (lay down,
+  // stand up / leave, End) and the hip sag (Collapsed). Pike, arch / form drift and elbows never end it.
+  var HOLD_FAIL_OPTS = { neverSeenMs: 15000 }; // neverSeenMs: 15 s to first get into view after Hold (owner Nov 28); knees / standing stay immediate
   // Start-button intro: the card and the spoken line go up together, before the One, two, three, Hold count.
   var INTRO = {
     spoken: "Hold a push-up plank, arms straight, for two minutes.",

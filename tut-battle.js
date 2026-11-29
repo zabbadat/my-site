@@ -24,7 +24,7 @@
   // guard = createPostureGuard({holdMs: 750}) instance from push-session.js (separate from solo game's).
   function createJudge(guard, opts) {
     const o = Object.assign({}, RULES, opts || {});
-    const view = SS && SS.createViewWatch ? SS.createViewWatch() : null;
+    const view = SS && SS.createViewWatch ? SS.createViewWatch(SS.VIEW_CHEST) : null; // TUT Battle keeps the 4 s chest-on-floor loss (opt-in since Nov 29)
     const giveUp = SS && SS.createGiveUpWatch ? SS.createGiveUpWatch({ kneelMs: o.postureHoldMs, leaveMs: o.outOfFrameMs, neverSeenMs: Math.max(o.outOfFrameMs, 6000), minFrames: 5, badRatio: 0.75, gapMs: o.gapMs, okGraceMs: 150, leaveReason: "frame" }) : null;
     let st, nextKnee3D = null;
     function reset(t0) { st = { t0, lastSeen: t0, lost: null }; nextKnee3D = null; if (guard) guard.reset(); if (view) view.reset(); if (giveUp) giveUp.reset(t0); }

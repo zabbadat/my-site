@@ -1,5 +1,5 @@
 // Two-minute challenge (Nov 16, owner): a 2:00 clock counting down while you hold a push-up plank (high plank, arms straight).
-// Complete at 0:00; a form break (knees / sag / pike / collapse / stood up), End set or Stop camera = failed, time held shown.
+// Complete at 0:00; knees down, hip sag (Collapsed), a give-up (lay down / stood up / out of frame), End set or Stop camera = failed, time held shown.
 // Start shows the intro card AND speaks the intro line together, before the One, two, three, Hold count.
 // Run: node test/two-minute-challenge.test.js
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -93,15 +93,25 @@ const tick = () => new Promise((r) => setTimeout(r, 5));
   check("clock shows 2:00 and counts down (HUD + page clock)", /const shown = pushMode === "challenge" \? Math\.max\(0, TWO_MIN_MS - now\) : now;/.test(html) && /"Challenge on\. 2:00 on the clock: hold your push-up plank, arms straight\."/.test(html));
   check("End set and Stop camera end the challenge as failed with time held", /if \(open && pushMode === "challenge" && pushChallenge\) \{ if \(pushState\.running\) endHoldChallenge\("ended"\); \}/.test(html) && /endHoldChallenge\("stopped"\)/.test(fnSrc("endPushOnCameraStop")));
 
-  check("challenge uses its own watch with the plank-hold breaks on (form + elbows); push-up sets keep the definitive-break watch", /createFailureWatch\(window\.ZabbadatChallenge\.HOLD_FAIL_OPTS\)/.test(html) && /pushMode === "challenge" && typeof twoMinWatch !== "undefined" && twoMinWatch \? twoMinWatch : failWatch/.test(html) && C.HOLD_FAIL_OPTS.endOn.form === true && C.HOLD_FAIL_OPTS.endOn.elbows === true && SS.FAIL.endOn.form === false);
+  check("challenge uses its own watch (15 s to get into view); Nov 29: no form / elbows ends there or in push-up sets", /createFailureWatch\(window\.ZabbadatChallenge\.HOLD_FAIL_OPTS\)/.test(html) && /pushMode === "challenge" && typeof twoMinWatch !== "undefined" && twoMinWatch \? twoMinWatch : failWatch/.test(html) && !C.HOLD_FAIL_OPTS.endOn && C.HOLD_FAIL_OPTS.neverSeenMs === 15000 && !("form" in SS.FAIL.endOn) && !("elbows" in SS.FAIL.endOn));
   // ---- 7. failure watch with the challenge settings: a steady hold never ends; knees / sag / collapse / stand do
   const X = vm.createContext({ pushChallenge: (() => { const h = C.createHoldChallenge(); h.start(0); return h; })() }); vm.runInContext("const TWO_MIN_BASE_MS = 1500;\n" + fnSrc("twoMinFailExtra"), X);
   const hold = (pose, from) => { const w = SS.createFailureWatch(C.HOLD_FAIL_OPTS); w.reset(0); for (let t = 0; t <= 125000; t += 1000 / 15) { const k = SY.kpsOf(t < from ? SY.POSE.top : SY.POSE[pose]); const f = w.update(k, t, 0, Object.assign({ frameW: 640 }, X.twoMinFailExtra(t))); if (f) return { f, t }; } return null; };
   check("a steady 2:00 high-plank hold never ends", hold("top", 1e9) === null);
   { const w = SS.createFailureWatch(C.HOLD_FAIL_OPTS); w.reset(0); let f = null; for (let t = 0; t <= 125000 && !f; t += 1000 / 15) f = w.update(SY.kpsOf(SY.POSE.top, { hood: true }), t, 0, Object.assign({ frameW: 640 }, X.twoMinFailExtra(t)));
     check("hood / head down (no nose) for the full 2:00 never ends it", f === null, f); }
-  for (const [pose, want] of [["knees", "knees"], ["sag", "form"], ["pike", "form"], ["collapse", "collapse|elbows"], ["stand", "standing"]]) {
-    const r = hold(pose, 20000); check(`${pose} at 0:20 ends it as '${want}' within ~1.5 s`, r && new RegExp("^(" + want + ")$").test(r.f) && r.t - 20000 < 2500, JSON.stringify(r)); }
+  // Nov 29 (owner): the only fails are knees on the ground, a give-up (lay down / stand up / leave / End) and the unchanged hip sag.
+  for (const [pose, want] of [["knees", "knees"], ["sag", "collapse"], ["stand", "standing"]]) {
+    const r = hold(pose, 20000); check(`${pose} at 0:20 ends it as '${want}' within ~1.5 s`, r && r.f === want && r.t - 20000 < 2500, JSON.stringify(r)); }
+  { const r = hold("pike", 20000); check("pike (hips high) for the rest of the 2:00 never ends it (form ends removed Nov 29)", r === null, JSON.stringify(r)); }
+  { const r = hold("collapse", 20000); check("lay down flat (chest and hips on the floor) at 0:20 ends it as 'gaveup' after 5 s", r && r.f === "gaveup" && r.t - 20000 >= 5000 && r.t - 20000 < 6000, JSON.stringify(r)); }
+  { let seed = 3; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) - 0.5;
+    const shake = (P) => Object.fromEntries(Object.entries(P).map(([k, [x, y]]) => [k, [x + 16 * rnd(), y + 16 * rnd()]]));
+    const arch = Object.assign({}, SY.POSE.top, { hip: [345, 283] }); // hips 20 px under the plank line: a slight arch
+    const run2 = (poseAt) => { const w = SS.createFailureWatch(C.HOLD_FAIL_OPTS); w.reset(0); for (let t = 0; t <= 125000; t += 1000 / 15) { const f = w.update(SY.kpsOf(poseAt(t)), t, 0, Object.assign({ frameW: 640 }, X.twoMinFailExtra(t))); if (f) return { f, t }; } return null; };
+    check("shaky hold (+-8 px on every point, every frame) for 2:00 never ends it", run2(() => shake(SY.POSE.top)) === null);
+    check("slightly arched back (hips 20 px low) from 0:20 to 2:00 never ends it", run2((t) => (t < 20000 ? SY.POSE.top : arch)) === null);
+    check("shaky AND slightly arched for 2:00 never ends it", run2((t) => shake(t < 20000 ? SY.POSE.top : arch)) === null); }
 
   // ---- 8. Start flow (real startPush / beginPushClock / poseTick): card + spoken line together, then One two three Hold, then the 2:00 clock
   const sp = []; let card = [];
