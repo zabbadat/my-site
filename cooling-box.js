@@ -1353,6 +1353,11 @@
       twoMinSaid = false;
       sessionOn = true;
       aligning = true;
+      try {
+        if (doc && typeof doc.dispatchEvent === "function") {
+          doc.dispatchEvent(new (root.Event || Event)("zabbadat-breath-started"));
+        }
+      } catch (eStart) {}
       paintClock(0, true);
       paintNudge();
       paintStartStop(true);

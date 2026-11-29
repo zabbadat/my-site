@@ -54,7 +54,7 @@ async function measure(page) {
       "#todaysHideLine", "#todaysHideList", "#todaysHideCue",
       "#todaysHideZoomIn", "#todaysHideZoomOut",
       "#todaysHideBreath", "#todaysHideHint", "#todaysHideReset",
-      "#todaysHideShare", "#todaysHideMsg"
+      "#todaysHideShare", "#todaysHideMsg", "#todaysHideGate"
     ]) {
       const box = vis(document.querySelector(sel));
       if (box) neu.push(box);

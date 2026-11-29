@@ -99,6 +99,10 @@ check("layout order is kicker, line, list, picture, Hint and zoom, then breath a
   at('id="todaysHideZoomIn"') < at('id="todaysHideBreath"') &&
   at('id="todaysHideBreath"') < at('id="todaysHideCue"') &&
   /id="todaysHideCue">Breathe and look\./.test(hideChunk));
+check("breath-first prompt is on the picture with the exact gate line",
+  hideChunk.indexOf('id="todaysHideStage"') < hideChunk.indexOf('id="todaysHideGate"') &&
+  hideChunk.indexOf('id="todaysHideGate"') < hideChunk.indexOf('id="todaysHideHint"') &&
+  hideChunk.includes("Start your breath first. Tap Breathe under the picture. Then the hunt unlocks."));
 check("the daily line has extra space above the item pills",
   /#todays-hide \.th-line \{[^}]*margin: 0 auto 1\.55rem/.test(html));
 check("the daily line is styled as the largest text in the section",

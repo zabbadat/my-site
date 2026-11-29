@@ -1861,6 +1861,25 @@ html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .p
   transform: translate(-50%,-50%); pointer-events: none;
   animation: th-found-pop .55s ease-out;
 }
+#todays-hide .th-gate {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+  margin: 0; padding: .75rem .9rem 1.05rem;
+  background: linear-gradient(to top, rgba(10,16,14,.94) 0%, rgba(10,16,14,.86) 62%, rgba(10,16,14,0) 100%);
+  color: #eff4f1; font-size: 1.02rem; font-weight: 700; line-height: 1.3;
+  text-align: center; text-wrap: balance; pointer-events: none;
+}
+#todays-hide .th-gate::after {
+  content: ""; display: block; width: 0; height: 0; margin: .45rem auto 0;
+  border-left: 7px solid transparent; border-right: 7px solid transparent;
+  border-top: 8px solid #C6FF00;
+}
+#todays-hide.th-locked #todaysHideBreath.th-need-breath {
+  animation: th-need-breath .85s ease-out 2;
+}
+@keyframes th-need-breath {
+  0%, 100% { transform: scale(1); filter: none; }
+  45% { transform: scale(1.06); filter: drop-shadow(0 0 14px rgba(198,255,0,.55)); }
+}
 @keyframes th-found-pop { from { transform: translate(-50%,-50%) scale(.4); opacity: 0; } to { transform: translate(-50%,-50%) scale(1); opacity: 1; } }
 #todays-hide .th-breath-slot { margin: .85rem auto 0; display: flex; flex-direction: column; align-items: center; gap: .4rem; }
 #todays-hide .th-breath-cue,
@@ -1878,7 +1897,8 @@ html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .p
 }
 @media (prefers-reduced-motion: reduce) {
   #todays-hide .th-found-ring,
-  #todays-hide .th-item-ring, #todays-hide .th-hint-pulse { animation: none; }
+  #todays-hide .th-item-ring, #todays-hide .th-hint-pulse,
+  #todays-hide.th-locked #todaysHideBreath.th-need-breath { animation: none; }
 }
 #todays-hide .th-list {
   list-style: none; display: flex; flex-wrap: wrap; justify-content: center;
@@ -1910,7 +1930,7 @@ html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .p
 }
 #todays-hide .fine { margin: .45rem 0 0; }
 </style>
-  <section id="todays-hide">
+  <section id="todays-hide" class="th-locked">
     <h2 class="th-kicker">Today's Hide</h2>
     <p class="th-line" id="todaysHideLine"></p>
     <ul class="th-list" id="todaysHideList" hidden></ul>
@@ -1921,6 +1941,7 @@ html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .p
       </div>
       <div class="th-glow" id="todaysHideGlow" hidden></div>
       <div class="th-found-ring" id="todaysHideFound" hidden></div>
+      <p class="th-gate" id="todaysHideGate" role="status">Start your breath first. Tap Breathe under the picture. Then the hunt unlocks.</p>
     </div>
     <div class="th-row">
       <button type="button" class="th-btn" id="todaysHideHint">Hint</button>

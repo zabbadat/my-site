@@ -16,6 +16,8 @@
   var SALT = "zd.hide.v1";
   var FOUND_PREFIX = "zabHideFound:";
   var STREAK_KEY = "zabHideStreak";
+  var GATE_PREFIX = "zd.hide.breath:";
+  var GATE_LINE = "Start your breath first. Tap Breathe under the picture. Then the hunt unlocks.";
   var MANIFEST_URL = "/hide/manifest.json";
   var CYCLE_MS = 16000;
   var PHASE = ["In", "Hold", "Out", "Hold"];
@@ -206,6 +208,51 @@
     try { return JSON.parse(store.getItem(STREAK_KEY) || "null"); } catch (e) { return null; }
   }
 
+  function sessionStore() {
+    try { return root && root.sessionStorage; } catch (e) { return null; }
+  }
+  function gateKey(day) { return GATE_PREFIX + String(day || ""); }
+  var huntOpen = false;
+  var huntOpenKey = "";
+  var _applyGate = null;
+  function readGate(day, store) {
+    store = store || sessionStore();
+    if (!store || !day) return false;
+    try { return store.getItem(gateKey(day)) === "1"; } catch (e) { return false; }
+  }
+  function writeGate(day, store) {
+    store = store || sessionStore();
+    if (!store || !day) return;
+    try { store.setItem(gateKey(day), "1"); } catch (e) {}
+  }
+  function clearGate(day, store) {
+    store = store || sessionStore();
+    if (!store || !day) return;
+    try { store.removeItem(gateKey(day)); } catch (e) {}
+  }
+  function isHuntOpen(day, store) {
+    if (day) return readGate(day, store) || (huntOpen && huntOpenKey === day);
+    return !!huntOpen;
+  }
+  function unlockHunt(day, store) {
+    day = day || huntOpenKey || teaserKey(Date.now());
+    writeGate(day, store);
+    huntOpen = true;
+    huntOpenKey = day;
+    if (typeof _applyGate === "function") _applyGate();
+    return true;
+  }
+  function lockHunt(day, store) {
+    day = day || huntOpenKey;
+    if (day) clearGate(day, store);
+    if (!day || huntOpenKey === day) {
+      huntOpen = false;
+      if (day) huntOpenKey = day;
+    }
+    if (typeof _applyGate === "function") _applyGate();
+    return false;
+  }
+
   function breathParts(now) {
     var t = ((now % CYCLE_MS) + CYCLE_MS) % CYCLE_MS;
     var phase = Math.floor(t / 4000);
@@ -244,7 +291,7 @@
     var dayKey = "", looks = 0, solved = false;
     var scale = 1, tx = 0, ty = 0;
     var pts = {}, tapX = 0, tapY = 0, tapOn = false, moved = false, pinching = false, lastDist = 0;
-    var lastTapAt = 0, lastTapX = 0, lastTapY = 0, guessTimer = 0;
+    var lastTapAt = 0, lastTapX = 0, lastTapY = 0, guessTimer = 0, lastGateSpeak = 0;
 
     function applyTransform() {
       pan.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + scale + ")";
@@ -282,6 +329,59 @@
       return { x: (cx - r.left) / r.width, y: (cy - r.top) / r.height };
     }
     function setMsg(text) { if (msg) msg.textContent = text || ""; }
+    function applyGate() {
+      var open = huntOpen || solved;
+      section.classList.toggle("th-locked", !open);
+      var gate = document.getElementById("todaysHideGate");
+      if (gate) gate.hidden = !!open;
+    }
+    _applyGate = applyGate;
+    function unlockSpeech() {
+      try {
+        var w = root;
+        if (!w || !w.speechSynthesis || typeof w.SpeechSynthesisUtterance !== "function") return;
+        if (typeof w.speechSynthesis.resume === "function") w.speechSynthesis.resume();
+        var u = new w.SpeechSynthesisUtterance(" ");
+        u.volume = 0;
+        if (w.ZabbadatGetSet && w.ZabbadatGetSet.VOICE) u.rate = w.ZabbadatGetSet.VOICE.rate;
+        w.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+    function speakGate() {
+      var now = Date.now();
+      if (now - lastGateSpeak < 1500) return;
+      lastGateSpeak = now;
+      try {
+        unlockSpeech();
+        var GS = root.ZabbadatGetSet;
+        if (GS && typeof GS.enqueueSpeak === "function") { GS.enqueueSpeak(GATE_LINE); return; }
+        if (GS && typeof GS.plankSpeak === "function") { GS.plankSpeak(GATE_LINE); return; }
+        if (root.speechSynthesis && typeof root.SpeechSynthesisUtterance === "function") {
+          var u = new root.SpeechSynthesisUtterance(GATE_LINE);
+          u.rate = (GS && GS.VOICE && GS.VOICE.rate) || 0.88;
+          root.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+    function blockPlay() {
+      setMsg(GATE_LINE);
+      speakGate();
+      var breath = document.getElementById("todaysHideBreath");
+      if (breath) {
+        breath.classList.remove("th-need-breath");
+        void breath.offsetWidth;
+        breath.classList.add("th-need-breath");
+      }
+    }
+    function syncGateFromStore() {
+      huntOpen = readGate(dayKey);
+      huntOpenKey = dayKey || huntOpenKey;
+      if (!huntOpen) {
+        var cue = document.getElementById("todaysHideBreath");
+        if (cue && cue.getAttribute("aria-pressed") === "true") unlockHunt(dayKey);
+      }
+      applyGate();
+    }
     function leftCount() {
       var n = 0, i;
       for (i = 0; i < items.length; i++) if (!foundIds[items[i].id]) n += 1;
@@ -375,6 +475,7 @@
       setMsg(line);
       if (tip) tip.textContent = "Found.";
       if (shareBtn) shareBtn.hidden = false;
+      applyGate();
     }
     function markFound(it, snap) {
       if (!it || foundIds[it.id]) return;
@@ -393,12 +494,14 @@
     }
     function hint(it) {
       it = it || selected;
+      if (!solved && !huntOpen) { blockPlay(); return; }
       if (!it || solved || foundIds[it.id]) return;
       pulseHint(it);
       setMsg("Look near there.");
     }
     function guess(cx, cy) {
       if (solved) return;
+      if (!huntOpen) { blockPlay(); return; }
       if (!selected) {
         if (items.length > 1) setMsg("Pick one from the list, then tap where it is.");
         return;
@@ -541,6 +644,11 @@
         section.setAttribute("data-th-phase", String(b.phase));
       }
       tickBreath();
+      if (typeof document.addEventListener === "function") {
+        document.addEventListener("zabbadat-breath-started", function () {
+          unlockHunt(dayKey || teaserKey(Date.now()));
+        });
+      }
     }
 
     function loadFor(now, forceKey) {
@@ -587,6 +695,7 @@
           }
           if (rec.found || leftCount() === 0) finishSolved();
         }
+        syncGateFromStore();
         renderList();
       }).catch(function () {
         setMsg("Today's hide is on its way.");
@@ -619,6 +728,9 @@
     shareText: shareText, shareUrl: shareUrl,
     previousTeaserKey: previousTeaserKey, readFound: readFound, writeFound: writeFound,
     bumpStreak: bumpStreak, readStreak: readStreak, mount: mount,
+    GATE_LINE: GATE_LINE, GATE_PREFIX: GATE_PREFIX,
+    isHuntOpen: isHuntOpen, unlockHunt: unlockHunt, lockHunt: lockHunt,
+    readGate: readGate, writeGate: writeGate,
     showDay: function (key, now) { return _showDay ? _showDay(key, now) : Promise.resolve(); }
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

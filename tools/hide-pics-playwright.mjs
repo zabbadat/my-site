@@ -62,7 +62,7 @@ async function layoutMetrics(page) {
     };
     const line = box("todaysHideLine"), list = box("todaysHideList"), stage = box("todaysHideStage");
     const hint = box("todaysHideHint"), zoomIn = box("todaysHideZoomIn"), zoomOut = box("todaysHideZoomOut");
-    const breath = box("todaysHideBreath"), cue = box("todaysHideCue");
+    const breath = box("todaysHideBreath"), cue = box("todaysHideCue"), gate = box("todaysHideGate");
     let maxFs = 0;
     document.querySelectorAll("#todays-hide *").forEach((el) => {
       const st = getComputedStyle(el);
@@ -70,7 +70,7 @@ async function layoutMetrics(page) {
       const fs = parseFloat(st.fontSize);
       if (fs > maxFs) maxFs = fs;
     });
-    return { line, list, stage, hint, zoomIn, zoomOut, breath, cue, maxFs };
+    return { line, list, stage, hint, zoomIn, zoomOut, breath, cue, gate, maxFs };
   });
 }
 async function assertLayout(page, label) {
@@ -82,6 +82,8 @@ async function assertLayout(page, label) {
     m.stage.b <= m.hint.y + 2 && Math.abs(m.hint.y - m.zoomOut.y) < 8 && Math.abs(m.hint.y - m.zoomIn.y) < 8));
   check(label + " breath ring sits under the Hint and zoom buttons", !!(m.hint && m.breath && m.hint.b <= m.breath.y + 2));
   check(label + " Breathe and look sits under the picture", !!(m.cue && m.stage && m.cue.y >= m.stage.b - 2));
+  check(label + " breath-first prompt sits on the picture", !!(m.gate && m.stage && m.gate.y >= m.stage.y - 2 && m.gate.b <= m.stage.b + 2));
+  check(label + " breath-first prompt has the exact line", !!(m.gate && m.gate.text === GATE_LINE));
   check(label + " daily line is the largest text in the section", !!(m.line && m.line.fs >= m.maxFs - 0.5));
   check(label + " shows the daily line", m.line && m.line.text === "Breathe still. The hidden reveal themselves to the calm.");
   if (!(m.line && m.list && m.line.b <= m.list.y + 2 && m.list.b <= m.stage.y + 2 && m.hint && m.stage.b <= m.hint.y + 2)) {
@@ -90,11 +92,70 @@ async function assertLayout(page, label) {
   return m;
 }
 function check(n, ok) { console.log(`${ok ? "PASS" : "FAIL"}  ${n}`); results.push({ n, ok: !!ok }); }
+const GATE_LINE = H.GATE_LINE || "Start your breath first. Tap Breathe under the picture. Then the hunt unlocks.";
+async function mockSpeech(page) {
+  await page.evaluate(() => {
+    const spoken = window.__spoken || [];
+    window.__spoken = spoken;
+    const speak = (u) => {
+      if (u && u.volume !== 0 && String(u.text || "").trim()) spoken.push(u.text);
+      if (u && typeof u.onend === "function") setTimeout(() => { try { u.onend(); } catch (e) {} }, 0);
+    };
+    const fake = { speaking: false, pending: false, resume() {}, cancel() {}, speak };
+    try {
+      Object.defineProperty(window, "speechSynthesis", { configurable: true, enumerable: true, get() { return fake; }, set() {} });
+    } catch (e) {
+      window.speechSynthesis = fake;
+    }
+    window.SpeechSynthesisUtterance = function (t) { this.text = t; this.volume = 1; this.rate = 1; };
+    const GS = window.ZabbadatGetSet;
+    if (GS && typeof GS.enqueueSpeak === "function" && !GS.__hideGateWrapped) {
+      const orig = GS.enqueueSpeak.bind(GS);
+      GS.enqueueSpeak = function (text, opts) {
+        if (text && String(text).trim()) spoken.push(text);
+        return orig(text, opts);
+      };
+      GS.__hideGateWrapped = true;
+    }
+  });
+}
+async function spokenLines(page) {
+  return page.evaluate(() => (window.__spoken || []).slice());
+}
+async function startHideBreath(page) {
+  const btn = page.locator("#todaysHideBreath");
+  if (await btn.count()) await btn.click();
+  await page.waitForFunction(() => {
+    const sec = document.getElementById("todays-hide");
+    const gate = document.getElementById("todaysHideGate");
+    return !!(sec && !sec.classList.contains("th-locked") && gate && gate.hidden);
+  }, { timeout: 5000 }).catch(() => {});
+  await sleep(80);
+}
+async function unlockIfLocked(page, day) {
+  const locked = await page.evaluate(() => {
+    const sec = document.getElementById("todays-hide");
+    return !!(sec && sec.classList.contains("th-locked"));
+  });
+  if (!locked) return;
+  await page.evaluate((key) => { if (window.ZabbadatHide && window.ZabbadatHide.unlockHunt) window.ZabbadatHide.unlockHunt(key); }, day);
+  await sleep(80);
+}
 
 async function tapNorm(page, img, nx, ny) {
-  const box = await img.boundingBox();
-  if (!box) throw new Error("no image box");
-  await page.touchscreen.tap(box.x + nx * box.width, box.y + ny * box.height);
+  const ok = await page.evaluate(({ nx, ny }) => {
+    const image = document.getElementById("todaysHideImg");
+    const stage = document.getElementById("todaysHideStage");
+    if (!image || !stage) return false;
+    const r = image.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return false;
+    const x = r.left + nx * r.width, y = r.top + ny * r.height;
+    const opts = { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, button: 0, pointerType: "touch" };
+    stage.dispatchEvent(new PointerEvent("pointerdown", opts));
+    stage.dispatchEvent(new PointerEvent("pointerup", opts));
+    return true;
+  }, { nx, ny });
+  if (!ok) throw new Error("no image box");
   await sleep(420);
 }
 
@@ -107,7 +168,11 @@ const context = await browser.newContext({
 });
 const page = await context.newPage();
 await page.goto(BASE + "/index.html", { waitUntil: "networkidle" });
-await page.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
+await page.evaluate(() => {
+  try { localStorage.clear(); } catch (e) {}
+  try { sessionStorage.clear(); } catch (e2) {}
+});
+await mockSpeech(page);
 await scrollHide(page);
 await page.evaluate(() => window.ZabbadatHide.showDay("2026-11-24"));
 await page.waitForFunction(() => {
@@ -121,6 +186,31 @@ check("five-item list is shown", true);
 await scrollSection(page);
 await assertLayout(page, "phone");
 await page.locator("#todays-hide").screenshot({ path: path.join(OUT, "layout-phone.png") });
+await page.locator("#todays-hide").screenshot({ path: path.join(OUT, "gate-locked-phone.png") });
+const itemsEarly = H.unpackDay(man.days["2026-11-24"]);
+const washerEarly = itemsEarly.find((it) => /washer/i.test(it.name));
+const gateText = await page.locator("#todaysHideGate").textContent();
+const gateVisible = await page.evaluate(() => {
+  const gate = document.getElementById("todaysHideGate");
+  const sec = document.getElementById("todays-hide");
+  return !!(sec && sec.classList.contains("th-locked") && gate && !gate.hidden && gate.getBoundingClientRect().height > 8);
+});
+check("phone: breath-first prompt is visible on the locked picture", gateVisible && String(gateText || "").trim() === GATE_LINE);
+await page.locator(`#todaysHideList button[data-id="${washerEarly.id}"]`).tap();
+await scrollHide(page);
+await tapNorm(page, page.locator("#todaysHideImg"), 0.5, 0.4);
+const lockedFound = await page.evaluate((id) => {
+  const btn = document.querySelector(`#todaysHideList button[data-id="${id}"]`);
+  return !!(btn && btn.classList.contains("th-done"));
+}, washerEarly.id);
+const lockedMsg = (await page.locator("#todaysHideMsg").textContent() || "").trim();
+const said = await spokenLines(page);
+if (lockedMsg !== GATE_LINE || !said.includes(GATE_LINE)) {
+  console.log("debug locked tap", { lockedMsg, said, lockedFound, stillLocked: await page.evaluate(() => document.getElementById("todays-hide").classList.contains("th-locked")) });
+}
+check("phone: a find cannot be scored before breath starts", !lockedFound);
+check("phone: tapping the locked picture shows the breath-first line", lockedMsg === GATE_LINE);
+check("phone: tapping the locked picture speaks the same line", said.includes(GATE_LINE));
 
 // Zoom via + button
 const panBefore = await page.evaluate(() => document.getElementById("todaysHidePan").style.transform || "");
@@ -145,6 +235,21 @@ await page.waitForFunction(() => {
 // Fresh unzoomed day for the hunt, so zoom tests cannot clip taps.
 await page.evaluate(() => { try { localStorage.removeItem("zabHideFound:2026-11-24"); } catch (e) {} });
 await page.evaluate(() => window.ZabbadatHide.showDay("2026-11-24"));
+await page.waitForFunction(() => {
+  const list = document.getElementById("todaysHideList");
+  const img = document.getElementById("todaysHideImg");
+  return list && list.querySelectorAll("button").length === 5 && img && img.complete && img.naturalWidth > 0;
+}, { timeout: 8000 });
+await scrollHide(page);
+await startHideBreath(page);
+const unlocked = await page.evaluate(() => {
+  const sec = document.getElementById("todays-hide");
+  const gate = document.getElementById("todaysHideGate");
+  return !!(sec && !sec.classList.contains("th-locked") && gate && gate.hidden && window.ZabbadatHide.isHuntOpen());
+});
+check("phone: starting Breathe under the picture unlocks the hunt", unlocked);
+await page.locator("#todays-hide").screenshot({ path: path.join(OUT, "gate-unlocked-phone.png") });
+// keep the already-open day loaded (showDay ran just above)
 await page.waitForFunction(() => {
   const list = document.getElementById("todaysHideList");
   const img = document.getElementById("todaysHideImg");
@@ -208,8 +313,14 @@ for (const it of items) {
   }, it.id);
   await scrollHide(page);
   await tapNorm(page, img, it.x, it.y);
-  const done = await page.evaluate((id) => document.querySelector(`#todaysHideList button[data-id="${id}"]`)?.classList.contains("th-done"), it.id);
+  let done = await page.evaluate((id) => document.querySelector(`#todaysHideList button[data-id="${id}"]`)?.classList.contains("th-done"), it.id);
   if (!done) {
+    await scrollHide(page);
+    await tapNorm(page, img, it.x, it.y);
+    done = await page.evaluate((id) => document.querySelector(`#todaysHideList button[data-id="${id}"]`)?.classList.contains("th-done"), it.id);
+  }
+  if (!done) {
+    await scrollHide(page);
     await tapNorm(page, img, it.x, it.y);
   }
 }
@@ -230,6 +341,7 @@ await page.waitForFunction(() => {
   const img = document.getElementById("todaysHideImg");
   return img && /2026-11-23/.test(img.src);
 }, { timeout: 8000 });
+await unlockIfLocked(page, "2026-11-23");
 await sleep(200);
 const one = H.unpackDay(man.days["2026-11-23"])[0];
 await tapNorm(page, img, 0.8, 0.2);
@@ -255,6 +367,51 @@ await desk.waitForFunction(() => {
 await scrollSection(desk);
 await assertLayout(desk, "desktop");
 await desk.locator("#todays-hide").screenshot({ path: path.join(OUT, "layout-desktop.png") });
+await desk.locator("#todays-hide").screenshot({ path: path.join(OUT, "gate-locked-desktop.png") });
+await mockSpeech(desk);
+const deskGate = (await desk.locator("#todaysHideGate").textContent() || "").trim();
+check("desktop: breath-first prompt is visible before play", deskGate === GATE_LINE);
+await startHideBreath(desk);
+const deskOpen = await desk.evaluate(() => !!(window.ZabbadatHide && window.ZabbadatHide.isHuntOpen() && !document.getElementById("todays-hide").classList.contains("th-locked")));
+check("desktop: starting Breathe unlocks the hunt", deskOpen);
+await desk.locator("#todays-hide").screenshot({ path: path.join(OUT, "gate-unlocked-desktop.png") });
+const deskWasher = H.unpackDay(man.days["2026-11-24"]).find((it) => /washer/i.test(it.name));
+await desk.locator("#todaysHideStage").scrollIntoViewIfNeeded();
+await desk.waitForFunction(() => {
+  const img = document.getElementById("todaysHideImg");
+  return img && img.complete && img.naturalWidth > 0;
+});
+await desk.locator(`#todaysHideList button[data-id="${deskWasher.id}"]`).click();
+await desk.waitForFunction((id) => {
+  const btn = document.querySelector(`#todaysHideList button[data-id="${id}"]`);
+  return btn && (btn.getAttribute("aria-pressed") === "true" || btn.classList.contains("th-done"));
+}, deskWasher.id);
+async function deskTapFind() {
+  await desk.evaluate(({ nx, ny }) => {
+    const img = document.getElementById("todaysHideImg");
+    const stage = document.getElementById("todaysHideStage");
+    const r = img.getBoundingClientRect();
+    const x = r.left + nx * r.width, y = r.top + ny * r.height;
+    const opts = { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, button: 0, pointerType: "mouse" };
+    stage.dispatchEvent(new PointerEvent("pointerdown", opts));
+    stage.dispatchEvent(new PointerEvent("pointerup", opts));
+  }, { nx: deskWasher.x, ny: deskWasher.y });
+  await sleep(420);
+}
+await deskTapFind();
+let deskFound = await desk.evaluate((id) => document.querySelector(`#todaysHideList button[data-id="${id}"]`)?.classList.contains("th-done"), deskWasher.id);
+if (!deskFound) await deskTapFind();
+deskFound = await desk.evaluate((id) => document.querySelector(`#todaysHideList button[data-id="${id}"]`)?.classList.contains("th-done"), deskWasher.id);
+if (!deskFound) {
+  const dbg = await desk.evaluate((id) => ({
+    open: window.ZabbadatHide && window.ZabbadatHide.isHuntOpen(),
+    locked: document.getElementById("todays-hide").classList.contains("th-locked"),
+    msg: document.getElementById("todaysHideMsg") && document.getElementById("todaysHideMsg").textContent,
+    pressed: document.querySelector(`#todaysHideList button[data-id="${id}"]`) && document.querySelector(`#todaysHideList button[data-id="${id}"]`).getAttribute("aria-pressed")
+  }), deskWasher.id);
+  console.log("debug desktop find", dbg);
+}
+check("desktop: a find still scores after unlocking", deskFound);
 await desk.close();
 
 await browser.close();
