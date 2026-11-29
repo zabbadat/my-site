@@ -17,8 +17,8 @@ check("highlighted theme class is defined", /\.tut-theme\s*\{/.test(html) && /fo
 const promptTxt = html.match(/id="plankPrompt">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, "");
 const FULL_CUE = "Go on, hold on three. One, two, three, hold.";
 check("plank prompt ends with the exact hold cue, with the TUT line before that ending",
-  promptTxt === "Phone on the floor, on its side, off to your side. Step back until you're head to heels. Clock starts on a proper plank. Bad form fails the plank. You're under tension the whole hold, so breathe through it. " + FULL_CUE &&
-  promptTxt.endsWith(FULL_CUE) && promptTxt.indexOf("You're under tension the whole hold, so breathe through it.") < promptTxt.indexOf(FULL_CUE));
+  promptTxt === "Phone on the floor, on its side, off to your side. Step back until you're head to heels. Clock starts on a proper plank. Bad form fails the plank. You're under tension the whole hold, so breathe through it. " + FULL_CUE + " Clock starts on a proper plank." &&
+  promptTxt.endsWith(FULL_CUE + " Clock starts on a proper plank.") && promptTxt.indexOf("You're under tension the whole hold, so breathe through it.") < promptTxt.indexOf(FULL_CUE));
 function themeEl(id) { const m = html.match(new RegExp("<p class=\"tut-theme\" id=\"" + id + "\">[\\s\\S]*?</p>")); return m ? m[0] : ""; }
 check("plank section has a highlighted TUT line inside the prompt, before the cue", /id="plankTutLine"/.test(html) && /You're under tension the whole hold, so breathe through it/.test(html) && html.indexOf("plankTutLine") < html.indexOf(FULL_CUE));
 check("Plank House has the same highlighted TUT line", /You're under tension the whole hold, so breathe through it/.test(themeEl("plankHouseTutLine")));
