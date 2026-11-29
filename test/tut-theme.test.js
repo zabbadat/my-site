@@ -33,8 +33,8 @@ check("push heading tagline is Step equity, breath equity, battles, plus site se
   /#push > \.push-masthead > \.push-tagline \{[^}]*font-weight:\s*800/.test(html) &&
   /<p class="push-tagline">Step equity, breath equity, battles, Today's Hide, Washers<\/p>/.test(html) &&
   !/Breath equity behind step equity/.test(html));
-check("hero h1 is Zabbadat; health equity & gamified wellness, white on the same solid block",
-  /<h1>Zabbadat; health equity &amp; gamified wellness<\/h1>/.test(html) &&
+check("hero h1 is Zabbadat: Health Equity & Gamified Wellness, white on the same solid block",
+  /<h1>Zabbadat: Health Equity &amp; Gamified Wellness<\/h1>/.test(html) &&
   /\.hero h1 \{[^}]*background:\s*#ff2d95/.test(html) &&
   /\.hero h1 \{[^}]*color:\s*#fff/.test(html) &&
   /\.hero h1 \{[^}]*font-weight:\s*800/.test(html) &&
