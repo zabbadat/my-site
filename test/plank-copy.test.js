@@ -35,7 +35,7 @@ const promptTxt = html.match(/id="plankPrompt">([\s\S]*?)<\/p>/)[1].replace(/<[^
 check("homepage plank prompt sits above TUTS & PUSH up sets, keeps the cue once, and ends with the clock line, with the TUT line before the cue",
   html.indexOf('id="cooling-box"') < html.indexOf('id="plank-prompt"') &&
   html.indexOf('id="plank-prompt"') < html.indexOf('<section id="push">') &&
-  /TUTS &amp; PUSH up sets/.test(html.slice(html.indexOf('<section id="push">'), html.indexOf('<section id="push">') + 80)) &&
+  ((html.slice(html.indexOf('<section id="push">')).match(/<h2[^>]*>([\s\S]*?)<\/h2>/) || ["",""])[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim() === "TUTS & PUSH up sets") &&
   promptTxt === "Phone on the floor, on its side, off to your side. Step back until you're head to heels. Get into a proper plank first — nothing starts until then. Bad form fails the plank. You're under tension the whole hold, so breathe through it. Go on, hold on three. One, two, three, hold. The clock runs from hold. Clock starts on a proper plank." &&
   promptTxt.endsWith("Clock starts on a proper plank.") && promptTxt.indexOf("You're under tension the whole hold, so breathe through it.") < promptTxt.indexOf(FULL_CUE) && promptTxt.indexOf(FULL_CUE) < promptTxt.indexOf("The clock runs from hold.") && promptTxt.includes("Get into a proper plank first — nothing starts until then.") &&
   html.split("Go on, hold on three. One, two, three, hold.").length === 3 /* prompt + challengeNote, not a third */ &&

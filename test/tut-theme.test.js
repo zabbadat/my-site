@@ -20,6 +20,12 @@ check("plank prompt ends with the clock line, with the TUT line before the hold 
   promptTxt === "Phone on the floor, on its side, off to your side. Step back until you're head to heels. Get into a proper plank first — nothing starts until then. Bad form fails the plank. You're under tension the whole hold, so breathe through it. " + FULL_CUE + " The clock runs from hold. Clock starts on a proper plank." &&
   promptTxt.endsWith("Clock starts on a proper plank.") && promptTxt.indexOf("You're under tension the whole hold, so breathe through it.") < promptTxt.indexOf(FULL_CUE) && promptTxt.indexOf(FULL_CUE) < promptTxt.indexOf("The clock runs from hold."));
 function themeEl(id) { const m = html.match(new RegExp("<p class=\"tut-theme\" id=\"" + id + "\">[\\s\\S]*?</p>")); return m ? m[0] : ""; }
+check("push section heading is TUTS & PUSH up sets, with larger gold TUTS and a pink arcade glow",
+  /<section id="push">\s*<h2 class="push-brand"><span class="tuts-brand">TUTS<\/span> &amp; PUSH up sets<\/h2>/.test(html) &&
+  /#push > h2\.push-brand \.tuts-brand \{[^}]*color:\s*#ffe566/.test(html) &&
+  /#push > h2\.push-brand \.tuts-brand \{[^}]*rgba\(255,45,149/.test(html) &&
+  /@keyframes push-tuts-glow/.test(html) &&
+  /prefers-reduced-motion: reduce\) \{\s*#push > h2\.push-brand \.tuts-brand \{ animation: none; \}/.test(html));
 check("plank section has a highlighted TUT line inside the prompt, before the cue", /id="plankTutLine"/.test(html) && /You're under tension the whole hold, so breathe through it/.test(html) && html.indexOf("plankTutLine") < html.indexOf(FULL_CUE));
 check("Plank House has the same highlighted TUT line", /You're under tension the whole hold, so breathe through it/.test(themeEl("plankHouseTutLine")));
 check("TUT / push section has a highlighted line", /Stay under tension the whole set/.test(themeEl("pushTutLine")));
