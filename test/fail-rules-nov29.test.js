@@ -34,8 +34,22 @@ for (const [name, make, ex] of WATCHES) {
   { const grind = (t) => { const f = Math.min(1, (t - 9000) / 12000); const o = {}; for (const j of Object.keys(T)) o[j] = [SY.POSE.collapse[j][0] + (T[j][0] - SY.POSE.collapse[j][0]) * f, SY.POSE.collapse[j][1] + (T[j][1] - SY.POSE.collapse[j][1]) * f]; return o; };
     const r = run(after(grind)); check(`${name}: slow 12 s grind up from flat on the floor: never 'gaveup'`, !r || r.f !== "gaveup", JSON.stringify(r)); }
   { const r = run(after(SY.POSE.stand)); check(`${name}: stood up: give-up 'standing'`, r && r.f === "standing", JSON.stringify(r)); }
+  // ---- knees: down ONLY when a seen knee is on the floor line (hands, y 340) for a full 1 s (owner, 6:09 PM) ----
+  const bentAir = with_({ hip: [380, 205], knee: [420, 280], ankle: [520, 300] }); // knees bent ~129 deg (under the 140 deg angle), 60 px above the hand line
+  const kneeDeg = (P) => { const v1 = [P.hip[0] - P.knee[0], P.hip[1] - P.knee[1]], v2 = [P.ankle[0] - P.knee[0], P.ankle[1] - P.knee[1]]; return Math.round(Math.acos((v1[0] * v2[0] + v1[1] * v2[1]) / Math.hypot(...v1) / Math.hypot(...v2)) * 180 / Math.PI); };
+  { const r = run(after(bentAir), 40000); check(`${name}: bent knees (${kneeDeg(bentAir)} deg) 60 px above the hand line for 31 s: never fails`, r === null, JSON.stringify(r)); }
+  { const r = run(after((t) => shake(bentAir, 20)), 40000); check(`${name}: shaky (+-10 px) with the knees up for 31 s: never fails`, r === null, JSON.stringify(r)); }
+  { const r = run(after(SY.POSE.knees)); check(`${name}: knee on the floor line held: fails 'knees' ('${SS.FAIL_TEXT.knees}') after a full 1 s`, r && r.f === "knees" && r.t - 9000 >= 1000 && r.t - 9000 < 1600 && SS.FAIL_TEXT.knees === "Knees down", JSON.stringify(r)); }
+  { const r = run(after((t) => (t < 9800 ? SY.POSE.knees : T))); check(`${name}: knee on the floor 0.8 s, then lifted: no fail`, r === null, JSON.stringify(r)); }
+  { const sag80 = with_({ hip: [345, 343] }); const r = run(after(sag80)); check(`${name}: 80 px hip sag reports 'collapse' ('Collapsed'), not 'knees'`, r && r.f === "collapse", JSON.stringify(r)); }
+  { const hidden = (t) => SY.kpsOf(SY.POSE.knees).map((k) => (/knee/.test(k.name) ? Object.assign({}, k, { score: 0.1 }) : k));
+    const w = make(); w.reset(0); let r = null; for (let t = 0; t <= 20000 && !r; t += 1000 / 30) { const f = w.update(t < 9000 ? SY.kpsOf(T) : hidden(t), t, 0, ex(t)); if (f) r = { f, t }; }
+    check(`${name}: kneel with the knees not seen (score 0.1): never 'knees'`, !r || r.f !== "knees", JSON.stringify(r)); }
+  { const noWr = (t) => SY.kpsOf(SY.POSE.knees).filter((k) => !/wrist/.test(k.name));
+    const w = make(); w.reset(0); let r = null; for (let t = 0; t <= 20000 && !r; t += 1000 / 30) { const f = w.update(t < 9000 ? SY.kpsOf(T) : noWr(t), t, 0, ex(t)); if (f) r = { f, t }; }
+    check(`${name}: kneel with no wrists seen (no floor line): never 'knees'`, !r || r.f !== "knees", JSON.stringify(r)); }
 }
-check("rules: endOn has no form / elbows, sag and layDown on; sag 35 deg / 1500 ms unchanged; hold opts only neverSeenMs",
-  !("form" in SS.FAIL.endOn) && !("elbows" in SS.FAIL.endOn) && SS.FAIL.endOn.sag === true && SS.FAIL.endOn.layDown === true && SS.FAIL.sagDeg === 35 && SS.FAIL.sagMs === 1500 && JSON.stringify(C.HOLD_FAIL_OPTS) === '{"neverSeenMs":15000}');
+check("rules: knees-on-floor only (kneeFloorOnly), endOn has no form / elbows, sag and layDown on; sag 35 deg / 1500 ms unchanged; hold opts only neverSeenMs",
+  SS.FAIL.kneeFloorOnly === true && !SS.GUARD.kneeFloorOnly && !("form" in SS.FAIL.endOn) && !("elbows" in SS.FAIL.endOn) && SS.FAIL.endOn.sag === true && SS.FAIL.endOn.layDown === true && SS.FAIL.sagDeg === 35 && SS.FAIL.sagMs === 1500 && JSON.stringify(C.HOLD_FAIL_OPTS) === '{"neverSeenMs":15000}');
 check("TUT rules untouched: TUT_DONE 80 s / 10 reps, HOLD_REWARD 30 s / 0.5, HOLD_CHALLENGE 120 s", SS.TUT_DONE.minMs === 80000 && SS.TUT_DONE.minReps === 10 && SS.HOLD_REWARD.holdMs === 30000 && SS.HOLD_REWARD.zab === 0.5 && C.HOLD_CHALLENGE.durationMs === 120000);
 console.log(`\n${pass} passed, ${fail} failed`); if (fail) process.exit(1);

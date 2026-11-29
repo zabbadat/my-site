@@ -9,6 +9,14 @@
 const fs = require("fs"), path = require("path"), SY = require("./lib/break-synth.js"), SS = require("../push-session.js"), TB = require("../tut-battle.js"), PS = require("../plank-session.js");
 let pass = 0, fail = 0; const check = (n, ok) => { ok ? pass++ : fail++; console.log((ok ? "PASS " : "FAIL ") + n); };
 const T = 12000, dt = 1000 / 30, WINDOW = 2500, SEEDS = [7, 11, 23, 42, 77, 101, 202, 303, 404, 505];
+// Nov 29 (owner): in push-up sets, long sets and the two-minute hold (the failure watch) knees fail only when a SEEN knee is on
+// the floor line. A knee that can't be seen never counts, so the two "knees occluded" kneels are must-not-fail runs there.
+// TUT Battle and plank keep their own rules and still treat them as breaks.
+// Each run gets its own seeded noise (seed sd*1000+i), so one run's noise never depends on how long an earlier run lasted
+// (Nov 29: before this, a detector change that let one run go longer re-rolled the noise of every later run).
+function* scenarioRuns(sd) { const n = SY.scenarios(sd).length; for (let i = 0; i < n; i++) yield SY.scenarios(sd * 1000 + i)[i]; }
+const FLOOR_ONLY_VIEWS = ["Sets", "TUT / 3:00 challenge"];
+const labelFor = (view, s) => (FLOOR_ONLY_VIEWS.includes(view) && /knees occluded/.test(s.name) ? "ok" : s.label);
 function viewsFor(SS, TB, PS) {
   return {
     "Sets": { kinds: ["push", "pushform"], make: () => { const w = SS.createFailureWatch(); w.reset(0); return (k, t, s) => w.update(k, t, (s && s.topWidth) || 0, { frameW: (s && s.dims && s.dims.w) || 640, atTop: false, reps: 2 }); } },
@@ -21,11 +29,11 @@ const VIEWS = viewsFor(SS, TB, PS);
 const table = [];
 for (const [view, V] of Object.entries(VIEWS)) {
   let tp = 0, fn = 0, fp = 0, tn = 0, early = 0; const lat = [], misses = [], fps = [];
-  for (const sd of SEEDS) for (const s of SY.scenarios(sd)) {
+  for (const sd of SEEDS) for (const s of scenarioRuns(sd)) {
     if (!s.kinds.some((k) => V.kinds.includes(k))) continue;
     const f = V.make(); let hit = null;
     for (let t = 0; t <= T; t += dt) { const r = f(s.frame(t), t, s); if (r) { hit = { t, r }; break; } }
-    if (s.label === "break") {
+    if (labelFor(view, s) === "break") {
       if (hit && hit.t < s.onset) { early++; fps.push(s.name + " (before onset)"); }
       else if (hit && hit.t - s.onset <= (s.window || WINDOW)) { tp++; lat.push(hit.t - s.onset); }
       else { fn++; misses.push(s.name); }
@@ -58,11 +66,11 @@ function evaluate(SS, TB, PS) {
   const out = [];
   for (const [view, V] of Object.entries(VIEWS)) {
     let tp = 0, fn = 0, fp = 0, tn = 0, early = 0; const lat = [], misses = [];
-    for (const sd of SEEDS) for (const s of SY.scenarios(sd)) {
+    for (const sd of SEEDS) for (const s of scenarioRuns(sd)) {
       if (!s.kinds.some((k) => V.kinds.includes(k))) continue;
       const f = V.make(); let hit = null;
       for (let t = 0; t <= T; t += dt) { const r = f(s.frame(t), t, s); if (r) { hit = { t, r }; break; } }
-      if (s.label === "break") {
+      if (labelFor(view, s) === "break") {
         if (hit && hit.t < s.onset) { early++; }
         else if (hit && hit.t - s.onset <= (s.window || WINDOW)) { tp++; lat.push(hit.t - s.onset); }
         else { fn++; misses.push(s.name); }

@@ -61,7 +61,11 @@ async function session(o) {
   { const r = runW(90, () => plank({ leg: 0.9, knee: 0.9 }), (i) => ({ knee3D: i < 3 ? { left: 80, right: 80 } : { left: 172, right: 175 } }));
     check("a 3-frame confident kneel blip (3D straight after): no fail", r.out === null, r.out + "@" + r.at); }
   { const r = runW(90, () => plank({ leg: 0.9, knee: 0.9 }), () => ({ knee3D: { left: 80, right: 82 } }));
-    check("a REAL kneel (confident knees + bent 3D, sustained 1 s) still ends the set as knees", r.out === "knees" && r.at >= 1000 && r.at < 1400, r.out + "@" + r.at); }
+    // Nov 29 (owner): knees fail only on the floor. These knees sit ~120 px above the hand line, so a 3D bend alone is not a fail.
+    check("confident knees + bent 3D but the knees well above the hand line (not on the floor): no fail", r.out === null, r.out + "@" + r.at); }
+  { const onFloor = () => plank({ leg: 0.9, knee: 0.9 }).map((p) => /knee/.test(p.name) ? Object.assign({}, p, { y: 372 }) : p);
+    const r = runW(90, onFloor, () => ({ knee3D: { left: 80, right: 82 } }));
+    check("a REAL kneel (confident knees on the hand line + bent 3D, sustained 1 s) still ends the set as knees", r.out === "knees" && r.at >= 1000 && r.at < 1400, r.out + "@" + r.at); }
   { const noHead = () => S.frameFor(0, Object.assign({}, S.BASE, { nose: false }), 0);
     const r = runW(450, noHead, () => ({}));
     check("hood up, head down, NO head joints for 15 s (regular Sets): not out of frame, no fail", r.out === null, r.out + "@" + r.at);

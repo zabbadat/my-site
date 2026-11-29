@@ -127,6 +127,22 @@ var GUARD = { hiddenKneeFold: true, minScore: 0.4, kneeMin: 0.5, minFrames: 5, h
     var vals = [k3.left, k3.right, k3.L, k3.R].map(Number).filter(function (n) { return isFinite(n); });
     return vals.length ? Math.min.apply(null, vals) : null;
   }
+  // True when a seen knee (score >= weakKneeMin) is on the floor line (atFloor of the planted-hand line). Gates the iOS 3D
+  // knee angle under kneeFloorOnly: a 3D bend counts only with a knee actually down.
+  function kneeOnFloor(kps, topWidth, o) {
+    o = o || FAIL;
+    var ls = pt(kps, "left_shoulder", o.minScore), rs = pt(kps, "right_shoulder", o.minScore);
+    var w = ls && rs ? Math.hypot(ls.x - rs.x, ls.y - rs.y) : null, foldScale = w || (topWidth > 0 ? topWidth : null);
+    var fy = floorY(kps, o.minScore);
+    if (fy == null) return false;
+    var legMin = Math.max(o.minScore, o.kneeMin == null ? 0 : o.kneeMin), hipMin = Math.max(o.minScore, o.hipMin == null ? o.minScore : o.hipMin);
+    for (var i = 0, sides = ["left", "right"]; i < 2; i++) {
+      var s = sides[i], sh = pt(kps, s + "_shoulder", o.minScore), hip = pt(kps, s + "_hip", hipMin), an = pt(kps, s + "_ankle", legMin);
+      var k = pt(kps, s + "_knee", legMin) || scored(rawPt(kps, s + "_knee"), o.weakKneeMin == null ? 0.28 : o.weakKneeMin);
+      if (k && atFloor(k, fy, bodyScale(sh, hip, an || k, foldScale), o.floorFrac)) return true;
+    }
+    return false;
+  }
     // Classify one frame: "standing", "knees", "ok" (plank, confident) or null (uncertain).
   function classify(kps, topWidth, o) {
     o = o || GUARD;
@@ -144,6 +160,23 @@ var GUARD = { hiddenKneeFold: true, minScore: 0.4, kneeMin: 0.5, minFrames: 5, h
       var hipLow = !!(hip && fy != null && foldScale > 1 && fy - hip.y < (o.foldFloorFrac == null ? 0.5 : o.foldFloorFrac) * foldScale);
       var knWeak = scored(knRaw, o.weakKneeMin == null ? 0.28 : o.weakKneeMin);
       var knOnFloor = atFloor(kn || knWeak, fy, bodyScale(sh, hip, an || knWeak, foldScale), o.floorFrac);
+      // Knees on the floor only (owner, Nov 29; push-up sets, long sets and the two-minute hold pass kneeFloorOnly): a knee is
+      // down ONLY when a seen knee (score >= weakKneeMin) is on the floor line (atFloor: within floorFrac of the planted-hand
+      // line). A knee that is not seen, missing wrists (no floor line), a bent knee anywhere else, a hip drop and a guessed
+      // hidden knee never count. A straight leg (hip-knee-ankle >= straightLegDeg) is a plank seen low, not a kneel.
+      // The 1 s hold is the caller's (createFailureWatch: badMs). Callers without the option (TUT clock, TUT Battle,
+      // the on-screen flag) keep the rules below unchanged.
+      if (o.kneeFloorOnly) {
+        var kSeen = kn || knWeak;
+        if (kSeen) {
+          known = true;
+          var anSeen = an || scored(rawPt(kps, s + "_ankle"), o.weakKneeMin == null ? 0.28 : o.weakKneeMin);
+          var legDeg = hip && anSeen ? angle(hip, kSeen, anSeen) : null;
+          if (knOnFloor && !(legDeg != null && legDeg >= (o.straightLegDeg || 165))) knees = true;
+        }
+        if (hip && kn && an && sh) { var aU = angle(hip, kn, an), dyU = Math.abs(an.y - sh.y), dxU = Math.abs(an.x - sh.x); if (dyU > o.upright * dxU && aU != null && aU >= o.kneeAngle) upright = true; }
+        continue;
+      }
       if (hip && kn && an) {
         known = true;
         var a = angle(hip, kn, an);
@@ -433,7 +466,7 @@ var GUARD = { hiddenKneeFold: true, minScore: 0.4, kneeMin: 0.5, minFrames: 5, h
     return { update: update, reset: reset, since: function () { return s.outAt != null ? s.outAt : s.run ? s.run.since : null; }, options: o };
   }
   var START_GRACE_MS = 8000; // a set that has not counted a rep is still being set up: nothing ends it in this window
-  var FAIL = { startGraceMs: 0, neverSeenMs: 6000, hiddenKneeFold: true, sagDeg: 35, sagMs: 1500, gapMs: 300, formKeep: 0.8, okGraceMs: 150, badRatio: 0.75, badMs: 1000, frameMs: 2500, minScore: 0.3, kneeMin: 0.5, minFrames: 5, kneeAngle: 140, foldFrac: 0.45, endOn: { knees: true, frame: true, standing: false, lifted: false, left: true, upright: true, sag: true, layDown: true }, elbowFrac: 0.12, baseSamples: 8, weakKneeMin: 0.28, floorFrac: 0.12, hipUpFrac: 0.18, frontHipFrac: 0.22, frontSwFrac: 0.4 };
+  var FAIL = { startGraceMs: 0, neverSeenMs: 6000, hiddenKneeFold: true, sagDeg: 35, sagMs: 1500, gapMs: 300, formKeep: 0.8, okGraceMs: 150, badRatio: 0.75, badMs: 1000, frameMs: 2500, minScore: 0.3, kneeMin: 0.5, minFrames: 5, kneeAngle: 140, kneeFloorOnly: true, straightLegDeg: 165, foldFrac: 0.45, endOn: { knees: true, frame: true, standing: false, lifted: false, left: true, upright: true, sag: true, layDown: true }, elbowFrac: 0.12, baseSamples: 8, weakKneeMin: 0.28, floorFrac: 0.12, hipUpFrac: 0.18, frontHipFrac: 0.22, frontSwFrac: 0.4 };
   function createFailureWatch(opts) {
     var o = Object.assign({}, FAIL, opts || {}), guard, seen, failed, failAt, view, upSince, upN, base, acc, badSince, foldSince, k3Since, k3N, giveUp, t0s, layDown;
     o.endOn = Object.assign({}, FAIL.endOn, (opts && opts.endOn) || {});
@@ -449,7 +482,7 @@ var GUARD = { hiddenKneeFold: true, minScore: 0.4, kneeMin: 0.5, minFrames: 5, h
     function avgFeats(a) { var r = {}; ["line", "knee"].forEach(function (k) { var n = 0, v = 0; a.forEach(function (x) { if (x[k] != null) { n++; v += x[k]; } }); r[k] = n ? v / n : null; }); r.samples = a.length; return r; }
     function mark(reason, at) { failed = reason; failAt = at != null ? at : null; return failed; }
     function reset(t0) {
-      guard = createPostureGuard(Object.assign({}, o.guard || {}, { holdMs: o.badMs, minScore: o.minScore, kneeMin: o.kneeMin, minFrames: o.minFrames, kneeAngle: o.kneeAngle, foldFrac: o.foldFrac, weakKneeMin: o.weakKneeMin, floorFrac: o.floorFrac, hipUpFrac: o.hipUpFrac, frontHipFrac: o.frontHipFrac, frontSwFrac: o.frontSwFrac, hiddenKneeFold: o.hiddenKneeFold }));
+      guard = createPostureGuard(Object.assign({}, o.guard || {}, { holdMs: o.badMs, minScore: o.minScore, kneeMin: o.kneeMin, minFrames: o.minFrames, kneeAngle: o.kneeAngle, kneeFloorOnly: o.kneeFloorOnly, straightLegDeg: o.straightLegDeg, foldFrac: o.foldFrac, weakKneeMin: o.weakKneeMin, floorFrac: o.floorFrac, hipUpFrac: o.hipUpFrac, frontHipFrac: o.frontHipFrac, frontSwFrac: o.frontSwFrac, hiddenKneeFold: o.hiddenKneeFold }));
       giveUp = createGiveUpWatch({ kneelMs: o.badMs, leaveMs: o.frameMs, neverSeenMs: Math.max(o.frameMs, o.neverSeenMs), minFrames: o.minFrames, badRatio: o.badRatio, gapMs: o.gapMs, okGraceMs: o.okGraceMs, leaveReason: "frame" });
       if (t0 != null) giveUp.reset(t0);
       layDown = createLayDownWatch(o.layDown || {});
@@ -483,7 +516,7 @@ var GUARD = { hiddenKneeFold: true, minScore: 0.4, kneeMin: 0.5, minFrames: 5, h
       var g = isSeen ? guard.update(kps, t, topWidth) : guard.state();
       var v = isSeen ? view.update(kps, t, frameW, atTop) : null;
       var vPend = view && view.pending ? view.pending() : null;
-      var k3Bent = isSeen && o.endOn.knees && k3 != null && k3 < o.kneeAngle && legSeen(kps);
+      var k3Bent = isSeen && o.endOn.knees && k3 != null && k3 < o.kneeAngle && legSeen(kps) && (!o.kneeFloorOnly || kneeOnFloor(kps, topWidth, o)); // knees-on-floor rule: a 3D bend counts only with a knee on the floor line
       var k3Straight = k3 != null && k3 >= o.kneeAngle;
       var kneelNow = isSeen && o.endOn.knees && ((g && g.frame === "knees" && !k3Straight) || k3Bent);
       var uprightNow = isSeen && !atTop && o.endOn.upright && isUpright(kps, topWidth, o.minScore, o.kneeMin);

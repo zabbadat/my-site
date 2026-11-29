@@ -87,7 +87,7 @@ check("TUT set-end reasons: form breaks (knees, collapse, standing, frame), 15 s
     { name: "left_shoulder", x: 256, y: 170, score: 0.9 }, { name: "right_shoulder", x: 384, y: 170, score: 0.9 },
     { name: "left_wrist", x: 240, y: 370, score: 0.9 }, { name: "right_wrist", x: 400, y: 370, score: 0.9 },
     { name: "left_hip", x: 300, y: 400, score: 0.9 }, { name: "right_hip", x: 340, y: 400, score: 0.9 },
-    { name: "left_knee", x: 330, y: 300, score: 0.9 }, { name: "right_knee", x: 350, y: 300, score: 0.9 },
+    { name: "left_knee", x: 330, y: 370, score: 0.9 }, { name: "right_knee", x: 350, y: 370, score: 0.9 },
     { name: "left_ankle", x: 310, y: 420, score: 0.9 }, { name: "right_ankle", x: 330, y: 420, score: 0.9 }
   ];
   S.reseed(11);

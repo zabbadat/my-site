@@ -44,13 +44,13 @@ check("kneesFallback: straight body line, hips above hands, feet on floor, knee 
 // ---- real knees-down still ends the set ----
 {
   const side = (t) => { const k = kpsOf(t < 6000 ? rep(t) : lerp(P.top, P.knees, Math.min(1, (t - 6000) / 400))); return t < 6000 ? k : dropJoints(k, /_knee$/); };
-  const r = watch(side, 20000); check("real knees down mid-set with the knees hidden (side view) still ends 'knees' within ~1.5 s", r.end === "knees" && r.at >= 6900 && r.at <= 7700, JSON.stringify(r));
+  const r = watch(side, 20000); check("knees down mid-set with the knees HIDDEN (side view) never ends: a knee that can't be seen never counts (owner, Nov 29)", r.end == null, JSON.stringify(r));
   const low = (t) => { const k = kpsOf(t < 6000 ? rep(t) : lerp(P.top, P.knees, Math.min(1, (t - 6000) / 400))); return t < 6000 ? k : setScore(k, /_knee$/, 0.32); };
   const r2 = watch(low, 20000); check("real knees down mid-set with low-confidence knees still ends 'knees'", r2.end === "knees", JSON.stringify(r2));
   const vis = (t) => kpsOf(t < 6000 ? rep(t) : lerp(P.top, P.knees, Math.min(1, (t - 6000) / 400)));
   const r3 = watch(vis, 20000); check("real knees down mid-set, knees visible, still ends (knees or form break)", (r3.end === "knees" || r3.end === "form"), JSON.stringify(r3));
   const fk = (t) => (t < 6000 ? frontKps(false) : frontKps(true, { noKnee: true }));
-  const r4 = watch(fk, 20000, 128); check("front camera kneel with the knees hidden still ends 'knees'", r4.end === "knees", JSON.stringify(r4));
+  const r4 = watch(fk, 20000, 128); check("front camera kneel with the knees HIDDEN never ends: a knee that can't be seen never counts (owner, Nov 29)", r4.end == null, JSON.stringify(r4));
 }
 // ---- owner end rules (Nov 16): mid-set false triggers must NOT end; knees down / hard collapse / standing / 15 s / 45 s DO ----
 const BOT = P.bottom, TOUCH = Object.assign({}, P.bottom, { shoulder: [205, 337], nose: [168, 333], elbow: [250, 330], hip: [345, 300] }); // chest at the floor

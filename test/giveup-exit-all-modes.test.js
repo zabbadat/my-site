@@ -100,7 +100,8 @@ for (const mode of ["sets", "long"]) {
 
   // Kneel-down with lifted hands (no wrists) & weak hip score (0.38)
   const rKneel = simWatch((t) => (t < 2000 ? frontPlankWithHands() : frontKneelLiftedHands(0.38)), 5000);
-  check(`${mode}: kneel with lifted hands and weak hip score (0.38) ends as knees`, rKneel.out === "knees" && rKneel.at < 3500, JSON.stringify(rKneel));
+  // Nov 29 (owner): knees fail only on the floor line; no wrists = no floor line, so this is never 'knees'.
+  check(`${mode}: kneel with lifted hands (no floor line) and weak hip score (0.38) never ends as knees`, rKneel.out !== "knees", JSON.stringify(rKneel));
 
   // Walk-out -> ends as frame in ~2.5 s, failedAt frozen at departure
   const rWalk = simWatch((t) => (t < 2000 ? frontPlankWithHands() : []), 6000);
@@ -108,7 +109,8 @@ for (const mode of ["sets", "long"]) {
 
   // Kneel (0.5s) -> stand straight up (0.5s) -> walk out
   const rChain = simWatch((t) => (t < 2000 ? frontPlankWithHands() : t < 2500 ? frontKneelLiftedHands(0.85) : t < 3000 ? frontStandStraightUp() : []), 6000);
-  check(`${mode}: kneel -> stand straight up -> walk out ends quickly as knees (no lifted false-positive, no timer reset)`, rChain.out === "knees" && rChain.at < 3500 && rChain.failedAt >= 1980 && rChain.failedAt <= 2040, JSON.stringify(rChain));
+  // Nov 29: the 0.5 s lifted-hands kneel is not 'knees' (no floor line, under 1 s); the stand + walk-out is still a quick give-up end; the clock freezes at the stand (2.5 s) at the latest.
+  check(`${mode}: kneel -> stand straight up -> walk out ends quickly as a give-up (standing / frame, no lifted false-positive)`, (rChain.out === "standing" || rChain.out === "frame") && rChain.at < 4600 && rChain.failedAt >= 1980 && rChain.failedAt <= 2540, JSON.stringify(rChain));
 
   // No false end: clean reps + 1.5s Vision hood rescue gap
   const rOk = simWatch((t) => (t >= 3000 && t < 4500 ? [] : PSYN.frameFor(PSYN.fracAt(PSYN.reps(6, 1800), t % 10800), PSYN.BASE, t)), 12000);
@@ -131,7 +133,7 @@ for (const mode of ["sets", "long"]) {
   const rW = simChal((t) => (t < 2000 ? SY.kpsOf(SY.POSE.top) : []), 6000);
   check("challenge: walk-out ends as frame", rW.out === "frame" && rW.at >= 4450 && rW.at <= 4600, JSON.stringify(rW));
   const rC = simChal((t) => (t < 2000 ? frontPlankWithHands() : t < 2500 ? frontKneelLiftedHands(0.85) : t < 3000 ? frontStandStraightUp() : []), 6000);
-  check("challenge: kneel -> stand -> walk-out chain ends as knees", rC.out === "knees" && rC.at < 3500, JSON.stringify(rC));
+  check("challenge: kneel -> stand -> walk-out chain ends quickly as a give-up (standing / frame; the lifted-hands kneel is not 'knees')", (rC.out === "standing" || rC.out === "frame") && rC.at < 4600, JSON.stringify(rC));
   const rOk = simChal((t) => (t >= 3000 && t < 4500 ? [] : SY.kpsOf(SY.POSE.top, { hood: true })), 10000);
   check("challenge: hood + 1.5 s dropout does not end", rOk.out === null, JSON.stringify(rOk));
 }
@@ -267,7 +269,7 @@ for (const mode of ["sets", "long"]) {
       return [];
     };
     const r = await runHarness(HTML, { mode: "long", frames, ms: 20000, setup: makeSetup(L) });
-    check("page TUT (>=1 rep, kneel->walk-out): posts via finishPushSet, freezes clock, exits camera", L.some((x) => /^finish:Knees down:/.test(x)) && L.includes("freeze:true") && L.includes("stopCam") && r.running === false && r.reps >= 1, JSON.stringify({ L, reps: r.reps }));
+    check("page TUT (>=1 rep, kneel->walk-out): posts via finishPushSet, freezes clock, exits camera", L.some((x) => /^finish:(Knees down|Out of frame|Stood up)[^:]*:/.test(x)) && L.includes("freeze:true") && L.includes("stopCam") && r.running === false && r.reps >= 1, JSON.stringify({ L, reps: r.reps }));
   }
 
   console.log(`\n${pass} passed, ${fail} failed`);

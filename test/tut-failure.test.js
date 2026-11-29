@@ -6,7 +6,7 @@ const html = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
 let pass = 0, fail = 0; const check = (n, ok) => { ok ? pass++ : fail++; console.log((ok ? "PASS " : "FAIL ") + n); };
 const K = (o, score = 0.9) => Object.entries(o).map(([name, [x, y]]) => ({ name, x, y, score }));
 const upper = (sw = 128, y = 170) => K({ left_shoulder: [256, y], right_shoulder: [256 + sw, y], nose: [320, y - 30], left_wrist: [240, y + 200], right_wrist: [400, y + 200] });
-const kneeling = () => upper().concat(K({ left_hip: [300, 400], left_knee: [330, 300], left_ankle: [310, 420], right_hip: [340, 400], right_knee: [350, 300], right_ankle: [330, 420] })); // hip-knee-ankle sharply bent
+const kneeling = () => upper().concat(K({ left_hip: [300, 400], left_knee: [330, 370], left_ankle: [310, 420], right_hip: [340, 400], right_knee: [350, 370], right_ankle: [330, 420] })); // hip-knee-ankle sharply bent
 const run = (frames, topW = 128) => { const w = SS.createFailureWatch(); w.reset(0); let out = null, at = null; for (const [t, k] of frames) { const r = w.update(k, t, topW); if (r && out == null) { out = r; at = t; } } return { out, at }; };
 const seq = (from, to, f, dt = 33) => { const a = []; for (let t = from; t < to; t += dt) a.push([t, f(t)]); return a; };
 

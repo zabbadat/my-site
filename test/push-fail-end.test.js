@@ -18,7 +18,7 @@ check("front-facing setup, no prompt to rotate or switch cameras",
   G.COACH.pushups.place === "Lean your phone up in front of you, camera facing you." && G.COACH.tut.place === G.COACH.pushups.place &&
   !/rotate your phone|flip the camera|switch camera|turn the phone/i.test(G.COACH.pushups.place + G.COACH.pushups.criteria + G.COACH.tut.place + G.COACH.tut.criteria));
 
-{ const r = run(seq(0, 500, () => plank()).concat(seq(500, 2200, () => plank({ left_hip: [300, 400], left_knee: [330, 300], left_ankle: [310, 420], right_hip: [340, 400], right_knee: [350, 300], right_ankle: [330, 420] }))));
+{ const r = run(seq(0, 500, () => plank()).concat(seq(500, 2200, () => plank({ left_hip: [300, 400], left_knee: [330, 370], left_ankle: [310, 420], right_hip: [340, 400], right_knee: [350, 370], right_ankle: [330, 420] }))));
   check("knees down ends the set", r.out === "knees" && r.at >= 1400 && r.at < 1700, r.out + "@" + r.at); }
 { // hip (200,200) knee (200,320) ankle ~(285,405): about 135°, under the 140° failure angle, over the old 130° flag
   const soft = () => plank({ left_hip: [200, 200], left_knee: [200, 320], left_ankle: [285, 405] });
@@ -26,7 +26,7 @@ check("front-facing setup, no prompt to rotate or switch cameras",
   // Nov 17 (owner): from the front camera a 2D knee bend with the hips still up is a foreshortened plank, not a kneel.
   check("front camera: softer knee bend (about 135°) with the hips up does NOT end the set", r.out == null, r.out + "@" + r.at); }
 { // same ~135° bend with the hips dropped near hand height (wrists y 370): a real soft kneel still ends the set
-  const lowSoft = () => plank({ left_hip: [220, 340], left_knee: [220, 420], left_ankle: [305, 505] });
+  const lowSoft = () => plank({ left_hip: [220, 340], left_knee: [220, 380], left_ankle: [305, 465] }); // Nov 29: knee on the hand line (floor)
   const r = run(seq(0, 400, () => plank()).concat(seq(400, 2200, lowSoft)));
   check("softer kneel (about 135°) with the hips low ends the set", r.out === "knees", r.out + "@" + r.at); }
 { const straight = () => plank({ left_hip: [230, 330], left_knee: [235, 400], left_ankle: [238, 470], right_hip: [400, 330], right_knee: [405, 400], right_ankle: [408, 470] });
