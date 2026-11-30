@@ -13,6 +13,7 @@
 //   npm run pfp-proof:quick           short matrix (~5-7 min)
 //   npm run pfp-proof -- --control    negative control: forces the raw video visible -> must FAIL (proves the checker works)
 //   npm run pfp-proof:quick -- --unset-key   default-on proof: leave zabPfpOn unset (must still be 0 exposed frames)
+//   npm run pfp-proof -- --limbo --only=limbo   the Gyatt Limbo Squat scenarios (line overlay + #sqVid)
 //   options: --only=push,match  --base=https://...  (test another server instead of this repo)  --headed  --keep  --unset-key
 import { createRequire } from "module";
 import fs from "fs"; import os from "os"; import path from "path"; import { fileURLToPath } from "url";
@@ -27,7 +28,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const CACHE = process.env.PFP_PROOF_DIR || path.join(os.tmpdir(), "zab-pfp-proof"); // fake camera clips (reused)
 const OUT = path.join(CACHE, "run-" + new Date().toISOString().replace(/[:.]/g, "-")); // this run's report, screenshots and exposed frames
 const SURFACES = ["push", "plank", "squats", "tut", "zlSelf", "match", "mirror21", "watch"];
-const VID = { push: "camVid", plank: "plankVid", squats: "sqVid", tut: "tbVid", zlSelf: "zlSelf", match: "zmCamVid", mirror21: "m21Vid", watch: "zlSelf" };
+const VID = { push: "camVid", plank: "plankVid", squats: "sqVid", limbo: "sqVid", tut: "tbVid", zlSelf: "zlSelf", match: "zmCamVid", mirror21: "m21Vid", watch: "zlSelf" };
 const only = ARG.only ? String(ARG.only).split(",") : null, want = (s) => !only || only.includes(s);
 
 // ---------- in-page hooks (run before any page script) ----------
@@ -136,7 +137,7 @@ async function run(base, sc, y4m) {
     const open = async () => {
       await p.evaluate(() => { window.ZabPfp.setUser({ uid: "proof", displayName: "Proof" }); window.ZabPfp.setOn(true); });
       if (sc.surface === "tut" || sc.surface === "zlSelf" || sc.surface === "match" || sc.surface === "watch") await keepVisible(vidId);
-      if (sc.surface === "push") await p.click("#pushStartBtn"); else if (sc.surface === "plank") await p.click("#plankCamBtn"); else if (sc.surface === "squats") await p.click("#sqStartBtn");
+      if (sc.surface === "push") await p.click("#pushStartBtn"); else if (sc.surface === "plank") await p.click("#plankCamBtn"); else if (sc.surface === "squats") await p.click("#sqStartBtn"); else if (sc.surface === "limbo") await p.click("#lbHoldBtn");
       else if (sc.surface === "mirror21") await p.click("#m21StartBtn");
       else if (sc.surface === "tut") { if (!hooked.tb) throw new Error("TUT test entry point not found in index.html"); p.evaluate(() => window.__tbTest.on()).catch(() => {}); }
       else if (sc.surface === "zlSelf" || sc.surface === "watch") { if (!hooked.zl) throw new Error("Go-live test entry point not found in index.html"); p.evaluate(() => window.__zlTest.start()).catch(() => {}); }
@@ -174,7 +175,7 @@ async function run(base, sc, y4m) {
     const grab = () => p.evaluate((id) => ({ ex: window.__ex, fr: window.__fr, stage: window.__stage, exList: window.__exList, probeErr: window.__probeErr || null, shield: !!(window.__seen && window.__seen[id]) }), vidId);
     const seg = (n, m) => p.evaluate(([n, m]) => { window.__seg = n; window.__mode = m; }, [n, m]);
     const parts = [];
-    await p.goto(base + ({ push: "/#push", plank: "/#plank", squats: "/#squats", mirror21: "/mirror21-test.html" }[sc.surface] || "/"), { waitUntil: "domcontentloaded" }); await sleep(1200);
+    await p.goto(base + ({ push: "/#push", plank: "/#plank", squats: "/#squats", limbo: "/#limbo", mirror21: "/mirror21-test.html" }[sc.surface] || "/"), { waitUntil: "domcontentloaded" }); await sleep(1200);
     await open();
     if (sc.kind === "startup") {
       await sleep(QUICK ? 5000 : 6000); parts.push(await grab());
@@ -197,7 +198,7 @@ async function run(base, sc, y4m) {
       parts.push(await grab());
     }
     // Outbound live track and recorded frames: same green-pixel rule, never the raw camera while PFP is on.
-    if (["zlSelf", "match", "watch", "push", "plank", "tut", "squats"].includes(sc.surface)) {
+    if (["zlSelf", "match", "watch", "push", "plank", "tut", "squats", "limbo"].includes(sc.surface)) {
       const recWrap = { push: "camWrap", plank: "plankWrap", tut: "tbCamWrap", zlSelf: "zmLiveSlot", match: "zmCamWrap", watch: "zmLiveSlot" }[sc.surface] || "";
       const extra = await p.evaluate(async (opts) => {
         const id = opts && opts.id;
@@ -352,6 +353,8 @@ function matrix() {
     for (const surface of ["zlSelf", "match", "watch", "tut"]) add({ kind: "tracking", surface, view: "phone", model: "normal", res: "640x480", fs: true });
     for (const surface of ["push", "zlSelf", "match"]) { add({ kind: "tracking", surface, view: "phone", model: "normal", res: "1280x720" }); add({ kind: "tracking", surface, view: "phone", model: "normal", res: "720x1280" }); add({ kind: "tracking", surface, view: "landscape", model: "normal", res: "1280x720" }); }
   }
+  // --limbo: also the Gyatt Limbo Squat (same #sqVid camera, limbo line overlay on top): 7 extra scenarios, off by default
+  if (ARG.limbo) { for (const view of ["phone", "desktop"]) for (const model of ["normal", "slow", "blocked"]) add({ kind: "startup", surface: "limbo", view, model, res: "640x480" }); add({ kind: "tracking", surface: "limbo", view: "phone", model: "normal", res: "640x480" }); }
   return L;
 }
 

@@ -2323,14 +2323,37 @@ html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .p
         <div class="arcade-cell"><span class="arcade-num" id="sqHudTut">0:00</span><span class="arcade-lbl">TUT</span></div>
         <div class="arcade-cell"><span class="arcade-num" id="sqHudCount">–</span><span class="arcade-lbl" id="sqHudPhase">Ready</span></div>
       </div>
+      <div class="arcade-strip" id="lbHud" hidden>
+        <div class="arcade-cell"><span class="arcade-num" id="lbHudTime">0:00</span><span class="arcade-lbl">Under</span></div>
+        <div class="arcade-cell"><span class="arcade-num" id="lbHudPulses">0</span><span class="arcade-lbl">Pulses</span></div>
+        <div class="arcade-cell"><span class="arcade-num" id="lbHudGoal">1:00</span><span class="arcade-lbl" id="lbHudPhase">To go</span></div>
+      </div>
       <div id="sqStage" style="position:relative">
         <video id="sqVid" autoplay playsinline muted style="width:100%;border-radius:0 0 14px 14px;background:#101816;transform:scaleX(-1);display:block"></video>
+        <canvas id="lbLine" aria-hidden="true" hidden style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1"></canvas>
       </div>
       <button class="btn cam-end-btn" id="sqEndBtn" type="button" aria-label="End set and turn the camera off">End set</button>
     </div>
     <p class="note" id="sqStatus" aria-live="polite">Face the camera, whole body in view. A set is ten reps and ends after the tenth. It also ends early if you stay down 15 seconds, go 45 seconds without a rep, sit down and stay down, put your hands on the floor, or leave the frame for 3 seconds. Small wobbles never end a set.</p>
     <p class="fine">Reps come from the camera, not the voice. Today's squats reset at Eastern midnight. Signed-in sets are saved and earn ZAB. Video never uploads.</p>
+    <div id="limbo" aria-labelledby="limboTitle" style="margin-top:2rem">
+      <h3 id="limboTitle">Gyatt Limbo Squat</h3>
+      <p class="lead" id="limboLead">Stand tall to set the line. Squat under it, hold and pulse, head below the line. Breathe.</p>
+      <div class="stats duo">
+        <div class="stat"><b id="lbTime">0:00</b><span>Under the line</span></div>
+        <div class="stat"><b id="lbPulses">0</b><span>Pulses</span></div>
+      </div>
+      <div class="stats duo">
+        <div class="stat"><b id="lbTimeToday">0:00</b><span>Under today</span></div>
+        <div class="stat"><b id="lbSetsToday">0</b><span>Sets today</span></div>
+      </div>
+      <p class="reps-display" id="lbMsg" style="font-size:clamp(1.4rem,6vw,2rem)">Ready</p>
+      <div class="row"><button class="btn" id="lbHoldBtn" type="button">Limbo hold</button><button class="btn ghost" id="lbSumoBtn" type="button">Sumo limbo</button></div>
+      <p class="note" id="lbStatus" aria-live="polite">Feet a little wider than your shoulders (Sumo: much wider). One minute under the line completes a set.</p>
+      <p class="fine">Practice for now: not saved to your account, no ZAB yet. Video never uploads.</p>
+    </div>
   </section>
+
 
   <section id="battles-hub">
     <h2>Battles</h2>
@@ -2881,6 +2904,8 @@ html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .p
   <script src="/squat-counter.js"></script>
   <script src="/squat-session.js"></script>
   <script src="/squat-page.js" defer></script>
+  <script src="/limbo-squat-session.js"></script>
+  <script src="/limbo-page.js" defer></script>
   <script type="module">
     const PHONE_GIS_HASH = (typeof location !== "undefined" && location.hash) || "";
     const PHONE_GIS_SEARCH = (typeof location !== "undefined" && location.search) || "";
@@ -5217,7 +5242,7 @@ window.ZabSquatHost = {
   ensurePose: () => ensurePushPose(), // iOS app: Apple Vision (knee3D); everywhere else MoveNet, same as push-ups
   attachCam, stopCamTracks, camErrorText, isNativeApp, CAM_CONSTRAINTS,
   requireSignIn: (f, fn, o) => requireSignIn(f, fn, o), unlockGetSet: () => unlockGetSet(),
-  stopOtherCams: () => { try { if (camOn) stopCam(); if (pushStarting) cancelPushStart(); if (plankLoop) stopPlankCam(); if (plankStarting) cancelPlankStart(); if (typeof stopCoolingCamIfAny === "function") stopCoolingCamIfAny(); } catch (e) {} },
+  stopOtherCams: () => { try { if (camOn) stopCam(); if (pushStarting) cancelPushStart(); if (plankLoop) stopPlankCam(); if (plankStarting) cancelPlankStart(); if (typeof stopCoolingCamIfAny === "function") stopCoolingCamIfAny(); if (window.ZabLimboPage && window.ZabLimboPage.stop) window.ZabLimboPage.stop(); } catch (e) {} },
   camFs: (id, on) => { if (typeof camFs === "function") camFs(id, on); },
   sessionPlan: (k) => sessionPlan(k), sessionCommit: (k) => sessionCommit(k), sessionTouch: () => sessionTouch(),
   wake: makeWake("sqStatus"),
