@@ -7,9 +7,12 @@
  *    Head over the line PAUSES the clock and pulses ("Get under the line", LIMBO.overLine = "pause"); it never fails the set.
  *  - Version "hold": timed count-and-hold under tension. Version "sumo": same rule plus a wide-stance check
  *    (ankle width / shoulder width >= sumoMin; knees as a fallback when the ankles are cut off).
- *  - Anti-cheat: the head being under the line only counts with real squat depth (2D knee angle <= depthKnee, or the hips
- *    have dropped depthDrop of the standing hip-to-knee height, or the iOS knee3D <= depthKnee3D), so ducking the head or
- *    leaning over does not count.
+ *  - Depth (anti-cheat) REUSES the Gyatt Squats front-view counter (squat-counter.js createCounter, unchanged): drop =
+ *    (hip drop from standing, scaled by current / standing shoulder width) / standing thigh; depth at drop >= 0.45 (or hip
+ *    y at knee y), the counter's own hysteresis (bottom until drop < 0.40), the 2D knee angle (<= 120 deg) only as its
+ *    helper, the iOS knee3D helper gated on drop >= 0.25, and its bend-over (torso shortening) guard. Head drop is never
+ *    depth. Knees on the floor: a floor-line y test (knees within kneelFrac of the shin above the standing ankle line).
+ *    Front view only (phone at mid-torso to hip height, 6-8 ft back; slight oblique ok). MoveNet only.
  *  - Goal: glutes, bodyweight only. A set completes ("Done") at LIMBO.holdMs under the line (45 s, PENDING the owner's
  *    pick of 30 / 45 / 60). Otherwise a set ends only on the End set button or a real give-up (walked off / left the frame).
  * The line is stored as a frame-height fraction (frac) plus an offset from the shoulder line scaled by torso length
@@ -24,6 +27,7 @@
   var NODE = typeof module !== "undefined" && module.exports;
   var ZSS = NODE ? require("./push-session.js") : root.ZabbadatSession;
   var ETD = NODE ? require("./et-day.js") : root.ZabbadatEtDay;
+  var SC = NODE ? require("./squat-counter.js") : root.ZabbadatSquat;
   var LIMBO = {
     minScore: 0.3, lowScore: 0.1,
     // LINE HEIGHT (named constants). Measured from the standing head point (eye line, 0) to the shoulder line (1).
@@ -36,7 +40,7 @@
     hyst: 0.04,           // x head-to-shoulder span: under below line+hyst, over above line-hyst
     underFrames: 3,       // consecutive frames under the line before it counts
     overGraceMs: 250,     // a bounce that pokes over the line for less than this does not pause
-    depthKnee: 120, depthKnee3D: 120, depthDrop: 0.35,
+    kneelFrac: 0.35,      // knees on the floor: knee y within 35 % of the standing shin length above the standing ankle (floor) line
     pulseAmp: 0.05,       // x standing torso: hip travel down then up that makes one pulse
     pulseMinMs: 250, emaK: 0.5,
     stanceHint: 1.0,      // regular version: hint (never blocks) when ankle width < shoulder width
@@ -121,16 +125,28 @@
     if (f.kneeW > 0) { var k = f.kneeW / f.sw; return { ratio: k, wide: k >= o.sumoKneeMin, hint: false, src: "knees" }; }
     return { ratio: null, wide: false, src: null };
   }
-  // Real squat depth (anti-cheat): bent knee, or hips dropped toward the knees, or iOS 3D knee angle.
-  function depthOk(f, base, extra, o) {
-    o = o || LIMBO;
-    if (extra && isFinite(extra.knee3D) && extra.knee3D <= o.depthKnee3D) return true;
-    if (f.knee2D != null && f.knee2D <= o.depthKnee) return true;
-    if (base && f.hip && base.hipY != null && base.kneeY != null) {
-      var thigh = base.kneeY - base.hipY;
-      if (thigh > 0 && (f.hip.y - base.hipY) / thigh >= o.depthDrop) return true;
-    }
-    return false;
+  // Real squat depth from one Gyatt Squats counter frame (squat-counter.js update() result): tracked, not walking / bending
+  // over, and at the bottom (drop >= 0.45, held, with the counter's hysteresis) or the hips at knee height. Never the head.
+  function depthOk(rc) {
+    if (!rc || rc.frame !== "ok" || rc.guard !== "ok") return false;
+    return rc.phase === "bottom" || !!rc.hipBelowKnee;
+  }
+  // The Gyatt Squats counter needs ankles; this move only needs hips + knees in view. When the ankles are cut off, the last
+  // seen ankles stand in (or, never seen, one thigh-length below the knees) so the counter keeps measuring hip drop.
+  function withAnkles(kps, mem, o) {
+    o = o || LIMBO; var b = byName(kps), la = b.left_ankle, ra = b.right_ankle;
+    if (good(la, o.minScore) && good(ra, o.minScore)) { mem.l = { x: la.x, y: la.y }; mem.r = { x: ra.x, y: ra.y }; return kps; }
+    var lk = b.left_knee, rk = b.right_knee, lh = b.left_hip, rh = b.right_hip;
+    if (!(good(lk, o.minScore) && good(rk, o.minScore))) return kps;
+    var est = function (k, h, side) { if (mem[side]) return mem[side]; var sh = h && good(h, o.minScore) ? Math.max(10, k.y - h.y) : 60; return { x: k.x, y: k.y + sh }; };
+    var L = good(la, o.minScore) ? la : est(lk, lh, "l"), R = good(ra, o.minScore) ? ra : est(rk, rh, "r");
+    return (kps || []).filter(function (k) { return k && k.name !== "left_ankle" && k.name !== "right_ankle"; })
+      .concat([{ name: "left_ankle", x: L.x, y: L.y, score: 0.5 }, { name: "right_ankle", x: R.x, y: R.y, score: 0.5 }]);
+  }
+  // Knees on the floor (floor-line y test, not a 2D leg angle).
+  function kneesDown(f, base, o) {
+    o = o || LIMBO; if (!f || !f.knee || !base || !(base.ankY > base.kneeY)) return false;
+    return f.knee.y >= base.ankY - o.kneelFrac * (base.ankY - base.kneeY);
   }
   // Pulse counter: a pulse is the hips travelling down by amp and back up by amp. Reset whenever counting stops.
   function createPulseCounter(o) {
@@ -160,7 +176,8 @@
     function add(kps, t) {
       var f = features(kps, o);
       if (!f.head || !f.shouldersSeen) return null;
-      fr.push({ t: t, headY: f.head.y, shY: f.sh.y, sw: f.sw, hipY: f.hipsSeen ? f.hip.y : NaN, kneeY: f.knee ? f.knee.y : NaN, torso: f.torso || NaN, ankleW: f.ankleW || NaN });
+      var bb = byName(kps), ankY = good(bb.left_ankle, o.minScore) && good(bb.right_ankle, o.minScore) ? (bb.left_ankle.y + bb.right_ankle.y) / 2 : NaN;
+      fr.push({ t: t, headY: f.head.y, shY: f.sh.y, sw: f.sw, hipY: f.hipsSeen ? f.hip.y : NaN, kneeY: f.knee ? f.knee.y : NaN, ankY: ankY, torso: f.torso || NaN, ankleW: f.ankleW || NaN });
       while (fr.length && t - fr[0].t > o.calibMaxMs) fr.shift();
       return ready();
     }
@@ -169,7 +186,7 @@
       var span = fr[fr.length - 1].t - fr[0].t; if (span < o.calibMs) return null;
       var sw = median(fr.map(function (x) { return x.sw; })), hy = fr.map(function (x) { return x.headY; });
       if (Math.max.apply(null, hy) - Math.min.apply(null, hy) > o.calibStill * sw * 3) return null; // still moving
-      return { headY: median(hy), shY: median(fr.map(function (x) { return x.shY; })), sw: sw, hipY: median(fr.map(function (x) { return x.hipY; })), kneeY: median(fr.map(function (x) { return x.kneeY; })), torso: median(fr.map(function (x) { return x.torso; })), frames: fr.length };
+      return { headY: median(hy), shY: median(fr.map(function (x) { return x.shY; })), sw: sw, hipY: median(fr.map(function (x) { return x.hipY; })), kneeY: median(fr.map(function (x) { return x.kneeY; })), ankY: median(fr.map(function (x) { return x.ankY; })), torso: median(fr.map(function (x) { return x.torso; })), frames: fr.length };
     }
     return { add: add, ready: ready, reset: reset, frames: function () { return fr.length; } };
   }
@@ -178,12 +195,13 @@
   function createLimboSet(opts) {
     opts = opts || {};
     var o = Object.assign({}, LIMBO, opts.options || {}), variant = opts.variant === "sumo" ? "sumo" : "hold";
-    var cal = createCalibrator(o), pulses = createPulseCounter(o), base = null, line = null, s;
+    var cal = createCalibrator(o), pulses = createPulseCounter(o), base = null, line = null, s, ank = {};
+    var counter = SC && SC.createCounter ? SC.createCounter() : null; // Gyatt Squats depth (unchanged), fed every frame
     var giveUp = ZSS && ZSS.createGiveUpWatch ? ZSS.createGiveUpWatch({ leaveMs: o.leaveMs, neverSeenMs: o.neverSeenMs, leaveReason: "frame" }) : null;
     function reset() { s = { started: false, t0: null, lastT: null, underMs: 0, underN: 0, side: "unknown", counting: false, overSince: null, standSince: null, swOffSince: null, ended: null, best: 0, lastFrameH: null }; pulses.clear(); if (giveUp) giveUp.reset(null); }
     reset();
     function setBase(b, frameH) { base = b; line = lineFrom(b, frameH, o); }
-    function calibrate(kps, t, frameH) { var b = cal.add(kps, t); if (b) setBase(b, frameH); return line; }
+    function calibrate(kps, t, frameH) { if (counter) counter.calibrate(withAnkles(kps, ank, o), t); var b = cal.add(kps, t); if (b) { if (!(b.ankY > 0) && b.kneeY > 0 && b.hipY > 0) b.ankY = b.kneeY + (b.kneeY - b.hipY); setBase(b, frameH); } return line; }
     function start(t) { s.started = true; s.t0 = t; s.lastT = t; if (giveUp) giveUp.reset(t); }
     function result(extra) {
       return Object.assign({ variant: variant, ended: !!s.ended, reason: s.ended, why: s.ended ? REASON[s.ended] : null, underMs: s.underMs, pulses: pulses.count(), ms: s.t0 != null && s.lastT != null ? s.lastT - s.t0 : 0, line: line, side: s.side, counting: s.counting, goalMs: o.holdMs }, extra || {});
@@ -200,7 +218,7 @@
       // Stepped toward / away from the camera: the line no longer fits. Pause, then reset the line once standing still.
       if (line && f.shouldersSeen && Math.abs(f.sw - base.sw) / base.sw > o.recalTol) {
         if (s.swOffSince == null) s.swOffSince = t;
-        if (t - s.swOffSince >= o.recalMs) { line = null; base = null; cal.reset(); s.swOffSince = null; hint = "setline"; }
+        if (t - s.swOffSince >= o.recalMs) { line = null; base = null; cal.reset(); if (counter) counter.reset(false); s.swOffSince = null; hint = "setline"; }
         else hint = "moved";
       } else s.swOffSince = null;
       var seen = f.shouldersSeen && (f.hipsSeen || f.hipsLow);
@@ -212,7 +230,8 @@
       else if (side === "over") { if (s.overSince == null) s.overSince = t; if (t - s.overSince >= o.overGraceMs) s.underN = 0; }
       var under = s.underN >= o.underFrames;
       s.side = under ? "under" : side === "unknown" ? "unknown" : "over";
-      var st = stance(f, o), deep = depthOk(f, base, extra, o);
+      var rc = counter ? counter.update(withAnkles(kps, ank, o), t, extra) : null;
+      var kneel = kneesDown(f, base, o), st = stance(f, o), deep = depthOk(rc) && !kneel;
       if (f.hipsMissing) hint = hint || "stepback";
       else if (f.hipsLow) hint = hint || "hipslow";
       else if (!f.kneesSeen) hint = hint || "stepback";
@@ -232,14 +251,14 @@
         if (o.overLine === "fail" && line && s.side === "over" && s.underMs > 0) return end("over", t);
         if (s.underMs >= o.holdMs) return end("goal", t);
       }
-      return result({ hint: hint, head: f.head, stance: st, deep: deep, frameH: frameH, lineY: lineYFor(line, frameH) });
+      return result({ hint: hint, head: f.head, stance: st, deep: deep, kneel: kneel, drop: rc ? rc.drop : null, squatPhase: rc ? rc.phase : null, guard: rc ? rc.guard : null, frameH: frameH, lineY: lineYFor(line, frameH) });
     }
     return { calibrate: calibrate, start: start, update: update, stop: stop, line: function () { return line; }, baseline: function () { return base; }, state: function () { return result(); }, options: o, variant: variant };
   }
   // Short coaching text per hint (on screen; the page speaks some of them).
   // The owner's prompt list (Nov 30): Stand tall · Squat under the line · Hold · Get under the line · Step back, show your hips ·
   // Done · Can't see your hips. Sumo adds one stance cue, "Feet wider" (flagged for the owner).
-  var PROMPT = { calibrate: "Stand tall, face the camera", stand: "Stand tall", squat: "Squat under the line", hold: "Hold", over: "Get under the line",
+  var PROMPT = { lean: "Lean the phone up in front of you, camera facing you", fit: "Step back until your head, hips and knees fit", calibrate: "Stand tall, face the camera", stand: "Stand tall", squat: "Squat under the line", hold: "Hold", over: "Get under the line",
     stepback: "Step back, show your hips", hipslow: "Can't see your hips", done: "Done", wider: "Feet wider" };
   var HINT_TEXT = { setline: PROMPT.stand, moved: PROMPT.stand, stepback: PROMPT.stepback, hipslow: PROMPT.hipslow, over: PROMPT.over, squat: PROMPT.squat, depth: PROMPT.squat, wider: PROMPT.wider };
   // Local day totals (Eastern day): time under the line and sets. Practice only: nothing is saved to the account.
@@ -248,6 +267,6 @@
   function getDay(store, ms) { try { var v = JSON.parse(store.getItem(dayKey(ms)) || "null"); return { underMs: Number(v && v.underMs) || 0, sets: Number(v && v.sets) || 0 }; } catch (e) { return { underMs: 0, sets: 0 }; } }
   function recordSet(store, underMs, ms) { var d = getDay(store, ms); if (!(underMs > 0)) return d; d.underMs += Math.round(underMs); d.sets += 1; try { store.setItem(dayKey(ms), JSON.stringify(d)); } catch (e) {} return d; }
   function fmt(ms) { var t = Math.max(0, Math.floor((Number(ms) || 0) / 1000)), m = Math.floor(t / 60), sec = t % 60; return m + ":" + (sec < 10 ? "0" : "") + sec; }
-  var api = { LIMBO: LIMBO, PROMPT: PROMPT, lineAtOf: lineAtOf, VARIANTS: VARIANTS, REASON: REASON, HINT_TEXT: HINT_TEXT, headPoint: headPoint, features: features, lineFrom: lineFrom, lineYFor: lineYFor, previewLine: previewLine, lineSide: lineSide, stance: stance, depthOk: depthOk, createPulseCounter: createPulseCounter, createCalibrator: createCalibrator, createLimboSet: createLimboSet, getDay: getDay, recordSet: recordSet, dayKey: dayKey, fmt: fmt };
+  var api = { LIMBO: LIMBO, PROMPT: PROMPT, lineAtOf: lineAtOf, withAnkles: withAnkles, kneesDown: kneesDown, VARIANTS: VARIANTS, REASON: REASON, HINT_TEXT: HINT_TEXT, headPoint: headPoint, features: features, lineFrom: lineFrom, lineYFor: lineYFor, previewLine: previewLine, lineSide: lineSide, stance: stance, depthOk: depthOk, createPulseCounter: createPulseCounter, createCalibrator: createCalibrator, createLimboSet: createLimboSet, getDay: getDay, recordSet: recordSet, dayKey: dayKey, fmt: fmt };
   if (NODE) module.exports = api; else root.ZabbadatLimbo = api;
 })(typeof window !== "undefined" ? window : this);

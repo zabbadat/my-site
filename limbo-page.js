@@ -21,6 +21,7 @@
   // Get under the line · Step back, show your hips · Done · Can't see your hips (+ "Feet wider" for Sumo only).
   var P = LB ? LB.PROMPT : {};
   var SAY = {
+    setup: [P.lean + ".", P.fit + "."], // first-time setup, before the calibration prompt
     place: P.calibrate + ".",       // "Stand tall, face the camera." (1-2 s standing sets the line)
     start: P.stand + ".",            // countdown line: "Stand tall. One, two, three, Go"
     go: P.squat + ".",
@@ -32,7 +33,9 @@
   var st = { starting: false, running: false, active: false, seq: 0, loopId: 0, stream: null, set: null, variant: "hold", calibrating: false, countdown: null, startedAt: 0, coachAt: {}, wasCounting: false };
   var host = function () { return window.ZabSquatHost || null; };
   var now = function () { return performance.now(); };
-  function msg(t) { if ($("lbMsg")) $("lbMsg").textContent = t; }
+  // Short description of the mode, shown on the camera (one or two lines) during setup.
+  var ABOUT = "Gyatt Limbo Squat: stand tall to set the line, squat below it and hold, then pulse under the line.";
+  function msg(t) { if ($("lbMsg")) $("lbMsg").textContent = t; if ($("lbCap") && st.active) $("lbCap").textContent = t; }
   function status(t) { if ($("lbStatus")) $("lbStatus").textContent = t; }
   function speak(line) { try { if (GS && GS.plankSpeak) GS.plankSpeak(line); } catch (e) {} }
   function fmt(ms) { return LB ? LB.fmt(ms) : "0:00"; }
@@ -44,7 +47,7 @@
     if ($("lbHudPhase")) $("lbHudPhase").textContent = r.counting ? "To go" : "Paused";
   }
   function paintDay() { if (!LB) return; var d = LB.getDay(localStorage); if ($("lbTimeToday")) $("lbTimeToday").textContent = fmt(d.underMs); if ($("lbSetsToday")) $("lbSetsToday").textContent = String(d.sets); }
-  function hud(on) { if ($("lbHud")) $("lbHud").hidden = !on; if ($("sqHud")) $("sqHud").hidden = !!on; var c = $("lbLine"); if (c) { c.hidden = !on; if (!on) { var x = c.getContext && c.getContext("2d"); if (x) x.clearRect(0, 0, c.width, c.height); } } }
+  function hud(on) { if ($("lbHud")) $("lbHud").hidden = !on; if ($("lbCap")) { $("lbCap").hidden = !on; if (!on) $("lbCap").textContent = ""; } if ($("sqHud")) $("sqHud").hidden = !!on; var c = $("lbLine"); if (c) { c.hidden = !on; if (!on) { var x = c.getContext && c.getContext("2d"); if (x) x.clearRect(0, 0, c.width, c.height); } } }
 
   // ---- the limbo line overlay (its own canvas, never the model's input) ----
   // Video pixels -> canvas pixels. The video is object-fit: contain in full screen; plain width:100% otherwise.
@@ -159,7 +162,7 @@
     st.variant = variant === "sumo" ? "sumo" : "hold";
     st.starting = true; st.active = true; buttons(true);
     try {
-      status(P.calibrate); msg(P.stand);
+      status(P.lean); msg(ABOUT);
       var vid0 = $("sqVid");
       $("sqWrap").hidden = false; hud(true); H.camFs("sqWrap", true);
       try { if (window.ZabPfp && window.ZabPfp.prepare && vid0) window.ZabPfp.prepare(vid0); } catch (e) {}
@@ -173,9 +176,12 @@
       if (!live()) return;
       st.set = LB.createLimboSet({ variant: st.variant }); paint(st.set.state()); window.__lbSet = st.set;
       tick(++st.loopId); // pose + live line + face logo from camera open
+      if (GS && GS.sayAndWait) for (var si = 0; si < SAY.setup.length; si++) { status(SAY.setup[si].slice(0, -1)); if (!(await GS.sayAndWait(SAY.setup[si], { minMs: 1500, maxMs: 9000, cancelled: function () { return !live(); }, now: now }))) return; }
+      status(P.calibrate); msg(P.calibrate); // standing check: the line is placed at mid-neck from these frames
+      st.calibrating = true;
       if (GS && GS.sayAndWait) { if (!(await GS.sayAndWait(SAY.place, { minMs: 1500, maxMs: 9000, cancelled: function () { return !live(); }, now: now }))) return; }
       if (!live()) return;
-      st.calibrating = true; // line set from the standing frames of "Gyatt limbo on three. One, two, three, Go"
+      st.calibrating = true; // line set from the standing frames ("Stand tall, face the camera." then "Stand tall. One, two, three, Go")
       st.countdown = GS && GS.makeNextSetCountdown ? GS.makeNextSetCountdown({ line: SAY.start }) : null;
       var show = function (t) { msg(t); if ($("lbHudPhase")) $("lbHudPhase").textContent = P.stand; };
       var go = st.countdown ? await st.countdown.run(show, function () { return !live(); }) : true;

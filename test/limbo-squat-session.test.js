@@ -38,13 +38,16 @@ function run(s, t0, ms, dAt, o) { let r, t = t0; for (let dt = 0; dt < ms; dt +=
   check("squat d=0.8: head under the line, counting, ~3 s under", r.side === "under" && r.counting && r.underMs > 2700 && r.underMs <= 3000, JSON.stringify([r.side, r.underMs, r.hint]));
   const before = r.underMs; ({ r } = run(s, 5000, 3000, () => 0));
   check("head back over the line PAUSES the clock with 'Get under the line' (no fail, no time beyond the 250 ms grace)", !r.ended && r.underMs - before <= 300 && !r.counting && L.HINT_TEXT[r.hint] === "Get under the line" && L.LIMBO.overLine === "pause", JSON.stringify([r.ended, r.underMs - before, r.hint]));
+  // head pokes over the line for 150 ms while the hips stay down (the top of a bounce): the clock keeps running
+  const headUp = (d, dy) => pose(d).map((k) => /nose|eye|ear/.test(k.name) ? Object.assign({}, k, { y: k.y - dy }) : k);
   const s2 = calibrated("hold"); run(s2, 1700, 2000, () => 0.8); const u0 = s2.state().underMs;
-  ({ r } = run(s2, 3800, 150, () => 0));
-  check("a bounce poking over the line for < 250 ms keeps the under-the-line state", r.side === "under", r.side);
-  ({ r } = run(s2, 3950, 1000, () => 0.8));
-  check("... and time keeps running through the short poke", r.counting && r.underMs - u0 > 1000, r.underMs - u0);
-  const s3 = calibrated("hold"); r = s3.update(pose(0.8), 1700, H); const r2 = s3.update(pose(0.8), 1733, H);
-  check("needs 3 consecutive frames under the line before it counts", !r.counting && !r2.counting && s3.update(pose(0.8), 1766, H).counting);
+  let rr; for (let t = 3700; t < 3850; t += DT) rr = s2.update(headUp(0.8, 130), t, H);
+  check("a bounce poking over the line for < 250 ms keeps the under-the-line state and the clock", rr.side === "under" && rr.counting && rr.underMs - u0 >= 120, JSON.stringify([rr.side, rr.counting, rr.underMs - u0]));
+  for (let t = 3850; t < 4300; t += DT) rr = s2.update(headUp(0.8, 130), t, H);
+  check("... but over the line for longer than 250 ms pauses", rr.side === "over" && !rr.counting && L.HINT_TEXT[rr.hint] === "Get under the line", JSON.stringify([rr.side, rr.hint]));
+  const s3 = calibrated("hold"); for (let t = 1700; t < 3700; t += DT) s3.update(headUp(0.8, 130), t, H);
+  const c1 = s3.update(pose(0.8), 3733, H), c2 = s3.update(pose(0.8), 3766, H), c3 = s3.update(pose(0.8), 3799, H);
+  check("at depth, head back under the line: needs 3 consecutive frames before it counts", !c1.counting && !c2.counting && c3.counting, JSON.stringify([c1.counting, c2.counting, c3.counting]));
 }
 // ---- depth anti-cheat ----
 { const s = calibrated("hold"); let r;
@@ -53,10 +56,20 @@ function run(s, t0, ms, dAt, o) { let r, t = t0; for (let dt = 0; dt < ms; dt +=
   for (let t = 1700; t < 4700; t += DT) r = s.update(duck(), t, H);
   check("ducking the head under the line with straight legs does not count (prompt: Squat under the line)", !r.counting && r.underMs === 0 && r.hint === "depth" && L.HINT_TEXT.depth === "Squat under the line", JSON.stringify([r.side, r.hint, r.underMs]));
   const s2 = calibrated("hold"); ({ r } = run(s2, 1700, 3000, () => 0, { bend: 0.9 }));
-  check("leaning / bending over (hips stay high) does not count", !r.counting && r.underMs === 0, JSON.stringify([r.side, r.hint, r.underMs]));
-  check("depth: 2D knee <= 120 deg counts", L.depthOk({ knee2D: 115 }, null, null));
-  check("depth: hips dropped 35 % of the standing hip-to-knee height counts", L.depthOk({ hip: { y: 240 + 0.36 * 90 } }, { hipY: 240, kneeY: 330 }, null) && !L.depthOk({ hip: { y: 240 + 0.2 * 90 } }, { hipY: 240, kneeY: 330 }, null));
-  check("depth: iOS knee3D <= 120 counts", L.depthOk({}, null, { knee3D: 110 }));
+  check("leaning / bending over (hips stay high: counter bend-over guard) does not count", !r.counting && r.underMs === 0 && !r.deep, JSON.stringify([r.side, r.hint, r.underMs, r.guard]));
+  const depthAt = (d, o, extra) => { const x = L.createLimboSet(); for (let t = 0; t <= 1500; t += DT) x.calibrate(pose(0), t, H); x.start(1600); let r; for (let t = 1700; t < 4700; t += DT) r = x.update(pose(d, o), t, H, extra); return r; };
+  const r40 = depthAt(0.40), r50 = depthAt(0.50);
+  check("depth is the Gyatt Squats counter's: drop 0.40 is not deep, drop 0.50 is (threshold 0.45, squat-counter.js T.depth)", !r40.deep && r50.deep && r50.counting && Math.abs(r50.drop - 0.5) < 0.05 && r50.squatPhase === "bottom", JSON.stringify([r40.deep, r40.drop, r50.deep, r50.drop]));
+  check("squat-counter.js thresholds reused unchanged (depth 0.45, riseAt 0.40, bent2D 120, depth3DDrop 0.25)", require("../squat-counter.js").T.depth === 0.45 && require("../squat-counter.js").T.riseAt === 0.40 && require("../squat-counter.js").T.bent2D === 120 && require("../squat-counter.js").T.depth3DDrop === 0.25);
+  const k3a = depthAt(0.2, {}, { knee3D: 90 }), k3b = depthAt(0.3, {}, { knee3D: 90 });
+  check("iOS knee3D helper gated on drop >= 0.25 (knee3D 90 at drop 0.2: no; at 0.3: yes)", !k3a.deep && k3b.deep, JSON.stringify([k3a.drop, k3a.deep, k3b.drop, k3b.deep]));
+  const sc = L.createLimboSet(); for (let t = 0; t <= 1500; t += DT) sc.calibrate(pose(0), t, H); sc.start(1600); let rs; for (let t = 1700; t < 3700; t += DT) rs = sc.update(pose(0.8), t, H);
+  for (let t = 3700; t < 4500; t += DT) rs = sc.update(pose(0.6), t, H);
+  check("hysteresis: once at the bottom, a pulse up to drop 0.6 (> 0.40) stays deep", rs.deep && rs.counting, JSON.stringify([rs.drop, rs.squatPhase]));
+  const noAnk = depthAt(0.8, { drop: ["left_ankle", "right_ankle"] });
+  check("ankles out of view: depth still measured (last seen ankles stand in), hips + knees are enough", noAnk.deep && noAnk.counting, JSON.stringify([noAnk.drop, noAnk.squatPhase, noAnk.hint]));
+  const kneel = (() => { const x = L.createLimboSet(); for (let t = 0; t <= 1500; t += DT) x.calibrate(pose(0), t, H); x.start(1600); let r; for (let t = 1700; t < 4700; t += DT) r = x.update(pose(1.0).map((k) => /knee/.test(k.name) ? Object.assign({}, k, { y: 410 }) : k), t, H); return r; })();
+  check("knees on the floor (floor-line y test) never counts", kneel.kneel && !kneel.counting && L.kneesDown({ knee: { y: 410 } }, { ankY: 420, kneeY: 330 }) && !L.kneesDown({ knee: { y: 330 } }, { ankY: 420, kneeY: 330 }), JSON.stringify([kneel.kneel, kneel.counting]));
 }
 // ---- pulses ----
 { const s = calibrated("hold"); let r;
@@ -106,6 +119,7 @@ function run(s, t0, ms, dAt, o) { let r, t = t0; for (let dt = 0; dt < ms; dt +=
   const s5 = calibrated("hold", undefined); const s6 = L.createLimboSet({ options: { holdMs: 30000 } }); for (let t = 0; t <= 1500; t += DT) s6.calibrate(pose(0), t, H); s6.start(1600); ({ r } = run(s6, 1700, 40000, () => 0.8));
   check("hold time is a named constant (holdMs 30000 -> done at 30 s)", r.ended && r.reason === "goal" && r.underMs >= 30000 && r.underMs < 30300, r.underMs);
   check("ends are only Done, End set, or leaving the frame", JSON.stringify(Object.keys(L.REASON).sort()) === JSON.stringify(["frame", "goal", "stopped"]));
+  check("setup prompts first: 'Lean the phone up in front of you, camera facing you', 'Step back until your head, hips and knees fit'", L.PROMPT.lean === "Lean the phone up in front of you, camera facing you" && L.PROMPT.fit === "Step back until your head, hips and knees fit");
   check("prompt list (owner): Stand tall, Squat under the line, Hold, Get under the line, Step back, show your hips, Done, Can't see your hips", ["Stand tall", "Squat under the line", "Hold", "Get under the line", "Step back, show your hips", "Done", "Can't see your hips"].every((x) => Object.values(L.PROMPT).includes(x)) && L.PROMPT.calibrate === "Stand tall, face the camera");
   const s4 = calibrated("hold"); run(s4, 1700, 1000, () => 0.8); r = s4.stop(2800);
   check("End set -> 'stopped', time kept", r.ended && r.reason === "stopped" && r.underMs > 500);

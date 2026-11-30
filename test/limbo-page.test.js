@@ -30,4 +30,10 @@ check("set end speaks 'Done.' on the hold time; no 'Set over' / fail lines", /if
 check("practice only: no Firestore save, no ZAB award, no sign-in gate", !/H\.save\(|H\.award\(|requireSignIn/.test(pg));
 check("push-session.js only read (createGiveUpWatch), never patched", /ZSS\.createGiveUpWatch\(/.test(lg) && !/ZSS\.[A-Za-z]+ =/.test(lg));
 check("spelling: Zabbadat / Gyatt on screen, never Gyot in the page source", !/Gyot/.test(pg + sect) && !/Zabadat|Zabbadatt/.test(pg + sect));
+check("owner's flow order: spoken setup (lean, fit) with the short description on the camera -> standing check (line at mid-neck) -> countdown -> 'Squat under the line' -> 'Hold'",
+  pg.indexOf("msg(ABOUT)") < pg.indexOf("SAY.setup.length") && pg.indexOf("SAY.setup.length") < pg.indexOf("msg(P.calibrate)") && pg.indexOf("msg(P.calibrate)") < pg.indexOf("makeNextSetCountdown(") && pg.indexOf("makeNextSetCountdown(") < pg.indexOf("speak(SAY.go)") && /coach\("hold"\)/.test(pg) && /setup: \[P\.lean \+ "\.", P\.fit \+ "\."\]/.test(pg));
+check("setup prompts are spoken with the shared voice helper (get-set.js sayAndWait / plankSpeak)", /GS\.sayAndWait\(SAY\.setup\[si\]/.test(pg) && /GS\.plankSpeak\(line\)/.test(pg));
+check("caption on the camera (#lbCap, in #sqWrap) shows the description and prompts in full screen; hidden when the camera closes", /<p id="lbCap" aria-live="polite" hidden/.test(html) && html.indexOf('id="lbCap"') > html.indexOf('id="sqStage"') && html.indexOf('id="lbCap"') < html.indexOf('id="sqEndBtn"') && /\$\("lbCap"\)\.hidden = !on/.test(pg));
+const about = (pg.match(/var ABOUT = "([^"]+)"/) || [])[1] || "";
+check("description is short (<= 110 chars)", about.length > 0 && about.length <= 110, about.length);
 const nf = R.filter((x) => !x).length; console.log(`\n${R.length - nf}/${R.length} passed`); process.exit(nf ? 1 : 0);
