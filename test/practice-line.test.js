@@ -11,5 +11,5 @@ check("line appears once", html.split(LINE).length === 2);
 const tail = sec.slice(sec.lastIndexOf("</div>") + 6).trim();
 check("DOM order: heading, lede, card grid, then the new line as the last element of the practice section", tail === `<p class="lead" id="practiceLine" style="margin-top:1.6rem">${LINE}</p>`);
 check("reuses the section's lede class (class=\"lead\"), no new CSS rule", /class="lead" id="practiceLine"/.test(sec) && !/practiceLine\s*\{/.test(html));
-check("the original lede is untouched", sec.includes('<p class="lead">Learned coordination, breath, and attention \u2014 a game that makes being active the point.</p>'));
+check("the original lede is untouched", sec.includes('<p class="lead">Learned coordination, breath, and attention \u2014 a game that makes being active the point of health equity.</p>'));
 const f = R.filter((x) => !x).length; console.log(`\n${R.length - f}/${R.length} passed`); process.exit(f ? 1 : 0);

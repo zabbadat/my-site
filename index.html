@@ -1687,7 +1687,7 @@ try{
   </section>
   <section id="approach">
     <h2>The practice</h2>
-    <p class="lead">Learned coordination, breath, and attention — a game that makes being active the point.</p>
+    <p class="lead">Learned coordination, breath, and attention — a game that makes being active the point of health equity.</p>
     <div class="grid">
       <div class="card"><h3>Time Under Tension - <a class="tut-link" href="#tut-board">TUT</a></h3><p data-app-copy='[["Hold the pressed plank", "Hold the plank push press"]]'>Hold the pressed plank or keep pushing. Your time under tension adds up rep by rep, and you can rank it on the TUTS board.</p></div>
       <div class="card"><h3>Coordination &amp; strength</h3><p>Patterns that organize the body so movement costs less effort.</p></div>
@@ -1789,7 +1789,7 @@ try{
   </section>
   <section id="cooling-box">
     <h2> Breathwork & Meditation —<br>Zabsticking<br>Breath Equity </h2>
-    <p class="lead">Sitkari through the inhale, box counts on all four sides. Cool the mouth & mind, then close the cycle through the nose.</p>
+    <p class="lead">Sitkari through the inhale, box counts on all four sides. Cool the mouth & mind, then close the cycle through the nose. Breath sits at the center of health equity.</p>
     <p class="tut-theme" id="coolingTutLine"><strong>Breathe through the tension,</strong> then move.</p>
     <div class="card" id="sitkari-how" style="margin-bottom:1.15rem">
       <div class="tag">How to sitkari</div>
@@ -2444,7 +2444,7 @@ html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .p
   </section>
 <section id="steps" role="tabpanel" aria-labelledby="pe-tab-steps">
     <h2>Step Equity</h2>
-    <p class="lead" id="stepsLead">Step Equity: Stop posts your steps to the daily board. Reset clears the session readout only; today's total never goes down. In the ZabbaDat<sup style="font-size:0.5em">™</sup> app the phone's step counter keeps the all-day total. In a browser, start a live walk, put the phone in your pocket, and walk. The page keeps the screen awake and locked, and steps count from the pocket. Same login as washers.</p>
+    <p class="lead" id="stepsLead">Step Equity is health equity you can walk. Stop posts your steps to the daily board. Reset clears the session readout only; today's total never goes down. In the Zabbadat<sup style="font-size:0.5em">™</sup> app the phone's step counter keeps the all-day total. In a browser, start a live walk, put the phone in your pocket, and walk. The page keeps the screen awake and locked, and steps count from the pocket. Same login as washers.</p>
     <div class="stats duo session-hud" id="stepsHud">
       <div class="stat"><b id="dailyCount">0</b><span>Steps today</span></div>
       <div class="stat"><b id="walkClock">00:00</b><span>Session time</span></div>
@@ -2639,7 +2639,7 @@ html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .p
 
   <section id="corporate">
     <h2>For companies</h2>
-    <p class="lead">A live session and a walking contest, not another unused wellness app. People pitch, walk the court, and post first-to-21 with steps and time. You get a board and a participation note.</p>
+    <p class="lead">A live session and a walking contest for health equity, not another unused wellness app. People pitch, walk the court, and post first-to-21 with steps and time. You get a board and a participation note.</p>
     <div class="grid">
       <div class="card">
         <div class="tag">Pilot</div>
@@ -5224,7 +5224,7 @@ const dailyFg = daily ? DS.createForegroundRefresh(daily, { afterRefresh: () => 
 if (daily) {
   if (daily.source.kind === "native") { // app: the phone counter owns the all-day total; Start walk only times a session on top of it (Reset stays hidden)
     $("dailyWalkBtn").hidden = false; $("dailyResetBtn").hidden = true;
-    $("stepsLead").innerHTML = 'Step Equity: in the ZabbaDat<sup style="font-size:0.5em">™</sup> app the phone\'s step counter keeps your all-day total automatically, even when the app is closed. Tap Start walk to time a session: lock your phone or use other apps, steps still count. Today\'s total never goes down. Same login as washers.';
+    $("stepsLead").innerHTML = 'Step Equity is health equity you can walk. In the Zabbadat<sup style="font-size:0.5em">™</sup> app the phone\'s step counter keeps your all-day total automatically, even when the app is closed. Tap Start walk to time a session: lock your phone or use other apps, steps still count. Today\'s total never goes down. Same login as washers.';
     $("walkLead").textContent = "Tap Start walk and the session clock runs on the phone's step counter. Lock your phone or use other apps; the session clock doesn't pause and steps still count. Hold to stop to log the session: 10 minute minimum, 30+ steps a minute on average, no time cap.";
     if (typeof isNativeGameSteps === "function" && isNativeGameSteps()) {
       const n2 = $("gameLockNote"); if (n2) n2.textContent = "Pocket play: after Start game, the phone's step counter keeps counting if you lock the phone or switch apps. The screen locks when the game starts. Hold to score for 0.6 seconds to unlock and score a pack; it locks again after you score. While unlocked, hold 0.6 seconds to end the game.";
