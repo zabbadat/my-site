@@ -2,15 +2,16 @@
  * camera moves (display / mirrored pixels, y grows downward). Owner spec, Nov 30 2026 (voice):
  *  - A "limbo line" goes across the picture between just above the shoulders and below the chin. It is set ONCE from the
  *    standing pose (1-2 s calibration: median shoulder-mid y and head y) and stays fixed for the set. Default height is
- *    mid-neck (LIMBO.lineAt; the owner wants it easy, not too high and not too hard).
+ *    mid-neck, halfway between the chin and the shoulder line (LIMBO.chinAt / lineBetween; the owner wants it easy, not too high and not too hard).
  *  - Squat with feet a little wider than shoulder width, hold, and pulse (small bounces) while the head stays UNDER the line.
- *    Head over the line PAUSES the clock and pulses; it never fails the set. Only real give-ups end it early.
+ *    Head over the line PAUSES the clock and pulses ("Get under the line", LIMBO.overLine = "pause"); it never fails the set.
  *  - Version "hold": timed count-and-hold under tension. Version "sumo": same rule plus a wide-stance check
  *    (ankle width / shoulder width >= sumoMin; knees as a fallback when the ankles are cut off).
  *  - Anti-cheat: the head being under the line only counts with real squat depth (2D knee angle <= depthKnee, or the hips
  *    have dropped depthDrop of the standing hip-to-knee height, or the iOS knee3D <= depthKnee3D), so ducking the head or
  *    leaning over does not count.
- *  - Goal: glutes, bodyweight only. A set completes at LIMBO.goalMs under the line (60 s, PENDING the owner's pick).
+ *  - Goal: glutes, bodyweight only. A set completes ("Done") at LIMBO.holdMs under the line (45 s, PENDING the owner's
+ *    pick of 30 / 45 / 60). Otherwise a set ends only on the End set button or a real give-up (walked off / left the frame).
  * The line is stored as a frame-height fraction (frac) plus an offset from the shoulder line scaled by torso length
  * (torsoOff), so it can be drawn at any display size; it is recalibrated only if shoulder width changes by more than
  * recalTol (stepped toward / away from the camera).
@@ -25,8 +26,10 @@
   var ETD = NODE ? require("./et-day.js") : root.ZabbadatEtDay;
   var LIMBO = {
     minScore: 0.3, lowScore: 0.1,
-    lineAt: 0.75,         // 0 = standing head point (eye line), 1 = shoulder line. 0.75 = mid-neck: below the chin, above the shoulders
-    lineMin: 0.55, lineMax: 0.9, // allowed band (just below the chin .. just above the shoulders)
+    // LINE HEIGHT (named constants). Measured from the standing head point (eye line, 0) to the shoulder line (1).
+    chinAt: 0.5,          // chin estimate: halfway from the eye line to the shoulder line
+    lineBetween: 0.5,     // where the line sits between the chin (0) and the shoulder line (1): 0.5 = mid-neck (owner: easy)
+    lineMin: 0.55, lineMax: 0.9, // safety band: never above just-below-the-chin, never below just-above-the-shoulders
     neckK: 0.55,          // head fallback: shoulder mid minus neckK x shoulder width
     calibMs: 1200, calibMaxMs: 2000, calibMinFrames: 6, calibStill: 0.08, // still = head moves < calibStill x shoulder width
     recalTol: 0.2, recalMs: 600,
@@ -38,12 +41,14 @@
     pulseMinMs: 250, emaK: 0.5,
     stanceHint: 1.0,      // regular version: hint (never blocks) when ankle width < shoulder width
     sumoMin: 1.6, sumoKneeMin: 1.3, // sumo: ankles clearly wider than shoulders (knees fallback)
-    goalMs: 60000,        // PENDING owner's pick: time under the line that completes a set (both versions)
-    standGiveUpMs: 20000, // stood tall (over the line, no depth) this long after Go = gave up
-    leaveMs: 3000, neverSeenMs: 10000, maxDtMs: 250, maxMs: 30 * 60000
+    holdMs: 45000,        // HOLD TIME (named constant): time under the line that completes a set, both versions.
+                          // PENDING the owner's pick (30 / 45 / 60 s); 45 s per Distro Bot's suggestion.
+    overLine: "pause",    // PAUSE VS FAIL (named constant): head over the line pauses the clock and pulses. Never "fail".
+    leaveMs: 3000, neverSeenMs: 10000, maxDtMs: 250
   };
   var VARIANTS = { hold: "Limbo hold", sumo: "Sumo limbo" };
-  var REASON = { goal: "set complete", stopped: "End set", frame: "left the frame", stood_up: "stood up for a while", max: "time limit" };
+  // A set ends ONLY on: the hold time (done), the End set button, or a real give-up (walked off / left the frame).
+  var REASON = { goal: "done", stopped: "End set", frame: "left the frame" };
 
   function byName(kps) { var o = {}; (kps || []).forEach(function (k) { if (k && k.name) o[k.name] = k; }); return o; }
   function good(k, min) { return !!(k && isFinite(k.x) && isFinite(k.y) && (k.score == null || k.score >= (min == null ? LIMBO.minScore : min))); }
@@ -86,9 +91,10 @@
     return f;
   }
   // Line from a standing baseline (medians). lineAt clamped to the chin..shoulders band.
+  function lineAtOf(o) { return o.chinAt + o.lineBetween * (1 - o.chinAt); } // mid-neck default: 0.5 + 0.5 x 0.5 = 0.75
   function lineFrom(base, frameH, o) {
     o = o || LIMBO;
-    var at = Math.max(o.lineMin, Math.min(o.lineMax, o.lineAt)), span = base.shY - base.headY;
+    var at = Math.max(o.lineMin, Math.min(o.lineMax, o.lineAt != null ? o.lineAt : lineAtOf(o))), span = base.shY - base.headY;
     if (!(span > 0)) return null;
     var y = base.headY + at * span, torso = base.torso > 0 ? base.torso : span * 2.2;
     return { y: y, frac: frameH > 0 ? y / frameH : null, torsoOff: (y - base.shY) / torso, at: at, span: span, headY: base.headY, shY: base.shY, sw: base.sw, torso: torso, frameH: frameH || null };
@@ -180,7 +186,7 @@
     function calibrate(kps, t, frameH) { var b = cal.add(kps, t); if (b) setBase(b, frameH); return line; }
     function start(t) { s.started = true; s.t0 = t; s.lastT = t; if (giveUp) giveUp.reset(t); }
     function result(extra) {
-      return Object.assign({ variant: variant, ended: !!s.ended, reason: s.ended, why: s.ended ? REASON[s.ended] : null, underMs: s.underMs, pulses: pulses.count(), ms: s.t0 != null && s.lastT != null ? s.lastT - s.t0 : 0, line: line, side: s.side, counting: s.counting, goalMs: o.goalMs }, extra || {});
+      return Object.assign({ variant: variant, ended: !!s.ended, reason: s.ended, why: s.ended ? REASON[s.ended] : null, underMs: s.underMs, pulses: pulses.count(), ms: s.t0 != null && s.lastT != null ? s.lastT - s.t0 : 0, line: line, side: s.side, counting: s.counting, goalMs: o.holdMs }, extra || {});
     }
     function end(reason, t) { if (!s.ended) { s.ended = reason; if (t != null) s.lastT = t; } return result(); }
     function stop(t) { return end("stopped", t); }
@@ -213,35 +219,35 @@
       var bodyOk = f.shouldersSeen && f.hipsSeen && f.kneesSeen;
       var wideOk = variant !== "sumo" || st.wide;
       if (line && bodyOk && !hint) {
-        if (!under) hint = "over";
+        if (!under) hint = s.underMs > 0 ? "over" : "squat"; // before the first hold: the instruction; after it: the pause cue
         else if (!deep) hint = "depth";
         else if (!wideOk) hint = "wider";
         else counting = true;
       }
-      if (!hint && variant === "hold" && st.hint && !counting) hint = "stance";
       s.counting = counting;
       if (s.started) {
         if (counting) { s.underMs += dt; if (f.hip) pulses.update(f.hip.y, o.pulseAmp * (base && base.torso > 0 ? base.torso : line.span * 2.2), t); }
         else pulses.reset();
-        // stood tall (over the line, no depth) for standGiveUpMs = gave up. Pausing over the line never fails on its own.
-        if (!counting && line && s.side === "over" && !deep && f.shouldersSeen) { if (s.standSince == null) s.standSince = t; if (t - s.standSince >= o.standGiveUpMs) return end("stood_up", t); }
-        else s.standSince = null;
-        if (s.underMs >= o.goalMs) return end("goal", t);
-        if (t - s.t0 >= o.maxMs) return end("max", t);
+        // Head over the line: o.overLine "pause" (the only shipped behaviour) just stops the clock above.
+        if (o.overLine === "fail" && line && s.side === "over" && s.underMs > 0) return end("over", t);
+        if (s.underMs >= o.holdMs) return end("goal", t);
       }
       return result({ hint: hint, head: f.head, stance: st, deep: deep, frameH: frameH, lineY: lineYFor(line, frameH) });
     }
     return { calibrate: calibrate, start: start, update: update, stop: stop, line: function () { return line; }, baseline: function () { return base; }, state: function () { return result(); }, options: o, variant: variant };
   }
   // Short coaching text per hint (on screen; the page speaks some of them).
-  var HINT_TEXT = { setline: "Stand tall to set the line", moved: "Stay on your spot", stepback: "Step back", hipslow: "Can't see hips",
-    over: "Head under the line", depth: "Sit back into the squat", wider: "Wider stance", stance: "Feet a little wider" };
+  // The owner's prompt list (Nov 30): Stand tall · Squat under the line · Hold · Get under the line · Step back, show your hips ·
+  // Done · Can't see your hips. Sumo adds one stance cue, "Feet wider" (flagged for the owner).
+  var PROMPT = { calibrate: "Stand tall, face the camera", stand: "Stand tall", squat: "Squat under the line", hold: "Hold", over: "Get under the line",
+    stepback: "Step back, show your hips", hipslow: "Can't see your hips", done: "Done", wider: "Feet wider" };
+  var HINT_TEXT = { setline: PROMPT.stand, moved: PROMPT.stand, stepback: PROMPT.stepback, hipslow: PROMPT.hipslow, over: PROMPT.over, squat: PROMPT.squat, depth: PROMPT.squat, wider: PROMPT.wider };
   // Local day totals (Eastern day): time under the line and sets. Practice only: nothing is saved to the account.
   var DAY_PREFIX = "zabbadat-limbo-day-";
   function dayKey(ms) { return DAY_PREFIX + (ETD ? ETD.key(ms) : new Date(ms == null ? Date.now() : ms).toISOString().slice(0, 10)); }
   function getDay(store, ms) { try { var v = JSON.parse(store.getItem(dayKey(ms)) || "null"); return { underMs: Number(v && v.underMs) || 0, sets: Number(v && v.sets) || 0 }; } catch (e) { return { underMs: 0, sets: 0 }; } }
   function recordSet(store, underMs, ms) { var d = getDay(store, ms); if (!(underMs > 0)) return d; d.underMs += Math.round(underMs); d.sets += 1; try { store.setItem(dayKey(ms), JSON.stringify(d)); } catch (e) {} return d; }
   function fmt(ms) { var t = Math.max(0, Math.floor((Number(ms) || 0) / 1000)), m = Math.floor(t / 60), sec = t % 60; return m + ":" + (sec < 10 ? "0" : "") + sec; }
-  var api = { LIMBO: LIMBO, VARIANTS: VARIANTS, REASON: REASON, HINT_TEXT: HINT_TEXT, headPoint: headPoint, features: features, lineFrom: lineFrom, lineYFor: lineYFor, previewLine: previewLine, lineSide: lineSide, stance: stance, depthOk: depthOk, createPulseCounter: createPulseCounter, createCalibrator: createCalibrator, createLimboSet: createLimboSet, getDay: getDay, recordSet: recordSet, dayKey: dayKey, fmt: fmt };
+  var api = { LIMBO: LIMBO, PROMPT: PROMPT, lineAtOf: lineAtOf, VARIANTS: VARIANTS, REASON: REASON, HINT_TEXT: HINT_TEXT, headPoint: headPoint, features: features, lineFrom: lineFrom, lineYFor: lineYFor, previewLine: previewLine, lineSide: lineSide, stance: stance, depthOk: depthOk, createPulseCounter: createPulseCounter, createCalibrator: createCalibrator, createLimboSet: createLimboSet, getDay: getDay, recordSet: recordSet, dayKey: dayKey, fmt: fmt };
   if (NODE) module.exports = api; else root.ZabbadatLimbo = api;
 })(typeof window !== "undefined" ? window : this);

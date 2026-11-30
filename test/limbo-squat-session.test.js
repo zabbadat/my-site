@@ -14,7 +14,8 @@ function run(s, t0, ms, dAt, o) { let r, t = t0; for (let dt = 0; dt < ms; dt +=
 { const s = L.createLimboSet(); let line = null; for (let t = 0; t <= 1500; t += DT) line = s.calibrate(pose(0), t, H) || line;
   check("line is set after ~1.2-2 s of standing (median), not on the first frame", line && L.createLimboSet().calibrate(pose(0), 0, H) === null);
   check("head point = highest face point (eyes, y 68); shoulder mid y 120", Math.abs(L.headPoint(pose(0)).y - 68) < 0.01 && L.headPoint(pose(0)).src === "face");
-  check("default line is mid-neck: 0.75 of the way from head (68) to shoulders (120) = y 107", Math.abs(line.y - 107) < 0.01 && line.at === 0.75, line && line.y);
+  check("default line is mid-neck: halfway between the chin (68 + 0.5 x 52 = 94) and the shoulder line (120) = y 107", Math.abs(line.y - 107) < 0.01 && line.at === 0.75 && L.lineAtOf(L.LIMBO) === 0.75 && L.LIMBO.chinAt === 0.5 && L.LIMBO.lineBetween === 0.5, line && line.y);
+  check("line height is a named constant: lineBetween 0.3 moves the line up toward the chin (easier)", Math.abs(L.lineFrom({ headY: 68, shY: 120, sw: 60, torso: 120 }, H, Object.assign({}, L.LIMBO, { lineBetween: 0.3 })).y - (68 + 0.65 * 52)) < 0.01);
   check("line sits below the chin estimate and above the shoulder line", line.y > 68 + 0.5 * 52 && line.y < 120);
   check("stored as a frame-height fraction (107/480) plus a torso-scaled offset from the shoulders", Math.abs(line.frac - 107 / 480) < 1e-6 && Math.abs(line.torsoOff - (107 - 120) / 120) < 1e-6);
   check("lineYFor scales with the drawn picture height (fraction x height)", Math.abs(L.lineYFor(line, 960) - 214) < 0.01);
@@ -32,11 +33,11 @@ function run(s, t0, ms, dAt, o) { let r, t = t0; for (let dt = 0; dt < ms; dt +=
 { const line = L.lineFrom({ headY: 68, shY: 120, sw: 60, torso: 120 }, H);
   check("lineSide: head well below = under, well above = over, inside the hysteresis band = edge", L.lineSide(115, line) === "under" && L.lineSide(90, line) === "over" && L.lineSide(107.5, line) === "edge");
   const s = calibrated("hold"); let r = s.update(pose(0), 1700, H);
-  check("standing tall: head over the line, nothing counts, hint 'over'", r.side === "over" && !r.counting && r.hint === "over" && r.underMs === 0, JSON.stringify([r.side, r.hint]));
+  check("standing tall after Go: head over the line, nothing counts, prompt 'Squat under the line'", r.side === "over" && !r.counting && r.hint === "squat" && L.HINT_TEXT[r.hint] === "Squat under the line" && r.underMs === 0, JSON.stringify([r.side, r.hint]));
   ({ r } = run(s, 1733, 3000, () => 0.8));
   check("squat d=0.8: head under the line, counting, ~3 s under", r.side === "under" && r.counting && r.underMs > 2700 && r.underMs <= 3000, JSON.stringify([r.side, r.underMs, r.hint]));
   const before = r.underMs; ({ r } = run(s, 5000, 3000, () => 0));
-  check("head back over the line PAUSES the clock (no fail, no time added beyond the 250 ms grace)", !r.ended && r.underMs - before <= 300 && !r.counting, JSON.stringify([r.ended, r.underMs - before]));
+  check("head back over the line PAUSES the clock with 'Get under the line' (no fail, no time beyond the 250 ms grace)", !r.ended && r.underMs - before <= 300 && !r.counting && L.HINT_TEXT[r.hint] === "Get under the line" && L.LIMBO.overLine === "pause", JSON.stringify([r.ended, r.underMs - before, r.hint]));
   const s2 = calibrated("hold"); run(s2, 1700, 2000, () => 0.8); const u0 = s2.state().underMs;
   ({ r } = run(s2, 3800, 150, () => 0));
   check("a bounce poking over the line for < 250 ms keeps the under-the-line state", r.side === "under", r.side);
@@ -50,7 +51,7 @@ function run(s, t0, ms, dAt, o) { let r, t = t0; for (let dt = 0; dt < ms; dt +=
   // ducking: head lowered under the line (shoulders shrug down, legs straight, hips at standing height)
   const duck = () => pose(0, {}).map((k) => /nose|eye|ear/.test(k.name) ? Object.assign({}, k, { y: k.y + 60 }) : k);
   for (let t = 1700; t < 4700; t += DT) r = s.update(duck(), t, H);
-  check("ducking the head under the line with straight legs does not count (hint: sit back)", !r.counting && r.underMs === 0 && r.hint === "depth", JSON.stringify([r.side, r.hint, r.underMs]));
+  check("ducking the head under the line with straight legs does not count (prompt: Squat under the line)", !r.counting && r.underMs === 0 && r.hint === "depth" && L.HINT_TEXT.depth === "Squat under the line", JSON.stringify([r.side, r.hint, r.underMs]));
   const s2 = calibrated("hold"); ({ r } = run(s2, 1700, 3000, () => 0, { bend: 0.9 }));
   check("leaning / bending over (hips stay high) does not count", !r.counting && r.underMs === 0, JSON.stringify([r.side, r.hint, r.underMs]));
   check("depth: 2D knee <= 120 deg counts", L.depthOk({ knee2D: 115 }, null, null));
@@ -86,11 +87,11 @@ function run(s, t0, ms, dAt, o) { let r, t = t0; for (let dt = 0; dt < ms; dt +=
 // ---- visibility: hips / knees gate; prompts not fails ----
 { const s = calibrated("hold"); let r;
   ({ r } = run(s, 1700, 2000, () => 0.8, { drop: ["left_hip", "right_hip"] }));
-  check("hips missing: 'Step back' prompt, nothing counts, set NOT ended (2 s)", r.hint === "stepback" && !r.counting && !r.ended, JSON.stringify([r.hint, r.ended]));
+  check("hips missing: 'Step back, show your hips', nothing counts, set NOT ended (2 s)", r.hint === "stepback" && L.HINT_TEXT.stepback === "Step back, show your hips" && !r.counting && !r.ended, JSON.stringify([r.hint, r.ended]));
   ({ r } = run(s, 3700, 2000, () => 0.8, { score: 0.9 }));
   const low = pose(0.8).map((k) => /hip/.test(k.name) ? Object.assign({}, k, { score: 0.2 }) : k);
   r = s.update(low, 5800, H);
-  check("hips at low confidence: 'Can't see hips' prompt instead of a fail", r.hint === "hipslow" && !r.counting && !r.ended && L.HINT_TEXT.hipslow === "Can't see hips");
+  check("hips at low confidence: 'Can't see your hips' instead of a fail", r.hint === "hipslow" && !r.counting && !r.ended && L.HINT_TEXT.hipslow === "Can't see your hips");
   ({ r } = run(s, 5833, 2000, () => 0.8, { drop: ["left_ankle", "right_ankle"] }));
   check("ankles out of frame do not stop the hold version (hips + knees are enough)", r.counting, r.hint);
 }
@@ -98,10 +99,14 @@ function run(s, t0, ms, dAt, o) { let r, t = t0; for (let dt = 0; dt < ms; dt +=
 { const s = calibrated("hold"); run(s, 1700, 2000, () => 0.8);
   let r; for (let t = 3700; t < 9000; t += DT) { r = s.update([], t, H); if (r.ended) break; }
   check("left the frame for 3 s = give-up ('frame', via push-session createGiveUpWatch)", r.ended && r.reason === "frame", JSON.stringify([r.reason]));
-  const s2 = calibrated("hold"); run(s2, 1700, 2000, () => 0.8); ({ r } = run(s2, 3700, 25000, () => 0));
-  check("standing tall for 20 s after Go = gave up ('stood_up'); before that it only pauses", r.ended && r.reason === "stood_up" && r.ms > 21000, JSON.stringify([r.reason, r.ms]));
+  const s2 = calibrated("hold"); run(s2, 1700, 2000, () => 0.8); ({ r } = run(s2, 3700, 120000, () => 0));
+  check("standing tall (over the line) for 2 minutes never ends the set: pause only", !r.ended && r.hint === "over", JSON.stringify([r.reason, r.hint]));
   const s3 = calibrated("hold"); ({ r } = run(s3, 1700, 70000, (dt) => 0.8 + 0.1 * Math.sin(2 * Math.PI * dt / 700)));
-  check("60 s under the line completes the set ('goal', constant LIMBO.goalMs pending owner's pick)", r.ended && r.reason === "goal" && r.underMs >= 60000 && L.LIMBO.goalMs === 60000 && r.pulses > 50, JSON.stringify([r.reason, r.underMs, r.pulses]));
+  check("45 s under the line completes the set ('goal' = Done; LIMBO.holdMs 45000, pending owner's pick)", r.ended && r.reason === "goal" && r.why === "done" && r.underMs >= 45000 && r.underMs < 45300 && L.LIMBO.holdMs === 45000 && r.pulses > 40, JSON.stringify([r.reason, r.underMs, r.pulses]));
+  const s5 = calibrated("hold", undefined); const s6 = L.createLimboSet({ options: { holdMs: 30000 } }); for (let t = 0; t <= 1500; t += DT) s6.calibrate(pose(0), t, H); s6.start(1600); ({ r } = run(s6, 1700, 40000, () => 0.8));
+  check("hold time is a named constant (holdMs 30000 -> done at 30 s)", r.ended && r.reason === "goal" && r.underMs >= 30000 && r.underMs < 30300, r.underMs);
+  check("ends are only Done, End set, or leaving the frame", JSON.stringify(Object.keys(L.REASON).sort()) === JSON.stringify(["frame", "goal", "stopped"]));
+  check("prompt list (owner): Stand tall, Squat under the line, Hold, Get under the line, Step back, show your hips, Done, Can't see your hips", ["Stand tall", "Squat under the line", "Hold", "Get under the line", "Step back, show your hips", "Done", "Can't see your hips"].every((x) => Object.values(L.PROMPT).includes(x)) && L.PROMPT.calibrate === "Stand tall, face the camera");
   const s4 = calibrated("hold"); run(s4, 1700, 1000, () => 0.8); r = s4.stop(2800);
   check("End set -> 'stopped', time kept", r.ended && r.reason === "stopped" && r.underMs > 500);
 }

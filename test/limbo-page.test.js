@@ -22,7 +22,11 @@ check("no openMask / coverBack / rec.js dark cover in the limbo code", !/openMas
 check("camera closes on every end (tracks stopped, wrap hidden, full screen off, line hidden)", /function endSet\(r\) \{[\s\S]*?closeCam\(\);/.test(pg) && /getTracks\(\)\.forEach\(function \(t\) \{ t\.stop\(\); \}\)/.test(pg) && /\$\("sqWrap"\)\.hidden = true/.test(pg) && /H\.camFs\("sqWrap", false\)/.test(pg) && /c\.hidden = !on/.test(pg));
 check("one camera at a time: limbo ends a running Gyatt Squats set; Squats (stopOtherCams) stops limbo", /SP\.end\(\)/.test(pg) && /window\.ZabLimboPage && window\.ZabLimboPage\.stop\) window\.ZabLimboPage\.stop\(\)/.test(html));
 check("End set button on the camera stops limbo only when limbo is active", /\$\("sqEndBtn"\)\.addEventListener\("click", function \(\) \{ if \(st\.active\) stop\(\); \}\)/.test(pg));
-check("line set during the 'Gyatt limbo on three' countdown (standing), live dashed preview before that", /st\.calibrating = true;[\s\S]*?makeNextSetCountdown\(\{ line: SAY\.start \}\)/.test(pg) && /start: "Gyatt limbo on three\."/.test(pg) && /previewLine\(kps, vh\)/.test(pg) && /setLineDash/.test(pg));
+check("line set during the 'Stand tall. One, two, three, Go' countdown (standing), live dashed preview before that", /st\.calibrating = true;[\s\S]*?makeNextSetCountdown\(\{ line: SAY\.start \}\)/.test(pg) && /start: P\.stand \+ "\."/.test(pg) && /previewLine\(kps, vh\)/.test(pg) && /setLineDash/.test(pg));
+const sayBlock = (pg.match(/var SAY = \{[\s\S]*?\n  \};/) || [""])[0];
+check("every spoken line comes from the owner's prompt list (LB.PROMPT), no other wording", sayBlock && !/"[A-Za-z][^"]*"/.test(sayBlock.replace(/\/\/[^\n]*/g, "").replace(/"\."/g, "")), sayBlock);
+check("calibration prompt 'Stand tall, face the camera' (sayAndWait, 1.5 s minimum)", /place: P\.calibrate \+ "\."/.test(pg) && /sayAndWait\(SAY\.place, \{ minMs: 1500/.test(pg));
+check("set end speaks 'Done.' on the hold time; no 'Set over' / fail lines", /if \(done\) speak\(SAY\.done\)/.test(pg) && !/Set over|stood_up/.test(pg));
 check("practice only: no Firestore save, no ZAB award, no sign-in gate", !/H\.save\(|H\.award\(|requireSignIn/.test(pg));
 check("push-session.js only read (createGiveUpWatch), never patched", /ZSS\.createGiveUpWatch\(/.test(lg) && !/ZSS\.[A-Za-z]+ =/.test(lg));
 check("spelling: Zabbadat / Gyatt on screen, never Gyot in the page source", !/Gyot/.test(pg + sect) && !/Zabadat|Zabbadatt/.test(pg + sect));

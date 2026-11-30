@@ -6,9 +6,10 @@
  * into the video or into the frame the model reads, so it cannot change tracking. It is thin and semi-transparent and sits
  * BELOW the PFP cover in the stacking order (same z-index as the shield but later in the DOM, cover is z-index 2), and each
  * frame the line is drawn first and the PFP cover after it, so the face stays fully covered.
- * Flow: tap Limbo hold / Sumo limbo -> camera opens -> live (dashed) line follows the standing pose -> "Gyatt limbo on three.
- * One, two, three, Go" while standing (line set from 1-2 s of standing) -> line locks (solid) -> clock runs only while the
- * head is under the line in a real squat (sumo: wide stance too). Head over the line pauses, never fails.
+ * Flow: tap Limbo hold / Sumo limbo -> camera opens -> "Stand tall, face the camera." with a live (dashed) line on the
+ * standing pose -> "Stand tall. One, two, three, Go" (line set from 1-2 s of standing) -> line locks (solid) -> "Squat under
+ * the line." -> clock runs only while the head is under the line in a real squat (sumo: ankles >= 1.6x shoulders): "Hold."
+ * Head over the line pauses ("Get under the line."), never fails. Ends: hold time ("Done."), End set, or leaving the frame.
  * Practice only for now: day totals on this device, nothing saved to the account, no ZAB.
  */
 (function () {
@@ -16,16 +17,19 @@
   var $ = function (id) { return document.getElementById(id); };
   if (!$("lbHoldBtn")) return;
   var LB = window.ZabbadatLimbo, GS = window.ZabbadatGetSet;
-  // Every spoken limbo line (short and plain). get-set.js say() handles how "Gyatt" is pronounced.
+  // Every spoken / shown limbo prompt comes from the owner's list (LB.PROMPT): Stand tall · Squat under the line · Hold ·
+  // Get under the line · Step back, show your hips · Done · Can't see your hips (+ "Feet wider" for Sumo only).
+  var P = LB ? LB.PROMPT : {};
   var SAY = {
-    place: "Phone up in front of you, whole body in view. Stand tall to set the line.",
-    start: "Gyatt limbo on three.",
-    go: { hold: "Squat under the line. Hold and pulse. Breathe.", sumo: "Wide stance. Squat under the line. Hold and pulse. Breathe." },
-    over: "Under the line.", depth: "Sit back.", wider: "Wider stance.", stepback: "Step back.", hipslow: "Step back.", moved: "Stay on your spot.", breathe: "Breathe.",
-    end: { frame: "Set over. You left the frame.", stood_up: "Set over.", max: "Set over." }
+    place: P.calibrate + ".",       // "Stand tall, face the camera." (1-2 s standing sets the line)
+    start: P.stand + ".",            // countdown line: "Stand tall. One, two, three, Go"
+    go: P.squat + ".",
+    over: P.over + ".", squat: P.squat + ".", depth: P.squat + ".", wider: P.wider + ".", stepback: P.stepback + ".", hipslow: P.hipslow + ".", setline: P.stand + ".", moved: P.stand + ".",
+    hold: P.hold + ".", done: P.done + ".",
+    end: { frame: P.stepback + "." }
   };
-  var COACH_EVERY_MS = 6000, BREATHE_EVERY_MS = 20000;
-  var st = { starting: false, running: false, active: false, seq: 0, loopId: 0, stream: null, set: null, variant: "hold", calibrating: false, countdown: null, startedAt: 0, coachAt: {}, lastBreathe: 0 };
+  var COACH_EVERY_MS = 6000;
+  var st = { starting: false, running: false, active: false, seq: 0, loopId: 0, stream: null, set: null, variant: "hold", calibrating: false, countdown: null, startedAt: 0, coachAt: {}, wasCounting: false };
   var host = function () { return window.ZabSquatHost || null; };
   var now = function () { return performance.now(); };
   function msg(t) { if ($("lbMsg")) $("lbMsg").textContent = t; }
@@ -36,7 +40,7 @@
     var t = fmt(r.underMs), p = String(r.pulses);
     if ($("lbTime")) $("lbTime").textContent = t; if ($("lbHudTime")) $("lbHudTime").textContent = t;
     if ($("lbPulses")) $("lbPulses").textContent = p; if ($("lbHudPulses")) $("lbHudPulses").textContent = p;
-    if ($("lbHudGoal")) $("lbHudGoal").textContent = fmt(Math.max(0, (r.goalMs || 60000) - r.underMs));
+    if ($("lbHudGoal")) $("lbHudGoal").textContent = fmt(Math.max(0, (r.goalMs || 45000) - r.underMs));
     if ($("lbHudPhase")) $("lbHudPhase").textContent = r.counting ? "To go" : "Paused";
   }
   function paintDay() { if (!LB) return; var d = LB.getDay(localStorage); if ($("lbTimeToday")) $("lbTimeToday").textContent = fmt(d.underMs); if ($("lbSetsToday")) $("lbSetsToday").textContent = String(d.sets); }
@@ -75,7 +79,7 @@
     window.__lbLine = { y: lineY, drawnY: y, locked: !!locked, under: !!under, cw: cw, ch: ch, headCut: !!(head && head.r > 0) };
   }
   function nextFrame(vid, fn) { if (vid && typeof vid.requestVideoFrameCallback === "function") vid.requestVideoFrameCallback(function () { fn(); }); else requestAnimationFrame(fn); }
-  function hintText(r) { return r.hint && LB.HINT_TEXT[r.hint] ? LB.HINT_TEXT[r.hint] : r.counting ? "Under the line. Pulse" : "Squat under the line"; }
+  function hintText(r) { return r.hint && LB.HINT_TEXT[r.hint] ? LB.HINT_TEXT[r.hint] : r.counting ? P.hold : P.squat; }
   function coach(kind) {
     var t = now(); if (st.coachAt[kind] && t - st.coachAt[kind] < COACH_EVERY_MS) return;
     st.coachAt[kind] = t; if (SAY[kind]) speak(SAY[kind]);
@@ -97,7 +101,8 @@
         if (r.ended) { endSet(r); } else {
           paint(r); msg(hintText(r));
           if (r.hint && SAY[r.hint]) coach(r.hint);
-          if (r.counting && t - st.lastBreathe >= BREATHE_EVERY_MS) { st.lastBreathe = t; speak(SAY.breathe); }
+          else if (r.counting && !st.wasCounting) coach("hold"); // "Hold." once each time the head gets under the line
+          st.wasCounting = !!r.counting;
         }
       } else if (st.set) {
         var ln = st.calibrating ? st.set.calibrate(kps, t, vh) : st.set.line();
@@ -129,13 +134,13 @@
     if (!st.running) return;
     st.running = false; st.calibrating = false;
     var done = r.reason === "goal";
-    if (done) speak(GS && GS.SET_DONE_LINE ? GS.SET_DONE_LINE : "Set complete."); else if (SAY.end[r.reason]) speak(SAY.end[r.reason]);
+    if (done) speak(SAY.done); else if (SAY.end[r.reason]) speak(SAY.end[r.reason]);
     closeCam(); buttons(false);
     var H = host(); if (H && H.sessionTouch) H.sessionTouch();
     paint(r);
     var day = LB.recordSet(localStorage, r.underMs); paintDay();
-    msg(done ? "Set done! " + fmt(r.underMs) + " under the line" : "Set over: " + fmt(r.underMs) + " under the line");
-    status((done ? "Set complete." : "Set ended: " + (r.why || "stopped") + ".") + " " + r.pulses + (r.pulses === 1 ? " pulse." : " pulses.") + (r.underMs > 0 ? " Set " + day.sets + " today." : "") + " Breathe, then go again.");
+    msg(done ? P.done : fmt(r.underMs) + " under the line");
+    status((done ? P.done + ": " : "Set ended (" + (r.why || "End set") + "): ") + fmt(r.underMs) + " under the line, " + r.pulses + (r.pulses === 1 ? " pulse." : " pulses.") + (r.underMs > 0 ? " Set " + day.sets + " today." : ""));
     window.__lbLast = r;
   }
   function stop() {
@@ -154,7 +159,7 @@
     st.variant = variant === "sumo" ? "sumo" : "hold";
     st.starting = true; st.active = true; buttons(true);
     try {
-      status(SAY.place); msg(LB.VARIANTS[st.variant]);
+      status(P.calibrate); msg(P.stand);
       var vid0 = $("sqVid");
       $("sqWrap").hidden = false; hud(true); H.camFs("sqWrap", true);
       try { if (window.ZabPfp && window.ZabPfp.prepare && vid0) window.ZabPfp.prepare(vid0); } catch (e) {}
@@ -166,19 +171,19 @@
       var vid = $("sqVid"); await H.attachCam(vid, stream);
       await H.ensurePose();
       if (!live()) return;
-      st.set = LB.createLimboSet({ variant: st.variant }); paint(st.set.state());
+      st.set = LB.createLimboSet({ variant: st.variant }); paint(st.set.state()); window.__lbSet = st.set;
       tick(++st.loopId); // pose + live line + face logo from camera open
       if (GS && GS.sayAndWait) { if (!(await GS.sayAndWait(SAY.place, { minMs: 1500, maxMs: 9000, cancelled: function () { return !live(); }, now: now }))) return; }
       if (!live()) return;
       st.calibrating = true; // line set from the standing frames of "Gyatt limbo on three. One, two, three, Go"
       st.countdown = GS && GS.makeNextSetCountdown ? GS.makeNextSetCountdown({ line: SAY.start }) : null;
-      var show = function (t) { msg(t); if ($("lbHudPhase")) $("lbHudPhase").textContent = "Stand tall"; };
+      var show = function (t) { msg(t); if ($("lbHudPhase")) $("lbHudPhase").textContent = P.stand; };
       var go = st.countdown ? await st.countdown.run(show, function () { return !live(); }) : true;
       if (!go || !live()) return;
       if (H.sessionCommit) H.sessionCommit("squats");
       st.calibrating = false; st.starting = false;
-      st.set.start(now()); st.running = true; st.startedAt = Date.now(); st.coachAt = {}; st.lastBreathe = now();
-      status(SAY.go[st.variant]); speak(SAY.go[st.variant]);
+      st.set.start(now()); st.running = true; st.startedAt = Date.now(); st.coachAt = { squat: now() }; st.wasCounting = false;
+      status(P.squat); speak(SAY.go);
       buttons(true);
     } catch (e) { if (live()) cancelStart(H.camErrorText ? H.camErrorText(e) : "Camera or pose blocked."); }
   }
