@@ -762,11 +762,16 @@
     }
     nav > div a:not(.logo):active { background: rgba(255,255,255,.14); }
     nav > div a:not(.logo).is-current,
+    nav > div a:not(.logo).is-current:link,
+    nav > div a:not(.logo).is-current:visited,
     nav > div a:not(.logo).is-current:hover,
+    nav > div a:not(.logo).is-current:focus,
     nav > div a:not(.logo).is-current:focus-visible,
     nav > div a:not(.logo).is-current:active {
       background: #ff2d95;
+      background-image: none;
       color: #fff;
+      font-weight: 800;
     }
     @media (prefers-reduced-motion: reduce) {
       nav, nav.is-scrolled, nav > div a:not(.logo), .zt-badge { transition: none; }
@@ -1323,12 +1328,16 @@ function usable(el){
 function current(){
   if((window.scrollY||0)<16)return null;
   var line=(bar?bar.offsetHeight:72)+8;
+  var hash=location.hash||"";
+  var hashSlack=Math.max(240,Math.round((window.innerHeight||800)*0.45));
   var pick=null,best=-1/0;
   for(var i=0;i<links.length;i++){
-    var el=document.getElementById((links[i].getAttribute("href")||"").slice(1));
+    var href=links[i].getAttribute("href")||"";
+    var el=document.getElementById(href.slice(1));
     if(!usable(el))continue;
     var top=el.getBoundingClientRect().top;
-    if(top<=line+24&&top>=best){pick=links[i];best=top;}
+    var slack=href===hash?hashSlack:24;
+    if(top<=line+slack&&top>=best){pick=links[i];best=top;}
   }
   return pick;
 }
@@ -1343,7 +1352,18 @@ function spy(){
 }
 window.addEventListener("scroll",spy,{passive:true});
 window.addEventListener("resize",spy);
-window.addEventListener("hashchange",spy);
+window.addEventListener("hashchange",function(){spy();setTimeout(spy,400);});
+if("onscrollend" in window)window.addEventListener("scrollend",spy);
+n.addEventListener("click",function(e){
+  var a=e.target.closest&&e.target.closest('a[href^="#"]');
+  if(!a||links.indexOf(a)<0)return;
+  for(var i=0;i<links.length;i++){
+    if(links[i]===a)links[i].classList.add("is-current");
+    else links[i].classList.remove("is-current");
+  }
+  try{a.scrollIntoView({inline:"center",block:"nearest"});}catch(err){}
+  setTimeout(spy,400);
+});
 spy();
 try{
   if(!reduce()&&!inFs()&&window.matchMedia("(max-width: 700px)").matches&&!sessionStorage.getItem("zd-nav-peek")){
