@@ -2326,11 +2326,12 @@ html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .p
       <div class="arcade-strip" id="lbHud" hidden>
         <div class="arcade-cell"><span class="arcade-num" id="lbHudTime">0:00</span><span class="arcade-lbl">Under</span></div>
         <div class="arcade-cell"><span class="arcade-num" id="lbHudPulses">0</span><span class="arcade-lbl">Pulses</span></div>
-        <div class="arcade-cell"><span class="arcade-num" id="lbHudGoal">0:45</span><span class="arcade-lbl" id="lbHudPhase">To go</span></div>
+        <div class="arcade-cell"><span class="arcade-num" id="lbHudGoal">1:00</span><span class="arcade-lbl" id="lbHudPhase">To go</span></div>
       </div>
       <div id="sqStage" style="position:relative">
         <video id="sqVid" autoplay playsinline muted style="width:100%;border-radius:0 0 14px 14px;background:#101816;transform:scaleX(-1);display:block"></video>
         <canvas id="lbLine" aria-hidden="true" hidden style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1"></canvas>
+        <span id="lbChip" hidden aria-live="polite" style="position:absolute;top:8px;left:8px;z-index:3;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font:600 12px/1.6 system-ui,sans-serif;letter-spacing:.04em;pointer-events:none"></span>
       </div>
       <p id="lbCap" aria-live="polite" hidden style="margin:0;padding:.5rem .8rem;background:#080612;color:#fff;font-weight:700;text-align:center;font-size:1.05rem;line-height:1.35"></p>
       <button class="btn cam-end-btn" id="sqEndBtn" type="button" aria-label="End set and turn the camera off">End set</button>
@@ -2339,6 +2340,7 @@ html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .p
     <p class="fine">Reps come from the camera, not the voice. Today's squats reset at Eastern midnight. Signed-in sets are saved and earn ZAB. Video never uploads.</p>
     <div id="limbo" aria-labelledby="limboTitle" style="margin-top:2rem">
       <h3 id="limboTitle">Gyatt Limbo Squat</h3>
+      <p class="note" id="limboSub" style="margin-top:-.4rem">Limbo squat hold, glutes</p>
       <p class="lead" id="limboLead">Stand tall to set the line at mid-neck. Squat below it and hold, then pulse under the line. Breathe.</p>
       <div class="stats duo">
         <div class="stat"><b id="lbTime">0:00</b><span>Under the line</span></div>
@@ -2350,7 +2352,7 @@ html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .p
       </div>
       <p class="reps-display" id="lbMsg" style="font-size:clamp(1.4rem,6vw,2rem)">Ready</p>
       <div class="row"><button class="btn" id="lbHoldBtn" type="button">Limbo hold</button><button class="btn ghost" id="lbSumoBtn" type="button">Sumo limbo</button></div>
-      <p class="note" id="lbStatus" aria-live="polite">Feet a bit wider than your shoulders (Sumo: much wider). 45 seconds under the line and you're done.</p>
+      <p class="note" id="lbStatus" aria-live="polite">Feet a bit wider than your shoulders (Sumo: much wider). 60 seconds under the line and you're done.</p>
       <p class="fine">Practice for now: not saved to your account, no ZAB yet. Video never uploads.</p>
     </div>
   </section>

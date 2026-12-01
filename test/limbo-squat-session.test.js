@@ -35,7 +35,7 @@ function run(s, t0, ms, dAt, o) { let r, t = t0; for (let dt = 0; dt < ms; dt +=
   const s = calibrated("hold"); let r = s.update(pose(0), 1700, H);
   check("standing tall after Go: head over the line, nothing counts, prompt 'Squat under the line'", r.side === "over" && !r.counting && r.hint === "squat" && L.HINT_TEXT[r.hint] === "Squat under the line" && r.underMs === 0, JSON.stringify([r.side, r.hint]));
   ({ r } = run(s, 1733, 3000, () => 0.8));
-  check("squat d=0.8: head under the line, counting, ~3 s under", r.side === "under" && r.counting && r.underMs > 2700 && r.underMs <= 3000, JSON.stringify([r.side, r.underMs, r.hint]));
+  check("squat d=0.8: head under the line, counting, ~3 s under (minus the counter's depth hold and the 200 ms gate)", r.side === "under" && r.counting && r.underMs > 2400 && r.underMs <= 3000, JSON.stringify([r.side, r.underMs, r.hint]));
   const before = r.underMs; ({ r } = run(s, 5000, 3000, () => 0));
   check("head back over the line PAUSES the clock with 'Get under the line' (no fail, no time beyond the 250 ms grace)", !r.ended && r.underMs - before <= 300 && !r.counting && L.HINT_TEXT[r.hint] === "Get under the line" && L.LIMBO.overLine === "pause", JSON.stringify([r.ended, r.underMs - before, r.hint]));
   // head pokes over the line for 150 ms while the hips stay down (the top of a bounce): the clock keeps running
@@ -47,7 +47,9 @@ function run(s, t0, ms, dAt, o) { let r, t = t0; for (let dt = 0; dt < ms; dt +=
   check("... but over the line for longer than 250 ms pauses", rr.side === "over" && !rr.counting && L.HINT_TEXT[rr.hint] === "Get under the line", JSON.stringify([rr.side, rr.hint]));
   const s3 = calibrated("hold"); for (let t = 1700; t < 3700; t += DT) s3.update(headUp(0.8, 130), t, H);
   const c1 = s3.update(pose(0.8), 3733, H), c2 = s3.update(pose(0.8), 3766, H), c3 = s3.update(pose(0.8), 3799, H);
-  check("at depth, head back under the line: needs 3 consecutive frames before it counts", !c1.counting && !c2.counting && c3.counting, JSON.stringify([c1.counting, c2.counting, c3.counting]));
+  let c4 = c3, tOk = null; for (let t = 3832; t < 4300; t += DT) { c4 = s3.update(pose(0.8), t, H); if (c4.counting && tOk == null) tOk = t; }
+  check("at depth, head back under the line: 3 frames to be 'under', then head-under AND depth must hold 200 ms (LIMBO.okMs) before the clock runs", !c1.counting && !c2.counting && !c3.counting && c3.arming && L.LIMBO.okMs === 200 && tOk - 3799 >= 190 && tOk - 3799 <= 260 && c4.counting, JSON.stringify([c1.counting, c2.counting, c3.counting, c3.arming, tOk]));
+  check("while arming (< 200 ms) the clock does not move and nothing fails", c3.underMs === s3.state().underMs - (s3.state().underMs - c3.underMs) && !c3.ended && c3.underMs === 0, c3.underMs);
 }
 // ---- depth anti-cheat ----
 { const s = calibrated("hold"); let r;
@@ -73,15 +75,23 @@ function run(s, t0, ms, dAt, o) { let r, t = t0; for (let dt = 0; dt < ms; dt +=
 }
 // ---- pulses ----
 { const s = calibrated("hold"); let r;
-  // hold at d=0.8 and bounce +-0.12 (about 11 px of hip travel, 3 s period 0.6 s): 5 pulses in 3 s
-  ({ r } = run(s, 1700, 1000, () => 0.8));
-  ({ r } = run(s, 2700, 3000, (dt) => 0.8 + 0.12 * Math.sin(2 * Math.PI * dt / 600)));
-  check("bouncing under the line counts pulses (5 bounces in 3 s -> 4-5 pulses)", r.pulses >= 4 && r.pulses <= 5, r.pulses);
+  // hold at d=0.8, then pulse: hip drop 0.35..0.85 (period 0.7 s) with the head under the line: 10 cycles in 7 s
+  ({ r } = run(s, 1700, 1000, () => 0.8)); const uP = r.underMs;
+  ({ r } = run(s, 2700, 7000, (dt) => 0.6 + 0.25 * Math.sin(2 * Math.PI * dt / 700)));
+  check("pulses: hip drop rises above 0.55 then falls below 0.40 with the head under the line = 1 pulse (10 cycles -> 9-10)", r.pulses >= 9 && r.pulses <= 10 && L.LIMBO.pulseHigh === 0.55 && L.LIMBO.pulseLow === 0.40, r.pulses);
+  check("pulsing keeps the clock running (stays at depth while drop >= depthKeep 0.35)", r.counting !== undefined && r.underMs - uP >= 6800, r.underMs - uP);
+  const sb = calibrated("hold"); ({ r } = run(sb, 1700, 7000, (dt) => 0.8 + 0.12 * Math.sin(2 * Math.PI * dt / 600)));
+  check("bounces at the bottom that never rise back above 0.40 drop count no pulses (no rep farming)", r.pulses === 0 && r.underMs > 6000, JSON.stringify([r.pulses, r.underMs]));
+  // a pulse cycle where the head pops over the line at the top: never counts
+  const headUpP = (d, dy) => pose(d).map((k) => /nose|eye|ear/.test(k.name) ? Object.assign({}, k, { y: k.y - dy }) : k);
+  const so = calibrated("hold"); run(so, 1700, 1000, () => 0.8); let ro;
+  for (let t = 2700; t < 9700; t += DT) { const dd = 0.6 + 0.25 * Math.sin(2 * Math.PI * (t - 2700) / 700); ro = so.update(dd < 0.5 ? headUpP(dd, 140) : pose(dd), t, H); }
+  check("a pulse where the head goes over the line at the top counts no pulse", ro.pulses === 0, ro.pulses);
   const s2 = calibrated("hold"); ({ r } = run(s2, 1700, 4000, () => 0.8, { noise: 1.5 }));
   check("a still hold with tracking jitter (+-1.5 px) counts no pulses", r.pulses === 0, r.pulses);
   const s3 = calibrated("hold"); ({ r } = run(s3, 1700, 3000, (dt) => 0.15 + 0.12 * Math.sin(2 * Math.PI * dt / 600)));
   check("bouncing OVER the line (too shallow) counts no pulses and no time", r.pulses === 0 && r.underMs === 0, JSON.stringify([r.pulses, r.underMs]));
-  const pc = L.createPulseCounter(); let n = 0; for (let t = 0; t < 2000; t += 33) n += pc.update(300 + 8 * Math.sin(2 * Math.PI * t / 100), 6, t) ? 1 : 0;
+  const pc = L.createPulseCounter(); let n = 0; for (let t = 0; t < 2000; t += 33) n += pc.update(0.5 + 0.3 * Math.sin(2 * Math.PI * t / 100), t) ? 1 : 0;
   check("pulses are debounced (>= 250 ms apart): a 10 Hz shake cannot rack up pulses", n <= 8, n);
 }
 // ---- sumo stance ----
@@ -114,8 +124,8 @@ function run(s, t0, ms, dAt, o) { let r, t = t0; for (let dt = 0; dt < ms; dt +=
   check("left the frame for 3 s = give-up ('frame', via push-session createGiveUpWatch)", r.ended && r.reason === "frame", JSON.stringify([r.reason]));
   const s2 = calibrated("hold"); run(s2, 1700, 2000, () => 0.8); ({ r } = run(s2, 3700, 120000, () => 0));
   check("standing tall (over the line) for 2 minutes never ends the set: pause only", !r.ended && r.hint === "over", JSON.stringify([r.reason, r.hint]));
-  const s3 = calibrated("hold"); ({ r } = run(s3, 1700, 70000, (dt) => 0.8 + 0.1 * Math.sin(2 * Math.PI * dt / 700)));
-  check("45 s under the line completes the set ('goal' = Done; LIMBO.holdMs 45000, pending owner's pick)", r.ended && r.reason === "goal" && r.why === "done" && r.underMs >= 45000 && r.underMs < 45300 && L.LIMBO.holdMs === 45000 && r.pulses > 40, JSON.stringify([r.reason, r.underMs, r.pulses]));
+  const s3 = calibrated("hold"); ({ r } = run(s3, 1700, 90000, (dt) => dt < 1000 ? 0.8 : 0.6 + 0.25 * Math.sin(2 * Math.PI * dt / 700)));
+  check("60 s under the line completes the set ('goal' = Done; LIMBO.holdMs 60000, owner decision Nov 30)", r.ended && r.reason === "goal" && r.why === "done" && r.underMs >= 60000 && r.underMs < 60300 && L.LIMBO.holdMs === 60000 && r.pulses > 70, JSON.stringify([r.reason, r.underMs, r.pulses]));
   const s5 = calibrated("hold", undefined); const s6 = L.createLimboSet({ options: { holdMs: 30000 } }); for (let t = 0; t <= 1500; t += DT) s6.calibrate(pose(0), t, H); s6.start(1600); ({ r } = run(s6, 1700, 40000, () => 0.8));
   check("hold time is a named constant (holdMs 30000 -> done at 30 s)", r.ended && r.reason === "goal" && r.underMs >= 30000 && r.underMs < 30300, r.underMs);
   check("ends are only Done, End set, or leaving the frame", JSON.stringify(Object.keys(L.REASON).sort()) === JSON.stringify(["frame", "goal", "stopped"]));
@@ -126,17 +136,44 @@ function run(s, t0, ms, dAt, o) { let r, t = t0; for (let dt = 0; dt < ms; dt +=
 }
 // ---- step toward the camera: recalibrate ----
 { const s = calibrated("hold"); let r; ({ r } = run(s, 1700, 400, () => 0, { scale: 1.3 }));
-  check("shoulder width +30 %: 'Stay on your spot' first", r.hint === "moved", r.hint);
+  check("shoulder width +30 %: 'Hold still, resetting your line' (line stays locked until then)", r.hint === "reset" && L.HINT_TEXT.reset === "Hold still, resetting your line" && s.line() && Math.abs(s.line().sw - 60) < 1, r.hint);
+  const s20 = calibrated("hold"); let r20; ({ r: r20 } = run(s20, 1700, 3000, () => 0, { scale: 1.15 }));
+  check("shoulder width +15 % (under 20 %): line stays locked, no reset", r20.hint !== "reset" && Math.abs(s20.line().sw - 60) < 1, r20.hint);
   ({ r } = run(s, 2100, 3000, () => 0, { scale: 1.3 }));
   const ln = s.line();
   check("... then the line is reset and re-set from the new standing pose", ln && Math.abs(ln.sw - 78) < 1, ln && ln.sw);
+}
+// ---- sumo depth (own, lower constant) ----
+{ check("sumo has its own lower depth constant (sumoDepth 0.38 < Gyatt Squats 0.45), flagged for real-phone tuning", L.LIMBO.sumoDepth === 0.38 && L.LIMBO.sumoDepth < 0.45);
+  const a = calibrated("sumo", { ankOut: 29 }); let ra; ({ r: ra } = run(a, 1700, 3000, () => 0.42, { ankOut: 29, kneeOut: 0 }));
+  const b = calibrated("hold"); let rb; ({ r: rb } = run(b, 1700, 3000, () => 0.42, { kneeOut: 0 }));
+  check("drop ~0.42: sumo counts as depth, the regular hold does not", ra.deep && !rb.deep, JSON.stringify([ra.drop, ra.deep, rb.drop, rb.deep, ra.hint, rb.hint]));
+  const c = calibrated("sumo", { ankOut: 29 }); let rc; ({ r: rc } = run(c, 1700, 3000, () => 0, { ankOut: 29, bend: 0.9 }));
+  check("sumo still uses the chest-down / torso-shortening guard (bending over never counts)", !rc.counting && rc.underMs === 0, JSON.stringify([rc.guard, rc.hint]));
+}
+// ---- spoken time schedule (LIMBO.timeCalls) ----
+{ check("schedule constant: calls at 45 / 30 / 15 s left, then Five..One over the last 5 s (Done at the end)", JSON.stringify(L.LIMBO.timeCalls) === "[45,30,15]" && L.LIMBO.countdownFrom === 5 && JSON.stringify(L.timeMarks().map((m) => m.word)) === JSON.stringify(["45 seconds", "30 seconds", "15 seconds", "Five", "Four", "Three", "Two", "One"]));
+  check("45 / 30 / 15 use the plank's time-call wording (get-set plankTimeCallout)", ["45 seconds", "30 seconds", "15 seconds"].every((w, i) => w === require("../get-set.js").plankTimeCallout([45, 30, 15][i])));
+  const calls = (s, prof, ms) => { const out = []; let r; for (let t = 1700; t < 1700 + ms; t += DT) { r = s.update(pose(prof(t - 1700)), t, H); if (r.call) out.push([r.call, Math.round(r.underMs)]); if (r.ended) break; } return { out, r }; };
+  const s = calibrated("hold"); const { out, r } = calls(s, () => 0.8, 80000);
+  check("straight 60 s hold: exactly 45 s, 30 s, 15 s, Five, Four, Three, Two, One, then the set ends 'Done' (no other time calls)", JSON.stringify(out.map((x) => x[0])) === JSON.stringify(["45 seconds", "30 seconds", "15 seconds", "Five", "Four", "Three", "Two", "One"]) && r.ended && r.reason === "goal" && L.PROMPT.done === "Done", JSON.stringify(out));
+  check("each call fires on time under the line (15 s, 30 s, 45 s, 55..59 s)", [15000, 30000, 45000, 55000, 56000, 57000, 58000, 59000].every((ms, i) => out[i] && out[i][1] >= ms && out[i][1] < ms + 300), JSON.stringify(out.map((x) => x[1])));
+  // pause across the 30 s-left mark: under for ~29 s, over the line for 10 s, back under
+  const s2 = calibrated("hold"); const o2 = calls(s2, (dt) => dt > 29000 && dt < 39000 ? 0 : 0.8, 90000);
+  const at30 = o2.out.find((x) => x[0] === "30 seconds");
+  check("pause across a mark: the 30 s call waits for the clock to run again, fires once at 30 s under the line; nothing repeats", at30 && at30[1] >= 30000 && at30[1] < 30300 && new Set(o2.out.map((x) => x[0])).size === o2.out.length && o2.out.length === 8 && o2.r.ended && o2.r.reason === "goal", JSON.stringify(o2.out));
+  // pause inside the final count (between Three and Two)
+  const s3 = calibrated("hold"); const o3 = calls(s3, (dt) => dt > 58300 && dt < 62000 ? 0 : 0.8, 90000);
+  check("pause inside the 5-to-done count: Two and One wait, then finish in order; no repeats", JSON.stringify(o3.out.map((x) => x[0]).slice(-5)) === JSON.stringify(["Five", "Four", "Three", "Two", "One"]) && o3.out.length === 8 && o3.r.ended, JSON.stringify(o3.out));
+  const tc = L.createTimeCalls(); const j = tc.update(50000);
+  check("a frame that jumps past several marks says only the latest (no pile-up)", j === "15 seconds" && tc.update(50100) === null, j);
 }
 // ---- front and back camera ----
 { const a = L.createLimboSet(), b = L.createLimboSet(); let la, lb;
   for (let t = 0; t <= 1500; t += DT) { la = a.calibrate(pose(0), t, H) || la; lb = b.calibrate(flip(pose(0)), t, H) || lb; }
   check("front (mirrored) and back (unmirrored) camera give the same line (the line is horizontal, y only)", Math.abs(la.y - lb.y) < 1e-9);
   a.start(1600); b.start(1600); let ra, rb;
-  for (let t = 1700; t < 4700; t += DT) { const d = 0.8 + 0.12 * Math.sin(2 * Math.PI * (t - 1700) / 600); ra = a.update(pose(d), t, H); rb = b.update(flip(pose(d)), t, H); }
+  for (let t = 1700; t < 6700; t += DT) { const d = t < 2700 ? 0.8 : 0.6 + 0.25 * Math.sin(2 * Math.PI * (t - 2700) / 700); ra = a.update(pose(d), t, H); rb = b.update(flip(pose(d)), t, H); }
   check("front and back camera: same time under the line and same pulses", ra.underMs === rb.underMs && ra.pulses === rb.pulses && ra.pulses > 0, JSON.stringify([ra.underMs, rb.underMs, ra.pulses, rb.pulses]));
 }
 // ---- day totals ----

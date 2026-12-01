@@ -25,12 +25,14 @@
     place: P.calibrate + ".",       // "Stand tall, face the camera." (1-2 s standing sets the line)
     start: P.stand + ".",            // countdown line: "Stand tall. One, two, three, Go"
     go: P.squat + ".",
-    over: P.over + ".", squat: P.squat + ".", depth: P.squat + ".", wider: P.wider + ".", stepback: P.stepback + ".", hipslow: P.hipslow + ".", setline: P.stand + ".", moved: P.stand + ".",
+    over: P.over + ".", squat: P.squat + ".", depth: P.squat + ".", wider: P.wider + ".", stepback: P.stepback + ".", hipslow: P.hipslow + ".", setline: P.stand + ".", reset: P.reset + ".",
     hold: P.hold + ".", done: P.done + ".",
     end: { frame: P.stepback + "." }
   };
-  var COACH_EVERY_MS = 6000;
-  var st = { starting: false, running: false, active: false, seq: 0, loopId: 0, stream: null, set: null, variant: "hold", calibrating: false, countdown: null, startedAt: 0, coachAt: {}, wasCounting: false };
+  // Spoken prompts are short and never stacked: plankSpeak replaces anything still speaking, at most one prompt per
+  // SAY_GAP_MS, the same prompt at most once per COACH_EVERY_MS ("Get under the line" at most once per OVER_EVERY_MS).
+  var COACH_EVERY_MS = 6000, OVER_EVERY_MS = 2500, SAY_GAP_MS = 1800;
+  var st = { starting: false, running: false, active: false, seq: 0, loopId: 0, stream: null, set: null, variant: "hold", calibrating: false, countdown: null, startedAt: 0, coachAt: {}, lastSayAt: -1e9, wasCounting: false };
   var host = function () { return window.ZabSquatHost || null; };
   var now = function () { return performance.now(); };
   // Short description of the mode, shown on the camera (one or two lines) during setup.
@@ -43,11 +45,12 @@
     var t = fmt(r.underMs), p = String(r.pulses);
     if ($("lbTime")) $("lbTime").textContent = t; if ($("lbHudTime")) $("lbHudTime").textContent = t;
     if ($("lbPulses")) $("lbPulses").textContent = p; if ($("lbHudPulses")) $("lbHudPulses").textContent = p;
-    if ($("lbHudGoal")) $("lbHudGoal").textContent = fmt(Math.max(0, (r.goalMs || 45000) - r.underMs));
+    if ($("lbHudGoal")) $("lbHudGoal").textContent = fmt(Math.max(0, (r.goalMs || LB.LIMBO.holdMs) - r.underMs));
     if ($("lbHudPhase")) $("lbHudPhase").textContent = r.counting ? "To go" : "Paused";
+    var chip = $("lbChip"); if (chip) { if (!chip.textContent) chip.textContent = "paused"; chip.hidden = !(st.running && !r.ended && !r.counting); } // small chip, never a fail
   }
   function paintDay() { if (!LB) return; var d = LB.getDay(localStorage); if ($("lbTimeToday")) $("lbTimeToday").textContent = fmt(d.underMs); if ($("lbSetsToday")) $("lbSetsToday").textContent = String(d.sets); }
-  function hud(on) { if ($("lbHud")) $("lbHud").hidden = !on; if ($("lbCap")) { $("lbCap").hidden = !on; if (!on) $("lbCap").textContent = ""; } if ($("sqHud")) $("sqHud").hidden = !!on; var c = $("lbLine"); if (c) { c.hidden = !on; if (!on) { var x = c.getContext && c.getContext("2d"); if (x) x.clearRect(0, 0, c.width, c.height); } } }
+  function hud(on) { if ($("lbHud")) $("lbHud").hidden = !on; if ($("lbCap")) { $("lbCap").hidden = !on; if (!on) $("lbCap").textContent = ""; } if ($("sqHud")) $("sqHud").hidden = !!on; if ($("lbChip") && !on) $("lbChip").hidden = true; var c = $("lbLine"); if (c) { c.hidden = !on; if (!on) { var x = c.getContext && c.getContext("2d"); if (x) x.clearRect(0, 0, c.width, c.height); } } }
 
   // ---- the limbo line overlay (its own canvas, never the model's input) ----
   // Video pixels -> canvas pixels. The video is object-fit: contain in full screen; plain width:100% otherwise.
@@ -55,7 +58,7 @@
   // crosses the face logo it is cut out (ZabPfp.lastHead, the same circle the cover uses, plus a margin), so the PFP cover
   // always reads on top and the line never sits over the face.
   var lineState = null, rafOn = false;
-  function setLine(vid, lineY, locked, under) { lineState = { vid: vid, y: lineY, locked: !!locked, under: !!under }; if (!rafOn) { rafOn = true; requestAnimationFrame(paintLine); } }
+  function setLine(vid, lineY, locked, under) { lineState = { vid: vid, y: lineY, locked: !!locked, under: !!under }; if (!rafOn) { rafOn = true; requestAnimationFrame(paintLine); } } // under = head under AND real depth (clock running)
   function paintLine() {
     if (!st.active || !lineState) { rafOn = false; return; }
     try { drawLine(lineState.vid, lineState.y, lineState.locked, lineState.under); } catch (e) {}
@@ -71,22 +74,30 @@
     if (lineY == null || !(vw > 0 && vh > 0 && cw > 0 && ch > 0)) { window.__lbLine = null; return; }
     var k = Math.min(cw / vw, ch / vh), ox = (cw - vw * k) / 2, oy = (ch - vh * k) / 2, y = Math.round(oy + lineY * k) + 0.5;
     x.save();
-    x.globalAlpha = locked ? 0.6 : 0.4;
-    x.strokeStyle = !locked ? "#ffffff" : under ? "#a6ff4d" : "#ffe14d"; // never pure green (the PFP proof's face colour)
+    // Colour shows state: dashed white while it is being placed; locked = neutral white (head above / not deep yet);
+    // fire glow (orange, soft glow) while the head is under the line at real depth. Never green (the PFP proof's face colour).
+    var fire = locked && under;
+    x.globalAlpha = fire ? 0.7 : locked ? 0.55 : 0.4;
+    x.strokeStyle = fire ? "#ff7a1a" : "#ffffff";
+    if (fire) { x.shadowColor = "#ffb000"; x.shadowBlur = 10; }
     x.lineWidth = locked ? 3 : 2;
     if (!locked) x.setLineDash([10, 8]);
     x.beginPath(); x.moveTo(ox, y); x.lineTo(ox + vw * k, y); x.stroke();
     var head = null; try { head = window.ZabPfp && window.ZabPfp.lastHead ? window.ZabPfp.lastHead("sqVid", performance.now()) : null; } catch (e) {}
-    if (head && head.r > 0) { x.globalAlpha = 1; x.globalCompositeOperation = "destination-out"; x.beginPath(); x.arc(ox + head.x * k, oy + head.y * k, head.r * k * 1.15 + 4, 0, Math.PI * 2); x.fill(); }
+    if (head && head.r > 0) { x.shadowBlur = 0; x.globalAlpha = 1; x.globalCompositeOperation = "destination-out"; x.beginPath(); x.arc(ox + head.x * k, oy + head.y * k, head.r * k * 1.15 + 4, 0, Math.PI * 2); x.fill(); }
     x.restore();
     window.__lbLine = { y: lineY, drawnY: y, locked: !!locked, under: !!under, cw: cw, ch: ch, headCut: !!(head && head.r > 0) };
   }
   function nextFrame(vid, fn) { if (vid && typeof vid.requestVideoFrameCallback === "function") vid.requestVideoFrameCallback(function () { fn(); }); else requestAnimationFrame(fn); }
-  function hintText(r) { return r.hint && LB.HINT_TEXT[r.hint] ? LB.HINT_TEXT[r.hint] : r.counting ? P.hold : P.squat; }
+  function hintText(r) { return r.hint && LB.HINT_TEXT[r.hint] ? LB.HINT_TEXT[r.hint] : r.counting || r.arming ? P.hold : P.squat; }
   function coach(kind) {
-    var t = now(); if (st.coachAt[kind] && t - st.coachAt[kind] < COACH_EVERY_MS) return;
-    st.coachAt[kind] = t; if (SAY[kind]) speak(SAY[kind]);
+    var t = now(), every = kind === "over" ? OVER_EVERY_MS : COACH_EVERY_MS;
+    if (st.coachAt[kind] && t - st.coachAt[kind] < every) return false;
+    if (t - st.lastSayAt < SAY_GAP_MS) return false; // never stack prompts
+    st.coachAt[kind] = t; st.lastSayAt = t; if (SAY[kind]) speak(SAY[kind]); return true;
   }
+  // Time calls interrupt any coaching line so they land on time (same voice and wording as the plank's time calls).
+  function callTime(word) { st.lastSayAt = now(); try { if (GS && GS.interruptSpeak) GS.interruptSpeak(word); else speak(word); } catch (e) {} window.__lbCalls = (window.__lbCalls || []).concat([word]); }
   async function tick(id) {
     if (id !== st.loopId) return;
     var vid = $("sqVid"), H = host();
@@ -100,11 +111,14 @@
       // 1) the line first (own canvas) ...
       if (st.running && st.set) {
         var r = st.set.update(kps, t, vh, extra);
-        setLine(vid, r.lineY != null ? r.lineY : (r.line ? r.line.y : null), !!r.line, r.side === "under");
+        setLine(vid, r.lineY != null ? r.lineY : (r.line ? r.line.y : null), !!r.line, !!r.counting);
         if (r.ended) { endSet(r); } else {
           paint(r); msg(hintText(r));
-          if (r.hint && SAY[r.hint]) coach(r.hint);
-          else if (r.counting && !st.wasCounting) coach("hold"); // "Hold." once each time the head gets under the line
+          var left = (r.goalMs || LB.LIMBO.holdMs) - r.underMs;
+          if (r.call) { callTime(r.call); } // 45 / 30 / 15 s left, then Five .. One (LIMBO.timeCalls), plank voice
+          else if (left <= LB.LIMBO.countdownFrom * 1000 + 1000) { /* final count: no coaching over it */ }
+          else if (r.hint && SAY[r.hint]) coach(r.hint);
+          else if (r.counting && !st.wasCounting) coach("hold"); // "Hold." when the clock starts (rate-limited)
           st.wasCounting = !!r.counting;
         }
       } else if (st.set) {
@@ -188,7 +202,7 @@
       if (!go || !live()) return;
       if (H.sessionCommit) H.sessionCommit("squats");
       st.calibrating = false; st.starting = false;
-      st.set.start(now()); st.running = true; st.startedAt = Date.now(); st.coachAt = { squat: now() }; st.wasCounting = false;
+      st.set.start(now()); st.running = true; st.startedAt = Date.now(); st.coachAt = { squat: now() }; st.lastSayAt = now(); st.wasCounting = false;
       status(P.squat); speak(SAY.go);
       buttons(true);
     } catch (e) { if (live()) cancelStart(H.camErrorText ? H.camErrorText(e) : "Camera or pose blocked."); }
