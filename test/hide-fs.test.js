@@ -20,7 +20,7 @@ check("hide-fs.js loads after hide-daily.js and before cooling-box.js",
   html.indexOf('src="/hide-daily.js"') < html.indexOf('src="/hide-fs.js"') && html.indexOf('src="/hide-fs.js"') < html.indexOf('src="/cooling-box.js"'));
 check("takeover is fixed full-screen", /#todays-hide\.th-fs \{[^}]*position: fixed; inset: 0/.test(html));
 check("rest of page hidden, not dimmed", /\.th-fs-hidden \{ display: none !important; \}/.test(html));
-check("intro: ring large over dimmed picture", /th-fs-intro \.th-breath-slot \{ grid-area: stage/.test(html) && /th-fs-intro \.th-stage \{ opacity: \.22/.test(html));
+check("intro: ring large over dimmed picture", /th-fs-intro \.th-breath-slot \{ grid-area: stage/.test(html) && /th-fs-intro \.th-stage \{ opacity: \.22/.test(html) && /th-fs-intro \.th-stage \{[^}]*transition: none/.test(html));
 check("never starts or stops a breath itself", !/startSession|\.stop\(\)/.test(src));
 check("opens only on a breath start that follows a tap on the Hide ring", /started && !isOpen && tapAt/.test(src));
 check("hide-daily exposes refit (pan/zoom re-clamp only)", /refit: function/.test(hd) && /_refit = function \(\) \{ clampPan\(\); applyTransform\(\); \}/.test(hd));
