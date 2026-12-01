@@ -33,5 +33,5 @@ check("intro ring is capped on narrow widths", /--th-ring-intro: min\(50vmin, 21
 check("docked layout stacks picture, then ring, then Hint/-/+/Reset", /grid-template-areas: "bar" "list" "stage" "ring" "row"/.test(html) && /th-fs:not\(\.th-fs-intro\) \.th-stage \{ align-self: end/.test(html));
 check("item chips are at least 44px tall", /#todays-hide\.th-fs \.th-list button \{[^}]*min-height: 44px/.test(html));
 check("limbo title keeps the Squats bottom gap", /#squats #limboTitle \{[^}]*margin-bottom: \.7rem/.test(html));
-check("limbo TUT wording is unchanged; desktop width is widened so it can stay one line", /Every Gyatt Limbo Squat rep is time under tension\.<\/strong> Breathe through under tension\./.test(html) && /#limboTutLine \{ max-width: 48rem; \}/.test(html));
+check("limbo TUT wording; desktop width is widened so it can stay one line", /Every Gyatt Limbo Squat rep is time under tension\.<\/strong> Breathe under tension\./.test(html) && /#limboTutLine \{ max-width: 48rem; \}/.test(html));
 if (R.some((x) => !x)) process.exit(1);
