@@ -79,21 +79,39 @@
       countEl.setAttribute("aria-label", found + " of " + total + " found");
     }
 
+    function clearDockPad() {
+      section.style.paddingTop = "";
+      section.style.paddingBottom = "";
+    }
     function fit() {
       if (!isOpen) return;
       // Measure the free stage cell, then let the stage fill it and contain the picture
       // inside (no small floating frame in a dark field). Finds stay on the image box.
       img.style.width = ""; stage.style.width = ""; stage.style.height = "";
+      clearDockPad();
       section.classList.add("th-fs-measure");
       var cw = stage.clientWidth, ch = stage.clientHeight;
       section.classList.remove("th-fs-measure");
-      var s = fitSize(cw, ch, img.naturalWidth || 1152, img.naturalHeight || 864);
+      var natW = img.naturalWidth || 1152, natH = img.naturalHeight || 864;
+      var s = fitSize(cw, ch, natW, natH);
       var docked = !section.classList.contains("th-fs-intro");
       if (docked && s.w > 0) {
         // Tight frame around the picture so the ring sits directly under it, not under a letterbox.
+        // A bigger ring may only use leftover height. If the cell is shorter than a
+        // full-width 4:3 picture, the ring is already at the media-query size that
+        // leaves the picture its width (desktop/landscape stay height-bound as before).
         img.style.width = s.w + "px";
         stage.style.width = s.w + "px";
         stage.style.height = s.h + "px";
+        // Width-bound pictures leave leftover height. Split it evenly above the
+        // picture and below the controls so the stack doesn't sit in one empty band.
+        var leftover = Math.max(0, ch - s.h);
+        if (leftover > 2) {
+          var cs = win.getComputedStyle(section);
+          var half = leftover / 2;
+          section.style.paddingTop = ((parseFloat(cs.paddingTop) || 0) + half) + "px";
+          section.style.paddingBottom = ((parseFloat(cs.paddingBottom) || 0) + half) + "px";
+        }
       } else {
         if (cw > 0 && ch > 0) {
           stage.style.width = cw + "px";
@@ -244,6 +262,7 @@
       unlockBody();
       showRest();
       img.style.width = ""; stage.style.width = ""; stage.style.height = "";
+      clearDockPad();
       var H = hideApi();
       if (H && H.refit) H.refit();
       leaveNativeFs();
