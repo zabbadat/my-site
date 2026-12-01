@@ -347,6 +347,8 @@
 
     .tut-theme { color: var(--accent-2); font-weight: 700; font-size: 1.05rem; max-width: 36rem; margin: -0.6rem 0 1.5rem; line-height: 1.45; }
     .tut-theme strong { color: var(--accent); font-weight: 800; }
+    /* Desktop: the owner's exact Limbo line is longer than Squats; widen so 'tension.' does not wrap alone. Wording unchanged. */
+    @media (min-width: 1100px) { #limboTutLine { max-width: 48rem; } }
     .tut-em, #plankPrompt strong { color: var(--accent); font-weight: 800; }
     .hero p, .lead { color: var(--muted); max-width: 36rem; margin-bottom: 1.8rem; }
     .actions, .row { display: flex; gap: .8rem; flex-wrap: wrap; }
@@ -380,7 +382,7 @@
     section[id] { scroll-margin-top: 4.5rem; } /* no-JS fallback; overridden below with the live nav height */
     section[id], #push .stats, #plank .stats, #push .stat, #plank .stat { scroll-margin-top: calc(var(--navh, 4.5rem) + .5rem); }
     h2 { font-size: clamp(2rem, 4vw, 2.7rem); margin-bottom: .7rem; }
-    #squats #limboTitle { font-size: clamp(2rem, 4vw, 2.7rem); font-weight: 500; } /* Gyatt Limbo Squat title: same size and weight as the Gyatt Squats title (h2) above it */
+    #squats #limboTitle { font-size: clamp(2rem, 4vw, 2.7rem); font-weight: 500; margin-bottom: .7rem; } /* Gyatt Limbo Squat title: same size, weight and bottom gap as the Gyatt Squats title (h2) above it */
     #push > h2.push-brand {
       font-weight: 700;
       font-size: clamp(2.25rem, 7.2vw, 3.25rem);
@@ -1379,7 +1381,27 @@ function usable(el){
   var r=el.getBoundingClientRect();
   return r.height>=8&&r.width>=8;
 }
+var pinned=null,pinUntil=0,pinTimer=0;
+function pin(a,ms){
+  pinned=a;
+  pinUntil=Date.now()+(ms||1500);
+  if(pinTimer)clearTimeout(pinTimer);
+  pinTimer=setTimeout(function(){pinned=null;pinTimer=0;spy();},ms||1500);
+}
+function sectionFor(href){
+  var id=(href||"").replace(/^#/,"");
+  if(!id)return null;
+  var el=document.getElementById(id);
+  if(usable(el))return el;
+  // Hidden or zero-height tab panels (#zab, #plank, #steps, …): use the Play and Earn shell.
+  if(el&&((el.getAttribute&&el.getAttribute("role")==="tabpanel")||(el.closest&&el.closest("#play-and-earn")))){
+    var shell=document.getElementById("play-and-earn");
+    if(usable(shell))return shell;
+  }
+  return null;
+}
 function current(){
+  if(pinned&&Date.now()<pinUntil)return pinned;
   if((window.scrollY||0)<16)return null;
   var line=(bar?bar.offsetHeight:72)+8;
   var hash=location.hash||"";
@@ -1387,8 +1409,8 @@ function current(){
   var pick=null,best=-1/0;
   for(var i=0;i<links.length;i++){
     var href=links[i].getAttribute("href")||"";
-    var el=document.getElementById(href.slice(1));
-    if(!usable(el))continue;
+    var el=sectionFor(href);
+    if(!el)continue;
     var top=el.getBoundingClientRect().top;
     var slack=href===hash?hashSlack:24;
     if(top<=line+slack&&top>=best){pick=links[i];best=top;}
@@ -1415,7 +1437,14 @@ n.addEventListener("click",function(e){
     if(links[i]===a)links[i].classList.add("is-current");
     else links[i].classList.remove("is-current");
   }
-  try{a.scrollIntoView({inline:"center",block:"nearest"});}catch(err){}
+  pin(a,1500);
+  // Center the pill in the nav strip without scrolling the page
+  // (scrolling the link itself would cancel the in-flight section scroll).
+  try{
+    var left=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2;
+    if(n.scrollTo)n.scrollTo({left:Math.max(0,left),behavior:reduce()?"auto":"smooth"});
+    else n.scrollLeft=Math.max(0,left);
+  }catch(err){}
   setTimeout(spy,400);
 });
 spy();
@@ -2173,15 +2202,15 @@ html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .p
 .th-fs-hidden { display: none !important; }
 html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-behavior: none; }
 #todays-hide.th-fs {
-  --th-ring-dock: clamp(92px, 15vh, 140px);
-  --th-ring-intro: min(64vmin, 440px);
+  --th-ring-dock: clamp(72px, 13vh, 104px);
+  --th-ring-intro: min(50vmin, 210px);
   position: fixed; inset: 0; z-index: 2147483000; margin: 0; max-width: none;
   width: 100%; height: 100vh; height: 100dvh; overflow: hidden;
   background: radial-gradient(120% 80% at 50% 0%, rgba(198,255,0,.06), rgba(255,46,147,.04) 45%, rgba(14,20,18,0) 70%), var(--bg, #0e1412);
-  display: grid; grid-template-columns: minmax(0,1fr);
-  grid-template-rows: auto auto auto minmax(0,1fr) auto auto;
-  grid-template-areas: "bar" "line" "list" "stage" "row" "ring";
-  row-gap: 10px;
+  display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  grid-template-rows: auto auto minmax(0,1fr) auto;
+  grid-template-areas: "bar bar bar" "list list list" "stage stage stage" "row ring aux";
+  row-gap: 8px; column-gap: 8px;
   padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   animation: th-fs-in .32s ease-out;
 }
@@ -2208,14 +2237,15 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
   border: 1px solid rgba(198,255,0,.4); background: rgba(198,255,0,.06);
 }
 #todays-hide.th-fs .th-line {
-  grid-area: line; margin: 0 auto; max-width: 40rem;
-  font-size: clamp(1.05rem, 3.6vw, 1.5rem); line-height: 1.2;
+  grid-area: bar; align-self: center; margin: 0 auto; max-width: min(40rem, calc(100% - 150px));
+  font-size: clamp(1.05rem, 3.6vw, 1.5rem); line-height: 1.2; pointer-events: none;
 }
+#todays-hide.th-fs .th-fs-title { visibility: hidden; }
 #todays-hide.th-fs .th-line:empty { display: none; }
 #todays-hide.th-fs .th-list { grid-area: list; margin: 0; gap: .4rem; }
-#todays-hide.th-fs .th-list button { font-size: .9rem; padding: .5rem .95rem; min-height: 40px; }
+#todays-hide.th-fs .th-list button { font-size: .9rem; padding: .5rem .95rem; min-height: 44px; }
 #todays-hide.th-fs .th-stage {
-  grid-area: stage; align-self: center; justify-self: center; width: 100%; height: 100%; min-height: 0; margin: 0; border-radius: 14px;
+  grid-area: stage; align-self: stretch; justify-self: stretch; width: 100%; height: 100%; min-height: 0; margin: 0; border-radius: 14px;
   border-color: rgba(255,46,147,.38); box-shadow: 0 18px 60px rgba(0,0,0,.45);
   transition: opacity .55s ease, filter .55s ease;
 }
@@ -2236,16 +2266,19 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
 }
 #todays-hide.th-fs #todaysHideZoomIn, #todays-hide.th-fs #todaysHideZoomOut { font-size: 1.35rem; line-height: 1; padding: .45rem .9rem; }
 #todays-hide.th-fs .th-breath-slot {
-  grid-area: ring; margin: 0; flex-direction: row; justify-content: center; align-items: center; gap: 1rem;
+  grid-area: ring; margin: 0; flex-direction: row; justify-content: center; align-items: center; gap: .7rem;
   z-index: 5;
 }
 #todays-hide.th-fs #todaysHideBreath.cooling-cam-cue { gap: .3rem; }
+#todays-hide.th-fs:not(.th-fs-intro) #todaysHideBreath.cooling-cam-cue { display: grid; grid-template-columns: auto auto; align-items: center; justify-items: center; column-gap: .55rem; row-gap: .25rem; }
+#todays-hide.th-fs:not(.th-fs-intro) #todaysHideRing { grid-row: 1 / span 2; }
+#todays-hide.th-fs .th-row { justify-content: flex-end; align-self: center; }
 #todays-hide.th-fs #todaysHideRing,
 #todays-hide.th-fs #todaysHideRing > svg { width: var(--th-ring-dock); height: var(--th-ring-dock); }
 #todays-hide.th-fs .cooling-cam-num { font-size: 1.5rem; }
 #todays-hide.th-fs #todaysHideBreathStop { min-height: 48px; }
 /* Breath first: ring large and central over the dimmed picture, controls waiting */
-#todays-hide.th-fs.th-fs-intro .th-breath-slot { grid-area: stage; flex-direction: column; gap: .8rem; }
+#todays-hide.th-fs.th-fs-intro .th-breath-slot { grid-area: stage; grid-column: 1 / -1; flex-direction: column; gap: .8rem; }
 #todays-hide.th-fs.th-fs-intro #todaysHideRing,
 #todays-hide.th-fs.th-fs-intro #todaysHideRing > svg { width: var(--th-ring-intro); height: var(--th-ring-intro); }
 #todays-hide.th-fs.th-fs-intro .cooling-cam-num { font-size: clamp(2.2rem, 9vmin, 3.6rem); }
@@ -2257,19 +2290,10 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
 /* wide screens: buttons and ring share one dock row */
 @media (min-width: 760px) and (min-height: 560px) {
   #todays-hide.th-fs {
-    grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
-    grid-template-rows: auto auto auto minmax(0,1fr) auto;
-    grid-template-areas: "bar bar bar" "line line line" "list list list" "stage stage stage" "row ring aux";
+    --th-ring-dock: clamp(92px, 13vh, 124px);
+    --th-ring-intro: min(52vh, 280px);
     column-gap: 24px; padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right));
   }
-  #todays-hide.th-fs { --th-ring-dock: clamp(92px, 13vh, 124px); grid-template-rows: auto auto minmax(0,1fr) auto; grid-template-areas: "bar bar bar" "list list list" "stage stage stage" "row ring aux"; }
-  /* the day's line rides in the top bar (between X and the counter) so the picture gets the height */
-  #todays-hide.th-fs .th-line { grid-area: bar; align-self: center; max-width: min(40rem, calc(100% - 150px)); pointer-events: none; }
-  #todays-hide.th-fs .th-fs-title { visibility: hidden; }
-  #todays-hide.th-fs .th-row { justify-content: flex-end; align-self: center; }
-  #todays-hide.th-fs:not(.th-fs-intro) #todaysHideBreath.cooling-cam-cue { display: grid; grid-template-columns: auto auto; align-items: center; justify-items: center; column-gap: .6rem; row-gap: .3rem; }
-  #todays-hide.th-fs:not(.th-fs-intro) #todaysHideRing { grid-row: 1 / span 2; }
-  #todays-hide.th-fs.th-fs-intro .th-breath-slot { grid-column: 1 / -1; }
 }
 /* landscape phones: picture left, controls in a side column */
 @media (orientation: landscape) and (max-height: 559px) {
@@ -2286,7 +2310,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
   #todays-hide.th-fs .th-fs-count { height: 36px; }
   #todays-hide.th-fs .th-line { font-size: .98rem; }
   #todays-hide.th-fs .th-list { gap: .3rem; }
-  #todays-hide.th-fs .th-list button { min-height: 34px; padding: .3rem .7rem; font-size: .82rem; }
+  #todays-hide.th-fs .th-list button { min-height: 44px; padding: .3rem .7rem; font-size: .82rem; }
   #todays-hide.th-fs .th-btn, #todays-hide.th-fs .th-share { min-height: 44px; min-width: 44px; padding: .4rem .8rem; font-size: .92rem; }
   #todays-hide.th-fs .th-breath-slot { gap: .6rem; }
   #todays-hide.th-fs #todaysHideBreath.cooling-cam-cue { display: grid; grid-template-columns: auto auto; align-items: center; justify-items: center; column-gap: .5rem; row-gap: .25rem; }
@@ -4253,7 +4277,15 @@ function heroGo(mode, e) {
 }
 if ($("heroLongBtn")) $("heroLongBtn").onclick = (e) => heroGo("long", e);
 ["tileTut","tilePpp"].forEach((id) => { if ($(id)) $(id).onclick = (e) => heroGo("long", e); });
-{ const navTuts = document.querySelector('nav a[href="#push"]'); if (navTuts) navTuts.onclick = (e) => heroGo("long", e); }
+{ const navTuts = document.querySelector('nav a[href="#push"]');
+  if (navTuts) navTuts.addEventListener("click", () => {
+    // Do not preventDefault: the hash must become #push so the spy stays on TUTS.
+    if (pushMode !== "long") {
+      if (window.ZabbadatSession.canSwitchMode(pushState)) setPushMode("long");
+      else if ($("pushStatus")) $("pushStatus").textContent = "A session is running. Finish or end it to switch modes.";
+    }
+  });
+}
 if ($("tileSets")) $("tileSets").onclick = (e) => heroGo("sets", e);
 if ($("heroSetsBtn")) $("heroSetsBtn").onclick = (e) => heroGo("sets", e);
 function renderTutHistory() {

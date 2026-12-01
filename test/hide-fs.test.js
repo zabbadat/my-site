@@ -25,4 +25,13 @@ check("never starts or stops a breath itself", !/startSession|\.stop\(\)/.test(s
 check("opens only on a breath start that follows a tap on the Hide ring", /started && !isOpen && tapAt/.test(src));
 check("hide-daily exposes refit (pan/zoom re-clamp only)", /refit: function/.test(hd) && /_refit = function \(\) \{ clampPan\(\); applyTransform\(\); \}/.test(hd));
 check("close via X, Esc and Back", /todaysHideClose/.test(src) && /Escape/.test(src) && /popstate/.test(src));
+check("focus moves to Close on open and back to Breathe on close", /closeBtn\.focus/.test(src) && /cue\.focus/.test(src));
+check("iOS scroll lock uses position:fixed on body", /body\.style\.position = "fixed"/.test(src) && /function unlockBody\(/.test(src));
+check("endIntro applies inverse transform before the glide so the docked layout cannot flash", /slot\.style\.transform = from/.test(src) && /fill: "both"/.test(src));
+check("stage fills the cell; picture is contained inside", /align-self: stretch/.test(html) && /stage\.style\.width = cw/.test(src));
+check("intro ring is capped on narrow widths", /--th-ring-intro: min\(50vmin, 210px\)/.test(html));
+check("one-row dock (row ring aux) is the default, including phones", /grid-template-areas: "bar bar bar" "list list list" "stage stage stage" "row ring aux"/.test(html));
+check("item chips are at least 44px tall", /#todays-hide\.th-fs \.th-list button \{[^}]*min-height: 44px/.test(html));
+check("limbo title keeps the Squats bottom gap", /#squats #limboTitle \{[^}]*margin-bottom: \.7rem/.test(html));
+check("limbo TUT wording is unchanged; desktop width is widened so it can stay one line", /Every Gyatt Limbo Squat rep is time under tension\.<\/strong> Breathe through under tension\./.test(html) && /#limboTutLine \{ max-width: 48rem; \}/.test(html));
 if (R.some((x) => !x)) process.exit(1);

@@ -81,18 +81,18 @@
 
     function fit() {
       if (!isOpen) return;
-      // Measure the free stage cell, then frame the stage tightly around the contained picture
-      // (same pink-edged frame as on the page, just as large as the screen allows).
+      // Measure the free stage cell, then let the stage fill it and contain the picture
+      // inside (no small floating frame in a dark field). Finds stay on the image box.
       img.style.width = ""; stage.style.width = ""; stage.style.height = "";
       section.classList.add("th-fs-measure");
       var cw = stage.clientWidth, ch = stage.clientHeight;
       section.classList.remove("th-fs-measure");
       var s = fitSize(cw, ch, img.naturalWidth || 1152, img.naturalHeight || 864);
-      if (s.w > 0) {
-        img.style.width = s.w + "px";
-        stage.style.width = s.w + "px";
-        stage.style.height = s.h + "px";
+      if (cw > 0 && ch > 0) {
+        stage.style.width = cw + "px";
+        stage.style.height = ch + "px";
       }
+      if (s.w > 0) img.style.width = s.w + "px";
       var H = hideApi();
       if (H && H.refit) H.refit();
     }
@@ -116,6 +116,24 @@
     function showRest() {
       for (var i = 0; i < hidden.length; i++) hidden[i].classList.remove("th-fs-hidden");
       hidden = [];
+    }
+    function lockBody() {
+      var body = doc.body;
+      if (!body) return;
+      body.style.position = "fixed";
+      body.style.top = "-" + savedY + "px";
+      body.style.left = "0";
+      body.style.right = "0";
+      body.style.width = "100%";
+    }
+    function unlockBody() {
+      var body = doc.body;
+      if (!body) return;
+      body.style.position = "";
+      body.style.top = "";
+      body.style.left = "";
+      body.style.right = "";
+      body.style.width = "";
     }
 
     function goNativeFs() {
@@ -153,14 +171,18 @@
       var dy = (r1.top + r1.height / 2) - (r2.top + r2.height / 2);
       var k = r1.width / r2.width;
       var ox = (r2.left + r2.width / 2) - s2.left, oy = (r2.top + r2.height / 2) - s2.top;
+      // Apply the inverse transform in this same turn so one frame of the
+      // already-docked layout cannot paint before the glide starts.
+      var from = "translate(" + dx + "px," + dy + "px) scale(" + k + ")";
       slot.style.transformOrigin = ox + "px " + oy + "px";
+      slot.style.transform = from;
       try {
         var a = slot.animate([
-          { transform: "translate(" + dx + "px," + dy + "px) scale(" + k + ")" },
+          { transform: from },
           { transform: "none" }
-        ], { duration: FS.FLIP_MS, easing: "cubic-bezier(.22,.8,.24,1)" });
-        a.onfinish = function () { slot.style.transformOrigin = ""; };
-      } catch (e) {}
+        ], { duration: FS.FLIP_MS, easing: "cubic-bezier(.22,.8,.24,1)", fill: "both" });
+        a.onfinish = function () { slot.style.transform = ""; slot.style.transformOrigin = ""; };
+      } catch (e) { slot.style.transform = ""; slot.style.transformOrigin = ""; }
     }
     function maybeEndIntro() {
       if (!isOpen || !section.classList.contains("th-fs-intro")) return;
@@ -182,6 +204,7 @@
       savedTop = section.getBoundingClientRect().top;
       lastFocus = doc.activeElement;
       hideRest();
+      lockBody();
       doc.documentElement.classList.add("th-fs-on");
       section.classList.add("th-fs", "th-fs-intro");
       section.setAttribute("role", "dialog");
@@ -198,6 +221,7 @@
       } catch (e) { pushed = false; }
       fit();
       maybeEndIntro();
+      try { if (closeBtn && closeBtn.focus) closeBtn.focus({ preventScroll: true }); } catch (e) {}
     }
 
     function close(fromPop) {
@@ -209,6 +233,7 @@
       section.removeAttribute("aria-modal");
       section.removeAttribute("aria-label");
       doc.documentElement.classList.remove("th-fs-on");
+      unlockBody();
       showRest();
       img.style.width = ""; stage.style.width = ""; stage.style.height = "";
       var H = hideApi();
@@ -223,7 +248,10 @@
       if (!pendingRestore) {
         try { if (prevRestoration) win.history.scrollRestoration = prevRestoration; } catch (e) {}
       }
-      try { if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); } catch (e) {}
+      try {
+        if (cue && cue.focus) cue.focus({ preventScroll: true });
+        else if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+      } catch (e) {}
     }
 
     function arm(e) {
