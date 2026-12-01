@@ -2336,25 +2336,33 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
   #todays-hide.th-fs #todaysHideBreathStop { min-height: 48px; min-width: 48px; padding: .55rem 1.05rem; font-size: 1rem; }
   #todays-hide.th-fs #todaysHideZoomIn, #todays-hide.th-fs #todaysHideZoomOut { font-size: 1.35rem; padding: .45rem .9rem; }
 }
-/* landscape phones: picture left, controls in a side column */
+/* landscape / short viewports: live side-column dock so the picture keeps its height */
 @media (orientation: landscape) and (max-height: 559px) {
   #todays-hide.th-fs {
-    --th-ring-dock: min(28vmin, 28vh, 140px);
+    --th-ring-dock: clamp(64px, 19vh, 96px);
     --th-ring-intro: min(52vh, 240px);
-    grid-template-columns: minmax(0,1fr) minmax(260px, 38vw);
-    grid-template-rows: auto auto minmax(0,1fr) auto auto;
-    grid-template-areas: "stage bar" "stage list" "stage ." "ring ." "row stop";
+    grid-template-columns: minmax(0,1fr) minmax(300px, 40vw);
+    grid-template-rows: auto auto auto minmax(0,1fr) auto auto;
+    grid-template-areas: "stage bar" "stage line" "stage list" "stage ." "stage row" "stage ring";
     column-gap: 14px; row-gap: 6px;
   }
   #todays-hide.th-fs:not(.th-fs-intro) {
-    grid-template-columns: minmax(0,1fr) minmax(260px, 38vw);
-    grid-template-rows: auto auto minmax(0,1fr) auto auto;
-    grid-template-areas: "stage bar" "stage list" "stage ." "ring ." "row stop";
+    grid-template-columns: minmax(0,1fr) minmax(300px, 40vw);
+    grid-template-rows: auto auto auto minmax(0,1fr) auto auto;
+    grid-template-areas: "stage bar" "stage line" "stage list" "stage ." "stage row" "stage ring";
     column-gap: 14px;
   }
-  #todays-hide.th-fs:not(.th-fs-intro) .th-stage { align-self: end; justify-self: center; }
-  #todays-hide.th-fs:not(.th-fs-intro) .th-row { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
-  #todays-hide.th-fs:not(.th-fs-intro) #todaysHideBreathStop { grid-area: stop; justify-self: start; align-self: center; }
+  #todays-hide.th-fs:not(.th-fs-intro) .th-stage { align-self: stretch; justify-self: stretch; }
+  #todays-hide.th-fs:not(.th-fs-intro) .th-row { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; min-width: 0; }
+  /* Ring + Stop stay together in the side column, under Hint/−/+/Reset, so they cannot collide. */
+  #todays-hide.th-fs:not(.th-fs-intro) .th-breath-slot {
+    display: flex; flex-direction: row; align-items: center; justify-content: flex-start;
+    grid-area: ring; gap: .6rem;
+  }
+  #todays-hide.th-fs:not(.th-fs-intro) #todaysHideBreath.cooling-cam-cue {
+    display: block; position: relative; grid-area: auto; justify-self: auto; align-self: auto;
+  }
+  #todays-hide.th-fs:not(.th-fs-intro) #todaysHideBreathStop { grid-area: auto; justify-self: auto; align-self: center; }
   #todays-hide.th-fs .th-fs-close { width: 44px; height: 44px; }
   #todays-hide.th-fs .th-fs-bar { grid-template-columns: 46px 1fr 52px; }
   #todays-hide.th-fs .th-fs-count { height: 36px; }
@@ -2366,6 +2374,8 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
   #todays-hide.th-fs #todaysHideBreath.cooling-cam-cue { display: grid; grid-template-columns: auto auto; align-items: center; justify-items: center; column-gap: .5rem; row-gap: .25rem; }
   #todays-hide.th-fs #todaysHideRing { grid-row: 1 / span 2; }
   #todays-hide.th-fs #todaysHideBreathStop { min-height: 44px; padding: .4rem .8rem; font-size: .86rem; white-space: nowrap; }
+  /* Narrow-width "Stop" ::after would stack on the full label in short landscape (e.g. 740x360). */
+  #todays-hide.th-fs #todaysHideBreathStop::after { content: none; }
   #todays-hide.th-fs.th-fs-intro .th-breath-slot { grid-area: 1 / 1 / -1 / 2; }
   #todays-hide.th-fs.th-fs-intro #todaysHideBreath.cooling-cam-cue { display: flex; flex-direction: column; }
 }

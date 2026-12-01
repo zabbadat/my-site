@@ -31,6 +31,7 @@ check("endIntro applies inverse transform before the glide so the docked layout 
 check("stage fills the cell; picture is contained inside", /align-self: stretch/.test(html) && /stage\.style\.width = cw/.test(src));
 check("intro ring is capped on narrow widths", /--th-ring-intro: min\(50vmin, 210px\)/.test(html));
 check("docked layout stacks picture, then ring, then Hint/-/+/Reset, leftover split evenly; Stop has its own cell", /grid-template-areas: "bar bar" "list list" "stage stage" "ring ring" "row stop"/.test(html) && /th-fs:not\(\.th-fs-intro\) \.th-stage \{ align-self: center/.test(html) && /leftover \/ 2/.test(src) && /--th-ring-dock: min\(56vmin, 32vh, 248px\)/.test(html) && /#todaysHideBreathStop \{ grid-area: stop/.test(html) && /grid-template-areas:\s*"bar bar bar bar bar bar bar bar"/.test(html));
+check("landscape short viewports keep the live side-column dock (picture left, ring in the side column)", /grid-template-areas: "stage bar" "stage line" "stage list" "stage \." "stage row" "stage ring"/.test(html) && /minmax\(300px, 40vw\)/.test(html) && /ringBeside/.test(src));
 check("item chips are at least 44px tall", /#todays-hide\.th-fs \.th-list button \{[^}]*min-height: 44px/.test(html));
 check("limbo title keeps the Squats bottom gap", /#squats #limboTitle \{[^}]*margin-bottom: \.7rem/.test(html));
 check("limbo TUT wording; desktop width is widened so it can stay one line", /Every Gyatt Limbo Squat rep is time under tension\.<\/strong> Breathe under tension\./.test(html) && /#limboTutLine \{ max-width: 48rem; \}/.test(html));

@@ -106,7 +106,13 @@
         // Width-bound pictures leave leftover height. Split it evenly above the
         // picture and below the controls so the stack doesn't sit in one empty band.
         var leftover = Math.max(0, ch - s.h);
-        if (leftover > 2) {
+        var ringEl = ringWrap || slot;
+        var ringBox = ringEl && ringEl.getBoundingClientRect && ringEl.getBoundingClientRect();
+        var stageBox = stage.getBoundingClientRect();
+        var ringBeside = ringBox && stageBox && ringBox.left >= stageBox.right - 2;
+        // Portrait leftover is split as padding. In a side-column landscape dock the
+        // ring sits beside the picture, so extra section padding would shrink it.
+        if (leftover > 2 && !ringBeside) {
           var cs = win.getComputedStyle(section);
           var half = leftover / 2;
           section.style.paddingTop = ((parseFloat(cs.paddingTop) || 0) + half) + "px";
