@@ -88,11 +88,19 @@
       var cw = stage.clientWidth, ch = stage.clientHeight;
       section.classList.remove("th-fs-measure");
       var s = fitSize(cw, ch, img.naturalWidth || 1152, img.naturalHeight || 864);
-      if (cw > 0 && ch > 0) {
-        stage.style.width = cw + "px";
-        stage.style.height = ch + "px";
+      var docked = !section.classList.contains("th-fs-intro");
+      if (docked && s.w > 0) {
+        // Tight frame around the picture so the ring sits directly under it, not under a letterbox.
+        img.style.width = s.w + "px";
+        stage.style.width = s.w + "px";
+        stage.style.height = s.h + "px";
+      } else {
+        if (cw > 0 && ch > 0) {
+          stage.style.width = cw + "px";
+          stage.style.height = ch + "px";
+        }
+        if (s.w > 0) img.style.width = s.w + "px";
       }
-      if (s.w > 0) img.style.width = s.w + "px";
       var H = hideApi();
       if (H && H.refit) H.refit();
     }
