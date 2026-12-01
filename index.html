@@ -2168,6 +2168,140 @@ html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .p
   box-shadow: 0 4px 18px rgba(255,46,147,.25);
 }
 #todays-hide .fine { margin: .45rem 0 0; }
+/* Today's Hide full-screen breathe view (hide-fs.js, owner Nov 30): true takeover, breath first */
+#todays-hide .th-fs-bar { display: none; }
+.th-fs-hidden { display: none !important; }
+html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-behavior: none; }
+#todays-hide.th-fs {
+  --th-ring-dock: clamp(92px, 15vh, 140px);
+  --th-ring-intro: min(64vmin, 440px);
+  position: fixed; inset: 0; z-index: 2147483000; margin: 0; max-width: none;
+  width: 100%; height: 100vh; height: 100dvh; overflow: hidden;
+  background: radial-gradient(120% 80% at 50% 0%, rgba(198,255,0,.06), rgba(255,46,147,.04) 45%, rgba(14,20,18,0) 70%), var(--bg, #0e1412);
+  display: grid; grid-template-columns: minmax(0,1fr);
+  grid-template-rows: auto auto auto minmax(0,1fr) auto auto;
+  grid-template-areas: "bar" "line" "list" "stage" "row" "ring";
+  row-gap: 10px;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  animation: th-fs-in .32s ease-out;
+}
+@keyframes th-fs-in { from { opacity: 0; } to { opacity: 1; } }
+#todays-hide.th-fs > h2.th-kicker,
+#todays-hide.th-fs > .lead,
+#todays-hide.th-fs > .th-tip,
+#todays-hide.th-fs > .fine,
+#todays-hide.th-fs #todaysHideBreathStatus { display: none; }
+#todays-hide.th-fs .th-fs-bar {
+  grid-area: bar; display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; gap: 8px;
+}
+#todays-hide.th-fs .th-fs-close {
+  width: 48px; height: 48px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(239,244,241,.06); color: var(--text); border: 1px solid rgba(239,244,241,.22); cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+#todays-hide.th-fs .th-fs-close:hover, #todays-hide.th-fs .th-fs-close:focus-visible { border-color: rgba(198,255,0,.6); background: rgba(198,255,0,.08); outline: none; }
+#todays-hide.th-fs .th-fs-title { font-size: .78rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+#todays-hide.th-fs .th-fs-count {
+  justify-self: end; min-width: 52px; height: 40px; padding: 0 .7rem; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; color: var(--lime, #C6FF00);
+  border: 1px solid rgba(198,255,0,.4); background: rgba(198,255,0,.06);
+}
+#todays-hide.th-fs .th-line {
+  grid-area: line; margin: 0 auto; max-width: 40rem;
+  font-size: clamp(1.05rem, 3.6vw, 1.5rem); line-height: 1.2;
+}
+#todays-hide.th-fs .th-line:empty { display: none; }
+#todays-hide.th-fs .th-list { grid-area: list; margin: 0; gap: .4rem; }
+#todays-hide.th-fs .th-list button { font-size: .9rem; padding: .5rem .95rem; min-height: 40px; }
+#todays-hide.th-fs .th-stage {
+  grid-area: stage; align-self: center; justify-self: center; width: 100%; height: 100%; min-height: 0; margin: 0; border-radius: 14px;
+  border-color: rgba(255,46,147,.38); box-shadow: 0 18px 60px rgba(0,0,0,.45);
+  transition: opacity .55s ease, filter .55s ease;
+}
+#todays-hide.th-fs.th-fs-measure .th-stage { width: 100% !important; height: 100% !important; border-width: 0; }
+#todays-hide.th-fs #todaysHideBreath { outline: none !important; background: transparent !important; border-radius: 18px; }
+#todays-hide.th-fs #todaysHideBreath:focus-visible { box-shadow: 0 0 0 2px rgba(198,255,0,.55); }
+#todays-hide.th-fs .th-msg {
+  grid-area: stage; align-self: start; justify-self: center; z-index: 4; margin: 10px 0 0; pointer-events: none;
+  padding: .35rem .9rem; border-radius: 999px; background: rgba(10,16,14,.82); min-height: 0;
+}
+#todays-hide.th-fs .th-msg:empty { display: none; }
+#todays-hide.th-fs .th-row {
+  grid-area: row; margin: 0; gap: .5rem; flex-wrap: nowrap; justify-content: center;
+  transition: opacity .45s ease;
+}
+#todays-hide.th-fs .th-btn, #todays-hide.th-fs .th-share {
+  min-height: 48px; min-width: 48px; font-size: 1rem; padding: .55rem 1.05rem; white-space: nowrap;
+}
+#todays-hide.th-fs #todaysHideZoomIn, #todays-hide.th-fs #todaysHideZoomOut { font-size: 1.35rem; line-height: 1; padding: .45rem .9rem; }
+#todays-hide.th-fs .th-breath-slot {
+  grid-area: ring; margin: 0; flex-direction: row; justify-content: center; align-items: center; gap: 1rem;
+  z-index: 5;
+}
+#todays-hide.th-fs #todaysHideBreath.cooling-cam-cue { gap: .3rem; }
+#todays-hide.th-fs #todaysHideRing,
+#todays-hide.th-fs #todaysHideRing > svg { width: var(--th-ring-dock); height: var(--th-ring-dock); }
+#todays-hide.th-fs .cooling-cam-num { font-size: 1.5rem; }
+#todays-hide.th-fs #todaysHideBreathStop { min-height: 48px; }
+/* Breath first: ring large and central over the dimmed picture, controls waiting */
+#todays-hide.th-fs.th-fs-intro .th-breath-slot { grid-area: stage; flex-direction: column; gap: .8rem; }
+#todays-hide.th-fs.th-fs-intro #todaysHideRing,
+#todays-hide.th-fs.th-fs-intro #todaysHideRing > svg { width: var(--th-ring-intro); height: var(--th-ring-intro); }
+#todays-hide.th-fs.th-fs-intro .cooling-cam-num { font-size: clamp(2.2rem, 9vmin, 3.6rem); }
+#todays-hide.th-fs.th-fs-intro .cooling-cam-pill { font-size: 1.05rem; padding: .45rem 1.1rem; }
+#todays-hide.th-fs.th-fs-intro .th-breath-clock { font-size: 1.4rem; }
+#todays-hide.th-fs.th-fs-intro .th-stage { opacity: .22; filter: blur(3px) saturate(.6); }
+#todays-hide.th-fs.th-fs-intro .th-gate { display: none; }
+#todays-hide.th-fs.th-fs-intro .th-row { opacity: .3; pointer-events: none; }
+/* wide screens: buttons and ring share one dock row */
+@media (min-width: 760px) and (min-height: 560px) {
+  #todays-hide.th-fs {
+    grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+    grid-template-rows: auto auto auto minmax(0,1fr) auto;
+    grid-template-areas: "bar bar bar" "line line line" "list list list" "stage stage stage" "row ring aux";
+    column-gap: 24px; padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right));
+  }
+  #todays-hide.th-fs { --th-ring-dock: clamp(92px, 13vh, 124px); grid-template-rows: auto auto minmax(0,1fr) auto; grid-template-areas: "bar bar bar" "list list list" "stage stage stage" "row ring aux"; }
+  /* the day's line rides in the top bar (between X and the counter) so the picture gets the height */
+  #todays-hide.th-fs .th-line { grid-area: bar; align-self: center; max-width: min(40rem, calc(100% - 150px)); pointer-events: none; }
+  #todays-hide.th-fs .th-fs-title { visibility: hidden; }
+  #todays-hide.th-fs .th-row { justify-content: flex-end; align-self: center; }
+  #todays-hide.th-fs:not(.th-fs-intro) #todaysHideBreath.cooling-cam-cue { display: grid; grid-template-columns: auto auto; align-items: center; justify-items: center; column-gap: .6rem; row-gap: .3rem; }
+  #todays-hide.th-fs:not(.th-fs-intro) #todaysHideRing { grid-row: 1 / span 2; }
+  #todays-hide.th-fs.th-fs-intro .th-breath-slot { grid-column: 1 / -1; }
+}
+/* landscape phones: picture left, controls in a side column */
+@media (orientation: landscape) and (max-height: 559px) {
+  #todays-hide.th-fs {
+    --th-ring-dock: clamp(64px, 19vh, 96px);
+    --th-ring-intro: min(52vh, 240px);
+    grid-template-columns: minmax(0,1fr) minmax(300px, 40vw);
+    grid-template-rows: auto auto auto 1fr auto auto;
+    grid-template-areas: "stage bar" "stage line" "stage list" "stage ." "stage row" "stage ring";
+    column-gap: 14px; row-gap: 6px;
+  }
+  #todays-hide.th-fs .th-fs-close { width: 44px; height: 44px; }
+  #todays-hide.th-fs .th-fs-bar { grid-template-columns: 46px 1fr 52px; }
+  #todays-hide.th-fs .th-fs-count { height: 36px; }
+  #todays-hide.th-fs .th-line { font-size: .98rem; }
+  #todays-hide.th-fs .th-list { gap: .3rem; }
+  #todays-hide.th-fs .th-list button { min-height: 34px; padding: .3rem .7rem; font-size: .82rem; }
+  #todays-hide.th-fs .th-btn, #todays-hide.th-fs .th-share { min-height: 44px; min-width: 44px; padding: .4rem .8rem; font-size: .92rem; }
+  #todays-hide.th-fs .th-breath-slot { gap: .6rem; }
+  #todays-hide.th-fs #todaysHideBreath.cooling-cam-cue { display: grid; grid-template-columns: auto auto; align-items: center; justify-items: center; column-gap: .5rem; row-gap: .25rem; }
+  #todays-hide.th-fs #todaysHideRing { grid-row: 1 / span 2; }
+  #todays-hide.th-fs #todaysHideBreathStop { min-height: 44px; padding: .4rem .8rem; font-size: .86rem; white-space: nowrap; }
+  #todays-hide.th-fs.th-fs-intro .th-breath-slot { grid-area: 1 / 1 / -1 / 2; }
+  #todays-hide.th-fs.th-fs-intro #todaysHideBreath.cooling-cam-cue { display: flex; flex-direction: column; }
+}
+@media (max-width: 380px) {
+  #todays-hide.th-fs .th-row { gap: .35rem; }
+  #todays-hide.th-fs .th-btn, #todays-hide.th-fs .th-share { padding: .5rem .75rem; font-size: .95rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #todays-hide.th-fs, #todays-hide.th-fs .th-stage, #todays-hide.th-fs .th-row { animation: none; transition: none; }
+}
 </style>
   <section id="todays-hide" class="th-locked">
     <h2 class="th-kicker">Today's Hide</h2>
@@ -2871,6 +3005,7 @@ html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .p
   <script src="/plank-session.js"></script>
   <script src="/et-day.js"></script>
   <script src="/hide-daily.js"></script>
+  <script src="/hide-fs.js"></script>
   <script src="/cooling-box.js"></script>
   <script src="/plank-daily.js"></script>
   <script src="/daily-steps.js"></script>

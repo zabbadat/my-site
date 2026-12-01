@@ -215,6 +215,7 @@
   var huntOpen = false;
   var huntOpenKey = "";
   var _applyGate = null;
+  var _refit = null;
   function readGate(day, store) {
     store = store || sessionStore();
     if (!store || !day) return false;
@@ -336,6 +337,8 @@
       if (gate) gate.hidden = !!open;
     }
     _applyGate = applyGate;
+    // Full-screen breathe view (hide-fs.js) resizes the picture; re-clamp the same pan/zoom state.
+    _refit = function () { clampPan(); applyTransform(); };
     function unlockSpeech() {
       try {
         var w = root;
@@ -731,7 +734,8 @@
     GATE_LINE: GATE_LINE, GATE_PREFIX: GATE_PREFIX,
     isHuntOpen: isHuntOpen, unlockHunt: unlockHunt, lockHunt: lockHunt,
     readGate: readGate, writeGate: writeGate,
-    showDay: function (key, now) { return _showDay ? _showDay(key, now) : Promise.resolve(); }
+    showDay: function (key, now) { return _showDay ? _showDay(key, now) : Promise.resolve(); },
+    refit: function () { if (typeof _refit === "function") _refit(); }
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else {
