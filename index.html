@@ -2251,7 +2251,13 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
   border-color: rgba(255,46,147,.38); box-shadow: 0 18px 60px rgba(0,0,0,.45);
   transition: opacity .55s ease, filter .55s ease;
 }
+#todays-hide.th-fs:not(.th-fs-intro) {
+  grid-template-columns: minmax(0,1fr) auto;
+  grid-template-areas: "bar bar" "list list" "stage stage" "ring ring" "row stop";
+  column-gap: 8px;
+}
 #todays-hide.th-fs:not(.th-fs-intro) .th-stage { align-self: center; justify-self: center; }
+#todays-hide.th-fs:not(.th-fs-intro) .th-row { min-width: 0; flex-wrap: wrap; justify-content: center; gap: 8px; }
 #todays-hide.th-fs.th-fs-measure .th-stage { width: 100% !important; height: 100% !important; border-width: 0; }
 #todays-hide.th-fs #todaysHideBreath { outline: none !important; background: transparent !important; border-radius: 18px; }
 #todays-hide.th-fs #todaysHideBreath:focus-visible { box-shadow: 0 0 0 2px rgba(198,255,0,.55); }
@@ -2279,7 +2285,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
 #todays-hide.th-fs:not(.th-fs-intro) .th-breath-clock {
   position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); font-size: .85rem; padding: 0;
 }
-#todays-hide.th-fs:not(.th-fs-intro) #todaysHideBreathStop { grid-area: row; justify-self: end; align-self: center; }
+#todays-hide.th-fs:not(.th-fs-intro) #todaysHideBreathStop { grid-area: stop; justify-self: end; align-self: center; }
 #todays-hide.th-fs #todaysHideRing,
 #todays-hide.th-fs #todaysHideRing > svg { width: var(--th-ring-dock); height: var(--th-ring-dock); }
 #todays-hide.th-fs .cooling-cam-num { font-size: 1.5rem; }
@@ -2303,10 +2309,29 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
 /* wide screens: buttons and ring share one dock row */
 @media (min-width: 760px) and (min-height: 560px) {
   #todays-hide.th-fs {
-    --th-ring-dock: min(36vmin, 26vh, 220px);
+    --th-ring-dock: clamp(104px, 13vh, 124px);
     --th-ring-intro: min(64vmin, 440px);
     column-gap: 24px; padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right));
   }
+  #todays-hide.th-fs:not(.th-fs-intro) {
+    grid-template-columns: minmax(0,1fr) auto auto auto auto auto auto minmax(0,1fr);
+    grid-template-rows: auto auto minmax(0,1fr) auto;
+    grid-template-areas:
+      "bar bar bar bar bar bar bar bar"
+      "list list list list list list list list"
+      "stage stage stage stage stage stage stage stage"
+      ". hint zmout zmin ring reset stop .";
+    column-gap: 8px;
+  }
+  #todays-hide.th-fs:not(.th-fs-intro) .th-row { display: contents; }
+  #todays-hide.th-fs:not(.th-fs-intro) #todaysHideHint { grid-area: hint; align-self: center; justify-self: end; }
+  #todays-hide.th-fs:not(.th-fs-intro) #todaysHideZoomOut { grid-area: zmout; align-self: center; }
+  #todays-hide.th-fs:not(.th-fs-intro) #todaysHideZoomIn { grid-area: zmin; align-self: center; }
+  #todays-hide.th-fs:not(.th-fs-intro) #todaysHideReset { grid-area: reset; align-self: center; justify-self: start; }
+  #todays-hide.th-fs:not(.th-fs-intro) #todaysHideShare { grid-area: reset; align-self: center; }
+  #todays-hide.th-fs:not(.th-fs-intro) #todaysHideBreath.cooling-cam-cue { grid-area: ring; justify-self: center; align-self: center; }
+  #todays-hide.th-fs:not(.th-fs-intro) #todaysHideBreathStop { grid-area: stop; justify-self: start; align-self: center; }
+  #todays-hide.th-fs:not(.th-fs-intro) .cooling-cam-num { font-size: clamp(1.2rem, 2.6vh, 1.8rem); }
   #todays-hide.th-fs .th-btn, #todays-hide.th-fs .th-share,
   #todays-hide.th-fs #todaysHideBreathStop { min-height: 48px; min-width: 48px; padding: .55rem 1.05rem; font-size: 1rem; }
   #todays-hide.th-fs #todaysHideZoomIn, #todays-hide.th-fs #todaysHideZoomOut { font-size: 1.35rem; padding: .45rem .9rem; }
@@ -2318,10 +2343,18 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
     --th-ring-intro: min(52vh, 240px);
     grid-template-columns: minmax(0,1fr) minmax(260px, 38vw);
     grid-template-rows: auto auto minmax(0,1fr) auto auto;
-    grid-template-areas: "stage bar" "stage list" "stage ." "ring ." "row row";
+    grid-template-areas: "stage bar" "stage list" "stage ." "ring ." "row stop";
     column-gap: 14px; row-gap: 6px;
   }
+  #todays-hide.th-fs:not(.th-fs-intro) {
+    grid-template-columns: minmax(0,1fr) minmax(260px, 38vw);
+    grid-template-rows: auto auto minmax(0,1fr) auto auto;
+    grid-template-areas: "stage bar" "stage list" "stage ." "ring ." "row stop";
+    column-gap: 14px;
+  }
   #todays-hide.th-fs:not(.th-fs-intro) .th-stage { align-self: end; justify-self: center; }
+  #todays-hide.th-fs:not(.th-fs-intro) .th-row { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+  #todays-hide.th-fs:not(.th-fs-intro) #todaysHideBreathStop { grid-area: stop; justify-self: start; align-self: center; }
   #todays-hide.th-fs .th-fs-close { width: 44px; height: 44px; }
   #todays-hide.th-fs .th-fs-bar { grid-template-columns: 46px 1fr 52px; }
   #todays-hide.th-fs .th-fs-count { height: 36px; }
