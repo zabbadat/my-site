@@ -1381,12 +1381,14 @@ function usable(el){
   var r=el.getBoundingClientRect();
   return r.height>=8&&r.width>=8;
 }
-var pinned=null,pinUntil=0,pinTimer=0;
+var pinned=null,pinTimer=0;
 function pin(a,ms){
+  // Hold the tapped item until the timer fires. Do not use Date.now() here:
+  // the page clock can jump mid-scroll, which would drop the pin early and
+  // let the spy light an intervening section (e.g. Washers while scrolling to TUTS).
   pinned=a;
-  pinUntil=Date.now()+(ms||1500);
   if(pinTimer)clearTimeout(pinTimer);
-  pinTimer=setTimeout(function(){pinned=null;pinTimer=0;spy();},ms||1500);
+  pinTimer=setTimeout(function(){pinned=null;pinTimer=0;spy();},ms||2500);
 }
 function sectionFor(href){
   var id=(href||"").replace(/^#/,"");
@@ -1401,7 +1403,7 @@ function sectionFor(href){
   return null;
 }
 function current(){
-  if(pinned&&Date.now()<pinUntil)return pinned;
+  if(pinned)return pinned;
   if((window.scrollY||0)<16)return null;
   var line=(bar?bar.offsetHeight:72)+8;
   var hash=location.hash||"";

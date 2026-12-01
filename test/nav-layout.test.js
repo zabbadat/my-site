@@ -18,7 +18,7 @@ check("premium nav: peek and fade kept, no link underline or glow, pink current 
   check("Battles has no leftover always-active rule or is-current in HTML; Sign in stays white; logo unchanged", !/is-current/.test(nav) && !/nav a\[href\*=["']#battles/.test(html) && /<a href="#battles-hub">Battles<\/a>/.test(nav) && /src="\/zd-v2-mark\.svg"/.test(nav) && /\.zt-badge[^}]*background:#f5f7f6/.test(html));
   const spy = html.slice(html.indexOf("var pinned="), html.indexOf("try{\n  if(!reduce()"));
   check("spy: no current at top; hash tap landing still marks the target current", /scrollY\|\|0\)<16\)return null/.test(spy) && /location\.hash/.test(spy) && /hashSlack/.test(spy) && /onscrollend/.test(spy) && /setTimeout\(spy,400\)/.test(spy));
-  check("spy: a nav tap pins the pill until scroll ends; centering the pill does not use scrollIntoView", /function pin\(/.test(spy) && /pinUntil/.test(spy) && /function sectionFor\(/.test(spy) && spy.includes('role")==="tabpanel"') && /n\.scrollTo/.test(spy) && !/a\.scrollIntoView/.test(spy)); }
+  check("spy: a nav tap pins the pill until scroll ends; centering the pill does not use scrollIntoView", /function pin\(/.test(spy) && /pinTimer/.test(spy) && /function sectionFor\(/.test(spy) && spy.includes('role")==="tabpanel"') && /n\.scrollTo/.test(spy) && !/a\.scrollIntoView/.test(spy)); }
 check("nav TUTS sets long mode without preventDefault, so the hash becomes #push", /nav a\[href="#push"\]/.test(html) && /Do not preventDefault/.test(html) && !/navTuts\.onclick = \(e\) => heroGo/.test(html));
 
 check("nav: TUT Battles link absent", !/href="#tutbattles"/.test(nav) && !/TUT Battles<\/a>/.test(nav));
