@@ -2204,16 +2204,16 @@ html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .p
 .th-fs-hidden { display: none !important; }
 html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-behavior: none; }
 #todays-hide.th-fs {
-  --th-ring-dock: clamp(72px, 13vh, 104px);
+  --th-ring-dock: clamp(72px, 13vh, 96px);
   --th-ring-intro: min(50vmin, 210px);
   position: fixed; inset: 0; z-index: 2147483000; margin: 0; max-width: none;
   width: 100%; height: 100vh; height: 100dvh; overflow: hidden;
   background: radial-gradient(120% 80% at 50% 0%, rgba(198,255,0,.06), rgba(255,46,147,.04) 45%, rgba(14,20,18,0) 70%), var(--bg, #0e1412);
-  display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  display: grid; grid-template-columns: minmax(0,1fr) auto auto minmax(0,1fr);
   grid-template-rows: auto auto minmax(0,1fr) auto;
-  grid-template-areas: "bar bar bar" "list list list" "stage stage stage" "row ring aux";
-  row-gap: 8px; column-gap: 8px;
-  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  grid-template-areas: "bar bar bar bar" "list list list list" "stage stage stage stage" ". row ring .";
+  row-gap: 8px; column-gap: 6px;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   animation: th-fs-in .32s ease-out;
 }
 @keyframes th-fs-in { from { opacity: 0; } to { opacity: 1; } }
@@ -2260,13 +2260,13 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
 }
 #todays-hide.th-fs .th-msg:empty { display: none; }
 #todays-hide.th-fs .th-row {
-  grid-area: row; margin: 0; gap: .5rem; flex-wrap: nowrap; justify-content: center;
+  grid-area: row; margin: 0; gap: .35rem; flex-wrap: nowrap; justify-content: flex-end; align-self: center;
   transition: opacity .45s ease;
 }
 #todays-hide.th-fs .th-btn, #todays-hide.th-fs .th-share {
-  min-height: 48px; min-width: 48px; font-size: 1rem; padding: .55rem 1.05rem; white-space: nowrap;
+  min-height: 44px; min-width: 44px; font-size: .92rem; padding: .4rem .65rem; white-space: nowrap;
 }
-#todays-hide.th-fs #todaysHideZoomIn, #todays-hide.th-fs #todaysHideZoomOut { font-size: 1.35rem; line-height: 1; padding: .45rem .9rem; }
+#todays-hide.th-fs #todaysHideZoomIn, #todays-hide.th-fs #todaysHideZoomOut { font-size: 1.25rem; line-height: 1; padding: .35rem .65rem; }
 #todays-hide.th-fs .th-breath-slot {
   grid-area: ring; margin: 0; flex-direction: row; justify-content: center; align-items: center; gap: .7rem;
   z-index: 5;
@@ -2274,11 +2274,20 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
 #todays-hide.th-fs #todaysHideBreath.cooling-cam-cue { gap: .3rem; }
 #todays-hide.th-fs:not(.th-fs-intro) #todaysHideBreath.cooling-cam-cue { display: grid; grid-template-columns: auto auto; align-items: center; justify-items: center; column-gap: .55rem; row-gap: .25rem; }
 #todays-hide.th-fs:not(.th-fs-intro) #todaysHideRing { grid-row: 1 / span 2; }
-#todays-hide.th-fs .th-row { justify-content: flex-end; align-self: center; }
 #todays-hide.th-fs #todaysHideRing,
 #todays-hide.th-fs #todaysHideRing > svg { width: var(--th-ring-dock); height: var(--th-ring-dock); }
 #todays-hide.th-fs .cooling-cam-num { font-size: 1.5rem; }
-#todays-hide.th-fs #todaysHideBreathStop { min-height: 48px; }
+#todays-hide.th-fs #todaysHideBreathStop { min-height: 44px; padding: .4rem .7rem; }
+/* Narrow dock: keep Hint / - / + / ring / Stop on one row. The find/breath count stays in the ring; the side "Breathe" pill is hidden and Stop reads as "Stop". */
+@media (max-width: 759px) {
+  #todays-hide.th-fs:not(.th-fs-intro) .cooling-cam-pill { display: none; }
+  #todays-hide.th-fs:not(.th-fs-intro) #todaysHideBreath.cooling-cam-cue { display: block; position: relative; }
+  #todays-hide.th-fs:not(.th-fs-intro) .th-breath-clock {
+    position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); font-size: .8rem; padding: 0;
+  }
+  #todays-hide.th-fs #todaysHideBreathStop { font-size: 0; padding: .4rem .8rem; }
+  #todays-hide.th-fs #todaysHideBreathStop::after { content: "Stop"; font-size: .95rem; font-weight: 600; }
+}
 /* Breath first: ring large and central over the dimmed picture, controls waiting */
 #todays-hide.th-fs.th-fs-intro .th-breath-slot { grid-area: stage; grid-column: 1 / -1; flex-direction: column; gap: .8rem; }
 #todays-hide.th-fs.th-fs-intro #todaysHideRing,
@@ -2294,8 +2303,13 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
   #todays-hide.th-fs {
     --th-ring-dock: clamp(92px, 13vh, 124px);
     --th-ring-intro: min(64vmin, 440px);
+    grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+    grid-template-areas: "bar bar bar" "list list list" "stage stage stage" "row ring aux";
     column-gap: 24px; padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right));
   }
+  #todays-hide.th-fs .th-btn, #todays-hide.th-fs .th-share,
+  #todays-hide.th-fs #todaysHideBreathStop { min-height: 48px; min-width: 48px; padding: .55rem 1.05rem; font-size: 1rem; }
+  #todays-hide.th-fs #todaysHideZoomIn, #todays-hide.th-fs #todaysHideZoomOut { font-size: 1.35rem; padding: .45rem .9rem; }
 }
 /* landscape phones: picture left, controls in a side column */
 @media (orientation: landscape) and (max-height: 559px) {
