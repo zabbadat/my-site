@@ -26,6 +26,8 @@ check("time calls (45 / 30 / 15 s left, Five..One) are spoken through the plank 
 check("Done spoken when the hold ends (SAY.done)", /if \(done\) speak\(SAY\.done\)/.test(pg) && /done: P\.done \+ "\."/.test(pg));
 { const vm = require("vm"); let okSyn = true, why = null; for (const f of ["limbo-page.js", "limbo-squat-session.js"]) { try { new vm.Script(require("fs").readFileSync(require("path").join(__dirname, "..", f), "utf8"), { filename: f }); } catch (e) { okSyn = false; why = f + ": " + e.message; } }
   check("limbo-page.js and limbo-squat-session.js parse (no syntax errors)", okSyn, why); }
+check("pose model only through the shared loader (ZabSquatHost.ensurePose -> ensurePushPose -> loadPoseModel with the WebGL/WASM/CPU fallback); no own detector / backend code", /await H\.ensurePose\(\)/.test(pg) && !/createDetector|setBackend|poseDetection|tf\./.test(pg + lg) && /ensurePose: \(\) => ensurePushPose\(\)/.test(html));
+check("'Loading pose tracker…' shown while the shared loader starts (like Gyatt Squats)", /msg\("Loading pose tracker…"\);[^\n]*\n\s*await H\.ensurePose\(\)/.test(pg));
 check("hold time copy: 60 seconds / 1:00 (owner, Nov 30)", /60 seconds under the line/.test(html) && /id="lbHudGoal">1:00</.test(html) && !/45 seconds under the line/.test(html));
 check("PFP prepare before the camera request; clear on close; never sets PFP on/off", pg.indexOf("ZabPfp.prepare(vid0)") < pg.indexOf("getUserMedia(H.CAM_CONSTRAINTS)") && /window\.ZabPfp\.clear\("sqVid"\)/.test(pg) && !/ZabPfp\.(setOn|setUser)/.test(pg));
 check("no openMask / coverBack / rec.js dark cover in the limbo code", !/openMask|coverBack|ZabRec/.test(pg + lg));

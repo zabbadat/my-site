@@ -186,6 +186,7 @@
       if (!live()) { H.stopCamTracks(stream); return; }
       st.stream = stream;
       var vid = $("sqVid"); await H.attachCam(vid, stream);
+      msg("Loading pose tracker…"); // same as Gyatt Squats (7aee5ee): shown until the shared loader (WebGL -> WASM -> CPU) is ready
       await H.ensurePose();
       if (!live()) return;
       st.set = LB.createLimboSet({ variant: st.variant }); paint(st.set.state()); window.__lbSet = st.set;
