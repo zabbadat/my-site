@@ -10,7 +10,7 @@ const powered = html.indexOf('<p class="zh-powered">');
 const zh = html.indexOf('class="zh-hero"');
 const dict = html.indexOf('id="homeDict"');
 const promo = html.indexOf('id="promoBanner"');
-const paths = html.indexOf('class="home-paths"');
+const lockup = html.indexOf('class="home-lockup"');
 const games = html.indexOf('class="home-games"');
 const hero = html.indexOf('<section class="hero">');
 const mission = html.indexOf('id="homeMission"');
@@ -39,7 +39,7 @@ check("Powered by nutrition from Za Honey (no colon, no ZD mark) sits directly a
 })());
 
 check("dictionary entry sits directly under .zh-hero and above #promoBanner; wording updated, term is strong, (noun) is italic",
-  zh > 0 && dict > zh && promo > dict && paths > promo
+  zh > 0 && dict > zh && promo > dict && lockup > promo
   && /<div class="zh-hero">[\s\S]*?<\/div>\s*<p class="home-dict" id="homeDict"><strong>Zabbadat<\/strong> <i>\(noun\)<\/i>: a movement of excellence in health equity and gamified wellness, in which activities such as the Gyatt limbo squat, Zabba Washers, the plank, and the push-up build time under tension, earn <span class="zab">ZAB[\s\S]*?<\/span> rewards, and rank on the TUT scoreboard, alongside 10,000 steps and Za Honey nutrition\.<\/p>\s*<aside class="promo-banner" id="promoBanner"/.test(html));
 
 check("dict typography is larger reference style (Georgia/Times, not merely bold)",
@@ -64,13 +64,13 @@ check("mission three-line block is unique, relocated into .hero-aside to the rig
   && !/class="zh-hero"[\s\S]{0,80}id="homeMission"/.test(html));
 
 check("hero h1 is unchanged (ampersand wording stays)", /<h1>Zabbadat: health equity &amp; gamified wellness<\/h1>/.test(html));
-check("holiday banner untouched; home-paths keeps a single centered For companies link", (() => {
-  const m = html.match(/<div class="home-paths" role="navigation" aria-label="More ways to play">[\s\S]*?<\/div>/);
-  const row = m ? m[0] : "";
-  return /<aside class="promo-banner" id="promoBanner"[\s\S]*?<strong>Get a free Zabba washer starter pack\.<\/strong>[\s\S]*?<\/aside>\s*<div class="home-paths" role="navigation" aria-label="More ways to play">\s*<a href="#corporate">For companies<\/a>\s*<\/div>/.test(html)
-    && row === `<div class="home-paths" role="navigation" aria-label="More ways to play">\n    <a href="#corporate">For companies</a>\n  </div>`
+check("holiday banner untouched; home-paths row and For companies link removed, promo banner sits directly above the Za Honey lockup", (() => {
+  return /<aside class="promo-banner" id="promoBanner"[\s\S]*?<strong>Get a free Zabba washer starter pack\.<\/strong>[\s\S]*?<\/aside>\s*<div class="home-lockup">/.test(html)
+    && !/<div class="home-paths"/.test(html)
+    && !/<a href="#corporate">For companies<\/a>/.test(html)
     && !/For companies: book a pilot/.test(html)
-    && !/Order boards|League night/.test(row);
+    && /<h2>For companies<\/h2>/.test(html)
+    && /<a href="#corporate">Companies<\/a>/.test(html);
 })());
 
 const f = R.filter((x) => !x).length; console.log(`\n${R.length - f}/${R.length} passed`); process.exit(f ? 1 : 0);
