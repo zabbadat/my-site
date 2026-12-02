@@ -19,26 +19,28 @@ const approach = html.indexOf('<section id="approach">');
 const practice = html.indexOf('id="practiceLine"');
 const claim = html.indexOf("Pitch washers, walk your steps, claim your free starter pack");
 
-check("one logo strip at the original top (after nav, before #playEarn10k), exact home-line, no second copy under tiles",
-  art > 0 && art < line && line < ten && games > dict && art < hero
+check("one logo strip in the top hero (after #playEarn10k, before Powered by), exact home-line, no second copy under tiles",
+  art > 0 && ten > 0 && ten < art && art < line && line < powered && games > dict && art < hero
   && html.split('class="home-art"').length === 2
   && html.split('class="home-line">Breathe. Activate. Score. Win. Rank. Reward.').length === 2
   && !/class="home-games"[\s\S]*?<\/div>\s*<div class="home-art"/.test(html));
 
-check("page-top 10K is immediately followed by Powered by + .zh-hero (no nutrition in between)",
-  ten > 0 && powered > ten && zh > powered
-  && /id="playEarn10k"[\s\S]*?<\/div>\s*<p class="zh-powered">[\s\S]*?<\/p>\s*<div class="zh-hero"/.test(html.slice(ten, zh + 40))
+check("page-top 10K sits just after the nav, then logo strip, then Powered by + .zh-hero (no nutrition in between)",
+  ten > 0 && art > ten && line > art && powered > line && zh > powered
+  && /id="playEarn10k"[\s\S]*?<\/div>\s*<div class="home-art"/.test(html.slice(ten, art + 40))
+  && /class="home-line">Breathe\. Activate\. Score\. Win\. Rank\. Reward\.<\/p>\s*<p class="zh-powered">[\s\S]*?<\/p>\s*<div class="zh-hero"/.test(html.slice(line, zh + 40))
   && !(ten < nut && nut < zh));
 
-check("Powered by (no colon, no name) + zd-v2-mark.svg sits directly above .zh-hero", (() => {
+check("Powered by nutrition from Za Honey (no colon, no ZD mark) sits directly above .zh-hero", (() => {
   const tag = (html.match(/<p class="zh-powered">[\s\S]*?<\/p>/) || [""])[0];
-  return /<p class="zh-powered"><span>Powered by<\/span><img src="\/zd-v2-mark\.svg" width="36" height="36" alt=""><\/p>\s*<div class="zh-hero">/.test(html)
-    && tag.includes("Powered by") && !tag.includes("Powered by:") && !tag.includes("Powered by;") && !tag.includes("Zabbadat");
+  return /<p class="zh-powered"><span>Powered by nutrition from Za Honey<\/span><\/p>\s*<div class="zh-hero">/.test(html)
+    && tag === '<p class="zh-powered"><span>Powered by nutrition from Za Honey</span></p>'
+    && !tag.includes("Powered by:") && !tag.includes("zd-v2-mark") && !tag.includes("<img");
 })());
 
-check("dictionary entry sits directly under .zh-hero and above #promoBanner; wording unchanged, term is strong, (noun) is italic",
+check("dictionary entry sits directly under .zh-hero and above #promoBanner; wording updated, term is strong, (noun) is italic",
   zh > 0 && dict > zh && promo > dict && paths > promo
-  && /<div class="zh-hero">[\s\S]*?<\/div>\s*<p class="home-dict" id="homeDict"><strong>Zabbadat<\/strong> <i>\(noun\)<\/i>: a movement of excellence in health equity and gamified wellness, in which movements such as the limbo squat, the plank, and the push-up build time under tension, earn <span class="zab">ZAB[\s\S]*?<\/span> rewards, and rank on the TUT scoreboard, alongside 10,000 steps and Za Honey nutrition\.<\/p>\s*<aside class="promo-banner" id="promoBanner"/.test(html));
+  && /<div class="zh-hero">[\s\S]*?<\/div>\s*<p class="home-dict" id="homeDict"><strong>Zabbadat<\/strong> <i>\(noun\)<\/i>: a movement of excellence in health equity and gamified wellness, in which activities such as the Gyatt limbo squat, Zabba Washers, the plank, and the push-up build time under tension, earn <span class="zab">ZAB[\s\S]*?<\/span> rewards, and rank on the TUT scoreboard, alongside 10,000 steps and Za Honey nutrition\.<\/p>\s*<aside class="promo-banner" id="promoBanner"/.test(html));
 
 check("dict typography is larger reference style (Georgia/Times, not merely bold)",
   /\.home-dict\{[^}]*font-family:Georgia,"Times New Roman",serif/.test(html)
@@ -62,7 +64,13 @@ check("mission three-line block is unique, relocated into .hero-aside to the rig
   && !/class="zh-hero"[\s\S]{0,80}id="homeMission"/.test(html));
 
 check("hero h1 is unchanged (ampersand wording stays)", /<h1>Zabbadat: health equity &amp; gamified wellness<\/h1>/.test(html));
-check("holiday banner and home-paths are otherwise untouched",
-  /<aside class="promo-banner" id="promoBanner"[\s\S]*?<strong>Get a free Zabba washer starter pack\.<\/strong>[\s\S]*?<\/aside>\s*<div class="home-paths" role="navigation" aria-label="More ways to play">\s*<a href="#corporate">For companies: book a pilot<\/a>\s*<a href="#order">Order boards &amp; packs<\/a>\s*<a href="#league">League night<\/a>\s*<\/div>/.test(html));
+check("holiday banner untouched; home-paths keeps a single centered For companies link", (() => {
+  const m = html.match(/<div class="home-paths" role="navigation" aria-label="More ways to play">[\s\S]*?<\/div>/);
+  const row = m ? m[0] : "";
+  return /<aside class="promo-banner" id="promoBanner"[\s\S]*?<strong>Get a free Zabba washer starter pack\.<\/strong>[\s\S]*?<\/aside>\s*<div class="home-paths" role="navigation" aria-label="More ways to play">\s*<a href="#corporate">For companies<\/a>\s*<\/div>/.test(html)
+    && row === `<div class="home-paths" role="navigation" aria-label="More ways to play">\n    <a href="#corporate">For companies</a>\n  </div>`
+    && !/For companies: book a pilot/.test(html)
+    && !/Order boards|League night/.test(row);
+})());
 
 const f = R.filter((x) => !x).length; console.log(`\n${R.length - f}/${R.length} passed`); process.exit(f ? 1 : 0);
