@@ -24,7 +24,7 @@ check("TUT Battle's own 3:00 clock (createChallenge) is untouched", C.createChal
 
 // ---- 2. intro copy (card + spoken line)
 check("spoken intro line, verbatim", C.INTRO.spoken === "Hold a push-up plank, arms straight, for two minutes.");
-check("written intro card: title + 2:00 clock + hold a push-up plank", C.INTRO.title === "Two-minute challenge" && /runs from 2:00 down to 0:00/.test(C.INTRO.lines[0]) && /Hold a push-up plank, arms straight, the whole two minutes/.test(C.INTRO.lines[1]));
+check("written intro card: title + 2:00 clock + hold a push-up plank", C.INTRO.title === "Two-minute challenge" && C.INTRO.lines.length === 1 && C.INTRO.lines[0] === "Hold a push-up plank, arms straight, for two minutes.");
 check("page: intro card element present, hidden until Start", /<div class="twomin-intro" id="twoMinIntro" hidden/.test(html) && /\.twomin-intro\{position:fixed;inset:0;z-index:10001/.test(html));
 check("intro speaks at the plank pace (VOICE rate 0.88) and resumes the speech engine first", G.VOICE.rate === 0.88 && /resume: true/.test(fnSrc("showTwoMinIntro")) && /ss\.resume\(\)/.test(fs.readFileSync(path.join(ROOT, "get-set.js"), "utf8")));
 

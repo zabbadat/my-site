@@ -53,7 +53,7 @@ const frontHipNearHands = (t, jitter) => SY.frontKps(false).map((k) => {
   check("Hold then starts the clock", hold.begin(t) === true && hold.state().phase === "holding");
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   const cue = html.slice(html.indexOf("function plankCue(r)"), html.indexOf("function plankOutlineSet("));
-  check("page: the count runs only from the cue phase and Hold calls hold.begin (never bypasses the proper-plank rule)", /r\.phase !== "cue"/.test(cue) && /hold\.state\(\)\.phase !== "cue"/.test(cue) && /if \(ok && !cancelled\(\)\) hold\.begin\(performance\.now\(\)\)/.test(cue) && /makeGoCountdown\(\{ steps: window\.ZabbadatGetSet\.PLANK_STEPS, speak: window\.ZabbadatGetSet\.plankSpeak/.test(html));
+  check("page: the clock starts only from the cue phase (proper-plank lock-in) via hold.begin (never bypasses the proper-plank rule)", /r\.phase !== "cue"/.test(cue) && /hold\.state\(\)\.phase !== "cue"/.test(cue) && /if \(!hold \|\| cancelled\(\)\) return;/.test(cue) && /hold\.begin\(performance\.now\(\)\)/.test(cue) && !/PLANK_STEPS/.test(cue)); // Dec 2: no spoken count, the clock starts at the cue (lock-in on proper form)
   check("End set stays on the plank camera screen", /id="plankEndBtn"/.test(html) && /\$\("plankEndBtn"\)\.onclick = plankEndSetNow/.test(html));
 }
 

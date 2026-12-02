@@ -1,0 +1,28 @@
+// Practice TUT card: one statement + two owner lines; the old "hold the plank press" line and general practice line are gone.
+const fs = require("fs"), path = require("path");
+const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const R = []; const check = (n, ok, why) => { console.log(`${ok ? "PASS" : "FAIL"}  ${n}${ok || why == null ? "" : " :: " + why}`); R.push(!!ok); };
+const sec = (html.match(/<section id="approach">([\s\S]*?)<\/section>/) || ["",""])[1];
+const cards = sec.match(/<div class="card"[^>]*>[\s\S]*?<\/div>/g) || [];
+const tut = cards.find((c) => /<h3>Time Under Tension - /.test(c)) || "";
+check("practice section still has four cards; TUT is first, movement/other entries below are unchanged",
+  cards.length === 4
+  && /<h3>Coordination &amp; strength<\/h3><p>Patterns that organize the body so movement costs less effort\.<\/p>/.test(cards[1])
+  && /<h3>Breath & meditation<\/h3>/.test(cards[2])
+  && /<h3>10k steps<\/h3>/.test(cards[3]));
+check("TUT card heading is unchanged", /<h3>Time Under Tension - <a class="tut-link" href="#tut-board">TUT<\/a><\/h3>/.test(tut));
+check("exact owner wording, in order, as the only body copy on the TUT card",
+  /<p>Time under tension is how long squats, the plank, and push-ups keep your muscles loaded\.<\/p>\s*<p>Your time under tension adds up rep by rep\.<\/p>\s*<p>You can rank it on the tuts board\.<\/p>\s*<\/div>/.test(tut)
+  && (tut.match(/<p>/g) || []).length === 3);
+const deleted = [
+  "Hold the pressed plank or keep pushing.",
+  "Hold the pressed plank",
+  "Hold the plank push press",
+  "keep pushing",
+  "keep pressing",
+  "Your time under tension adds up rep by rep, and you can rank it on the TUTS board."
+];
+deleted.forEach((t) => check("deleted from the practice section: " + JSON.stringify(t), !sec.includes(t)));
+check("the data-app-copy swap for the deleted plank-press line is gone from the TUT card", !/data-app-copy/.test(tut));
+check("hero h1 is unchanged", /<h1>Zabbadat: health equity &amp; gamified wellness<\/h1>/.test(html));
+const f = R.filter((x) => !x).length; console.log(`\n${R.length - f}/${R.length} passed`); process.exit(f ? 1 : 0);

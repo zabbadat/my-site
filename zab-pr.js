@@ -1,0 +1,49 @@
+/* Personal records (PRs), per signed-in user and per movement. Silent: nothing on screen, no scoreboard.
+ * Stored on this device only (localStorage), so no Firestore rules / env / Firebase change. Signed out: nothing stored.
+ * Keys: "<prefix>.<uid>" (the limbo key keeps the owner's original name zabLimboBestMs.<uid>).
+ * A PR only ever goes up: update() keeps the larger value and reports whether the new one beat a previous record.
+ * The server-checked limbo beat-your-record bonus does NOT trust this store (zab-earn.js keeps its own zabLimboBest/{uid}).
+ * Browser: window.ZabPr. Node: require("./zab-pr.js"). */
+(function (root) {
+  "use strict";
+  var MOVES = {
+    limbo:     { key: "zabLimboBestMs",    units: "ms" },    // longest time under the line in one Gyatt limbo squat set
+    plank:     { key: "zabPlankBestMs",    units: "ms" },    // longest plank hold (Plank House)
+    pushups:   { key: "zabPushupsBestReps", units: "reps" }, // most push-ups in one set (any mode)
+    tut:       { key: "zabTutBestMs",      units: "ms" },    // longest push-up TUT set (time under tension)
+    squats:    { key: "zabSquatsBestReps", units: "reps" },  // most Gyatt squats in one set
+    challenge: { key: "zabTwoMinBestMs",   units: "ms" },    // longest hold in the two-minute challenge
+    walk:      { key: "zabWalkBestSteps",  units: "steps" }, // most steps in one live walk
+    breath:    { key: "zabBreathBestMin",  units: "minutes" } // longest completed breath session
+  };
+  function cleanUid(uid) { return typeof uid === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(uid) ? uid : ""; }
+  function key(move, uid) { var m = MOVES[move], u = cleanUid(uid); return m && u ? m.key + "." + u : ""; }
+  function get(store, move, uid) {
+    var k = key(move, uid); if (!k || !store) return 0;
+    try { var v = Number(store.getItem(k)); return isFinite(v) && v > 0 ? v : 0; } catch (e) { return 0; }
+  }
+  // -> { prev, best, beaten } ; beaten only when there WAS a previous record and the new value is strictly larger.
+  function update(store, move, uid, value) {
+    var prev = get(store, move, uid), v = Number(value), k = key(move, uid);
+    if (!k || !(isFinite(v) && v > 0)) return { prev: prev, best: prev, beaten: false, first: false };
+    var best = Math.max(prev, Math.round(v));
+    if (best > prev) { try { store.setItem(k, String(best)); } catch (e) {} }
+    return { prev: prev, best: best, beaten: prev > 0 && best > prev, first: prev <= 0 && best > 0 };
+  }
+  // Keep the larger of this device's record and a server-reported one (limbo: zab-earn returns bestMs).
+  function sync(store, move, uid, value) { return update(store, move, uid, value).best; }
+  function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
+  // Spoken duration: "47 seconds", "1 second", "1 minute", "1 minute 20 seconds".
+  function durationWords(ms) {
+    var s = Math.floor((Number(ms) || 0) / 1000); if (!(s > 0)) return "";
+    if (s < 60) return plural(s, "second");
+    var m = Math.floor(s / 60), r = s % 60;
+    return plural(m, "minute") + (r ? " " + plural(r, "second") : "");
+  }
+  // "Your record is 47 seconds." or "" (no record).
+  function recordLine(ms) { var w = durationWords(ms); return w ? "Your record is " + w + "." : ""; }
+  var NO_RECORD_LINE = "No record yet. Set one.";
+  var api = { MOVES: MOVES, key: key, get: get, update: update, sync: sync, durationWords: durationWords, recordLine: recordLine, NO_RECORD_LINE: NO_RECORD_LINE };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.ZabPr = api;
+})(this);

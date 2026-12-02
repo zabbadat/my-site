@@ -250,12 +250,12 @@ check("close-up hint is the exact camera-only line, above the video and not over
   && /id="coolingCloseHint"/.test(html)
   && html.indexOf('id="coolingCloseHint"') < html.indexOf('id="coolingVid"')
   && html.indexOf('id="coolingVid"') < html.indexOf('id="coolingProofCaption"'));
-check("camera intro names sitting up close; solo intro does not",
-  CB.INTRO_LINE === "Sitkari time. Sit up close so your mouth shows, then breathe in through your teeth and out through your nose."
-  && CB.INTRO_SOLO === "Sitkari time. Breathe in through your teeth and out through your nose."
+check("camera intro names sitting up close; solo intro does not (Dec 2: one short sentence each)",
+  CB.INTRO_LINE === "Sit up close, breathe in through your teeth and out through your nose."
+  && CB.INTRO_SOLO === "Breathe in through your teeth and out through your nose."
   && !/Sit up close/.test(CB.INTRO_SOLO));
 check("alignment script is shared: intro, sit-tall line, then One. Two. Three. Breathe.",
-  CB.ALIGN_LINE === "Sit tall. Shoulders down and soft. Relax your jaw."
+  CB.ALIGN_LINE === "Sit tall, shoulders soft, jaw relaxed."
   && CB.ALIGN_COUNTS.join("|") === "One.|Two.|Three.|Breathe."
   && CB.alignmentScript("camera").join("|") === [CB.INTRO_LINE, CB.ALIGN_LINE].concat(CB.ALIGN_COUNTS).join("|")
   && CB.alignmentScript("solo").join("|") === [CB.INTRO_SOLO, CB.ALIGN_LINE].concat(CB.ALIGN_COUNTS).join("|"));

@@ -37,7 +37,7 @@ global.window = { speechSynthesis: { speak: (u) => said.push(u), cancel() {} }, 
 const c = GS.pocketCue();
 check("pocket cue spoken in shared voice (rate 0.88)", said.length === 1 && said[0].text === GS.POCKET_LINE && said[0].rate === 0.88);
 check("pocket cue buzzes", buzz.length === 1 && c.buzzed && c.spoke);
-check("pocket line is breath-first", /Breathe/.test(GS.POCKET_LINE) && /pocket/.test(GS.POCKET_LINE));
+check("pocket line is breath-first", /breathe/i.test(GS.POCKET_LINE) && /pocket/.test(GS.POCKET_LINE) && GS.POCKET_LINE === "Phone in your pocket, breathe easy, and walk.");
 global.window = {};
 check("pocket cue never throws without speech/vibrate", GS.pocketCue().spoke === false);
 delete global.window;

@@ -19,9 +19,9 @@
   var MODE_KEY = "zabbadat-breath-mode";
   var PROOF_CAPTION = "Proof of Sitkari";
   var CLOSE_HINT = "Sit up close so your mouth and chin show.";
-  var INTRO_LINE = "Sitkari time. Sit up close so your mouth shows, then breathe in through your teeth and out through your nose.";
-  var INTRO_SOLO = "Sitkari time. Breathe in through your teeth and out through your nose.";
-  var ALIGN_LINE = "Sit tall. Shoulders down and soft. Relax your jaw.";
+  var INTRO_LINE = "Sit up close, breathe in through your teeth and out through your nose.";
+  var INTRO_SOLO = "Breathe in through your teeth and out through your nose.";
+  var ALIGN_LINE = "Sit tall, shoulders soft, jaw relaxed.";
   var ALIGN_COUNTS = ["One.", "Two.", "Three.", "Breathe."];
   var ALIGN_COUNT_MS = 1000;
   var ALIGN_RING_SIZE = 96;

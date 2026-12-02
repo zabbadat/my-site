@@ -41,7 +41,7 @@ let plankLeadUntil = 0; const PLANK_LEAD_MS = 4000;
 function newPlankHold() { log.push("plankHold"); } function plankTick() {} function plankEnded() {}`;
   const SRC = [STUBS, line("const GET_SET_MS"), line("const getSet = "), line("const holdSet = "), line("const quickSet = "), line("const sessionTrack = "), line("function sessionPlan"), line("function sessionCommit"), line("function sessionTouch"), fnSrc("getSetCountdown"), line("function cancelGetSet"), line("function unlockGetSet"), line("let pushStarting"),
     fnSrc("cancelPushStart"), line("const POSITION_MS"), fnSrc("showPositioning"), "async " + fnSrc("startPush"), fnSrc("beginPushClock"), line('if ($("pushStartBtn")) $("pushStartBtn").onclick = '),
-    "async " + fnSrc("openCam"), fnSrc("stopCam"), "async " + fnSrc("startPlankCam"), line("let plankStarting"), fnSrc("cancelPlankStart"), fnSrc("stopPlankCam"),
+    "async " + fnSrc("openCam"), fnSrc("stopCam"), "async " + fnSrc("startPlankCam"), 'const PLANK_START_LINE = "Clock starts on a proper plank.";', fnSrc("plankRecordLine"), fnSrc("speakPlankStart"), line("let plankStarting"), fnSrc("cancelPlankStart"), fnSrc("stopPlankCam"),
     line('$("plankCamBtn").onclick = '), `const origClock = beginPushClock; beginPushClock = function () { log.push("clock"); return origClock(); };`].join("\n")
     .replace("function beginPushClock()", "var beginPushClock = function ()");
   vm.runInContext(SRC.replace(/function beginPushClock\(\) \{/, "beginPushClock = function () {"), ctx);
@@ -62,7 +62,7 @@ const STATUS = { sets: "Set on. The camera counts each full rep.", long: "Sessio
   const LINE = GS.NEXT_SET_LINE;
   const FULL = (k, t0) => [C[k].place + "@" + t0, GS.withCameraOn(C[k].criteria, false) + "@" + (t0 + 1000), LINE + "@" + (t0 + 3000), "One@" + (t0 + 7000), "two@" + (t0 + 8200), "three@" + (t0 + 9400), "Go@" + (t0 + 10600)].join(",");
   // Plank: no pre-loop countdown any more (One, two, three, Hold runs at lock-in, see plank-cue.test.js): fresh = place, criteria, then clock / rules / theme / next in series (each waits for onend); restart = short next-set intro.
-  const FULLP = (t0) => [C.plank.place + "@" + t0, GS.withCameraOn(C.plank.criteria, false) + "@" + (t0 + 1000), C.plank.clock + "@" + (t0 + 3000), C.plank.rules + "@" + (t0 + 4000), C.plank.theme + "@" + (t0 + 5000), C.plank.next + "@" + (t0 + 6000)].join(",");
+  const FULLP = (t0) => [C.plank.place + "@" + t0, GS.withCameraOn(C.plank.criteria, false) + "@" + (t0 + 1000), C.plank.clock + "@" + (t0 + 3000)].join(","); // Dec 2: one short start line (signed out: no record line), no rules / theme / hold-on-three stack
   const QUICK = (t0) => [LINE + "@" + t0, "One@" + (t0 + 4000), "two@" + (t0 + 5200), "three@" + (t0 + 6400), "Go@" + (t0 + 7600)].join(",");
   const cueOf = (mode) => mode === "challenge" ? GS.PLANK_SET_LINE : LINE;
   const lastOf = (mode) => mode === "challenge" ? "hold" : "Go";
@@ -135,15 +135,15 @@ const STATUS = { sets: "Set on. The camera counts each full rep.", long: "Sessio
     check("practice start counts as the first set: restart uses the go-cue", words(e, n) === QUICK(t0)); }
   // ---- plank: first full, restart + later holds quick; exercise switch fresh
   { const e = env(); e.$("plankCamBtn").onclick(); await e.advance(11000);
-    check("plank: first start of a session has the full intro + countdown", words(e) === FULLP(0) && e.run("plankLoop") === true);
+    check("plank: first start of a session has the full intro (no countdown: the clock starts on detected form)", words(e) === FULLP(0) && e.run("plankLoop") === true);
     e.run("plankHold = null; stopPlankCam();"); let n = SAID(e).length, t0 = e.now();
     e.$("plankCamBtn").onclick();
     check("plank restart tap: no placement line, wake + unlock inside the tap", SAID(e).length === n && e.log.filter((x) => x !== "speech:cancel").slice(-2).join(",") === "plankWake:start,speech:unlock" && e.$("plankStatus").textContent !== C.plank.place);
     await e.advance(7700);
-    check("plank restart: go-cue setup line only, no first-time coaching or pre-loop countdown (counts run at lock-in)", words(e, n) === C.plank.next + "@" + t0 && NOINTRO(e, n));
-    check("plank restart: hold armed + status exactly as a first start", e.run("plankLoop") === true && e.$("plankStatus").textContent === "Shoulders, hips and ankles in one line. Clock starts on a proper plank. Bad form fails the plank.");
+    check("plank restart: the one short start line only, no first-time coaching, no count", words(e, n) === C.plank.clock + "@" + t0 && NOINTRO(e, n));
+    check("plank restart: hold armed + status exactly as a first start", e.run("plankLoop") === true && e.$("plankStatus").textContent === "Clock starts on a proper plank.");
     e.run("plankHold = null; stopPlankCam();"); n = SAID(e).length; t0 = e.now(); e.$("plankCamBtn").onclick(); await e.advance(7700);
-    check("plank: third start is quick too", words(e, n) === C.plank.next + "@" + t0 && e.run("plankLoop") === true);
+    check("plank: third start is quick too", words(e, n) === C.plank.clock + "@" + t0 && e.run("plankLoop") === true);
     /* switch exercise: push-ups after plank is a new session, and plank after push-ups is new again */
     e.run("plankHold = null; stopPlankCam();"); n = SAID(e).length; t0 = e.now(); e.$("pushStartBtn").onclick(); await e.advance(11000);
     check("plank -> push-ups: full push-ups intro", words(e, n) === FULL("pushups", t0));

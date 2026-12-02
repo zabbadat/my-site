@@ -80,7 +80,7 @@ check("isPortrait: unreadable returns null (does not throw)", G.isPortrait(null)
 const fs = require("fs"), path = require("path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const pc = fs.readFileSync(path.join(__dirname, "..", "push-challenge.js"), "utf8");
-check("wired at Plank House setup: startPlankCam waits on the prompt before the clock/rules lines", /newPlankHold\(\);\s*if \(typeof promptPlankSideways === "function"\) \{ if \(!\(await promptPlankSideways/.test(html) && /plankSide\.start\(\)/.test(html));
+check("wired at Plank House setup: startPlankCam waits on the prompt before the clock/rules lines", /newPlankHold\(\);\s*(?:if \(!plankLoop\) plankLoop = true;[^\n]*\s*)?if \(typeof promptPlankSideways === "function"\) \{ if \(!\(await promptPlankSideways/.test(html) && /plankSide\.start\(\)/.test(html));
 check("cleared when the clock starts (cue Hold / holding tick) and on stop/cancel", /plankSideClockStarted\(\)/.test(html) && /function cancelPlankStart\(\) \{[\s\S]*plankSideReset/.test(html) && /function stopPlankCam\(\) \{[\s\S]*plankSideReset/.test(html));
 check("New hold / between-set restarts the prompt", /function newPlankHold\(\) \{[\s\S]*plankSide\.reset\(\); plankSide\.start\(\)/.test(html));
 check("on-screen prompt element and exact wording are in the plank stage", /id="plankSidePrompt"/.test(html) && html.includes("Turn your phone to the side for optimal framing."));

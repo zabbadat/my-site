@@ -895,7 +895,7 @@ body.arcade-live{padding-top:calc(env(safe-area-inset-top,0px) + 5.6rem)}
 #zmGame.cam-fs::before,#zmLiveSlot.cam-fs::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * env(safe-area-inset-top,0px) - 120px);height:calc(100% + env(safe-area-inset-top,0px) + 240px);background:#000;z-index:0;pointer-events:none}
 #zmGame:fullscreen,#zmLiveSlot:fullscreen,#zmGame:-webkit-full-screen,#zmLiveSlot:-webkit-full-screen{position:fixed!important;inset:0;z-index:2147483000;width:100%;height:100%;margin:0;padding:0;background:#000}
 html.zab-solo-cam-fs,html.zab-solo-cam-fs body{position:fixed!important;inset:0;overflow:hidden!important;overscroll-behavior:none!important;touch-action:none;-webkit-overflow-scrolling:auto;height:100vh;height:100dvh;height:100lvh;width:100%;max-width:100%;margin:0!important;padding:0!important;background:#000!important}
-html.zab-solo-cam-fs nav,html.zab-solo-cam-fs #sessionStrip,html.zab-solo-cam-fs .promo-banner,html.zab-solo-cam-fs #playEarn10k,html.zab-solo-cam-fs .pe-10k,html.zab-solo-cam-fs .home-art,html.zab-solo-cam-fs .pe-chrome{display:none!important;visibility:hidden!important;pointer-events:none!important}
+html.zab-solo-cam-fs nav,html.zab-solo-cam-fs #sessionStrip,html.zab-solo-cam-fs .promo-banner,html.zab-solo-cam-fs #playEarn10k,html.zab-solo-cam-fs .pe-10k,html.zab-solo-cam-fs #playEarnNutrition,html.zab-solo-cam-fs .home-art,html.zab-solo-cam-fs .pe-chrome{display:none!important;visibility:hidden!important;pointer-events:none!important}
 #zmGame.cam-fs .washers-fs-strip,#zmLiveSlot.cam-fs .washers-fs-strip{display:none!important}
 #zmCamBox.cam-fs .washers-fs-strip,#zlStage.cam-fs .washers-fs-strip{display:flex;flex:0 0 auto;border-radius:0;padding-top:calc(.45rem + env(safe-area-inset-top,0px));pointer-events:none}
 .washers-fs-strip[hidden]{display:none!important}
@@ -1196,6 +1196,30 @@ a.card[data-battle="tutbattles"] .tuts-l{color:#ffe566;text-shadow:0 0 6px #fff6
 #playEarn10k.pe-10k{margin:calc(var(--navh,4.6rem) + .2rem) 8% .55rem;position:relative;z-index:1}
 @media (max-width:700px){#playEarn10k.pe-10k{margin-left:6%;margin-right:6%}}
 body.arcade-live #playEarn10k{display:none}
+#playEarnNutrition{margin:0 8% .55rem;position:relative;z-index:1;display:flex;align-items:center;gap:.85rem;text-decoration:none;color:inherit;background:var(--card,#1b2723);border:1px solid rgba(198,255,0,.35);border-radius:14px;padding:.65rem .9rem;box-shadow:0 0 16px rgba(198,255,0,.12);font-family:Outfit,sans-serif}
+@media (max-width:700px){#playEarnNutrition{margin-left:6%;margin-right:6%}}
+body.arcade-live #playEarnNutrition{margin-top:calc(var(--navh,4.6rem) + .2rem)}
+#playEarnNutrition .tile-ic{width:48px;height:48px;flex:0 0 auto;color:#fff}
+@media (min-width:701px){#playEarnNutrition .tile-ic{width:60px;height:60px}}
+#playEarnNutrition .pe-nutrition-copy{display:flex;flex-direction:column;gap:.2rem;min-width:0}
+#playEarnNutrition b{font-family:Outfit,sans-serif;font-weight:600;font-size:1.05rem;line-height:1.2;color:var(--text)}
+#playEarnNutrition span{color:var(--muted);font-size:.92rem;font-weight:400;line-height:1.35}
+#playEarnNutrition:hover,#playEarnNutrition:focus-visible{border-color:rgba(255,46,147,.5);outline:none}
+#playEarnNutrition + .home-art{margin-top:0}
+#playEarnNutrition + .zh-hero{padding-top:1rem}
+.home-mission{margin:0;padding:.2rem 8% 1.15rem;background:#0b0f0e;text-align:center;font-family:Outfit,sans-serif;color:var(--text)}
+@media (max-width:700px){.home-mission,.home-dict{padding-left:6%;padding-right:6%}}
+.home-mission p{margin:0 auto;max-width:38rem}
+.home-mission-kicker{font-weight:700;font-size:clamp(1.7rem,4.2vw + .6rem,2.6rem);letter-spacing:-.03em;line-height:1.15;margin-bottom:.55rem}
+.home-mission-line{font-weight:500;font-size:clamp(1.12rem,2.2vw + .45rem,1.4rem);letter-spacing:-.015em;line-height:1.4;margin-top:.4rem}
+.home-mission .zab{font-size:inherit}
+.zh-hero + .home-mission,.home-mission + .home-dict,.home-dict + .promo-banner{margin-top:0}
+.home-dict{margin:0;padding:.85rem 8% 1.35rem;background:transparent;color:var(--muted);font-family:Georgia,"Times New Roman",serif;font-size:clamp(.98rem,.6vw + .9rem,1.12rem);font-weight:400;font-style:normal;line-height:1.55;text-align:left;max-width:40rem;margin-left:auto;margin-right:auto;text-indent:-1.15em;padding-left:calc(8% + 1.15em)}
+@media (max-width:700px){.home-dict{padding-left:calc(6% + 1.15em);padding-right:6%}}
+.home-dict strong{font-weight:700;color:var(--text);font-style:normal;letter-spacing:-.01em}
+.home-dict i{font-style:italic;color:var(--muted)}
+.home-dict .zab{font-size:.95em;font-family:Outfit,sans-serif;text-indent:0} /* inline-flex would inherit the hanging indent and overlap "earn" */
+.home-games + .home-art{margin-top:1.4rem}
 .pe-10k-main{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;text-decoration:none;color:inherit;background:var(--card,#1b2723);border:1px solid rgba(198,255,0,.35);border-radius:14px;padding:.55rem .85rem;box-shadow:0 0 16px rgba(198,255,0,.12)}
 .pe-10k-count{display:flex;flex-direction:column;min-width:6rem}
 .pe-10k-count b{font-family:'Outfit',sans-serif;font-weight:600;font-variant-numeric:tabular-nums;font-size:clamp(1.25rem,5vw,1.7rem);line-height:1.1}
@@ -1494,15 +1518,20 @@ try{
       <a class="pe-mini-go" id="goToDash" href="#userDash">Go to dashboard</a>
     </div>
   </div>
-  <div class="home-art" aria-hidden="true">
-    <img class="big" src="/zd-v2-mark.svg" width="330" height="330" alt="">
-    <img class="small" src="/zd-v2-mark.svg" width="46" height="46" alt="">
-    <p class="word">Zabbadat</p>
-  </div>
-  <p class="home-line">Breathe. Activate. Score. Win. Rank. Reward.</p>
+  <a class="pe-nutrition" id="playEarnNutrition" href="#za-honey">
+    <svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="34" rx="14" ry="6"/><path d="M10 34c0-7 6-16 14-16s14 9 14 16"/><path d="M24 18v-3"/><path d="M31 8.5c0 3-2.2 5-5 6.5 2.2 0 5 1.2 6.2 3.6"/><path d="M30 8.5h4M32 6.5v4"/></svg>
+    <span class="pe-nutrition-copy"><b>Nutrition</b><span>Eat well. Za Honey is simple daily fuel from the hive, with nothing added.</span></span>
+  </a>
   <div class="zh-hero">
     <a class="zh-hero-link" href="#za-honey" aria-label="Za Honey: jump to the Za Honey section"><picture><source srcset="/za-honey-tile.webp" type="image/webp"><img src="/za-honey-tile.png" width="800" height="800" alt="Za Honey shirt: gold Za periodic tile with the ZD mark, all natural, local." fetchpriority="high" decoding="async"></picture></a>
   </div>
+  <div class="home-mission" id="homeMission">
+    <p class="home-mission-kicker">Move. Breathe. Play.</p>
+    <p class="home-mission-line">Zabbadat is health equity you can train, and wellness you can score.</p>
+    <p class="home-mission-line">Stay under tension. Earn <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span>. Rank up.</p>
+  </div>
+  <p class="home-dict" id="homeDict"><strong>Zabbadat</strong> <i>(noun)</i>: a movement of excellence in health equity and gamified wellness, in which movements such as the limbo squat, the plank, and the push-up build time under tension, earn <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> rewards, and rank on the TUT scoreboard, alongside 10,000 steps and Za Honey nutrition.</p>
+
   <aside class="promo-banner" id="promoBanner" aria-label="Giveaway">
     <svg class="promo-fall" viewBox="0 0 410 146" width="410" height="146" aria-hidden="true" focusable="false">
       <!-- Holiday still life in the harvest scene's arrangement: wreath, gifts, ornaments, snowflakes, candy cane, evergreen. -->
@@ -1715,6 +1744,12 @@ try{
     <a href="#squats" id="tileSquats"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 42h38"/><circle cx="13" cy="8.4" r="3.5"/><path d="M14.3 12 22.8 22.2M23.6 28.2 9.6 29.4M9.6 29.4 10.4 42M15.4 15.6 5.6 22.4"/><path d="M22.8 22.2 A6.6 6.6 0 1 1 34 22.4 A7 7 0 1 1 25.6 31 C24.7 30.3 24.1 29.3 23.6 28.2"/></svg><span>Gyatt Squats</span></a>
     <a href="#battles-hub"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l22 22M8 8h6M8 8v6M26 34l8-8M31 37l6-6M40 8 18 30M40 8h-6M40 8v6M22 34l-8-8M17 37l-6-6"/></svg><span>Battles</span></a>
   </div>
+  <div class="home-art" aria-hidden="true">
+    <img class="big" src="/zd-v2-mark.svg" width="330" height="330" alt="">
+    <img class="small" src="/zd-v2-mark.svg" width="46" height="46" alt="">
+    <p class="word">Zabbadat</p>
+  </div>
+  <p class="home-line">Breathe. Activate. Score. Win. Rank. Reward.</p>
   <section class="hero">
     <div class="hero-top">
       <div class="hero-copy">
@@ -1778,7 +1813,11 @@ try{
     <h2>The practice</h2>
     <p class="lead">Learned coordination, breath, and attention, a game that makes being active the point. Health equity starts here.</p>
     <div class="grid">
-      <div class="card"><h3>Time Under Tension - <a class="tut-link" href="#tut-board">TUT</a></h3><p data-app-copy='[["Hold the pressed plank", "Hold the plank push press"]]'>Hold the pressed plank or keep pushing. Your time under tension adds up rep by rep, and you can rank it on the TUTS board.</p></div>
+      <div class="card"><h3>Time Under Tension - <a class="tut-link" href="#tut-board">TUT</a></h3>
+        <p>Time under tension is how long squats, the plank, and push-ups keep your muscles loaded.</p>
+        <p>Your time under tension adds up rep by rep.</p>
+        <p>You can rank it on the tuts board.</p>
+      </div>
       <div class="card"><h3>Coordination &amp; strength</h3><p>Patterns that organize the body so movement costs less effort.</p></div>
       <div class="card"><h3>Breath & meditation</h3><p>Settle the nervous system before you activate the mechanism. Proof of daily Zabstick for rank &amp; reward.</p></div>
       <div class="card"><h3>10k steps</h3><p>Washers is built so chasing 21 also gets you moving. Hit your daily 10K, win rank &amp; reward.</p></div>
@@ -1962,7 +2001,7 @@ try{
 #coolingAlignCount{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;font-weight:800;font-size:1.55rem;line-height:1;color:#C6FF00;pointer-events:none}
 /* Full-screen Sitkari camera (Fullscreen API + iOS Safari fixed-inset 100dvh fallback) */
 html.zab-cooling-fs,html.zab-cooling-fs body{overflow:hidden!important;overscroll-behavior:none!important}
-html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .promo-banner,html.zab-cooling-fs #playEarn10k{display:none!important;visibility:hidden!important;pointer-events:none!important}
+html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .promo-banner,html.zab-cooling-fs #playEarn10k,html.zab-cooling-fs #playEarnNutrition{display:none!important;visibility:hidden!important;pointer-events:none!important}
 #coolingWrap:fullscreen,#coolingWrap:-webkit-full-screen,#coolingWrap.cam-fs{position:fixed!important;inset:0;z-index:2147483000;max-width:none!important;width:100%;width:100vw;height:100vh;height:100dvh;height:100lvh;min-height:100vh;min-height:100dvh;margin:0!important;padding:0!important;background:#000;display:flex;flex-direction:column;align-items:stretch;justify-content:center;overflow:hidden}
 #coolingWrap:fullscreen #coolingStage,#coolingWrap:-webkit-full-screen #coolingStage,#coolingWrap.cam-fs #coolingStage{position:relative;flex:1 1 auto;min-height:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000}
 #coolingWrap:fullscreen #coolingVid,#coolingWrap:-webkit-full-screen #coolingVid,#coolingWrap.cam-fs #coolingVid{width:100%;height:100%;object-fit:contain;border-radius:0!important;background:#000}
@@ -2073,7 +2112,7 @@ html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .p
   </section>
   <section id="plank-prompt">
     <h2>Plank</h2>
-    <p class="lead" id="plankPrompt">Phone on the floor, on its side, off to your side. Step back until you're head to heels. Get into a proper plank first — nothing starts until then. Bad form fails the plank. <strong class="tut-em" id="plankTutLine">You're under tension the whole hold, so breathe through it.</strong> Go on, hold on three. One, two, three, hold. The clock runs from hold. Clock starts on a proper plank.</p>
+    <p class="lead" id="plankPrompt">Phone on its side on the floor; the clock starts when you hold a proper plank. <strong class="tut-em" id="plankTutLine">You're under tension the whole hold, so breathe through it.</strong></p>
     <p class="fine">Open <a href="#plank">Plank House</a> to start a timed hold.</p>
   </section>
 
@@ -2482,7 +2521,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
    <p class="note" id="camNote">Lean your phone up in front of you, camera facing you, shoulders and hands in frame. The camera counts each full rep. Video stays on this phone.</p>
     <p class="note" id="pushGetSetNote">Tap Start to turn on the camera and hear setup, then "Set up, go on three. One, two, three, Go." Counting starts at Go. Your first full push-up counts. The Two-minute challenge uses Hold instead of Go.</p>
     <p class="note" id="camStatus" aria-live="polite"></p>
-    <p class="note" id="pushStatus">Ready. Get set, then tap Start.</p>
+    <p class="note" id="pushStatus">Get set, then tap Start.</p>
     <p class="fine">Signed-in finishes post to the push board. Unsigned stays on this phone. Video never uploads.</p>
   <section class="washers" id="tut-board">
     <h2><span class="tuts-hl">T</span>ime <span class="tuts-hl">U</span>nder <span class="tuts-hl">T</span>ension <span class="tuts-sets"><span class="tuts-hl">S</span>ets</span></h2>
@@ -2545,7 +2584,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
       <div class="arcade-strip" id="lbHud" hidden>
         <div class="arcade-cell"><span class="arcade-num" id="lbHudTime">0:00</span><span class="arcade-lbl">Under</span></div>
         <div class="arcade-cell"><span class="arcade-num" id="lbHudPulses">0</span><span class="arcade-lbl">Pulses</span></div>
-        <div class="arcade-cell"><span class="arcade-num" id="lbHudGoal">1:00</span><span class="arcade-lbl" id="lbHudPhase">To go</span></div>
+        <div class="arcade-cell"><span class="arcade-num" id="lbHudGoal">0:00</span><span class="arcade-lbl" id="lbHudPhase">Time held</span></div>
       </div>
       <div id="sqStage" style="position:relative">
         <video id="sqVid" autoplay playsinline muted style="width:100%;border-radius:0 0 14px 14px;background:#101816;transform:scaleX(-1);display:block"></video>
@@ -2560,7 +2599,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
     <div id="limbo" aria-labelledby="limboTitle" style="margin-top:2rem">
       <h3 id="limboTitle">Gyatt Limbo Squat</h3>
       <p class="note" id="limboSub" style="margin-top:-.4rem">Limbo squat hold, glutes</p>
-      <p class="lead" id="limboLead">Stand tall to set the line at mid-neck. Squat below it and hold, then pulse under the line. Breathe.</p>
+      <p class="lead" id="limboLead">Stand tall to set the line, then squat under it, hold, and breathe.</p>
       <p class="tut-theme" id="limboTutLine"><strong>Every Gyatt Limbo Squat rep is time under tension.</strong> Breathe under tension.</p>
       <div class="stats duo">
         <div class="stat"><b id="lbTime">0:00</b><span>Under the line</span></div>
@@ -2572,7 +2611,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
       </div>
       <p class="reps-display" id="lbMsg" style="font-size:clamp(1.4rem,6vw,2rem)">Ready</p>
       <div class="row"><button class="btn" id="lbHoldBtn" type="button">Gyatt limbo squat</button></div>
-      <p class="note" id="lbStatus" aria-live="polite">Feet a bit wider than your shoulders. 60 seconds under the line and you're done.</p>
+      <p class="note" id="lbStatus" aria-live="polite">Feet a bit wider than your shoulders, then 60 seconds under the line.</p>
       <p class="fine">Sign in to earn 1 ZAB per set. Day totals stay on this device. Video never uploads.</p>
     </div>
   </section>
@@ -2857,7 +2896,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
       </div>
       <button class="btn cam-end-btn" id="plankEndBtn" type="button" aria-label="End set and turn the camera off">End set</button>
     </div>
-    <p class="note" id="plankStatus" aria-live="polite">Shoulders, hips and ankles in one line. Clock starts on a proper plank. Bad form fails the plank.</p>
+    <p class="note" id="plankStatus" aria-live="polite">Clock starts on a proper plank.</p>
     <p class="fine">Every camera hold of 10 seconds or more counts as one set. New hold starts the next set without stopping the camera. Signed-in holds post to the Plank House board and today's sets board. Unsigned stays on this phone. Video never uploads.</p>
     <h3 style="margin-top:1.6rem">Plank House board</h3>
     <p class="lead">Longest hold first.</p>
@@ -3101,6 +3140,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
   <script src="/members.js"></script>
   <script src="/zab-currency.js"></script>
   <script src="/zab-balance.js"></script>
+  <script src="/zab-pr.js"></script>
   <script src="/lifetime-dash.js"></script>
   <script src="/email-auth.js"></script>
   <script src="/battle-rooms.js"></script>
@@ -3355,6 +3395,10 @@ if (window.ZabCurrency && $("ztBagLabel")) window.ZabCurrency.ring($("ztBagLabel
 if (ZT && $("ztRates")) $("ztRates").innerHTML = ZT.rateLines().map((l) => "<li>" + window.ZabCurrency.html(l) + "</li>").join("");
 let awardZab = async () => ({ credited: 0 });
 function zabRing(el) { if (window.ZabCurrency) window.ZabCurrency.ring(el); }
+// Personal records (zab-pr.js): silent, per signed-in user, this device only. No on-screen PR, no scoreboard. Signed out: nothing.
+function prGet(move) { const u = typeof currentUser !== "undefined" && currentUser; return u && window.ZabPr ? window.ZabPr.get(localStorage, move, u.uid) : 0; }
+function prUpdate(move, value) { const u = typeof currentUser !== "undefined" && currentUser; return u && window.ZabPr ? window.ZabPr.update(localStorage, move, u.uid, value) : null; }
+function prSync(move, value) { return prUpdate(move, value); }
 function zabNote(r) { if (!(r && r.credited > 0)) return ""; var n = window.ZabCurrency && window.ZabCurrency.fmtZab ? window.ZabCurrency.fmtZab(r.credited) : String(r.credited); return " +" + n + " ZAB."; }
 
 // Washers lock lives on #startBtn: locked = "Hold to score", unlocked = "Hold to stop", idle = "Start game".
@@ -4246,6 +4290,7 @@ function endHoldChallenge(reason, failedAtPerf) {
   freshPushSet({ keepSpeech: true }); // back to zero, ready for Start; keeps "Set complete." playing
   challengeFlags = flags;
   const line = C.holdResultText(r, why), today = saveTwoMinDay(r);
+  if ((r.heldMs > 0) && typeof prUpdate === "function") prUpdate("challenge", r.heldMs); // silent personal record (signed in)
   showChallengeResult(r, line);
   $("camNote").textContent = line;
   $("pushStatus").textContent = line + " " + C.dayStatsText(today);
@@ -4488,16 +4533,36 @@ function finishPushSet(endedBy) {
   const loadMs = (typeof pushLoadClock !== "undefined" && pushLoadClock) ? pushLoadClock.ms() : (pushMode === "long" ? ms : doneTut);
   const tutBit = " Time under tension " + formatTut(loadMs) + ".";
   const head = category === "tut-set" ? "TUT set complete: " + record.reps + " reps, " + formatTime(ms) + "." : failedTut ? "Set failed: " + record.reps + " reps, " + formatTime(ms) + ". Ready for the next set." : what + " done: " + record.reps + " reps, " + formatTime(ms) + ".";
+  if (typeof prUpdate === "function") prUpdate("pushups", record.reps); // silent personal records (signed in only): most push-ups in a set, longest TUT set
+  if ((record.tutMs > 0) && typeof prUpdate === "function") prUpdate("tut", record.tutMs);
   if (!currentUser) {
     $("pushStatus").textContent = head + " Saved on this device. Sign in to post." + why + tutBit;
     return;
   }
   $("pushStatus").textContent = head + " Posting…" + why + tutBit;
   // Server-checked ZAB: save the set first, then claim push-ups (+ TUT for One long set, + 30-second holds) for that saved set.
+  const zabRound = (window.ZabCurrency && window.ZabCurrency.roundZab) ? window.ZabCurrency.roundZab : function (x) { return Math.round(Number(x) * 10) / 10; };
+  // Keep payout jobs unchanged. Split the status parts: zabNote covers push-ups and the 30 s hold only; a confirmed
+  // 1 ZAB tut credit on a completed tut-set becomes " Push TUT press complete, 1 ZAB earned." instead of being folded
+  // into the combined +N. Any other tut amount stays as zabNote. tutBit still follows the ZAB / completion endings.
   const zabFor = (id) => Promise.all([awardZab("pushups", id), record.tutMs > 0 ? awardZab("tut", id) : null, record.holds > 0 ? awardZab("hold", id) : null].map((p) => p && p.catch(() => null)))
-    .then((a) => ({ credited: (window.ZabCurrency && window.ZabCurrency.roundZab ? window.ZabCurrency.roundZab : function (x) { return Math.round(Number(x) * 10) / 10; })(a.reduce((n, x) => n + ((x && x.credited) || 0), 0)) }), () => null);
+    .then((a) => {
+      const pushups = (a[0] && a[0].credited) || 0, tut = (a[1] && a[1].credited) || 0, hold = (a[2] && a[2].credited) || 0;
+      return { pushups, tut, hold, credited: zabRound(pushups + tut + hold) };
+    }, () => null);
   saveRemotePush(record)
-    .then((id) => zabFor(id)).then((tk) => { $("pushStatus").textContent = (failedTut || category === "tut-set" ? head + " " + name + " posted it." : name + " posted " + record.reps + " reps in " + formatTime(ms) + ".") + why + zabNote(tk) + tutBit; if (typeof zabRing === "function") zabRing($("pushStatus")); })
+    .then((id) => zabFor(id)).then((tk) => {
+      const posted = (failedTut || category === "tut-set" ? head + " " + name + " posted it." : name + " posted " + record.reps + " reps in " + formatTime(ms) + ".") + why;
+      let z = "";
+      if (tk) {
+        const other = zabRound((Number(tk.pushups) || 0) + (Number(tk.hold) || 0));
+        if (other > 0) z += zabNote({ credited: other });
+        if (category === "tut-set" && Number(tk.tut) === 1) z += " Push TUT press complete, 1 ZAB earned.";
+        else if (Number(tk.tut) > 0) z += zabNote({ credited: tk.tut });
+      }
+      $("pushStatus").textContent = posted + z + tutBit;
+      if (typeof zabRing === "function") zabRing($("pushStatus"));
+    })
     .catch((err) => { $("pushStatus").textContent = "Saved locally. Live post failed: " + (err.message || err) + tutBit; });
 }
 // One Start button: gate -> wake + speech unlock + spoken placement line (in the tap) -> camera -> pose -> spoken
@@ -5204,10 +5269,13 @@ function plankEnded(r) {
   // A Stop tap ends with reason "stopped" and stays silent (there is no fixed-time auto-end: a hold runs until alignment fails or Stop). Time held is still saved below.
   if (r.reason && r.reason !== "stopped") { const GS = window.ZabbadatGetSet; if (GS && GS.plankSpeak) GS.plankSpeak(GS.PLANK_SET_DONE_LINE); }
   const why = window.ZabbadatPlank.reasonText(r.reason);
+  if ((r.ms > 0) && typeof prUpdate === "function") prUpdate("plank", r.ms); // silent personal record (signed in), updated at once
   $("plankClock").textContent = formatTut(r.ms);
   if ($("plankHudClock")) $("plankHudClock").textContent = formatTut(r.ms);
   if (typeof paintArcadeStrip === "function") paintArcadeStrip({ reps: "—", clock: formatTut(r.ms), plankClock: formatTut(r.ms), live: true });
   $("plankMsg").textContent = "Final TUT " + formatTut(r.ms);
+  if ($("plankHudCount")) { $("plankHudCount").textContent = ""; $("plankHudCount").hidden = true; }
+  if ($("plankHudCountLbl")) $("plankHudCountLbl").hidden = true;
   $("plankStopBtn").hidden = true;
   $("plankAgainBtn").hidden = false;
   if (!(r.ms > 0)) { $("plankStatus").textContent = "Hold ended: " + why + ". The clock never started."; return; }
@@ -5226,23 +5294,23 @@ function plankEnded(r) {
   if (day) saveRemotePlankDaily(day, record).catch(() => { $("plankStatus").textContent += " Sets saved on this phone (sets board offline)."; });
   if (r.ms >= 80000) speakPlankTutOnce();
   saveRemotePlank(record).then((id) => { $("plankStatus").textContent += " Posted to the Plank House board.";
-    const after = (tk) => { $("plankStatus").textContent += zabNote(tk); if (tk && tk.credited > 0 && (tk.source === "plank" || !tk.source)) speakPlankZabOnce(); if (typeof zabRing === "function") zabRing($("plankStatus")); };
+    // 60 s regular plank pay: still append zabNote (" +1 ZAB."). 80 s plank TUT pay: instead of zabNote, append
+    // " Plank TUT set complete, 1 ZAB earned." only after that credit is confirmed. Both can stack, in that order.
+    const ring = () => { if (typeof zabRing === "function") zabRing($("plankStatus")); };
+    const creditPlank = (tk) => { if (tk && tk.credited > 0) { $("plankStatus").textContent += zabNote(tk); speakPlankZabOnce(); ring(); } };
+    const creditPlankTut = (tk) => { if (tk && tk.credited > 0) { $("plankStatus").textContent += " Plank TUT set complete, 1 ZAB earned."; ring(); } };
     if (ZT) {
-      const jobs = [awardZab("plank", id)];
-      if (Math.floor(Number(record.ms) / 1000) >= 80) jobs.push(awardZab("plankTut", id));
-      Promise.all(jobs.map((p) => p.then((tk) => { after(tk); return tk; }, () => null)));
+      const tut = Math.floor(Number(record.ms) / 1000) >= 80;
+      Promise.resolve(awardZab("plank", id)).then(creditPlank, () => {}).then(() => tut ? awardZab("plankTut", id).then(creditPlankTut, () => {}) : null);
     }
   })
     .catch(() => { $("plankStatus").textContent += " Saved on this phone (board offline)."; paintPlankRows(localPlanks()); });
 }
-// Cue first, count after: when the hold locks in (aligned, 1.5 s ready satisfied) it enters the "cue" phase and
-// the clock only starts (hold.begin) once Three / Two / One / Hold has been spoken. It waits for any earlier line (the rules line after Go)
-// to finish instead of cutting it off, and starts on its own if speech is silent or stuck (sayAndWait caps, cueMaxMs in the logic).
-let plankCueSeq = 0, plankLeadUntil = 0; const PLANK_LEAD_MS = (window.ZabbadatGetSet && window.ZabbadatGetSet.NEXT_LEAD_MS) || 4000;
+// Plank start (owner, Dec 2): no spoken count. When the hold locks in (proper plank + framing held readyMs, plank-session.js) it enters
+// the "cue" phase and the clock starts right away (hold.begin): the count-up begins on detected form. The old "Go on, hold on three."
+// line and its One, two, three, hold count are gone from the plank (the two-minute challenge keeps its own count).
+let plankCueSeq = 0;
 function plankSpeechIdle() { const GS = window.ZabbadatGetSet; return !(GS && GS.isSpeaking && GS.isSpeaking()); }
-// Plank start: once a good plank is locked in (cue phase), show AND speak One, two, three, hold (1.2 s each, slower plank voice, queued not cut, big digits); the clock starts at "hold".
-// This is the only plank countdown (the old Ready / get set / 3-2-1 / Go before the camera loop and the "Hold it… 1.5s" digits are gone).
-const plankCount = window.ZabbadatGetSet && window.ZabbadatGetSet.PLANK_STEPS ? window.ZabbadatGetSet.makeGoCountdown({ steps: window.ZabbadatGetSet.PLANK_STEPS, speak: window.ZabbadatGetSet.plankSpeak, stop: () => {}, waitEnd: true, protect: true }) : null;
 const plankSide = window.ZabbadatGetSet && window.ZabbadatGetSet.makePlankSidePrompt ? window.ZabbadatGetSet.makePlankSidePrompt({
   show: (line) => { const el = $("plankSidePrompt"); if (el) { el.textContent = line; el.hidden = false; } },
   clear: () => { const el = $("plankSidePrompt"); if (el) { el.textContent = ""; el.hidden = true; } }
@@ -5267,16 +5335,41 @@ function plankCountShow(t) {
 }
 function plankCue(r) {
   if (!r || r.phase !== "cue" || !r.cueSeq || r.cueSeq === plankCueSeq) return;
+  const hold = plankHold;
+  // Return BEFORE consuming cueSeq when the hold loop is not running (preview / sideways wait) or the cue is stale.
+  // Otherwise a lock-in during that wait is eaten, later ticks see the same cueSeq and the clock sits at 0:00 until cueMaxMs (20 s).
+  const cancelled = () => hold !== plankHold || !plankLoop || plankSaved || !hold || hold.state().phase !== "cue" || hold.state().cueSeq !== r.cueSeq;
+  if (!hold || cancelled()) return;
   plankCueSeq = r.cueSeq;
-  const hold = plankHold, seq = r.cueSeq, cancelled = () => hold !== plankHold || !plankLoop || plankSaved || hold.state().phase !== "cue" || hold.state().cueSeq !== seq;
-  const begin = (ok) => { if (typeof plankSideClockStarted === "function") plankSideClockStarted(); if (ok && !cancelled()) hold.begin(performance.now()); setTimeout(() => plankCountShow(""), 700); };
-  const say = () => (plankCount ? plankCount.run(plankCountShow, cancelled) : Promise.resolve(true)).then(begin, () => begin(false));
-  // Lead-in: never count before plankLeadUntil so there is time to get down into position. After that,
-  // waitEnd (makeGoCountdown) waits for earlier speech to end, then speaks One / two / three / Hold one
-  // at a time on utterance end. Do not force-start on a 5 s cap: that queued the counts under the intro
-  // and iOS / some WebViews dropped them.
-  const wait = () => { if (cancelled()) return; if (performance.now() >= plankLeadUntil) return say(); setTimeout(wait, 100); };
-  wait();
+  if (typeof plankSideClockStarted === "function") plankSideClockStarted();
+  const started = hold.begin(performance.now()); // count-up starts on detected proper form (never bypasses the proper-plank rule)
+  plankCountShow("");
+  if (started) showPlankClockStart(); // shown only, no new spoken cue: HUD clock 0:00 and "Holding" inside #plankWrap
+}
+// Visible start cue at the exact moment the credited clock begins. #plankMsg / #plankStatus / #plankClock sit outside
+// #plankWrap and are covered in cam-fs, so "Holding" is also written on the arcade strip inside the wrap.
+function showPlankClockStart() {
+  const zero = (typeof formatTut === "function") ? formatTut(0) : "0:00";
+  if ($("plankClock")) $("plankClock").textContent = zero;
+  if ($("plankHudClock")) $("plankHudClock").textContent = zero;
+  if (typeof paintArcadeStrip === "function") paintArcadeStrip({ reps: "—", clock: zero, plankClock: zero, live: true });
+  if ($("plankMsg")) $("plankMsg").textContent = "Holding";
+  const h = $("plankHudCount"), l = $("plankHudCountLbl");
+  if (h) { h.textContent = "Holding"; h.hidden = false; }
+  if (l) l.hidden = true; // hide the leftover count label (it is not a start cue)
+}
+// Plank pre-start voice (signed in): the old record ("Your record is 1 minute 20 seconds.") or, first time, "No record yet. Set one."
+function plankRecordLine() {
+  if (typeof currentUser === "undefined" || !currentUser || !window.ZabPr) return "";
+  const best = typeof prGet === "function" ? prGet("plank") : 0;
+  return best > 0 ? window.ZabPr.recordLine(best) : window.ZabPr.NO_RECORD_LINE;
+}
+const PLANK_START_LINE = "Clock starts on a proper plank.";
+function speakPlankStart() {
+  const GS = window.ZabbadatGetSet; if (!(GS && GS.plankSpeak)) return;
+  const rec = plankRecordLine();
+  if (rec) GS.plankSpeak(rec); // before the hold can begin (lock-in needs readyMs of proper form after this)
+  GS.plankSpeak(PLANK_START_LINE);
 }
 function plankOutlineSet(r) {
   const el = $("plankOutline"); if (!el) return;
@@ -5316,11 +5409,13 @@ async function plankTick(id = plankLoopId) {
   if ((plankLoop || plankPreview) && id === plankLoopId) camNextFrame(vid, () => plankTick(id));
 }
 function newPlankHold() {
-  plankLeadUntil = performance.now() + PLANK_LEAD_MS;
-  plankHold = window.ZabbadatPlank.createPlankHold({ cue: true, cueMaxMs: 20000 }); if (typeof plankCount !== "undefined" && plankCount) plankCount.cancel(); if (typeof plankCountShow === "function") plankCountShow(""); plankSaved = false; plankZabSpoken = false; plankTutSpoken = false; plankCueSeq = 0;
+  plankHold = window.ZabbadatPlank.createPlankHold({ cue: true, cueMaxMs: 20000 }); if (typeof plankCountShow === "function") plankCountShow(""); plankSaved = false; plankZabSpoken = false; plankTutSpoken = false; plankCueSeq = 0;
   if (typeof plankTimeVoice !== "undefined" && plankTimeVoice) plankTimeVoice.reset();
   if (typeof plankSide !== "undefined" && plankSide) { plankSide.reset(); plankSide.start(); }
   $("plankClock").textContent = "0:00"; $("plankMsg").textContent = "Get into plank";
+  if ($("plankHudClock")) $("plankHudClock").textContent = "0:00";
+  if ($("plankHudCount")) { $("plankHudCount").textContent = ""; $("plankHudCount").hidden = true; }
+  if ($("plankHudCountLbl")) $("plankHudCountLbl").hidden = true;
   $("plankStopBtn").hidden = false; $("plankAgainBtn").hidden = true;
 }
 async function startPlankCam() {
@@ -5373,18 +5468,16 @@ async function startPlankCam() {
     if (!live()) return;
     if (!restart && !(await showPositioning("plank", $("plankStatus"), () => !live(), "criteria"))) return;
     if (!live()) return;
-    // no pre-countdown here: One, two, three, hold runs once the plank is locked in (plankCue); the clock starts at "hold"
+    // no countdown: the clock starts when a proper plank is detected (plankCue)
     sessionCommit("plank");
     plankStarting = false;
     plankSessionStartedAt = Date.now();
     newPlankHold();
+    if (!plankLoop) plankLoop = true; // existing preview tick can begin on lock-in during the sideways wait; credited clock still waits for readyMs
     if (typeof promptPlankSideways === "function") { if (!(await promptPlankSideways(() => !live()))) return; }
     if (!live()) return;
-    if (window.ZabbadatGetSet && window.ZabbadatGetSet.plankSpeak) window.ZabbadatGetSet.plankSpeak(restart ? window.ZabbadatGetSet.COACH.plank.next : window.ZabbadatGetSet.COACH.plank.clock);
-    $("plankStatus").textContent = "Shoulders, hips and ankles in one line. Clock starts on a proper plank. Bad form fails the plank.";
-    if (!restart && window.ZabbadatGetSet && window.ZabbadatGetSet.plankSpeak) window.ZabbadatGetSet.plankSpeak(window.ZabbadatGetSet.COACH.plank.rules); /* spoken once on a fresh start, before the go-cue */
-    if (!restart && window.ZabbadatGetSet && window.ZabbadatGetSet.plankSpeak && window.ZabbadatGetSet.COACH.plank.theme) window.ZabbadatGetSet.plankSpeak(window.ZabbadatGetSet.COACH.plank.theme); /* TUT line, still before "Go on, hold on three." */
-    if (!restart && window.ZabbadatGetSet && window.ZabbadatGetSet.plankSpeak) window.ZabbadatGetSet.plankSpeak(window.ZabbadatGetSet.COACH.plank.next); /* counts (One / two / three / Hold) run at lock-in */
+    if (typeof speakPlankStart === "function") speakPlankStart(); // record line (signed in) then one short start line; no count
+    $("plankStatus").textContent = "Clock starts on a proper plank.";
     plankPreview = false;
     if (!plankLoop) { plankLoop = true; plankTick(++plankLoopId); }
     else plankLoop = true;
@@ -5458,13 +5551,12 @@ $("plankStopBtn").onclick = () => { if (plankLoop && plankHold && !plankSaved) p
 // as End hold (a hold under 10 s is not a set, as before), then stops the camera, the rAF loop, the wake lock and queued plank speech.
 function plankEndSetNow() {
   if (plankStarting) { cancelPlankStart(); return; }
-  if (typeof plankCount !== "undefined" && plankCount && plankCount.cancel) plankCount.cancel();
   if (typeof plankCountShow === "function") plankCountShow("");
   stopPlankCam();
   if (typeof plankTimeVoice !== "undefined" && plankTimeVoice) plankTimeVoice.end();
 }
 if ($("plankEndBtn")) $("plankEndBtn").onclick = plankEndSetNow;
-$("plankAgainBtn").onclick = () => { if (plankLoop) { newPlankHold(); if (window.ZabbadatGetSet && window.ZabbadatGetSet.plankSpeak) window.ZabbadatGetSet.plankSpeak(window.ZabbadatGetSet.COACH.plank.next); $("plankStatus").textContent = "Shoulders, hips and ankles in one line. Clock starts on a proper plank. Bad form fails the plank."; } };
+$("plankAgainBtn").onclick = () => { if (plankLoop) { newPlankHold(); if (typeof speakPlankStart === "function") speakPlankStart(); $("plankStatus").textContent = "Clock starts on a proper plank."; } };
 renderPlankBest();
 renderPlankDays();
 paintPlankRows(localPlanks());
@@ -5483,9 +5575,13 @@ window.ZabSquatHost = {
   save: async () => { throw new Error("Squat board is not connected"); }, // replaced once Firebase loads (below)
   // Gyatt limbo squat: 1 ZAB per full 60 s set. startLimbo asks the server for the set start (server-made id + server clock, signed in only);
   // awardLimbo claims that id (zab-earn.js: must be this user's open set, unclaimed, 60 s to 15 min of server time after the start).
-  startLimbo: async () => { if (!ZT || !auth.currentUser) return null; const r = await zabPost({ action: "limbo-start" }); return r && r.id ? r.id : null; },
-  awardLimbo: (id, extra) => awardZab("limbo", id, extra),
-  award: (id) => awardZab("squats", id), zabNote: (r) => zabNote(r), zabRing: (el) => zabRing(el)
+  startLimbo: async () => { if (!ZT || !auth.currentUser) return null; const r = await zabPost({ action: "limbo-start" }); if (r && r.bestMs > 0) prSync("limbo", r.bestMs); return r && r.id ? r.id : null; },
+  // Beat-your-record bonus: the server pays limboPr inside the same claim when the set beats its own zabLimboBest/{uid} record.
+  awardLimbo: async (id, extra) => { const r = await awardZab("limbo", id, extra); if (r && r.bonus && r.bonus.balance != null && typeof paintZab === "function") paintZab(r.bonus.balance); return r; },
+  // Unpaid attempt (ended before 60 s): report its time so the server-kept record can rise (no ZAB).
+  endLimbo: async (id, ms) => { if (!ZT || !auth.currentUser || !id) return null; const r = await zabPost({ action: "limbo-end", id, ms }); if (r && r.bestMs > 0) prSync("limbo", r.bestMs); return r; },
+  award: (id) => awardZab("squats", id), zabNote: (r) => zabNote(r), zabRing: (el) => zabRing(el),
+  pr: (move, value) => prUpdate(move, value) // silent personal records (signed in only), zab-pr.js
 };
 // Cooling box camera: same shared helpers as squat-page.js (CAM_CONSTRAINTS, attachCam, stopCamTracks).
 // Reuses the shared camera helpers; no sign-in; cooling-box.js owns Fullscreen API + .cam-fs fallback on #coolingWrap.
@@ -5498,6 +5594,7 @@ window.ZabCoolingHost = {
   // Breath Equity ZAB: no client Firestore write (current rules have no breaths collection).
   // The earn function validates minutes/rounds/ms and credits the ledger with the admin SDK.
   saveAndAwardBreath: (rec) => {
+    if ((rec && rec.reason === "complete" && rec.minutes > 0) && typeof prUpdate === "function") prUpdate("breath", rec.minutes); // silent personal record (signed in)
     if (!rec || rec.reason !== "complete" || !(rec.zab > 0) || !auth.currentUser) return Promise.resolve({ credited: 0 });
     const id = (ZT && ZT.newSetId) ? ZT.newSetId() : String(Date.now());
     return awardZab("breath", id, { minutes: rec.minutes, rounds: rec.rounds, ms: rec.elapsedMs, mode: rec.mode || "solo" });
@@ -5698,6 +5795,7 @@ async function endWalk(r) {
   liveEnd(r);
   $("walkClock").textContent = WS.formatClock(r.ms); $("walkSteps").textContent = r.steps.toLocaleString();
   const why = r.reason === "hidden" ? " (page hidden too long)" : "";
+  if ((r.steps > 0) && typeof prUpdate === "function") prUpdate("walk", r.steps); // silent personal record (signed in): most steps in one live walk
   const q = WS.qualifies(r), label = WS.formatClock(r.ms) + " with " + r.steps.toLocaleString() + " steps" + why;
   if (!q.ok) { $("walkStatus").textContent = "Session " + label + ". Not logged: " + q.why; return; }
   if (!currentUser) { $("walkStatus").textContent = "Session " + label + ". Sign in to post sessions to the board."; return; }

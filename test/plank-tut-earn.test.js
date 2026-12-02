@@ -94,6 +94,12 @@ const plankDoc = (id, holdSec) => ({ uid: "u1", holdSec, source: "camera", creat
     && G.PLANK_TUT_EXECUTED_LINE === "plank TUT executed" && typeof G.speakPlankTutExecuted === "function");
   check("page claims plankTut through existing claimEarn after the plank is saved",
     /awardZab\("plankTut", id\)/.test(html) && /awardZab\("plank", id\)/.test(html));
+  check("60 s plank credit still appends zabNote; 80 s plankTut credit appends the TUT completion sentence only after confirmed credit",
+    /creditPlank = \(tk\) => \{ if \(tk && tk\.credited > 0\) \{ \$\("plankStatus"\)\.textContent \+= zabNote\(tk\)/.test(html)
+    && /creditPlankTut = \(tk\) => \{ if \(tk && tk\.credited > 0\) \{ \$\("plankStatus"\)\.textContent \+= " Plank TUT set complete, 1 ZAB earned\."/.test(html)
+    && /awardZab\("plank", id\)\)\.then\(creditPlank/.test(html)
+    && /awardZab\("plankTut", id\)\.then\(creditPlankTut/.test(html)
+    && html.includes('"Hold ended: " + why + ". Time " + formatTut(r.ms) + ". Time under tension " + formatTut(r.ms) + "."'));
   check("boards query planks where holdSec >= 80", /where\("holdSec", ">=", 80\)/.test(html));
   check("board copy names the 80-second regular plank TUT and marks planks",
     /or an 80-second regular plank/.test(html) && /Plank TUTs are marked as plank/.test(html));

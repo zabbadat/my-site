@@ -41,7 +41,7 @@ let plankLeadUntil = 0; const PLANK_LEAD_MS = 5500;
 function newPlankHold() { log.push("plankHold"); } function plankTick() {} function plankEnded() {}`;
   const SRC = [STUBS, line("const CAM_CONSTRAINTS"), fnSrc("camErrorText"), fnSrc("stopCamTracks"), fnSrc("attachCam"), line("const GET_SET_MS"), line("const getSet = "), line("const holdSet = "), line("const quickSet = "), line("const sessionTrack = "), line("function sessionPlan"), line("function sessionCommit"), line("function sessionTouch"), fnSrc("getSetCountdown"), line("function cancelGetSet"), line("function unlockGetSet"), line("let pushStarting"),
     fnSrc("cancelPushStart"), line("const POSITION_MS"), fnSrc("showPositioning"), "async " + fnSrc("startPush"), fnSrc("beginPushClock"), line('if ($("pushStartBtn")) $("pushStartBtn").onclick = '),
-    "async " + fnSrc("openCam"), fnSrc("stopCam"), "async " + fnSrc("startPlankCam"), line("let plankStarting"), fnSrc("cancelPlankStart"), fnSrc("stopPlankCam"),
+    "async " + fnSrc("openCam"), fnSrc("stopCam"), "async " + fnSrc("startPlankCam"), 'const PLANK_START_LINE = "Clock starts on a proper plank.";', fnSrc("plankRecordLine"), fnSrc("speakPlankStart"), line("let plankStarting"), fnSrc("cancelPlankStart"), fnSrc("stopPlankCam"),
     line('$("plankCamBtn").onclick = '), `const origClock = beginPushClock; beginPushClock = function () { log.push("clock"); return origClock(); };`].join("\n")
     .replace("function beginPushClock()", "var beginPushClock = function ()");
   vm.runInContext(SRC.replace(/function beginPushClock\(\) \{/, "beginPushClock = function () {"), ctx);
@@ -118,8 +118,8 @@ const STATUS = { sets: "Set on. The camera counts each full rep.", long: "Sessio
     await e.advance(1000); check("plank: criteria line after the placement line", SAID(e)[1].w === GS.withCameraOn(C.plank.criteria, false) && e.$("plankStatus").textContent === C.plank.criteria);
     await e.advance(9980 - e.now()); check("plank: no pre-loop countdown: hold armed after the setup lines (One / two / three / Hold run at lock-in)", e.log.includes("plankHold") && e.run("plankLoop") === true && !SAID(e).some((x) => x.w === "Go"));
     await e.advance(30);
-    check("plank: timeline", SAID(e).map((x) => x.w + "@" + x.at).join(",") === [C.plank.place + "@0", GS.withCameraOn(C.plank.criteria, false) + "@1000", C.plank.clock + "@3000", C.plank.rules + "@4000", C.plank.theme + "@5000", C.plank.next + "@6000"].join(","));
-    check("plank: after the setup lines, 1.5 s good-form lock-in armed as the clock trigger", e.log.includes("plankHold") && e.run("plankLoop") === true && e.$("plankStatus").textContent === "Shoulders, hips and ankles in one line. Clock starts on a proper plank. Bad form fails the plank." && /readyMs: 1500,/.test(fs.readFileSync(path.join(__dirname, "..", "plank-session.js"), "utf8"))); }
+    check("plank: timeline", SAID(e).map((x) => x.w + "@" + x.at).join(",") === [C.plank.place + "@0", GS.withCameraOn(C.plank.criteria, false) + "@1000", C.plank.clock + "@3000"].join(",")); // Dec 2: one short start line, no rules / theme / hold-on-three stack (signed out: no record line)
+    check("plank: after the setup lines, 1.5 s good-form lock-in armed as the clock trigger", e.log.includes("plankHold") && e.run("plankLoop") === true && e.$("plankStatus").textContent === "Clock starts on a proper plank." && /readyMs: 1500,/.test(fs.readFileSync(path.join(__dirname, "..", "plank-session.js"), "utf8"))); }
   { const e = env({ speech: "absent" }); e.$("plankCamBtn").onclick(); await e.advance(10); await e.advance(1900);
     check("plank silent fallback: criteria held 2 s", e.$("plankStatus").textContent === C.plank.criteria); await e.advance(150); check("plank silent fallback: hold armed after the 2 s criteria line", e.log.includes("plankHold")); }
   for (const at of [0, 600, 1500]) { const e = env(); e.$("plankCamBtn").onclick(); await e.advance(at); e.$("plankCamBtn").onclick(); await e.advance(12000);
@@ -131,7 +131,7 @@ const STATUS = { sets: "Set on. The camera counts each full rep.", long: "Sessio
   check("static: Stop camera kept", html.includes('<button class="btn ghost" id="camStopBtn" type="button" hidden>Stop camera</button>'));
   check("static: note near the button", html.includes('Tap Start to turn on the camera and hear setup, then "Set up, go on three. One, two, three, Go." Counting starts at Go. Your first full push-up counts. The Two-minute challenge uses Hold instead of Go.'));
   check("static: solo counter needs no calibration (the first real dip sets the top and counts)", html.includes("pushCounter = window.ZabbadatPush.createCounter();") && !html.includes("function waitCalibrated("));
-  check("static: default status", html.includes('<p class="note" id="pushStatus">Ready. Get set, then tap Start.</p>'));
+  check("static: default status", html.includes('<p class="note" id="pushStatus">Get set, then tap Start.</p>'));
   check("static: no 'Start, get, set' text left", !/Start, get, set|"get", "set"|Set!/.test(html + GS_SRC));
   check("static: no Calibrate or Place phone and camera labels", !/>\s*Calibrate\s*</.test(html) && !html.includes("Place phone and camera"));
   check("static: battles/plank/washers buttons unchanged", html.includes(">Start plank camera</button>") && html.includes('id="tbCam"') && />Turn on camera</.test(html) && />I(&rsquo;|'|’)m ready</.test(html) && />Start game</.test(html));

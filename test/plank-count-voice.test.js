@@ -34,10 +34,11 @@ function install(ss) {
   return ss;
 }
 
-check("page wires waitEnd + protect so counts run on utterance end and cannot be cancelled",
-  /makeGoCountdown\(\{ steps: window\.ZabbadatGetSet\.PLANK_STEPS, speak: window\.ZabbadatGetSet\.plankSpeak, stop: \(\) => \{\}, waitEnd: true, protect: true \}\)/.test(html));
-check("plankCue no longer force-starts the count on a 5 s speech-idle cap (that queued counts under the intro)",
-  !/waited >= 5000/.test(html) && /waitEnd/.test(html));
+// Dec 2 (owner): the plank page no longer speaks a count at all (the clock starts on detected form). The get-set.js waitEnd /
+// protect countdown below is still exercised as a shared helper.
+const cueSrc = html.slice(html.indexOf("let plankCueSeq = 0"), html.indexOf("function plankOutlineSet"));
+check("page: plank has no spoken count (no makeGoCountdown with PLANK_STEPS in the plank flow)", !/PLANK_STEPS/.test(cueSrc) && !/makeGoCountdown\(\{ steps: window\.ZabbadatGetSet\.PLANK_STEPS/.test(html));
+check("plankCue never force-starts a count on a speech-idle cap", !/waited >= 5000/.test(html));
 
 (async () => {
   // --- bug reproduction: timer cue + iOS drop-while-speaking ---

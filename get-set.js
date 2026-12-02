@@ -332,9 +332,9 @@
   // Spoken + on-screen start coaching, one shared sequence for all camera exercises:
   //   tap -> PLACE line (spoken in the tap; camera opens meanwhile) -> CRITERIA line -> countdown.
   var COACH = {
-    pushups: { place: "Lean your phone up in front of you, camera facing you.", criteria: "Shoulders and hands in frame. Go all the way down and back up.", theme: "Stay under tension the whole set." },
-    tut: { place: "Lean your phone up in front of you, camera facing you.", criteria: "Shoulders and hands in frame. Slow, controlled reps, all the way down and back up.", theme: "Stay under tension the whole set." },
-    squats: { place: "Phone up in front of you, camera facing you.", criteria: "Whole body in frame, head to feet. Stance one and a half to two times shoulder width, toes out about forty-five degrees. Glutes the whole way.", theme: "Stay under tension: down, hold, and up." },
+    pushups: { place: "Lean your phone up in front of you, camera facing you.", criteria: "Shoulders and hands in frame.", theme: "Stay under tension the whole set." },
+    tut: { place: "Lean your phone up in front of you, camera facing you.", criteria: "Shoulders and hands in frame.", theme: "Stay under tension the whole set." },
+    squats: { place: "Phone up in front of you, camera facing you.", criteria: "Whole body in frame, feet wide, toes out.", theme: "Stay under tension: down, hold, and up." },
     plank: { clock: "Clock starts on a proper plank.", next: PLANK_SET_LINE, place: "Phone on the floor, on its side, off to your side.", criteria: "Step back until you're head to heels.", rules: "Bad form fails the plank.", theme: "You're under tension the whole hold, so breathe through it." }
   };
   function coachLines(kind) { return COACH[kind] || COACH.pushups; }
@@ -566,7 +566,7 @@
   }
   // Pocket cue for walking features (live walk, Zabba Washers): one relaxed line in the shared voice plus a short buzz,
   // so the walker can pocket the phone without looking. Breath first. Never throws.
-  var POCKET_LINE = "Phone in your pocket. Breathe easy, and walk.";
+  var POCKET_LINE = "Phone in your pocket, breathe easy, and walk.";
   function pocketCue(opts) {
     opts = opts || {};
     var w = g(), spoke = false, buzzed = false;

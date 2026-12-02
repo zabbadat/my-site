@@ -16,9 +16,8 @@ function between(s, a, b) {
 check("highlighted theme class is defined", /\.tut-theme\s*\{/.test(html) && /font-weight:\s*700/.test(html));
 const promptTxt = html.match(/id="plankPrompt">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, "");
 const FULL_CUE = "Go on, hold on three. One, two, three, hold.";
-check("plank prompt ends with the clock line, with the TUT line before the hold cue",
-  promptTxt === "Phone on the floor, on its side, off to your side. Step back until you're head to heels. Get into a proper plank first — nothing starts until then. Bad form fails the plank. You're under tension the whole hold, so breathe through it. " + FULL_CUE + " The clock runs from hold. Clock starts on a proper plank." &&
-  promptTxt.endsWith("Clock starts on a proper plank.") && promptTxt.indexOf("You're under tension the whole hold, so breathe through it.") < promptTxt.indexOf(FULL_CUE) && promptTxt.indexOf(FULL_CUE) < promptTxt.indexOf("The clock runs from hold."));
+check("plank prompt (Dec 2): one short start sentence, then the TUT line; no hold-on-three cue",
+  promptTxt === "Phone on its side on the floor; the clock starts when you hold a proper plank. You're under tension the whole hold, so breathe through it." && !promptTxt.includes(FULL_CUE));
 function themeEl(id) { const m = html.match(new RegExp("<p class=\"tut-theme\" id=\"" + id + "\">[\\s\\S]*?</p>")); return m ? m[0] : ""; }
 check("push section heading is TUTS & PUSH up sets, with larger gold TUTS and a pink arcade glow",
   /<section id="push">\s*<h2 class="push-brand"><span class="tuts-brand">TUTS<\/span> &amp; PUSH up sets<\/h2>\s*<p class="push-tagline">Step equity, breath equity<\/p>/.test(html) &&

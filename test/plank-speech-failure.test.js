@@ -24,6 +24,8 @@ let ret; try { const hv = G.makeHoldVoice(); ret = hv.tick(15000); } catch (e) {
 check("hold voice tick with a throwing synth does not throw", ret !== "threw");
 // page wiring: the rules line is still spoken once after Go on a fresh start, through the (now non-throwing) helper
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-check("startPlankCam speaks the rules line through the queued plankSpeak", /if \(!restart && window\.ZabbadatGetSet && window\.ZabbadatGetSet\.plankSpeak\) window\.ZabbadatGetSet\.plankSpeak\(window\.ZabbadatGetSet\.COACH\.plank\.rules\)/.test(html));
+// Dec 2 (owner): one short start sentence. The rules / theme / count lines are no longer stacked at start; speakPlankStart says the
+// record line (signed in) then "Clock starts on a proper plank." through the same queued plankSpeak.
+check("startPlankCam speaks the start through the queued plankSpeak (record line, then one short start line; no rules stack)", /if \(typeof speakPlankStart === "function"\) speakPlankStart\(\)/.test(html) && /function speakPlankStart\(\) \{\s*const GS = window\.ZabbadatGetSet; if \(!\(GS && GS\.plankSpeak\)\) return;/.test(html) && !/plankSpeak\(window\.ZabbadatGetSet\.COACH\.plank\.rules\)/.test(html));
 check("get-set.js interruptSpeak body is wrapped in try/catch", /function interruptSpeak\(word\) \{\s*try \{/.test(src));
 const fails = R.filter((x) => !x).length; console.log(`\n${R.length - fails}/${R.length} passed`); process.exit(fails ? 1 : 0);

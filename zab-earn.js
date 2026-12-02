@@ -22,6 +22,12 @@
  *             user, a new start replaces the old). The claim must present that id (so it is this uid's current set), it must be
  *             unclaimed, and arrive 60 s to 15 min of SERVER time after the start. Once per set id (marker zabClaims/limbo_limbos_{id}
  *             plus the open doc is consumed). Client-chosen ids, claims with no start, early claims and other users' ids are refused.
+ *   limboPr  (same server-issued set)      beat-your-record bonus: 1 ZAB on top of a PAID limbo set when that set beats the
+ *             record the SERVER keeps in zabLimboBest/{uid} (admin SDK only, no rules change). The record is raised by paid sets
+ *             (60 s) and by ended attempts reported through endLimbo (time capped by the server clock since the start, max 60 s).
+ *             No earlier record = nothing to beat = no bonus. Paid automatically right after the limbo claim; a direct limboPr
+ *             claim only works for this user's open set that the limbo claim flagged prBeat, once (marker zabClaims/limboPr_limbos_{id}).
+ *             Because a paid set is always 60 s and the record never goes down, this can pay at most once per player.
  *   breath   (no client session doc)        completed minutes  2–4 min = 1 ZAB, 5+ min = 3 ZAB
  *             Claimed from the request body (minutes/rounds/ms) so it works under current Firestore rules
  *             without a breaths collection or a rules publish.
@@ -35,7 +41,7 @@ const ZB = require("./zab-balance.js");
 
 // ---- OWNER DECISION: caps (ZAB). Per claim and per source per America/New_York day (resets at Eastern midnight, see capDay). ----
 const CLAIM_CAP = 500;
-const DAY_CAP = { pushups: 50, tut: 30, hold: 10, plank: 30, plankTut: 30, walk: 24, washers: 20, steps10k: 4, breath: 15, limbo: 10 };
+const DAY_CAP = { pushups: 50, tut: 30, hold: 10, plank: 30, plankTut: 30, walk: 24, washers: 20, steps10k: 4, breath: 15, limbo: 10, limboPr: 10 };
 // Sources with NO daily cap (owner, Nov 16: Gyatt Squats). Only CLAIM_CAP and the per-set rule cap (1000 reps = 100 ZAB) bound a claim.
 const NO_DAY_CAP = { squats: true };
 const MAX_AGE_MS = 48 * 3600000;          // a session can be claimed for 48 h after it was recorded
@@ -54,7 +60,8 @@ const KINDS = {
   steps10k:  { col: "dailySteps", source: "steps10k" },
   squats:    { col: "squats", source: "squats" },
   breath:    { col: "breaths", source: "breath" },
-  limbo:     { col: "limbos", source: "limbo" }
+  limbo:     { col: "limbos", source: "limbo" },
+  limboPr:   { col: "limbos", source: "limboPr" }
 };
 const ID = /^[A-Za-z0-9_-]{1,60}$/;
 const err = (status, message) => Object.assign(new Error(message), { status });
@@ -157,6 +164,11 @@ function measure(kind, d, uid, nowMs) {
     if (!(ms >= 60000) || ms > 61000 || ms > el + 2000) bad("not a full 60 seconds under the line");
     return { qty: 1, units: "sets", amount: ZB.zabFor("limbo", 1) };
   }
+  if (kind === "limboPr") {
+    // d = { uid, prBeat } from this user's server-side open set (set by the limbo claim, never by the request body).
+    if (d.prBeat !== true) bad("that set did not beat your record");
+    return { qty: 1, units: "sets", amount: ZB.zabFor("limboPr", 1) };
+  }
   throw err(400, "Unknown source.");
 }
 
@@ -198,12 +210,31 @@ function claim(fs, uid, body, nowMs, sinceMs) {
   // Breath Equity: no client-writable session collection under current rules. Measure from the request body.
   if (kind === "limbo") {
     // Needs the server-issued start: zabLimboOpen/{uid} = { id, startedAt, claimed? } written by startLimbo (admin only).
+    const openRef = ["zabLimboOpen", uid], bestRef = ["zabLimboBest", uid];
+    return fs.tx((t) => Promise.all([t.get(openRef), t.get(bestRef)]).then(([open, best]) => {
+      if (!open || open.id !== id) throw err(403, "No such set for you.");  // invented id, no start, another user's id, or an older set
+      if (open.claimed || open.ended) throw err(409, "ZAB for that session was already claimed.");
+      const d = { uid, ms: Math.floor(Number(body.ms)), startedAt: open.startedAt };
+      const prior = best && num(best.bestMs) > 0 ? best.bestMs : 0;
+      return credit(t, d, open.startedAt).then((res) => {
+        // The record this set sets: its measured time, never more than the 60 s set (measure() already bounded it by the server clock).
+        const setMs = Math.min(LIMBO_MIN_MS, d.ms), bestMs = Math.max(prior, setMs);
+        const prBeat = res.credited > 0 && prior > 0 && setMs > prior; // bonus only on top of a paid set, and only over a real earlier record
+        t.set(openRef, Object.assign({}, open, { claimed: true, claimedAt: now, prBeat, priorBestMs: prior }));
+        if (bestMs > prior) t.set(bestRef, { uid, bestMs, updatedAt: now });
+        return Object.assign({}, res, { bestMs, prBeat });
+      });
+    })).then((res) => {
+      if (!res.prBeat) return res;
+      return claim(fs, uid, { source: "limboPr", id }, now, sinceMs).then((bonus) => Object.assign({}, res, { bonus }), () => Object.assign({}, res, { bonus: { credited: 0 } }));
+    });
+  }
+  if (kind === "limboPr") {
     const openRef = ["zabLimboOpen", uid];
     return fs.tx((t) => t.get(openRef).then((open) => {
-      if (!open || open.id !== id) throw err(403, "No such set for you.");  // invented id, no start, another user's id, or an older set
-      if (open.claimed) throw err(409, "ZAB for that session was already claimed.");
-      const d = { uid, ms: Math.floor(Number(body.ms)), startedAt: open.startedAt };
-      return credit(t, d, open.startedAt).then((res) => { t.set(openRef, Object.assign({}, open, { claimed: true, claimedAt: now })); return res; });
+      if (!open || open.id !== id || !open.claimed) throw err(403, "No such set for you.");
+      if (open.prClaimed) throw err(409, "ZAB for that session was already claimed.");
+      return credit(t, { uid, prBeat: open.prBeat === true }, open.startedAt).then((res) => { t.set(openRef, Object.assign({}, open, { prClaimed: true })); return res; });
     }));
   }
   if (kind === "breath") {
@@ -231,6 +262,30 @@ function claim(fs, uid, body, nowMs, sinceMs) {
 function startLimbo(fs, uid, nowMs, newId) {
   if (!uid) return Promise.reject(err(401, "Sign in to earn ZAB."));
   const now = nowMs || Date.now(), id = String((newId || (() => require("crypto").randomBytes(12).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")))());
-  return fs.tx((t) => t.get(["zabLimboOpen", uid]).then(() => { t.set(["zabLimboOpen", uid], { uid, id, startedAt: now }); return { ok: true, id, startedAt: now }; }));
+  return fs.tx((t) => Promise.all([t.get(["zabLimboOpen", uid]), t.get(["zabLimboBest", uid])]).then(([, best]) => {
+    t.set(["zabLimboOpen", uid], { uid, id, startedAt: now });
+    return { ok: true, id, startedAt: now, bestMs: best && num(best.bestMs) > 0 ? best.bestMs : 0 };
+  }));
 }
-module.exports = { startLimbo, LIMBO_MIN_MS, LIMBO_MAX_MS, CLAIM_CAP, DAY_CAP, NO_DAY_CAP, MAX_AGE_MS, KINDS, measure, claim, capDay, etDay };
+// An attempt that ends before the full 60 s (End set, left the frame): it pays nothing, but its time can raise the
+// server-kept record (zabLimboBest/{uid}) so a later full set can beat it. The time is capped by the SERVER clock since this
+// set's start (plus the same 2 s slack as the claim) and by the 60 s set; once ended, the set can no longer be claimed.
+function endLimbo(fs, uid, body, nowMs) {
+  if (!uid) return Promise.reject(err(401, "Sign in to earn ZAB."));
+  body = body || {};
+  const id = String(body.id || ""), now = nowMs || Date.now();
+  if (!ID.test(id)) return Promise.reject(err(400, "Bad session id."));
+  const openRef = ["zabLimboOpen", uid], bestRef = ["zabLimboBest", uid];
+  return fs.tx((t) => Promise.all([t.get(openRef), t.get(bestRef)]).then(([open, best]) => {
+    if (!open || open.id !== id) throw err(403, "No such set for you.");
+    if (open.claimed || open.ended) throw err(409, "That set already ended.");
+    const el = now - num(open.startedAt), ms = Math.floor(Number(body.ms));
+    if (!(el >= 0) || el > LIMBO_MAX_MS) throw err(410, "That set is too old.");
+    const rec = Math.max(0, Math.min(isFinite(ms) ? ms : 0, el + 2000, LIMBO_MIN_MS));
+    const prior = best && num(best.bestMs) > 0 ? best.bestMs : 0, bestMs = Math.max(prior, rec);
+    t.set(openRef, Object.assign({}, open, { ended: true, endedAt: now, endedMs: rec }));
+    if (bestMs > prior) t.set(bestRef, { uid, bestMs, updatedAt: now });
+    return { ok: true, bestMs, recorded: rec };
+  }));
+}
+module.exports = { endLimbo, startLimbo, LIMBO_MIN_MS, LIMBO_MAX_MS, CLAIM_CAP, DAY_CAP, NO_DAY_CAP, MAX_AGE_MS, KINDS, measure, claim, capDay, etDay };

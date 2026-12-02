@@ -27,17 +27,24 @@
     start: P.stand + ".",            // countdown line: "Stand tall. One, two, three, Go"
     go: P.squat + ".",
     over: P.over + ".", squat: P.squat + ".", depth: P.squat + ".", stepback: P.stepback + ".", hipslow: P.hipslow + ".", setline: P.stand + ".", reset: P.reset + ".",
-    hold: P.hold + ".", done: P.done + ".", complete: P.complete + ".", earned: P.earned + ".",
+    hold: P.hold + ".", done: P.done + ".", complete: P.complete + ".", earned: P.earned + ".", record: P.record + ".",
     end: { frame: P.stepback + "." }
   };
   // Spoken prompts are short and never stacked: plankSpeak replaces anything still speaking, at most one prompt per
   // SAY_GAP_MS, the same prompt at most once per COACH_EVERY_MS ("Get under the line" at most once per OVER_EVERY_MS).
+  var RECORD_NOTE = " New record: +1 ZAB bonus."; // beat-your-record bonus (server-paid, zab-earn.js limboPr)
   var COACH_EVERY_MS = 6000, OVER_EVERY_MS = 2500, SAY_GAP_MS = 1800;
   var st = { starting: false, running: false, active: false, seq: 0, loopId: 0, stream: null, set: null, variant: "hold", calibrating: false, countdown: null, startedAt: 0, coachAt: {}, lastSayAt: -1e9, wasCounting: false };
   var host = function () { return window.ZabSquatHost || null; };
   var now = function () { return performance.now(); };
   // Short description of the mode, shown on the camera (one or two lines) during setup.
-  var ABOUT = "Gyatt Limbo Squat: stand tall to set the line, squat below it and hold, then pulse under the line.";
+  var ABOUT = "Stand tall to set the line, then squat under it.";
+  var HUD_COUNTING = "Time held"; // count-up label (this cell used to count down to the goal)
+  var PR = window.ZabPr || null;
+  function uid() { var H = host(); var u = H && H.user ? H.user() : null; return u && u.uid ? u.uid : ""; }
+  // Silent personal record (this device, per signed-in user): zabLimboBestMs.<uid>. Signed out: none.
+  function bestMs() { var u = uid(); return u && PR ? PR.get(localStorage, "limbo", u) : 0; }
+  function keepBest(ms) { var u = uid(); return u && PR ? PR.update(localStorage, "limbo", u, ms) : null; }
   function msg(t) { if ($("lbMsg")) $("lbMsg").textContent = t; if ($("lbCap") && st.active) $("lbCap").textContent = t; }
   function status(t) { if ($("lbStatus")) $("lbStatus").textContent = t; }
   function speak(line) { try { if (GS && GS.plankSpeak) GS.plankSpeak(line); } catch (e) {} }
@@ -46,8 +53,9 @@
     var t = fmt(r.underMs), p = String(r.pulses);
     if ($("lbTime")) $("lbTime").textContent = t; if ($("lbHudTime")) $("lbHudTime").textContent = t;
     if ($("lbPulses")) $("lbPulses").textContent = p; if ($("lbHudPulses")) $("lbHudPulses").textContent = p;
-    if ($("lbHudGoal")) $("lbHudGoal").textContent = fmt(Math.max(0, (r.goalMs || LB.LIMBO.holdMs) - r.underMs));
-    if ($("lbHudPhase")) $("lbHudPhase").textContent = r.counting ? "To go" : "Paused";
+    // Count-up from 0:00 (time under the line this set); the set is still Done at the 60 s goal.
+    if ($("lbHudGoal")) $("lbHudGoal").textContent = t;
+    if ($("lbHudPhase")) $("lbHudPhase").textContent = r.counting ? HUD_COUNTING : "Paused";
     var chip = $("lbChip"); if (chip) { if (!chip.textContent) chip.textContent = "paused"; chip.hidden = !(st.running && !r.ended && !r.counting); } // small chip, never a fail
   }
   function paintDay() { if (!LB) return; var d = LB.getDay(localStorage); if ($("lbTimeToday")) $("lbTimeToday").textContent = fmt(d.underMs); if ($("lbSetsToday")) $("lbSetsToday").textContent = String(d.sets); }
@@ -193,10 +201,15 @@
     // (start failed / server unreachable) = nothing to claim = no payout and no "earned" cue. The server refuses anything that is
     // not this user's current set, claims it twice, or arrives under 60 s of server time after the start.
     return Promise.resolve(st.zabStart).then(function (id) { return id ? H.awardLimbo(id, { ms: Math.round(r.underMs) }) : null; })
-      .then(function (res) { return { signedIn: true, paid: !!(res && res.credited > 0), res: res }; }, function () { return { signedIn: true, paid: false }; });
+      .then(function (res) {
+        if (res && res.bestMs > 0 && PR && uid()) PR.sync(localStorage, "limbo", uid(), res.bestMs);
+        return { signedIn: true, paid: !!(res && res.credited > 0), bonus: !!(res && res.credited > 0 && res.bonus && res.bonus.credited > 0), res: res };
+      }, function () { return { signedIn: true, paid: false }; });
   }
   function speakDone(claim) {
-    var after = function () { return claim.then(function (c) { speak(c.paid ? SAY.earned : SAY.complete); return c; }); };
+    var after = function () { return claim.then(function (c) {
+      if (c.paid && c.bonus && GS && GS.sayAndWait) return GS.sayAndWait(SAY.earned, { minMs: 700, maxMs: 4000, now: now }).then(function () { speak(SAY.record); return c; });
+      speak(c.paid ? SAY.earned : SAY.complete); return c; }); };
     if (GS && GS.sayAndWait) { try { return GS.sayAndWait(SAY.done, { minMs: 700, maxMs: 2500, now: now }).then(after); } catch (e) {} }
     speak(SAY.done); return after();
   }
@@ -210,6 +223,10 @@
     var H = host(); if (H && H.sessionTouch) H.sessionTouch();
     paint(r);
     var day = LB.recordSet(localStorage, r.underMs); paintDay();
+    keepBest(r.underMs); // PR updates at once (signed in only)
+    if (!done && H && H.endLimbo && st.zabStart) { // unpaid attempt: let the server-kept record see it (capped by the server clock)
+      Promise.resolve(st.zabStart).then(function (id) { return id && r.underMs > 0 ? H.endLimbo(id, Math.round(r.underMs)) : null; }).catch(function () {});
+    }
     var seq = st.seq;
     msg(done ? P.complete + "." : fmt(r.underMs) + " under the line");
     status((done ? P.done + ": " : "Set ended (" + (r.why || "End set") + "): ") + fmt(r.underMs) + " under the line, " + r.pulses + (r.pulses === 1 ? " pulse." : " pulses.") + (r.underMs > 0 ? " Set " + day.sets + " today." : ""));
@@ -217,7 +234,7 @@
       var base = $("lbStatus") ? $("lbStatus").textContent : "";
       claim.then(function (c) {
         if (seq !== st.seq || st.running || st.starting) return;
-        if (c.paid) { msg(P.earned + "."); status(base + (H && H.zabNote ? H.zabNote(c.res) : " +1 ZAB.")); try { if (H && H.zabRing) H.zabRing($("lbStatus")); } catch (e) {} }
+        if (c.paid) { msg(P.earned + "."); status(base + (H && H.zabNote ? H.zabNote(c.res) : " +1 ZAB.") + (c.bonus ? RECORD_NOTE : "")); try { if (H && H.zabRing) H.zabRing($("lbStatus")); } catch (e) {} }
         else if (!c.signedIn) status(base + " Sign in to earn 1 ZAB per set.");
       });
     }
@@ -263,6 +280,10 @@
       // Signed in: ask the server for this set's start (its id and clock). Done before Go so the server start is never later than the
       // hold clock; a failure just means this set cannot be paid. Signed out: no start, no claim.
       st.zabStart = H.user && H.user() && H.startLimbo ? Promise.resolve().then(function () { return H.startLimbo(); }).catch(function () { return null; }) : Promise.resolve(null);
+      // Old record, spoken once before the countdown (never over One, two, three, Go). Signed out / no record: nothing.
+      var recLine = PR && bestMs() > 0 ? PR.recordLine(bestMs()) : "";
+      if (recLine) { status(recLine); if (GS && GS.sayAndWait) { if (!(await GS.sayAndWait(recLine, { minMs: 800, maxMs: 5000, cancelled: function () { return !live(); }, now: now }))) return; } else speak(recLine); }
+      if (!live()) return;
       st.countdown = GS && GS.makeNextSetCountdown ? GS.makeNextSetCountdown({ line: SAY.start }) : null;
       var show = function (t) { msg(t); if ($("lbHudPhase")) $("lbHudPhase").textContent = P.stand; };
       var go = st.countdown ? await st.countdown.run(show, function () { return !live(); }) : true;

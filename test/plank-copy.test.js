@@ -14,13 +14,13 @@ check("on-screen setup prompt (get-set.js POSITION.plank) matches", G.POSITION.p
 const html = rd("index.html"), plank = rd("plank.html");
 const setup = html.match(/id="plankSetup">([\s\S]*?)<\/p>/)[1], status = html.match(/id="plankStatus"[^>]*>([\s\S]*?)<\/p>/)[1];
 check("index.html set-up note: shortened side-view setup, without previewing the countdown", /Phone on the floor, on its side, off to your side/.test(setup) && /head to heels/.test(setup) && !/in the outline/.test(setup) && !/3, 2, 1, Hold/.test(setup));
-check("index.html status note: clock start and Bad form fails the plank.", /Clock starts on a proper plank/.test(status) && /Bad form fails the plank\./.test(status) && !/sagging/i.test(status));
-check("after Go the on-screen line repeats what ends the hold; the rules line is spoken once, not on a quick restart", html.includes("Shoulders, hips and ankles in one line. Clock starts on a proper plank. Bad form fails the plank.") && /if \(!restart && window\.ZabbadatGetSet && window\.ZabbadatGetSet\.plankSpeak\) window\.ZabbadatGetSet\.plankSpeak\(window\.ZabbadatGetSet\.COACH\.plank\.rules\)/.test(html));
+check("index.html status note (Dec 2): one short sentence, the clock line", status === "Clock starts on a proper plank." && !/sagging/i.test(status));
+check("after start the on-screen line is the one short start line; no rules / theme / count stack is spoken", html.includes('$("plankStatus").textContent = "Clock starts on a proper plank.";') && !/plankSpeak\(window\.ZabbadatGetSet\.COACH\.plank\.(rules|theme|next)\)/.test(html) && /if \(typeof speakPlankStart === "function"\) speakPlankStart\(\)/.test(html));
 check("plank.html describes the same setup and the owner fail line", /Prop your phone on the floor, off to your side, sideways or upright/.test(plank) && /outline shows you head to heels/.test(plank) && /Turn to show your side/.test(plank) && /Bad form fails the plank/.test(plank));
 check("no old plank setup wording left anywhere (a few steps away, screen facing you, Place your phone on the ground)", ![html, plank, rd("get-set.js")].some((t) => /a few steps away, (with the )?screen facing you|Place your phone on the ground|Get your whole body in camera view/.test(t)));
 check("framing messages shown on screen come from the guide (whole body / turn / sideways)", P.MSG.whole === "Step back until your whole body fits" && html.includes('"Step back until your whole body fits"') && /r\.framing\.msg/.test(html));
 check("plank stays side-view only: no front-view or placement choice text", !/front-facing|lean your phone/i.test(C.place + C.criteria + C.rules + setup + status));
-check("push-up copy is unchanged (leaned-up front-facing)", G.COACH.pushups.place === "Lean your phone up in front of you, camera facing you." && G.COACH.pushups.criteria === "Shoulders and hands in frame. Go all the way down and back up." && G.COACH.tut.criteria === "Shoulders and hands in frame. Slow, controlled reps, all the way down and back up.");
+check("push-up copy: leaned-up front-facing, criteria one short sentence (Dec 2)", G.COACH.pushups.place === "Lean your phone up in front of you, camera facing you." && G.COACH.pushups.criteria === "Shoulders and hands in frame." && G.COACH.tut.criteria === "Shoulders and hands in frame.");
 check("plank page: the Plank House board and ZAB lines are untouched", /Every 60 seconds of plank earns 1 <span class="zab">ZAB/.test(plank) && /honor system, not a form judge/.test(plank));
 check("no Ready / get set / go wording left in the plank intro (index set-up + status, plank.html, spoken criteria)", ![setup, status, plank, C.criteria].some((x) => /says go|say go|get set|"Ready"/.test(x)) && /Clock starts/.test(status) && !/3, 2, 1, Hold/.test(status));
 check("clock line says when timing starts; next-set line leads into One, two, three, hold", C.clock === "Clock starts on a proper plank." && C.next === "Go on, hold on three.");
@@ -30,28 +30,32 @@ check("plank start cue is the exact owner line, once (no doubled count)",
   G.PLANK_SET_LINE + " " + G.PLANK_STEPS.map((s) => s[1]).join(", ") + "." === FULL_CUE
   && (G.PLANK_SET_LINE + " " + G.PLANK_STEPS.map((s) => s[1]).join(", ") + ".").split(/one, two, three, hold/i).length === 2
   && !/one, two, three, hold/i.test(G.PLANK_SIDE_LINE));
-check("spoken TUT line comes before the go-cue, never after it", C.theme === "You're under tension the whole hold, so breathe through it." && /COACH\.plank\.theme\).*COACH\.plank\.next/.test(html.replace(/\s+/g, "")));
+check("TUT theme line kept in COACH and on the prompt card, but no longer stacked into the spoken start (Dec 2: one short start sentence)", C.theme === "You're under tension the whole hold, so breathe through it." && !/COACH\.plank\.theme\)/.test(html));
 const promptTxt = html.match(/id="plankPrompt">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, "");
-check("homepage plank prompt sits above TUTS & PUSH up sets, keeps the cue once, and ends with the clock line, with the TUT line before the cue",
+check("homepage plank prompt (Dec 2): above TUTS & PUSH up sets, one short start sentence plus the TUT line, no 'hold on three' count",
   html.indexOf('id="cooling-box"') < html.indexOf('id="plank-prompt"') &&
   html.indexOf('id="plank-prompt"') < html.indexOf('<section id="push">') &&
   ((html.slice(html.indexOf('<section id="push">')).match(/<h2[^>]*>([\s\S]*?)<\/h2>/) || ["",""])[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim() === "TUTS & PUSH up sets") &&
-  promptTxt === "Phone on the floor, on its side, off to your side. Step back until you're head to heels. Get into a proper plank first — nothing starts until then. Bad form fails the plank. You're under tension the whole hold, so breathe through it. Go on, hold on three. One, two, three, hold. The clock runs from hold. Clock starts on a proper plank." &&
-  promptTxt.endsWith("Clock starts on a proper plank.") && promptTxt.indexOf("You're under tension the whole hold, so breathe through it.") < promptTxt.indexOf(FULL_CUE) && promptTxt.indexOf(FULL_CUE) < promptTxt.indexOf("The clock runs from hold.") && promptTxt.includes("Get into a proper plank first — nothing starts until then.") &&
-  html.split("Go on, hold on three. One, two, three, hold.").length === 3 /* prompt + challengeNote, not a third */ &&
+  promptTxt === "Phone on its side on the floor; the clock starts when you hold a proper plank. You're under tension the whole hold, so breathe through it." &&
+  !/hold on three|One, two, three, hold/i.test(promptTxt) &&
+  html.split("Go on, hold on three. One, two, three, hold.").length === 2 /* only the two-minute challenge note keeps its own cue */ &&
   !/id="magicEye"/.test(html) && !/magic-eye\.js/.test(html));
 
 check("plank page no longer previews countdown and explains proper plank", !/3, 2, 1, Hold/.test(plank) && /Clock starts on a proper plank/.test(plank));
 // Exercise the actual New hold handler with an already-running camera, not a camera-start stub.
 const vm = require("vm"), els = {}, said = []; let now = 100;
-const ctx = { performance: { now: () => now }, $: (id) => els[id] || (els[id] = {}), window: { ZabbadatPlank: { createPlankHold: () => ({}) }, ZabbadatGetSet: { COACH: G.COACH, plankSpeak: (s) => said.push(s) } } };
+const PRm = require("../zab-pr.js");
+const ctx = { performance: { now: () => now }, $: (id) => els[id] || (els[id] = {}), currentUser: { uid: "u1" }, prGet: () => 47000, window: { ZabPr: PRm, ZabbadatPlank: { createPlankHold: () => ({}) }, ZabbadatGetSet: { COACH: G.COACH, plankSpeak: (s) => said.push(s) } } };
 vm.createContext(ctx);
-vm.runInContext('let plankLoop = true, plankHold, plankSaved = true, plankCueSeq = 9, plankLeadUntil = 0; const PLANK_LEAD_MS = 4000;\n' + html.match(/function newPlankHold\(\) \{[\s\S]*?\n\}/)[0] + '\n' + html.split('\n').find((l) => l.startsWith('$("plankAgainBtn").onclick = ')), ctx);
+const fnSrc = (name) => html.match(new RegExp("function " + name + "\\(\\) \\{[\\s\\S]*?\\n\\}"))[0];
+vm.runInContext('let plankLoop = true, plankHold, plankSaved = true, plankCueSeq = 9;\nconst PLANK_START_LINE = "Clock starts on a proper plank.";\n' + fnSrc("plankRecordLine") + "\n" + fnSrc("speakPlankStart") + "\n" + fnSrc("newPlankHold") + '\n' + html.split('\n').find((l) => l.startsWith('$("plankAgainBtn").onclick = ')), ctx);
 ctx.$("plankAgainBtn").onclick();
-check("New hold resets a single 4 s lead-in and clears saved/cue state", vm.runInContext("plankLeadUntil === 4100 && !plankSaved && plankCueSeq === 0", ctx));
-check("New hold speaks next-set intro and restores proper-plank status without camera calls", said.length === 1 && said[0] === C.next && /Clock starts on a proper plank/.test(ctx.$("plankStatus").textContent));
-now = 20000; ctx.$("plankAgainBtn").onclick();
-check("every subsequent hold gets a fresh lead-in, not an expired or stacked one", vm.runInContext("plankLeadUntil === 24000", ctx) && said.length === 2);
-vm.runInContext("plankLoop = false", ctx); ctx.$("plankAgainBtn").onclick();
-check("New hold does nothing with the camera stopped", said.length === 2);
+check("New hold clears saved/cue state (no lead-in timer: the clock starts on detected form)", vm.runInContext("!plankSaved && plankCueSeq === 0", ctx) && !/plankLeadUntil/.test(fnSrc("newPlankHold")));
+check("New hold (signed in, record 47 s) says the old record, then the one short start line; restores the status", said.length === 2 && said[0] === "Your record is 47 seconds." && said[1] === "Clock starts on a proper plank." && ctx.$("plankStatus").textContent === "Clock starts on a proper plank.");
+ctx.prGet = () => 0; said.length = 0; ctx.$("plankAgainBtn").onclick();
+check("first time (signed in, no record): exactly 'No record yet. Set one.' before the start line", said[0] === "No record yet. Set one." && said[1] === "Clock starts on a proper plank.");
+ctx.currentUser = null; said.length = 0; ctx.$("plankAgainBtn").onclick();
+check("signed out: no record line, just the start line", said.length === 1 && said[0] === "Clock starts on a proper plank.");
+vm.runInContext("plankLoop = false", ctx); said.length = 0; ctx.$("plankAgainBtn").onclick();
+check("New hold does nothing with the camera stopped", said.length === 0);
 const fails = R.filter((x) => !x).length; console.log(`\n${R.length - fails}/${R.length} passed`); process.exit(fails ? 1 : 0);

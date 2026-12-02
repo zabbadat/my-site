@@ -154,6 +154,7 @@
     msg(done ? "Set done! " + r.reps + " squats · TUT " + fmtTut(r.tutMs || 0) : "Set over: " + r.reps + (r.reps === 1 ? " squat" : " squats") + " · TUT " + fmtTut(r.tutMs || 0));
     var day = SS.recordSet(localStorage, r.reps);
     paintDay();
+    if (H && H.pr && r.reps > 0) H.pr("squats", r.reps); // silent personal record (signed in): most squats in a set
     var line = (done ? "Set done: ten reps." : "Set ended: " + r.why + ". " + r.reps + (r.reps === 1 ? " squat" : " squats") + (r.halfReps ? " (" + r.halfReps + " not deep enough)" : "") + ".") + tutBit + (r.reps > 0 ? " Set " + day.sets + " today." : "") + " Tap Start next set when ready.";
     status(line);
     window.__sqLast = r;
@@ -209,7 +210,7 @@
       st.set = SS.createSquatSet({ counter: st.counter }); st.set.start(now());
       st.startedAt = Date.now(); st.running = true;
       st.coachAt = {}; st.missSince = 0; st.halfUntil = 0; setStartLabel(false);
-      status("Sit back to parallel, stand all the way up. Keep your glutes working the whole rep: down, hold, up and squeeze. A set is ten reps.");
+      status("Sit back to parallel, then stand up and squeeze.");
       if (cadence) st.cadenceTimer = setTimeout(function () { st.cadenceTimer = null; if (st.running && live()) cadence.start(); }, CADENCE_LEAD_MS);
     } catch (e) { if (live()) { if ($("sqMsg") && $("sqMsg").textContent === "Loading pose tracker…") msg("Ready"); cancelStart(H.camErrorText ? H.camErrorText(e) : "Camera or pose blocked."); } }
   }

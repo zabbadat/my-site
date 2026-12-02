@@ -20,7 +20,7 @@ check("standing baseline calibrated during the 'Gyatt squat on three. One, two, 
 check("cadence starts 1 s after Go; set clock at Go; stops with the set", /CADENCE_LEAD_MS = 1000/.test(pg) && /st\.set\.start\(now\(\)\);[\s\S]*?setTimeout\(function \(\) \{ st\.cadenceTimer = null; if \(st\.running && live\(\)\) cadence\.start\(\); \}, CADENCE_LEAD_MS\)/.test(pg) && /function stopCadence\(\)[^\n]*cadence\.stop\("set"\)/.test(pg));
 check("voice is guidance only: a pose rep never calls cadence.resync (early or late squats still count)", (pg.match(/cadence\.resync\(/) || []).length === 0 && /Do not resync the voice/.test(pg) && /paintReps\(r\.reps\)/.test(pg));
 check("reps come from pose only (the cadence never sets reps)", !/onRep[\s\S]{0,80}paintReps/.test(pg) && /paintReps\(r\.reps\)/.test(pg));
-check("intro lines: phone in front, camera facing you; stance wide, toes out, glutes the whole way", gs.COACH.squats.place === "Phone up in front of you, camera facing you." && gs.COACH.squats.criteria === "Whole body in frame, head to feet. Stance one and a half to two times shoulder width, toes out about forty-five degrees. Glutes the whole way.");
+check("intro lines (Dec 2: one short sentence each): phone in front, camera facing you; whole body, feet wide, toes out", gs.COACH.squats.place === "Phone up in front of you, camera facing you." && gs.COACH.squats.criteria === "Whole body in frame, feet wide, toes out.");
 check("countdown: shared get-set runner (One, two, three, Go timing) with the squat start line", /GS\.makeNextSetCountdown\(\{ line: SAY\.start \}\)/.test(pg) && gs.NEXT_STEPS.map((x) => x[1]).join() === "One,two,three,Go");
 // ten-rep set end
 check("set done: the tenth pose rep ends via set_done -> cadence.complete (Squeeze, then 'Set complete.', loop stops)", /var done = r\.reason === "set_done";/.test(pg) && /if \(done && cadence\) cadence\.complete\(null, r\.reps\);/.test(pg));
@@ -36,7 +36,7 @@ const spokenStrings = (sayBlock.match(/"[^"]*"/g) || []).map((x) => x.slice(1, -
 const formCues = ["Chest up", "Knees out", "Lower to parallel"].every((s) => spokenStrings.includes(s));
 check("form cues: Chest up, Knees out, Lower to parallel (and Squeeze at the top is on screen during the rise)", formCues && /Squeeze at the top/.test(pg));
 check("no spoken rep numbers: coaching and set-end lines have no number word (setup may describe stance; the start count is One/two/three/Go; cadence counts are not in SAY)", spokenStrings.length >= 12 && spokenStrings.concat(gs.COACH.squats.place).every((x) => !NUM.test(x)), spokenStrings.filter((x) => NUM.test(x)).join("|"));
-check("setup stance numbers live only in the spoken criteria, never as a rep announcement", /one and a half to two times shoulder width/.test(gs.COACH.squats.criteria) && /forty-five degrees/.test(gs.COACH.squats.criteria) && /Glutes the whole way/.test(gs.COACH.squats.criteria));
+check("setup stance lives only in the spoken criteria (Dec 2: one short sentence, 'feet wide, toes out'), never as a rep announcement", /feet wide, toes out/.test(gs.COACH.squats.criteria) && !/forty-five/.test(gs.COACH.squats.criteria));
 check("coaching goes through cadence.coach (never over a cue), at most once per 8 s per kind", /cadence\.coach\(line\) === "idle"/.test(pg) && /COACH_EVERY_MS = 8000/.test(pg));
 check("only Start set starts; no Pause / Finish / Reset in the glue", !/Pause|Finish set|Reset total/.test(pg));
 // Eastern-day totals

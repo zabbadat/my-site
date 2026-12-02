@@ -30,7 +30,10 @@
     // 10,000 steps in a local day: a 4 ZAB bonus once per day (setId = YYYY-MM-DD), on top of the walk earn.
     steps10k: { units: "steps", per: 10000, max: 10000, zab: 4 },
     // Gyatt limbo squat: a full 60 s under the line = 1 ZAB per set (server-checked, body-only claim; day cap in zab-earn.js).
-    limbo: { units: "sets", per: 1, max: 1 }
+    limbo: { units: "sets", per: 1, max: 1 },
+    // Gyatt limbo squat beat-your-record bonus: 1 ZAB on top of the set's 1 ZAB when a paid set beats the server-kept record
+    // (zab-earn.js zabLimboBest/{uid}); paid by the server inside the limbo claim, never claimable on its own without that flag.
+    limboPr: { units: "sets", per: 1, max: 1 }
   };
   // Breath Equity: completing 2–4 minutes = 1 ZAB, 5+ minutes = 3 ZAB, under 2 minutes = 0. Only on a finished session.
   function breathZabFor(minutes) {
@@ -131,7 +134,7 @@
   function claimKey(c) { return c.source + ":" + c.id; }
   function keepClaim(store, c) { var q = readClaims(store); if (!q.some(function (x) { return claimKey(x) === claimKey(c); })) q.push(c); store.setItem(CLAIM_KEY, JSON.stringify(q.slice(-50))); }
   function dropClaim(store, c) { store.setItem(CLAIM_KEY, JSON.stringify(readClaims(store).filter(function (x) { return claimKey(x) !== claimKey(c); }))); }
-  var CLAIM_SOURCES = ["pushups", "tut", "hold", "plank", "plankTut", "walk", "washers", "tutBattle", "steps10k", "squats", "breath", "limbo"];
+  var CLAIM_SOURCES = ["pushups", "tut", "hold", "plank", "plankTut", "walk", "washers", "tutBattle", "steps10k", "squats", "breath", "limbo", "limboPr"];
   function claimEarn(post, store, source, id, extra) {
     var c = { source: String(source || ""), id: cleanId(id) };
     if (extra && typeof extra === "object") {
@@ -143,17 +146,17 @@
     if (CLAIM_SOURCES.indexOf(c.source) < 0 || !c.id) return Promise.resolve({ credited: 0, skipped: "invalid" });
     // Limbo claims are never queued in localStorage: the id is a server-issued, short-lived set id (zab-earn.js startLimbo), so a stored
     // claim could only be stale or hand-written. They are posted once, live, and dropped.
-    if (c.source !== "limbo") keepClaim(store, c);
-    return post(c).then(function (r) { dropClaim(store, c); return r; }, function (e) { if (c.source === "limbo" || (e && e.status && e.status < 500)) dropClaim(store, c); throw e; });
+    if (c.source !== "limbo" && c.source !== "limboPr") keepClaim(store, c);
+    return post(c).then(function (r) { dropClaim(store, c); return r; }, function (e) { if (c.source === "limbo" || c.source === "limboPr" || (e && e.status && e.status < 500)) dropClaim(store, c); throw e; });
   }
   function flushClaims(post, store) {
-    readClaims(store).filter(function (c) { return c.source === "limbo"; }).forEach(function (c) { dropClaim(store, c); }); // never credit a stored limbo claim
+    readClaims(store).filter(function (c) { return c.source === "limbo" || c.source === "limboPr"; }).forEach(function (c) { dropClaim(store, c); }); // never credit a stored limbo claim
     return readClaims(store).reduce(function (p, c) { return p.then(function () { return claimEarn(post, store, c.source, c.id, c).catch(function () {}); }); }, Promise.resolve());
   }
   // App only (Capacitor native): the 30-second top hold is called "plank push press". Browsers keep "30-second holds".
   function isNativeApp() { return typeof root !== "undefined" && !!(root && root.Capacitor && typeof root.Capacitor.isNativePlatform === "function" && root.Capacitor.isNativePlatform()); }
   var APP = isNativeApp();
-  var LABEL = { pushups: "Push-ups", squats: "Gyatt Squats", plank: "Plank", plankTut: "Plank TUT", walk: "Walking", tut: "TUT", washers: "Won Zabba Washers", hold: APP ? "30-second plank push presses" : "30-second holds", steps10k: "10K steps bonus", breath: "Breath Equity", limbo: "Gyatt limbo squat" };
+  var LABEL = { pushups: "Push-ups", squats: "Gyatt Squats", plank: "Plank", plankTut: "Plank TUT", walk: "Walking", tut: "TUT", washers: "Won Zabba Washers", hold: APP ? "30-second plank push presses" : "30-second holds", steps10k: "10K steps bonus", breath: "Breath Equity", limboPr: "Gyatt limbo squat record bonus", limbo: "Gyatt limbo squat" };
   var WAGER_TYPE = { stake: "Battle stake", payout: "Battle win", refund: "Battle refund" };
   var WAGER_GAME = { washers: "Zabba Washer Battle", tut: "TUT Battle", plank: "Plank Battle" };
   function mins(m) { m = Math.floor(m); return m + " minute" + (m === 1 ? "" : "s"); }
@@ -162,6 +165,7 @@
     washers: function (n) { return n + " game" + (n === 1 ? "" : "s") + " won"; }, hold: function (n) { return APP ? n + " 30-second plank push press" + (n === 1 ? "" : "es") : n + " 30-second hold" + (n === 1 ? "" : "s"); },
     steps10k: function (n) { return Number(n).toLocaleString("en-US") + " steps in a day"; },
     limbo: function (n) { return n + " set" + (n === 1 ? "" : "s"); },
+    limboPr: function (n) { return n + " record" + (n === 1 ? "" : "s"); },
     breath: function (n) { return n + " minute" + (n === 1 ? "" : "s") + " of Breath Equity"; } };
   var OF = { pushups: "", squats: "", plank: " of plank", tut: " of TUT", walk: " of walking", hold: "", steps10k: "" };
   // Display lines built from RATES so the page always matches the earn math.
