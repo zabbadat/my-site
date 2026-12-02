@@ -26,7 +26,7 @@
     start: P.stand + ".",            // countdown line: "Stand tall. One, two, three, Go"
     go: P.squat + ".",
     over: P.over + ".", squat: P.squat + ".", depth: P.squat + ".", wider: P.wider + ".", stepback: P.stepback + ".", hipslow: P.hipslow + ".", setline: P.stand + ".", reset: P.reset + ".",
-    hold: P.hold + ".", done: P.done + ".",
+    hold: P.hold + ".", done: P.done + ".", complete: P.complete + ".",
     end: { frame: P.stepback + "." }
   };
   // Spoken prompts are short and never stacked: plankSpeak replaces anything still speaking, at most one prompt per
@@ -181,16 +181,22 @@
     if (st.countdown && st.countdown.cancel) st.countdown.cancel();
     closeCam(); buttons(false); if (text) status(text);
   }
+  // Set complete (60 s under the line, both versions): "Done." then the set-complete cue, spoken in order (the second waits for the
+  // first), same plank voice as every other limbo cue. Practice only: this speaks and shows text, it awards and saves nothing.
+  function speakDone() {
+    if (GS && GS.sayAndWait) { try { GS.sayAndWait(SAY.done, { minMs: 700, maxMs: 2500, now: now }).then(function () { speak(SAY.complete); }); return; } catch (e) {} }
+    speak(SAY.done); speak(SAY.complete);
+  }
   function endSet(r) {
     if (!st.running) return;
     st.running = false; st.calibrating = false;
     var done = r.reason === "goal";
-    if (done) speak(SAY.done); else if (SAY.end[r.reason]) speak(SAY.end[r.reason]);
+    if (done) speakDone(); else if (SAY.end[r.reason]) speak(SAY.end[r.reason]);
     closeCam(); buttons(false);
     var H = host(); if (H && H.sessionTouch) H.sessionTouch();
     paint(r);
     var day = LB.recordSet(localStorage, r.underMs); paintDay();
-    msg(done ? P.done : fmt(r.underMs) + " under the line");
+    msg(done ? P.complete + "." : fmt(r.underMs) + " under the line");
     status((done ? P.done + ": " : "Set ended (" + (r.why || "End set") + "): ") + fmt(r.underMs) + " under the line, " + r.pulses + (r.pulses === 1 ? " pulse." : " pulses.") + (r.underMs > 0 ? " Set " + day.sets + " today." : ""));
     window.__lbLast = r;
   }

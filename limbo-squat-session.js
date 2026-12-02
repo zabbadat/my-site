@@ -285,7 +285,8 @@
   // The owner's prompt list (Nov 30): Stand tall · Squat under the line · Hold · Get under the line · Step back, show your hips ·
   // Done · Can't see your hips. Sumo adds one stance cue, "Feet wider" (flagged for the owner).
   var PROMPT = { lean: "Lean the phone up in front of you, camera facing you", fit: "Step back until your head, hips and knees fit", calibrate: "Stand tall, face the camera", reset: "Hold still, resetting your line", stand: "Stand tall", squat: "Squat under the line", hold: "Hold", over: "Get under the line",
-    stepback: "Step back, show your hips", hipslow: "Can't see your hips", done: "Done", wider: "Feet wider" };
+    stepback: "Step back, show your hips", hipslow: "Can't see your hips", done: "Done", wider: "Feet wider",
+    complete: "Gyatt limbo squat, squat set complete" }; // complete: the set-complete cue (owner Dec 1): spoken and shown after "Done" when 60 s under the line is reached; practice only, no ZAB is awarded and nothing is saved beyond the local day totals
   var HINT_TEXT = { setline: PROMPT.stand, reset: PROMPT.reset, stepback: PROMPT.stepback, hipslow: PROMPT.hipslow, over: PROMPT.over, squat: PROMPT.squat, depth: PROMPT.squat, wider: PROMPT.wider };
   // Local day totals (Eastern day): time under the line and sets. Practice only: nothing is saved to the account.
   var DAY_PREFIX = "zabbadat-limbo-day-";
