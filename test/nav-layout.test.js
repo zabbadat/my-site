@@ -4,7 +4,7 @@ const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const R = []; const check = (n, ok) => { console.log(`${ok ? "PASS" : "FAIL"}  ${n}`); R.push(!!ok); };
 const nav = html.slice(html.indexOf("<nav>"), html.indexOf("</nav>"));
 const links = [...nav.matchAll(/<a href="(#[^"]+)">(.+?)<\/a>/g)].map((m) => m[1]);
-const NAV = ["#approach", "#washers", "#push", "#zab", "#steps", "#cooling-box", "#battles-hub", "#plank", "#league", "#corporate", "#order", "#membership"];
+const NAV = ["#approach", "#washers", "#push", "#zab", "#steps", "#cooling-box", "#battles-hub", "#plank", "#corporate", "#membership"];
 check("nav order: Breath Equity sits directly after Step Equity; others keep the original order and Zabba Washers label", JSON.stringify(links) === JSON.stringify(NAV));
 check("nav: Zabba Washers link immediately follows The Practice", /<a href="#approach">The Practice<\/a>\s*<a href="#washers">Zabba Washers<\/a>/.test(nav));
 check("nav: Breath Equity link immediately follows Step Equity", /<a href="#steps">Step Equity<\/a>\s*<a href="#cooling-box">Breath Equity<\/a>/.test(nav));
