@@ -87,8 +87,9 @@ const plankDoc = (id, holdSec) => ({ uid: "u1", holdSec, source: "camera", creat
 
   const html = read("index.html"), rules = read("firestore.rules").replace(/    \/\/ Gyatt Limbo Squat Battles rooms[\s\S]*?\n    }\n\n(?=    \/\/ Zabba Washer Battle rooms)/, "");
   const rules0 = fsx.readFileSync("/workspace/zabbadat-work/bundle-hide-hold/firestore.rules", "utf8");
-  check("no firestore.rules change in this feature (file still has signed-in planks read, no new write)",
-    /match \/planks\/\{id\} \{\s*allow read: if signedIn\(\);/.test(rules) && rules === rules0);
+  const plankBlk = (s) => (s.match(/match \/planks\/\{id\} \{[\s\S]*?allow update, delete: if false;\s*\}/) || [])[0] || "";
+  check("plank TUT adds no new firestore write (planks block still signed-in read, create-only, no new fields)",
+    /match \/planks\/\{id\} \{\s*allow read: if signedIn\(\);/.test(rules) && plankBlk(rules) === plankBlk(rules0) && /allow update, delete: if false;/.test(plankBlk(rules)));
   check("page shows and speaks 'plank TUT executed' on the plank voice queue at 80 s",
     /PLANK_TUT_LINE/.test(html) && /speakPlankTutOnce/.test(html) && /r\.ms >= 80000\) speakPlankTutOnce\(\)/.test(html)
     && G.PLANK_TUT_EXECUTED_LINE === "plank TUT executed" && typeof G.speakPlankTutExecuted === "function");

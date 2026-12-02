@@ -1,6 +1,6 @@
 // Personal records for every movement (Dec 2): per signed-in user, this device only (zab-pr.js).
 // Most stay silent (no scoreboard). On-screen exceptions: Limbo / Plank Battles "Record to beat", and Push Press TUT Set "Your record".
-// No new ZAB except the server-paid limbo record bonus (limbo-pr-bonus.test.js).
+// Device PRs stay local (zab-pr.js). PR ZAB is server-side only (test/pr-zab.test.js): zabPrBest vs the verified session, not this store.
 const fs = require("fs"), path = require("path");
 const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 const PR = require("../zab-pr.js"), html = read("index.html"), sq = read("squat-page.js"), pg = read("limbo-page.js");

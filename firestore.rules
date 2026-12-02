@@ -40,7 +40,10 @@ service cloud.firestore {
     match /pushups/{id} {
       allow read: if signedIn(); // boards: signed-in read only (no public scraping of names / handles / ids)
       allow create: if signedIn() && ownsNew()
-        && request.resource.data.keys().hasOnly(['name','xHandle','uid','reps','ms','tutMs','holds','createdAt'])
+        && request.resource.data.keys().hasOnly(['name','xHandle','uid','reps','ms','tutMs','holds','createdAt','category'])
+        // category is optional and only "challenge" (two-minute challenge). Regular / TUT / Sets posts must omit it
+        // (a previous client that sent category:"tut-set" was refused by hasOnly and broke every push-up post).
+        && (!('category' in request.resource.data) || request.resource.data.category == 'challenge')
         && shortString(request.resource.data.name, 40)
         && (!('xHandle' in request.resource.data) || shortString(request.resource.data.xHandle, 21))
         && request.resource.data.reps is int

@@ -1,4 +1,5 @@
-// POST /.netlify/functions/zab-earn  { source: pushups|tut|hold|plank|plankTut|walk|washers|tutBattle|steps10k|squats|breath|limbo|limboPr, id: <session doc id / battle code> }
+// POST /.netlify/functions/zab-earn  { source: pushups|tut|hold|plank|plankTut|walk|washers|tutBattle|steps10k|squats|breath|limbo|limboPr|challenge, id: <session doc id / battle code> }
+// Personal-record ZAB is not a client source: the server may add a `pr` field on a verified session claim (zabPrBest, admin-only).
 // Authorization: Bearer <Firebase sign-in credential>. Credits ZAB for one recorded session the caller owns, computed on the
 // server from the stored session (zab-earn.js), once per session and source, within the per-claim and per-day caps.
 // Needs FIREBASE_SERVICE_ACCOUNT and ZAB_EARN_SINCE (ms since epoch: sessions recorded before it can't be claimed; set it to

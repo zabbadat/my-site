@@ -18,7 +18,7 @@ assert.deepStrictEqual(L, [
 ]);
 assert(Z.RATES.squats.per === 10 && Z.zabFor("squats", 10) === 1, "squats rate matches");
 assert(Z.RATES.hold.zab === 0.5 && Z.zabFor("hold", 1) === 0.5, "plank push press bonus matches");
-assert(/NO_DAY_CAP = \{ squats: true \}/.test(fs.readFileSync(path.join(__dirname, "..", "zab-earn.js"), "utf8")), "squats really has no daily cap on the server");
+assert(/NO_DAY_CAP = \{ squats: true(?:, challenge: true)? \}/.test(fs.readFileSync(path.join(__dirname, "..", "zab-earn.js"), "utf8")), "squats really has no daily cap on the server");
 assert(/#zab \.zt-rates\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/.test(html), "phone: 2 columns");
 assert(/@media \(min-width:760px\)\{#zab \.zt-rates\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)\}\}/.test(html), "desktop: 4 columns");
 assert(/A plank pays once per set, at 60 seconds\. An 80-second plank TUT pays 1 more ZAB, once per set\. The 10K steps bonus pays once per Eastern day\. Gyatt Squats have no daily cap\./.test(html), "fine print keeps the rules");

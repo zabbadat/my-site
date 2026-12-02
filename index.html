@@ -2494,6 +2494,17 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
 @media (prefers-reduced-motion: reduce) {
   #todays-hide.th-fs, #todays-hide.th-fs .th-stage, #todays-hide.th-fs .th-row { animation: none; transition: none; }
 }
+#prHitToast {
+  position: fixed; left: 50%; bottom: 1.4rem; transform: translateX(-50%) translateY(.35rem);
+  z-index: 80; margin: 0; padding: .55rem 1.05rem; border-radius: 999px;
+  background: rgba(18, 28, 24, .92); color: #e8f4ee; font: 600 .95rem Outfit, sans-serif;
+  box-shadow: 0 8px 24px rgba(0,0,0,.28); opacity: 0; pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+#prHitToast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  #prHitToast { transition: none; }
+}
 </style>
   <section id="todays-hide" class="th-locked">
     <h2 class="th-kicker">Today's Hide</h2>
@@ -3483,7 +3494,32 @@ var battleRecordBest = null, battleRecordNew = false, battleRecordNewFor = null,
 function prGet(move) { const u = typeof currentUser !== "undefined" && currentUser; return u && window.ZabPr ? window.ZabPr.get(localStorage, move, u.uid) : 0; }
 function prUpdate(move, value) { const u = typeof currentUser !== "undefined" && currentUser; return u && window.ZabPr ? window.ZabPr.update(localStorage, move, u.uid, value) : null; }
 function prSync(move, value) { return prUpdate(move, value); }
-function zabNote(r) { if (!(r && r.credited > 0)) return ""; var n = window.ZabCurrency && window.ZabCurrency.fmtZab ? window.ZabCurrency.fmtZab(r.credited) : String(r.credited); return " +" + n + " ZAB."; }
+function zabNote(r) {
+  var add = 0;
+  if (r && r.credited > 0) add += Number(r.credited) || 0;
+  if (r && r.pr && r.pr.credited > 0) add += Number(r.pr.credited) || 0;
+  if (!(add > 0)) return "";
+  var n = window.ZabCurrency && window.ZabCurrency.fmtZab ? window.ZabCurrency.fmtZab(add) : String(add);
+  return " +" + n + " ZAB.";
+}
+// PR-ZAB cue: spoken + toast ONLY after zab-earn confirms r.pr.credited (server-kept zabPrBest). Never from zab-pr.js / localStorage.
+function speakPrHit() {
+  try {
+    var G = window.ZabbadatGetSet;
+    if (!G || typeof G.interruptSpeak !== "function") return;
+    if (typeof G.muted === "function" && G.muted()) return;
+    G.interruptSpeak("PR hit, one ZAB earned.");
+  } catch (e) {}
+}
+function showPrHitToast() {
+  var el = $("prHitToast"); if (!el) return;
+  el.hidden = false;
+  el.classList.remove("on");
+  void el.offsetWidth;
+  el.classList.add("on");
+  clearTimeout(showPrHitToast._t);
+  showPrHitToast._t = setTimeout(function () { el.classList.remove("on"); el.hidden = true; }, 3500);
+}
 
 // Washers lock lives on #startBtn: locked = "Hold to score", unlocked = "Hold to stop", idle = "Start game".
 function paintGameBtn() {
@@ -4381,12 +4417,21 @@ function endHoldChallenge(reason, failedAtPerf) {
   $("pushStatus").textContent = line + " " + C.dayStatsText(today);
   renderPush();
   if (typeof exitPushCam === "function") exitPushCam(); // challenge over: leave camera mode
-  if (!(holds > 0 && typeof currentUser !== "undefined" && currentUser)) return;
+  if (!(r.heldMs > 0 && typeof currentUser !== "undefined" && currentUser)) return;
   const typed = (($("player") || {}).value || "").trim().slice(0, 20), handle = (($("xHandle") || {}).value || "").trim().replace(/^@/, "");
   const record = { name: typed || displayNameOf(currentUser), xHandle: handle ? "@" + handle : "", uid: currentUser.uid, reps: 0, ms: Math.round(r.heldMs), tutMs: 0, holds, at: Date.now(), category: "challenge" };
-  saveRemotePush(record).then((id) => awardZab("hold", id).catch(() => null))
+  saveRemotePush(record).then((id) => {
+    const prP = awardZab("challenge", id).catch(() => null);
+    const holdP = holds > 0 ? awardZab("hold", id).catch(() => null) : Promise.resolve(null);
+    return Promise.all([prP, holdP]).then(([a, b]) => {
+      const credited = (a && a.credited || 0) + (b && b.credited || 0);
+      const pr = (a && a.pr && a.pr.credited >= 0.1) ? a.pr : (b && b.pr);
+      const balance = (pr && pr.balance != null) ? pr.balance : (b && b.balance != null ? b.balance : (a && a.balance));
+      return { credited, pr, balance };
+    });
+  })
     .then((tk) => { $("pushStatus").textContent = line + " " + C.dayStatsText(today) + zabNote(tk); if (typeof zabRing === "function") zabRing($("pushStatus")); })
-    .catch((err) => { $("pushStatus").textContent = line + " Saved locally. Hold bonus post failed: " + (err.message || err); });
+    .catch((err) => { $("pushStatus").textContent = line + " Saved locally. Challenge post failed: " + (err.message || err); });
 }
 // "Stop camera" while a set / session / challenge clock is running and has >= 1 rep: end it and post once through finishPushSet (same path as
 // Finish / End session / a TUT failure). finishPushSet's finished guard makes a second call (or a manual tap) a no-op. A paused Sets set,
@@ -6001,18 +6046,21 @@ saveRemote = async (record) => {
 };
 saveRemotePush = async (record) => {
   if (!auth.currentUser) throw new Error("Sign in required");
-  return (await addDoc(collection(db, "pushups"), {
+  const payload = {
     name: record.name,
     xHandle: record.xHandle || "",
     uid: auth.currentUser.uid,
     reps: Number(record.reps),
     ms: Number(record.ms),
-    // Only fields firestore.rules (pushups create, keys().hasOnly) allows. category / holdMs were sent from Nov 8 and the
-    // rule refused every push-up post; TUT sets are now recognised from tutMs / ms / reps (ZabbadatSession.isTutSetDoc).
+    // Only fields firestore.rules (pushups create, keys().hasOnly) allows. Regular / TUT / Sets posts must omit category
+    // (Nov 8 a client sent category:"tut-set" + holdMs; hasOnly refused every push-up post). The two-minute challenge may
+    // send category:"challenge" only; the rule allows that optional key and no other category value.
     tutMs: Math.max(0, Math.min(Math.round(Number(record.tutMs) || 0), Math.round(Number(record.ms) || 0))),
     holds: Math.max(0, Math.floor(Number(record.holds) || 0)),
     createdAt: serverTimestamp()
-  })).id;
+  };
+  if (record.category === "challenge") payload.category = "challenge";
+  return (await addDoc(collection(db, "pushups"), payload)).id;
 };
 
 saveRemotePlank = async (record) => {
@@ -6111,7 +6159,9 @@ async function zabPost(body) {
 awardZab = async (source, sessionId, extra) => {
   if (!ZT || !auth.currentUser || !sessionId) return { credited: 0 };
   const r = await ZT.claimEarn(zabPost, localStorage, source, sessionId, extra);
-  if (r && r.balance != null) paintZab(r.balance);
+  const bal = r && r.pr && r.pr.balance != null ? r.pr.balance : (r && r.balance);
+  if (bal != null) paintZab(bal);
+  if (r && r.pr && r.pr.credited >= 0.1) { speakPrHit(); showPrHitToast(); }
   return r;
 };
 function zabOnUser(u) {
@@ -8332,6 +8382,7 @@ boardSnap("walkBoardBody", query(collection(db, "walkSessions"), orderBy("ms", "
 // All-time steps board: every dailySteps doc (collection list, no where / orderBy / limit, no new index), summed per uid client-side. Signed-in read only, same as the other boards.
 boardSnap("stepAllBoardBody", query(collection(db, "dailySteps")), (snap) => paintStepAllRows(snap.docs.map((d) => d.data())), () => paintStepAllRows(null));
 onAuthStateChanged(auth, boardsOnUser); // after every boardSnap above is registered
-</script> 
+</script>
+<p id="prHitToast" hidden role="status" aria-live="polite">PR hit, one ZAB earned.</p>
 </body>
 </html>

@@ -39,12 +39,17 @@ const plankDoc = (id, holdSec) => ({ uid: "u1", holdSec, source: "camera", creat
     r.ok && r.r.credited === 1 && tx && tx.source === "plank" && tx.amount === 1 && tx.qty === 60 && tx.units === "seconds" && tx.type === "earn" && tx.setId === "exact");
   const line = Z.txLine(tx);
   check("ledger display label is Plank, unit line is 1 minute, amount +1", line.source === "Plank" && line.qty === "1 minute" && line.amount === "+1");
+  // The 59 s claim paid no session ZAB but did set the first server PR; the 60 s claim also earns 1 PR ZAB (see test/pr-zab.test.js).
+  // Session plank ZAB itself is still 1 for the 60 s set (already checked) and 1 for the 5 min set (qty capped at 60).
+  const after60 = f.db["users/u1"].zabBalance;
   r = await st(E.claim(f, "u1", { source: "plank", id: "exact" }, NOW, SINCE));
-  check("no double award on resume / second claim of the same set (409)", !r.ok && r.status === 409 && f.db["users/u1"].zabBalance === 1);
+  check("no double award on resume / second claim of the same set (409)", !r.ok && r.status === 409 && f.db["users/u1"].zabBalance === after60);
   r = await st(E.claim(f, "u1", { source: "plank", id: "long" }, NOW, SINCE));
-  check("claim 5 min still awards only 1 ZAB", r.ok && r.r.credited === 1 && f.db["users/u1/zabLedger/plank-pllong"].amount === 1 && f.db["users/u1/zabLedger/plank-pllong"].qty === 60 && f.db["users/u1"].zabBalance === 2);
+  check("claim 5 min still awards only 1 session ZAB (qty 60; time past a minute does not pay more plank ZAB)",
+    r.ok && r.r.credited === 1 && f.db["users/u1/zabLedger/plank-pllong"].amount === 1 && f.db["users/u1/zabLedger/plank-pllong"].qty === 60
+    && f.db["users/u1"].zabBalance === after60 + 1);
   r = await st(E.claim(f, "u1", { source: "plank", id: "long" }, NOW, SINCE));
-  check("5 min set is also idempotent on retry", !r.ok && r.status === 409 && f.db["users/u1"].zabBalance === 2);
+  check("5 min set is also idempotent on retry", !r.ok && r.status === 409 && f.db["users/u1"].zabBalance === after60 + 1);
 
   // 30-second plank push press hold bonus stays 0.5 ZAB, unchanged
   check("hold bonus rate unchanged: 0.5 ZAB per 30-second hold", Z.zabFor("hold", 1) === 0.5 && Z.RATES.hold.zab === 0.5 && Z.RATES.hold.max === 1);

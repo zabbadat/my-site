@@ -32,7 +32,7 @@ const st = (p) => p.then((r) => ({ ok: true, r }), (e) => ({ ok: false, status: 
   r = await st(E.claim(f, "u1", { source: "squats", id: "r9" }, NOW, SINCE));
   check("9 squats -> nothing credited", r.ok && r.r.credited === 0);
   let total = 0; for (let i = 0; i < 12; i++) { r = await st(E.claim(f, "u1", { source: "squats", id: "s" + i }, NOW, SINCE)); total += r.ok ? r.r.credited : 0; }
-  check("no daily cap: 12 sets x 100 squats in one day = 120 ZAB (push-ups would stop at 50)", total === 120 && f.db["zabEarnDay/u1_2026-11-16"].squats === 122 && f.db["users/u1"].zabBalance === 122, total);
+  check("no daily cap: 12 sets x 100 squats in one day = 120 session ZAB (plus earlier 2; 1 PR ZAB when 100 beats the first 25)", total === 120 && f.db["zabEarnDay/u1_2026-11-16"].squats === 122 && f.db["zabEarnDay/u1_2026-11-16"].pr_squats === 1 && f.db["users/u1"].zabBalance === 123, total);
   r = await st(E.claim(f, "u1", { source: "squats", id: "s0" }, NOW, SINCE));
   check("repeat claim for the same set: 409", !r.ok && r.status === 409);
   r = await st(E.claim(f, "u1", { source: "squats", id: "fast" }, NOW, SINCE));

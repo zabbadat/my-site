@@ -67,7 +67,7 @@ function page(o) {
     tutTimeVoice: { end: () => log.push("tutVoice.end") }, camFs: (id, on) => log.push("fs:" + on), renderPush() {}, exitPushCam: () => log.push("exitCam"), speakSetDone: () => log.push("say:done"),
     freshPushSet: () => { log.push("fresh"); Object.assign(ctx.pushState, { running: false, finished: false, reps: 0, elapsed: 0 }); pc.reset(); },
     localStorage: { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = String(v); } },
-    saveRemotePush: async (r) => { log.push("post:" + r.reps + ":" + r.ms + ":" + r.holds); return "id1"; }, awardZab: async (s, id) => { log.push("award:" + s + ":" + id); return { credited: 0.5 }; }, zabNote: (t) => " +" + t.credited + " ZAB.", zabRing() {},
+    saveRemotePush: async (r) => { log.push("post:" + r.reps + ":" + r.ms + ":" + r.holds + ":" + (r.category || "")); return "id1"; }, awardZab: async (s, id) => { log.push("award:" + s + ":" + id); return s === "hold" ? { credited: 0.5 } : { credited: 0 }; }, zabNote: (t) => (t && t.credited > 0 ? " +" + t.credited + " ZAB." : ""), zabRing() {},
     window: { ZabbadatChallenge: C, ZabbadatSession: SS, ZabbadatEtDay: ET } });
   vm.runInContext([fnSrc("twoMinDayKey"), fnSrc("twoMinToday"), fnSrc("paintTwoMinToday"), fnSrc("saveTwoMinDay"), fnSrc("showChallengeResult"), fnSrc("finishChallenge"), fnSrc("endHoldChallenge")].join("\n"), ctx);
   return { ctx, log, store, els, run: (s) => vm.runInContext(s, ctx), set now(v) { now = v; } };
@@ -77,7 +77,9 @@ const tick = () => new Promise((r) => setTimeout(r, 5));
   let p = page({ now: 130000 }); p.run("finishChallenge()"); await tick();
   const k = Object.keys(p.store).find((x) => x.startsWith("zabbadat-twomin-u1-"));
   check("2:00 reached: complete card + status, camera mode exited, today's totals saved under the Eastern day", /Two-minute challenge complete: held 2:00\./.test(p.els.challengeResult.innerHTML) && /^Two-minute challenge complete: held 2:00\. Today: 1 try, 1 complete, best hold 2:00\./.test(p.els.pushStatus.textContent) && p.log.includes("exitCam") && k === "zabbadat-twomin-u1-" + ET.key());
-  check("complete with no 30 s hold bonus earned: nothing posted (push-up totals untouched)", !p.log.some((x) => /^post:/.test(x)) && !Object.keys(p.store).some((x) => /push-total|push-sets|push-tut|zabbadat-pushups/.test(x)));
+  check("complete with no 30 s hold bonus, signed in: posts the challenge session and claims challenge (not hold); push-up totals untouched",
+    p.log.filter((x) => /^post:/.test(x)).join() === "post:0:120000:0:challenge" && p.log.includes("award:challenge:id1") && !p.log.includes("award:hold:id1")
+    && !Object.keys(p.store).some((x) => /push-total|push-sets|push-tut|zabbadat-pushups/.test(x)));
   p = page({ now: 72500 }); p.run('endHoldChallenge("knees", 72500)'); await tick();
   check("form break: failed, time held shown with the reason, Set complete spoken once, camera exited", /Two-minute challenge failed: held 1:12 \(Knees down\)\./.test(p.els.pushStatus.textContent) && p.log.filter((x) => x === "say:done").length === 1 && p.log.includes("exitCam") && p.ctx.pushState.running === false);
   p.run('endHoldChallenge("standing")'); check("a second end does nothing", p.log.filter((x) => x === "say:done").length === 1);
@@ -86,7 +88,8 @@ const tick = () => new Promise((r) => setTimeout(r, 5));
   p = page({ now: 45000 }); p.run('endHoldChallenge("stopped")'); await tick();
   check("Stop camera: failed, 'Camera stopped', time held 0:45", /failed: held 0:45 \(Camera stopped\)/.test(p.els.pushStatus.textContent));
   p = page({ now: 130000, holds: 1 }); p.run("finishChallenge()"); await tick(); await tick();
-  check("30 s hold bonus earned + signed in: posts the hold once (reps 0, ms 2:00, holds 1) and claims 'hold' (same 0.5 ZAB rule)", p.log.filter((x) => /^post:/.test(x)).join() === "post:0:120000:1" && p.log.includes("award:hold:id1") && /\+0\.5 ZAB\./.test(p.els.pushStatus.textContent));
+  check("30 s hold bonus earned + signed in: posts once (reps 0, ms 2:00, holds 1, category challenge) and claims challenge + hold",
+    p.log.filter((x) => /^post:/.test(x)).join() === "post:0:120000:1:challenge" && p.log.includes("award:challenge:id1") && p.log.includes("award:hold:id1") && /\+0\.5 ZAB\./.test(p.els.pushStatus.textContent));
   p = page({ now: 130000, holds: 1, user: false }); p.run("finishChallenge()"); await tick();
   check("signed out: nothing posted", !p.log.some((x) => /^post:/.test(x)));
 
