@@ -42,7 +42,15 @@ await t('delete denied', assertFails(deleteDoc(doc(A,'matches/K7QX2'))));
 // a timed-out turn: seed a match whose turn began 60 s ago
 const old=Timestamp.fromMillis(Date.now()-60000), oldC=Timestamp.fromMillis(Date.now()-120000);
 const late={code:'LATE2',status:'active',createdBy:'a',createdAt:oldC,updatedAt:old,turnMs:45000,uids:['a','b'],players:[sa,sb],scores:[18,15],round:3,first:0,turn:'a',turnAt:old,pack:[],log:[],winner:null,reason:'',seq:0};
-await env.withSecurityRulesDisabled(async c=>{ await setDoc(doc(c.firestore(),'matches/LATE2'),late); await setDoc(doc(c.firestore(),'matches/WIN22'),{...late,code:'WIN22',turnAt:Timestamp.now(),scores:[15,18],turn:'a'}); await setDoc(doc(c.firestore(),'matches/OLD22'),{...fresh('OLD22'),createdAt:Timestamp.fromMillis(Date.now()-31*60000),updatedAt:oldC}); });
+await env.withSecurityRulesDisabled(async (c) => {
+  const db = c.firestore();
+  // Use the context's compat-style doc API so this seed does not re-init a Firestore
+  // already started by authenticatedContext() (modular setDoc(doc(c.firestore(), ...)) throws
+  // "settings can no longer be changed" on firebase 10 + rules-unit-testing 3).
+  await db.doc('matches/LATE2').set(late);
+  await db.doc('matches/WIN22').set({...late,code:'WIN22',turnAt:Timestamp.now(),scores:[15,18],turn:'a'});
+  await db.doc('matches/OLD22').set({...fresh('OLD22'),createdAt:Timestamp.fromMillis(Date.now()-31*60000),updatedAt:oldC});
+});
 const claim={scores:[18,15],turn:'b',turnAt:ts,pack:[],log:[{r:3,i:0,p:[0,0,0],x:true}],seq:1,updatedAt:ts};
 await t('late pack by current player denied', assertFails(updateDoc(doc(A,'matches/LATE2'),{...claim,scores:[33,15],log:[{r:3,i:0,p:[5,5,5],x:false}]})));
 await t('late claim with points denied', assertFails(updateDoc(doc(B,'matches/LATE2'),{...claim,scores:[23,15],log:[{r:3,i:0,p:[5,0,0],x:true}]})));
@@ -53,7 +61,11 @@ await t('host cancels waiting ok', assertSucceeds(setDoc(doc(A,'matches/CAN22'),
 
 // ---- Live tab signaling (zabba-live.js): casters/{seat} + peers/{pid} under matches/{code} ----
 {
-const M='LIVE2'; await env.withSecurityRulesDisabled(async c=>{ await setDoc(doc(c.firestore(),'matches/'+M),{...late,code:M,turnAt:Timestamp.now()}); await setDoc(doc(c.firestore(),'matches/DONE2'),{...late,code:'DONE2',status:'finished',winner:'a',reason:'score',turn:null}); });
+const M='LIVE2'; await env.withSecurityRulesDisabled(async (c) => {
+  const db = c.firestore();
+  await db.doc('matches/'+M).set({...late,code:M,turnAt:Timestamp.now()});
+  await db.doc('matches/DONE2').set({...late,code:'DONE2',status:'finished',winner:'a',reason:'score',turn:null});
+});
 const sid='S1d2e3f4g5h6', cast=(o)=>({uid:'a',live:true,sid,facing:'environment',updatedAt:ts,...o});
 await t('live: player a goes live on seat 0 ok', assertSucceeds(setDoc(doc(A,`matches/${M}/casters/0`),cast())));
 await t('live: b goes live on seat 1 ok', assertSucceeds(setDoc(doc(B,`matches/${M}/casters/1`),cast({uid:'b'}))));
