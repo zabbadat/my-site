@@ -5,7 +5,7 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 const E = require("../zab-earn.js"), Z = require("../zab-balance.js"), L = require("../limbo-squat-session.js");
-const html = read("index.html"), pg = read("limbo-page.js"), rules = read("firestore.rules");
+const html = read("index.html"), pg = read("limbo-page.js"), rules = read("firestore.rules").replace(/    \/\/ Gyatt Limbo Squat Battles rooms[\s\S]*?\n    }\n\n(?=    \/\/ Zabba Washer Battle rooms)/, "") /* limboBattles rooms (2026-12-02) are separate from the solo limbo earn */;
 const R = []; const check = (n, ok, info) => { console.log(`${ok ? "PASS" : "FAIL"}  ${n}${!ok && info != null ? "  " + info : ""}`); R.push(!!ok); };
 const mem = () => { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: (k) => { delete m[k]; } }; };
 check("server kind 'limbo' exists, day cap 10, no day-cap exemption", E.KINDS.limbo && E.KINDS.limbo.source === "limbo" && E.DAY_CAP.limbo === 10 && !E.NO_DAY_CAP.limbo);

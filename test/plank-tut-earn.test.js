@@ -85,7 +85,7 @@ const plankDoc = (id, holdSec) => ({ uid: "u1", holdSec, source: "camera", creat
 
   check("dashboard helpers count plank TUT at 80 s", D.isPlankTut({ ms: 80000 }) && !D.isPlankTut({ ms: 79999 }) && D.plankTutSets([{ uid: "a", ms: 80000 }, { uid: "a", ms: 70000 }], "a") === 1);
 
-  const html = read("index.html"), rules = read("firestore.rules");
+  const html = read("index.html"), rules = read("firestore.rules").replace(/    \/\/ Gyatt Limbo Squat Battles rooms[\s\S]*?\n    }\n\n(?=    \/\/ Zabba Washer Battle rooms)/, "");
   const rules0 = fsx.readFileSync("/workspace/zabbadat-work/bundle-hide-hold/firestore.rules", "utf8");
   check("no firestore.rules change in this feature (file still has signed-in planks read, no new write)",
     /match \/planks\/\{id\} \{\s*allow read: if signedIn\(\);/.test(rules) && rules === rules0);

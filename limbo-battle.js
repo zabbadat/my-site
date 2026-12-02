@@ -1,8 +1,10 @@
 /* Gyatt Limbo Squat Battles: running clocks, no countdown. Reuses Gyatt limbo fire-line /
- * depth helpers from limbo-squat-session.js (ZabbadatLimbo). Rooms would live in
- * limboBattles/{code} — that collection is not in the published Firestore rules, so
- * live create/join is blocked until a rules change. Wager is not wired (zaba-wager.js
- * has no limbo game type).
+ * depth helpers from limbo-squat-session.js (ZabbadatLimbo). Rooms live in limboBattles/{code}
+ * (firestore.rules, released 2026-12-02): battle-rooms.js controller with startStatus "live"
+ * (waiting -> live with one shared startAt -> done). Each seat publishes its own running
+ * holdMs / deepest, then stopped + stopReason + stoppedAt once (write-once); decide() on both
+ * phones picks the winner and endRoom() writes it (the rules re-check it against the seats).
+ * No stake / wager (zaba-wager.js has no limbo game type).
  * Browser: window.ZabbaLimboBattle. Node: require("./limbo-battle.js").
  */
 (function (root) {
@@ -13,7 +15,7 @@
 
   // frameGoneMs: leave the frame this long and that player's clock stops for good.
   // tieMs: hold times within this window are a tie on time (then deepest, then draw).
-  // silenceMs: 30 s of silence before Go is a forfeit (not after Go).
+  // silenceMs: an opponent heartbeat (or the shared Go) more than 30 s old is a forfeit (claimGone).
   const RULES = { frameGoneMs: 3000, tieMs: 500, silenceMs: 30000, okMs: (LIMBO && LIMBO.LIMBO && LIMBO.LIMBO.okMs) || 200 };
 
   function fmt(ms) {
@@ -62,15 +64,19 @@
     return null;
   }
 
-  // Forfeit only before Go (status waiting / countdown, no startAt / not live).
-  function forfeitBeforeGo(room) {
-    if (!room || room.status === "live" || room.status === "done" || room.startAt) return null;
-    if (!room.players) return null;
+  // Forfeit: a seat left the match (leftAt), or the other seat recorded claimGone (it was silent for 30 s).
+  // Returns { loser, winner, reason: "left" | "gone" }, { both: true } when both left, or null.
+  function forfeitOf(room) {
+    if (!room || !room.players) return null;
     const ids = Object.keys(room.players);
-    const gone = PR && PR.goneUids ? PR.goneUids(room) : [];
-    const out = ids.filter((u) => !!room.players[u].leftAt || gone.indexOf(u) >= 0);
-    if (out.length === 0) return null;
-    return out.length === 2 ? { loser: null, both: true } : { loser: out[0], both: false };
+    if (ids.length !== 2) return null;
+    const [a, b] = ids, pa = room.players[a] || {}, pb = room.players[b] || {};
+    if (pa.leftAt && pb.leftAt) return { both: true };
+    if (pa.leftAt) return { loser: a, winner: b, reason: "left" };
+    if (pb.leftAt) return { loser: b, winner: a, reason: "left" };
+    if (pa.claimGone === true) return { loser: b, winner: a, reason: "gone" };
+    if (pb.claimGone === true) return { loser: a, winner: b, reason: "gone" };
+    return null;
   }
 
   // Per-player running clock: counts up only while under the fire line at legal depth.
@@ -137,14 +143,6 @@
     return { start, tick, updatePose, reset, state: snapshot, fmt };
   }
 
-  function resultText(decision, uid) {
-    if (!decision) return "";
-    if (decision.status === "draw") return "Draw: hold times within 0.5 s and the same depth.";
-    if (decision.status === "done" && decision.winnerUid === uid) return "You held under the fire line longer.";
-    if (decision.status === "done" && decision.loserUid === uid) return "Opponent held under the fire line longer.";
-    return "";
-  }
-
   function nextStats(prev, room, uid) {
     const s = Object.assign({ wins: 0, losses: 0, bestHoldMs: 0, battles: 0, lastBattle: null }, prev || {});
     if (!room || room.status !== "done" || s.lastBattle === room.code || !(uid in (room.players || {}))) return null;
@@ -154,7 +152,7 @@
   }
   function rankStats(list) { return list.slice().sort((a, b) => b.wins - a.wins || a.losses - b.losses || b.bestHoldMs - a.bestHoldMs); }
 
-  const ROOMS_BLOCKED = "Gyatt Limbo Squat Battles rooms aren't live yet — they need a Firestore rules update for a limboBattles collection. Create and join are disabled until then.";
+  const MAX_HOLD_MS = 7200000, MAX_DEPTH = 5;
 
   // Record to beat: longest hold from completed limboBattles rooms (status "done").
   // Seats store holdMs on the player (limbo rules/schema). Also accepts players.{uid}.result.holdMs.
@@ -195,7 +193,59 @@
   // No top-level bestHoldMs is written, so a cheap orderBy is not available. Page query: where status=="done", limit 200, pick max client-side. No composite index.
   const RECORD_QUERY = { collection: "limboBattles", status: "done", orderBy: null, limit: 200 };
 
-  const api = { RULES, fmt, fmtTenths, other, alreadyAhead, holdWinner, decide, forfeitBeforeGo, createScorer, resultText, nextStats, rankStats, ROOMS_BLOCKED, NO_RECORD, NEW_RECORD, playerHoldMs, bestHold, recordText, RECORD_QUERY };
+  // ---- room writes (fs = battle-rooms.js adapter: tx / update / ts / toMs). Each phone writes only its own seat. ----
+  // Running hold, a few times a second at most (caller throttles): holdMs and deepest only ever grow.
+  function publishHold(fs, code, uid, snap) {
+    return fs.update(code, { ["players." + uid + ".holdMs"]: Math.min(MAX_HOLD_MS, Math.max(0, Math.round(Number(snap.holdMs) || 0))),
+      ["players." + uid + ".deepest"]: Math.min(MAX_DEPTH, Math.max(0, Number(snap.deepest) || 0)) });
+  }
+  // My clock stopped for good: final hold + depth + reason, written once (the rules freeze these fields after).
+  function publishStop(fs, code, uid, snap) {
+    const p = "players." + uid + ".";
+    return fs.update(code, { [p + "holdMs"]: Math.min(MAX_HOLD_MS, Math.max(0, Math.round(Number(snap.holdMs) || 0))),
+      [p + "deepest"]: Math.min(MAX_DEPTH, Math.max(0, Number(snap.deepest) || 0)),
+      [p + "stopped"]: true, [p + "stopReason"]: snap.stopReason === "frame" ? "frame" : "over", [p + "stoppedAt"]: fs.ts() });
+  }
+  // The opponent's heartbeat is > 30 s old (baseline: the shared start) and it has not stopped, left or claimed: it is gone.
+  function stale(room, uid, nowMs, toMs) {
+    if (!room || room.status !== "live" || room.startAt == null || !room.players || !(uid in room.players)) return false;
+    const o = other(room, uid), p = o && room.players[o], me = room.players[uid];
+    if (!p || p.stopped || p.leftAt || p.claimGone || me.leftAt || me.claimGone) return false;
+    toMs = toMs || ((v) => (typeof v === "number" ? v : v && v.toMillis ? v.toMillis() : null));
+    return nowMs - Math.max(toMs(room.startAt) || 0, toMs(p.seenAt) || 0) > RULES.silenceMs;
+  }
+  function claimGone(fs, code, uid, nowMs) {
+    return fs.tx(code, (t) => { const r = t.get(); if (!stale(r, uid, nowMs, fs.toMs)) return false;
+      t.update({ ["players." + uid + ".claimGone"]: true }); return true; });
+  }
+  // Settle the match once the clocks (or a forfeit) decide it. Reads the room fresh, writes status done with the same
+  // winner both phones compute; safe to call from both (the second write is refused because the room is already done).
+  // Returns "done" | "draw" | "forfeit" | false (not decided yet / already over).
+  function endRoom(fs, code) {
+    return fs.tx(code, (t) => {
+      const r = t.get(); if (!r || r.status !== "live" || !r.players) return false;
+      const d = decide(r), at = fs.ts();
+      if (d && d.status === "draw") { t.update({ status: "done", loseReason: "draw", endedAt: at }); return "draw"; }
+      if (d) { t.update({ status: "done", loseReason: "clock", loserUid: d.loserUid, winnerUid: d.winnerUid, endedAt: at }); return "done"; }
+      const f = forfeitOf(r);
+      if (f && !f.both) { t.update({ status: "done", loseReason: f.reason, loserUid: f.loser, winnerUid: f.winner, endedAt: at }); return "forfeit"; }
+      return false;
+    });
+  }
+  function resultText(room, uid) {
+    if (!room || room.status !== "done") return "";
+    if (room.loseReason === "draw") return "Draw: hold times within 0.5 s and the same depth.";
+    if (room.loseReason === "left") return room.winnerUid === uid ? "Your opponent left the match. You win." : "You left the match. You lose.";
+    if (room.loseReason === "gone") return room.winnerUid === uid ? "Your opponent went silent for 30 seconds. You win." : "You went silent for 30 seconds. You lose.";
+    if (room.winnerUid === uid) return "You held under the fire line longer.";
+    if (room.loserUid === uid) return "Opponent held under the fire line longer.";
+    return "";
+  }
+
+  const api = { RULES, MAX_HOLD_MS, MAX_DEPTH, fmt, fmtTenths, other, alreadyAhead, holdWinner, decide, forfeitOf, createScorer, resultText, nextStats, rankStats,
+    publishHold, publishStop, stale, claimGone, endRoom, heartbeat: PR && PR.heartbeat,
+    NO_RECORD, NEW_RECORD, playerHoldMs, bestHold, recordText, RECORD_QUERY };
+
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.ZabbaLimboBattle = api;
 })(typeof window !== "undefined" ? window : null);
