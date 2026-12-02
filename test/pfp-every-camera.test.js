@@ -39,6 +39,7 @@ const pt = seg("async function poseTick(", "const CAM_CONSTRAINTS");
     { id: "camVid", where: "push-ups / TUT", file: "index.html", hook: /ZabPfp\.frame\(vid, pose \? pose\.keypoints/ },
     { id: "plankVid", where: "web plank", file: "index.html", hook: /ZabPfp\.plankFrame\(vid, kps/ },
     { id: "tbVid", where: "TUT Battle", file: "index.html", hook: /ZabPfp\.frame\(v, kps, tFrame\)/ },
+    { id: "glbVid", where: "Gyatt Limbo Squat Battles", file: "index.html", hook: /ZabPfp\.frame\(v, kps, tFrame\)/ },
     { id: "sqVid", where: "Gyatt Squats", file: "squat-page.js", hook: /ZabPfp\.frame\(vid, kps, t\)/ },
     { id: "zlSelf", where: "Go live self preview", file: "index.html", hook: /zlPfpStart\(\)/ },
     { id: "zmCamVid", where: "Live Match", file: "match-pfp-cam.js", hook: /Z\.frame\(vid, kps, t\)/ },

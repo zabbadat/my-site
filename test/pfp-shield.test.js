@@ -6,7 +6,7 @@ let pass = 0, fail = 0; const check = (n, c) => { console.log((c ? "PASS  " : "F
 const K = (o, s = 0.9) => Object.entries(o).map(([name, [x, y]]) => ({ name, x, y, score: s }));
 // 1. hidden from the first paint, in the initial HTML (head), before any script that could open a camera
 const head = html.slice(0, html.indexOf("</head>")), css = /<style id="pfpShieldCss">([^<]*)<\/style>/.exec(head);
-const ids = ["camVid", "plankVid", "tbVid", "sqVid", "zlSelf", "zmCamVid", "coolingVid"];
+const ids = ["camVid", "plankVid", "tbVid", "glbVid", "sqVid", "zlSelf", "zmCamVid", "coolingVid"];
 check("index.html <head>: raw camera video is opacity 0 while the switch is on (zero exposure); the shield canvas sits on top and shows the live covered feed", !!css && ids.every((i) => css[1].includes("html.zab-pfp-shield video#" + i)) && /opacity:0!important/.test(css[1]) && /canvas\.pfp-shield/.test(css[1]));
 check("index.html <head>: shield on before first paint unless the key is explicitly off (unset or \"1\")", /<script>try \{ if \(localStorage\.getItem\("zabPfpOn"\) !== "0"\) document\.documentElement\.classList\.add\("zab-pfp-shield"\); \} catch \(e\) \{ try \{ document\.documentElement\.classList\.add\("zab-pfp-shield"\); \} catch \(e2\) \{\} \}<\/script>/.test(head) && head.indexOf("pfpShieldCss") < head.indexOf("<script async"));
 function earlyShield(getItem, shouldThrow) {
@@ -23,7 +23,7 @@ check("every camera video exists in the page with those ids", ids.every((i) => h
 // 2. the model runs on the snapshot the shield shows (every pose loop)
 const sq = fs.readFileSync(path.join(ROOT, "squat-page.js"), "utf8"), mt = fs.readFileSync(path.join(ROOT, "match-pfp-cam.js"), "utf8");
 const n = (html.match(/estimatePoses\(\(window\.ZabPfp && window\.ZabPfp\.input \? window\.ZabPfp\.input\(/g) || []).length;
-check(`pose loops feed ZabPfp.input (push, plank, TUT, Go live: ${n}/4; squats; Live Match)`, n === 4 && /ZabPfp\.input\(vid, det\)/.test(sq) && /Z\.input\(vid, vid\._zmDet\)/.test(mt) && /Z\.frame\(vid, kps, t\)/.test(mt));
+check(`pose loops feed ZabPfp.input (push, plank, TUT, Limbo Battle, Go live: ${n}/5; squats; Live Match)`, n === 5 && /ZabPfp\.input\(vid, det\)/.test(sq) && /Z\.input\(vid, vid\._zmDet\)/.test(mt) && /Z\.frame\(vid, kps, t\)/.test(mt));
 check("native plank screen (no logo) is skipped while PFP is on", /function nativePlank\(\) \{ try \{ if \(window\.ZabPfp && window\.ZabPfp\.isOn && window\.ZabPfp\.isOn\(\)\) return null;/.test(html));
 // 3. plausibility guard
 const front = { nose: [420, 210], left_eye: [405, 195], right_eye: [435, 195], left_ear: [390, 200], right_ear: [450, 200], left_shoulder: [345, 295], right_shoulder: [495, 295], left_hip: [360, 470], right_hip: [480, 470] };

@@ -8,32 +8,38 @@ const start = html.indexOf('id="play-and-earn"');
 const live = html.indexOf('id="live-cameras"');
 const hub = html.indexOf('<section id="battles-hub">');
 check("Play and Earn section and live cameras block exist", start > 0 && live > 0 && html.includes("<h2>Activate &amp; Earn</h2>"));
-check("Play and Earn sits after #squats and before #plank-prompt; live cameras stay after Battles hub and before Za Honey", (() => {
+check("Play and Earn sits after #squats and before the Battles hub; live cameras stay after the hub and before Za Honey; plank intro is in Battles after Limbo Battles", (() => {
   const squats = html.indexOf('<section id="squats"');
   const prompt = html.indexOf('<section id="plank-prompt">');
   const honey = html.indexOf('<section id="za-honey"');
-  return squats > 0 && start > squats && start < prompt && prompt < hub && hub > 0 && live > hub && honey > live && start < live;
+  const limbo = html.indexOf('<section id="limbobattles">');
+  const plank = html.indexOf('<section id="plank">');
+  return squats > 0 && start > squats && start < hub && hub > 0 && live > hub && honey > live && start < live
+    && limbo > live && prompt > limbo && prompt < plank && plank < honey;
 })());
 check("Live Match and Watch Live cards are in the live cameras block, not in the Washer Battle tab", (() => {
   const cam = html.slice(live, html.indexOf('<section id="za-honey"'));
   const wb = html.slice(html.indexOf('<section id="washerbattle"'), html.indexOf("</section>", html.indexOf('<section id="washerbattle"')));
   return cam.includes('id="zabbaMatch"') && cam.includes("Watch Live: both cameras, live score") && cam.includes('id="zabbaLive"') && !wb.includes("zabbaMatch") && !wb.includes("zabbaLive");
 })());
-check("tablist with the six labels, default tab Steps (aria-selected), others hidden", (() => {
-  const pe = html.slice(start, html.indexOf('<section id="league">'));
+check("tablist with the three labels (ZAB, Washer Battle, Steps default); TUT / Limbo / plank family are always-visible Battles sections, not tabs", (() => {
+  const pe = html.slice(start, html.indexOf('<section id="battles-hub">'));
   return /role="tablist"/.test(pe)
     && /id="pe-tab-zab"[^>]*>ZAB<\/button>/.test(pe)
     && /id="pe-tab-washerbattle"[^>]*>Washer Battle<\/button>/.test(pe)
     && /id="pe-tab-steps"[^>]*aria-selected="true"[^>]*>Steps<\/button>/.test(pe)
-    && /id="pe-tab-tutbattles"[^>]*>TUT Battles<\/button>/.test(pe)
-    && /id="pe-tab-plank"[^>]*>Plank House<\/button>/.test(pe)
-    && /id="pe-tab-battles"[^>]*>Battles<\/button>/.test(pe)
+    && !/id="pe-tab-tutbattles"/.test(html)
+    && !/id="pe-tab-plank"/.test(html)
+    && !/id="pe-tab-battles"/.test(html)
+    && !/id="pe-tab-limbobattles"/.test(html)
     && /id="zab"[^>]*role="tabpanel"[^>]*hidden/.test(pe)
     && /id="washerbattle"[^>]*role="tabpanel"[^>]*hidden/.test(pe)
     && /id="steps"[^>]*role="tabpanel"/.test(pe) && !/<section id="steps"[^>]*hidden/.test(pe)
-    && /id="tutbattles"[^>]*hidden/.test(pe)
-    && /id="plank"[^>]*hidden/.test(pe)
-    && /id="battles"[^>]*hidden/.test(pe);
+    && /<section id="tutbattles">/.test(html) && !/<section id="tutbattles"[^>]*role="tabpanel"/.test(html)
+    && /<section id="limbobattles">/.test(html) && !/<section id="limbobattles"[^>]*role="tabpanel"/.test(html)
+    && /<section id="plank">/.test(html) && !/<section id="plank"[^>]*role="tabpanel"/.test(html)
+    && /<section id="battles">/.test(html) && !/<section id="battles"[^>]*role="tabpanel"/.test(html)
+    && /<section id="plank-prompt">/.test(html);
 })());
 check("motto sits between the Activate & Earn heading and the tab row, with no 10K strip in the section", (() => {
   const pe = html.slice(start, html.indexOf('<section id="league">'));
@@ -74,7 +80,7 @@ check("motto CSS is a tight bold full-contrast line with a fade and a reduced-mo
 })());
 check("original IDs and camera/start controls are still in the document (not removed)", html.includes('id="pushStartBtn"') && html.includes('id="plankCamBtn"') && html.includes('id="plankVid"') && html.includes('id="camVid"') && html.includes('id="tbVid"') && html.includes('id="zmCamVid"') && html.includes('id="dailyWalkBtn"') && html.includes('id="wbCreate"'));
 check("CSS hides hidden tab panels (display:none) instead of a script that removes them", /#play-and-earn > section\[role="tabpanel"\]\[hidden\] \{ display: none !important; \}/.test(html) && !/panel\.remove\(\)|removeChild\(.*tabpanel/.test(html));
-check("hash routing: load + hashchange, unhide on in-page anchors, default Steps", /window\.addEventListener\("hashchange", \(\) => peApplyHash/.test(html) && /peShowTab\("steps"/.test(html) && /a\[href\^='#'\]/.test(html) && /PE_TABS = \["zab", "washerbattle", "steps", "tutbattles", "plank", "battles"\]/.test(html));
+check("hash routing: load + hashchange, unhide on in-page anchors, default Steps; PE_TABS are ZAB, Washer Battle, Steps only", /window\.addEventListener\("hashchange", \(\) => peApplyHash/.test(html) && /peShowTab\("steps"/.test(html) && /a\[href\^='#'\]/.test(html) && /PE_TABS = \["zab", "washerbattle", "steps"\]/.test(html));
 check("10K strip paint is wired to the daily steps onChange and native resume hook", /paintPlayEarn10k\(s\.steps\)/.test(html) && /paintPlayEarn10k\(daily\.state\(\)\.steps\)/.test(html));
 check("#tut-board and #push stay outside Play and Earn", html.indexOf('<section class="washers" id="tut-board">') < html.indexOf('id="play-and-earn"') && html.indexOf('<section id="push">') < html.indexOf('id="play-and-earn"'));
 check("Washer Battle countdown (get-set + 3-2-1) is still present", /get set|get-set|3-2-1|three, go/i.test(html) || fs.existsSync(path.join(__dirname, "../test/washers-prompt-timing.test.js")));
@@ -83,13 +89,15 @@ check("Washer Battle countdown (get-set + 3-2-1) is still present", /get set|get
 const src = html.slice(html.indexOf("const PE_TABS ="), html.indexOf("window.addEventListener(\"hashchange\", () => peApplyHash"));
 const els = {};
 const parentOf = { tenKBonus: "steps", playEarn10k: "play-and-earn", dailyCount: "steps", plankVid: "plank", wbCreate: "washerbattle" };
-const mk = (id) => els[id] || (els[id] = { id, hidden: id !== "steps" && !id.startsWith("pe-tab-") && id !== "playEarnSteps" && id !== "playEarn10kFill" && id !== "playEarn10kLabel", attrs: {}, style: {}, childNodes: [], querySelector(){ return this._ring || null; }, appendChild(n){ this.childNodes.push(n); if (n && n.className==="zab") this._ring=n; this.textContent = (this.textContent||"") + (n.textContent||""); return n; }, getAttribute(n){return this.attrs[n];}, setAttribute(n,v){ this.attrs[n]=v; if(n==="hidden") this.hidden = v !== null && v !== false; }, removeAttribute(n){ delete this.attrs[n]; if(n==="hidden") this.hidden=false; }, focus(){ this.focused=true; }, scrollIntoView(){ this.scrolled=true; }, closest(sel){ const pid = parentOf[id]; if (!pid) return null; const ids = sel.split(",").map((s)=>s.replace("#","").trim()); return ids.includes(pid) ? mk(pid) : null; } });
+const mk = (id) => els[id] || (els[id] = { id, hidden: id !== "steps" && !id.startsWith("pe-tab-") && id !== "playEarnSteps" && id !== "playEarn10kFill" && id !== "playEarn10kLabel", attrs: {}, style: {}, childNodes: [], querySelector(){ return this._ring || null; }, appendChild(n){ this.childNodes.push(n); if (n && n.className==="zab") this._ring=n; this.textContent = (this.textContent||"") + (n.textContent||""); return n; }, getAttribute(n){return this.attrs[n];}, setAttribute(n,v){ this.attrs[n]=v; if(n==="hidden") this.hidden = v !== null && v !== false; }, removeAttribute(n){ delete this.attrs[n]; if(n==="hidden") this.hidden=false; }, focus(){ this.focused=true; }, scrollIntoView(){ this.scrolled=true; }, getBoundingClientRect(){ return { top: 400, left: 0, right: 0, bottom: 0 }; }, closest(sel){ const pid = parentOf[id]; if (!pid) return null; const ids = sel.split(",").map((s)=>s.replace("#","").trim()); return ids.includes(pid) ? mk(pid) : null; } });
 const ctx = {
   PE_SKIP: true,
-  document: { getElementById: mk, addEventListener(){}, readyState: "complete" },
-  window: { addEventListener(){}, PE_SKIP: true },
+  document: { getElementById: mk, addEventListener(){}, readyState: "complete", documentElement: {} },
+  window: { addEventListener(){}, PE_SKIP: true, scrollY: 0, scrollTo(o){ this._scrolled = o; } },
   location: { hash: "" },
   history: { replaceState(){} },
+  getComputedStyle(){ return { getPropertyValue(){ return "72"; } }; },
+  setTimeout(){ return 0; },
   $: mk
 };
 // extract just the functions
@@ -100,10 +108,10 @@ ctx.peShowTab("zab", {});
 check("peShowTab shows ZAB and hides Steps", els.zab && els.zab.hidden === false && els.steps.hidden === true && els["pe-tab-zab"].getAttribute("aria-selected")==="true" && els["pe-tab-steps"].getAttribute("aria-selected")==="false");
 ctx.location.hash = "#plank";
 ctx.peApplyHash({});
-check("peApplyHash('#plank') opens the Plank House tab", els.plank.hidden === false && els.zab.hidden === true);
+check("peApplyHash('#plank') scrolls to Plank House and does not switch an A&E tab", els.zab.hidden === false && els.steps.hidden === true && ctx.window._scrolled && ctx.window._scrolled.top >= 0);
 ctx.location.hash = "#tenKBonus";
 ctx.peApplyHash({});
-check("deep link inside Steps (#tenKBonus) opens the Steps tab", els.steps.hidden === false && els.plank.hidden === true);
+check("deep link inside Steps (#tenKBonus) opens the Steps tab", els.steps.hidden === false && els.zab.hidden === true);
 ctx.location.hash = "#live=ABCD";
 const before = els.steps.hidden;
 ctx.peApplyHash({});

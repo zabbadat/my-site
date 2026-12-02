@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <!-- PFP fail-safe (Nov 16): with the profile-logo switch on, camera videos are never shown directly - hidden from the first
        paint, before any camera opens; pfp.js shows only frames that already carry the logo (a canvas in the video's place). -->
-  <style id="pfpShieldCss">html.zab-pfp-shield video#camVid,html.zab-pfp-shield video#plankVid,html.zab-pfp-shield video#tbVid,html.zab-pfp-shield video#sqVid,html.zab-pfp-shield video#zlSelf,html.zab-pfp-shield video#zmCamVid,html.zab-pfp-shield video#coolingVid{opacity:0!important}html.zab-pfp-shield canvas.pfp-shield{position:absolute;z-index:1;pointer-events:none}</style>
+  <style id="pfpShieldCss">html.zab-pfp-shield video#camVid,html.zab-pfp-shield video#plankVid,html.zab-pfp-shield video#tbVid,html.zab-pfp-shield video#glbVid,html.zab-pfp-shield video#sqVid,html.zab-pfp-shield video#zlSelf,html.zab-pfp-shield video#zmCamVid,html.zab-pfp-shield video#coolingVid{opacity:0!important}html.zab-pfp-shield canvas.pfp-shield{position:absolute;z-index:1;pointer-events:none}</style>
   <script>try { if (localStorage.getItem("zabPfpOn") !== "0") document.documentElement.classList.add("zab-pfp-shield"); } catch (e) { try { document.documentElement.classList.add("zab-pfp-shield"); } catch (e2) {} }</script>
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-273E209E9K"></script>
@@ -2493,7 +2493,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
       <li class="note">Same login as washers. This isn't a form judge, and it isn't medical treatment.</li>
     </ul>
 <div class="mode-toggle" role="group" aria-label="Pushup mode">
-      <button type="button" id="modeLongBtn" aria-pressed="true">Time under tension set<span class="btn-tut">TUT</span></button>
+      <button type="button" id="modeLongBtn" aria-pressed="true">Push Press TUT Set</button>
       <button type="button" id="modeSetsBtn" aria-pressed="false">Sets</button>
       <button type="button" id="modeChallengeBtn" aria-pressed="false">Two-minute challenge</button>
     </div>
@@ -2634,7 +2634,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
     <h2>Activate &amp; Earn</h2>
     <p class="pe-motto" id="peMotto" aria-hidden="true">Breathe. Activate. Score.</p>
     <div class="pe-tabs" role="tablist" aria-label="Activate &amp; Earn">
-      <button type="button" role="tab" id="pe-tab-zab" aria-controls="zab" aria-selected="false" tabindex="-1">ZAB</button><button type="button" role="tab" id="pe-tab-washerbattle" aria-controls="washerbattle" aria-selected="false" tabindex="-1">Washer Battle</button><button type="button" role="tab" id="pe-tab-steps" aria-controls="steps" aria-selected="true" tabindex="0">Steps</button><button type="button" role="tab" id="pe-tab-tutbattles" aria-controls="tutbattles" aria-selected="false" tabindex="-1">TUT Battles</button><button type="button" role="tab" id="pe-tab-plank" aria-controls="plank" aria-selected="false" tabindex="-1">Plank House</button><button type="button" role="tab" id="pe-tab-battles" aria-controls="battles" aria-selected="false" tabindex="-1">Battles</button>
+      <button type="button" role="tab" id="pe-tab-zab" aria-controls="zab" aria-selected="false" tabindex="-1">ZAB</button><button type="button" role="tab" id="pe-tab-washerbattle" aria-controls="washerbattle" aria-selected="false" tabindex="-1">Washer Battle</button><button type="button" role="tab" id="pe-tab-steps" aria-controls="steps" aria-selected="true" tabindex="0">Steps</button>
     </div>
     </div> <!-- pe-chrome -->
 <section id="zab" role="tabpanel" aria-labelledby="pe-tab-zab" hidden>
@@ -2778,121 +2778,9 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
       <tbody id="stepAllBoardBody"><tr><td colspan="3">Waiting for walkers…</td></tr></tbody>
     </table>
   </section>
-<section id="tutbattles" role="tabpanel" aria-labelledby="pe-tab-tutbattles" hidden>
-    <h2>TUT Battles</h2>
-    <p class="tut-theme" id="tbTutLine"><strong>Keep the tension going.</strong> The clock is counting it.</p>
-    <p class="lead" data-app-copy='[["each top hold counts for at most 10 seconds", "each plank push press counts for at most 10 seconds"]]'>Three minutes, head to head. Both tap ready. A shared countdown ("Set up, go on three. One, two, three, Go.") starts the clock. Then a 3:00 clock runs on both phones, and each phone counts its own reps. Stay in plank: push-ups or resting at the top are fine, but each top hold counts for at most 10 seconds of time under tension. Drop a knee, stand up, or leave the frame and you lose on the spot. If nobody breaks, more time under tension at 3:00 wins, then more reps; still tied is a draw. Video never uploads. Optional ZAB wager: set a stake when you create the room, both lock it in before the countdown, and the winner takes the pot. A tie refunds both stakes. Leaving or 30 seconds of silence is a forfeit.</p>
-    <p class="note" id="tbSignIn"><a href="#play">Sign in</a> to create or join a TUT battle.</p>
-    <div id="tbStart" hidden>
-      <div class="row"><button class="btn" id="tbCreate" type="button">Create arena</button></div>
-      <label for="tbCode">Or join with a code</label>
-      <div class="row"><input id="tbCode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="K7QX" style="max-width:9rem;text-transform:uppercase;letter-spacing:.2em"><button class="btn ghost" id="tbJoin" type="button">Join</button></div>
-    </div>
-    <div class="card" id="tbLobby" hidden>
-      <p class="note" style="margin:0">Room code. Share it with your opponent.</p>
-      <div class="battle-code" id="tbRoomCode">----</div>
-      <div class="stats duo">
-        <div class="stat"><b id="tbP1">…</b><span id="tbP1s">Player 1</span></div>
-        <div class="stat"><b id="tbP2">Waiting…</b><span id="tbP2s">Player 2</span></div>
-      </div>
-      <div id="tbBoard" class="card wb-board" hidden aria-live="off"><div class="arc-head"><strong>TUT Battle live board</strong></div><div id="tbBoardBody" class="arc"><div class="arc-fx"></div><div class="arc-main"></div></div></div>
-      <div class="battle-count" id="tbCount" hidden></div>
-      <div id="tbCamWrap" hidden style="margin:.6rem auto;max-width:16rem"><video id="tbVid" autoplay playsinline muted style="width:100%;border-radius:14px;background:#101816;transform:scaleX(-1)"></video><button class="btn cam-end-btn" id="tbEndBtn" type="button" aria-label="End set and turn the camera off">End set</button></div>
-      <p class="note" id="tbCamNote" style="text-align:center"></p>
-      <div class="row"><button class="btn ghost rec-btn" type="button" data-rec="tbCamWrap" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button><button class="btn ghost" id="tbCam" type="button" hidden>Turn on camera</button><button class="btn" id="tbReady" type="button" hidden>I'm ready</button><button class="btn" id="tbRematch" type="button" hidden>Rematch</button><button class="btn ghost" id="tbLeave" type="button">Leave</button></div>
-    </div>
-    <p class="note" id="tbStatus" aria-live="polite"></p>
-    <h3 style="margin-top:1.6rem">TUT battle ranking</h3>
-    <table>
-      <thead><tr><th>#</th><th>Player</th><th>W</th><th>L</th><th>Best TUT</th><th>Best reps</th></tr></thead>
-      <tbody id="tbRankBody"><tr><td colspan="6">Waiting for battles…</td></tr></tbody>
-    </table>
-  </section>
-<section id="plank" role="tabpanel" aria-labelledby="pe-tab-plank" hidden>
-    <h2>Plank House</h2>
-    <p class="lead">Longest good plank in the House wins. The camera times your hold. Same login as washers and pushups. Honor system. Not a form judge and not medical treatment.</p>
-    <p class="tut-theme" id="plankHouseTutLine"><strong>You're under tension the whole hold, so breathe through it.</strong></p>
-    <p class="note" id="plankSetup">Phone on the floor, on its side, off to your side. Step back until you're head to heels.</p>
-    <div class="stats duo">
-      <div class="stat"><b id="plankCount" hidden aria-live="assertive" style="display:block;font-size:4rem;line-height:1"></b><b id="plankClock">0:00</b><span>This hold</span></div>
-      <div class="stat"><b id="plankBest">—</b><span>Your best</span></div>
-    </div>
-    <div class="stats">
-      <div class="stat"><b id="plankSetsToday">0</b><span>Sets today</span></div>
-      <div class="stat"><b id="plankTotalToday">0:00</b><span>Time today</span></div>
-      <div class="stat"><b id="plankBestToday">—</b><span>Best today</span></div>
-    </div>
-    <p class="reps-display" id="plankMsg" style="font-size:clamp(1.4rem,6vw,2rem)">Ready</p>
-    <div class="row">
-      <button class="btn ghost rec-btn" type="button" data-rec="plankWrap" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button>
-      <button class="btn" id="plankCamBtn" type="button">Start plank camera</button>
-      <button class="btn ghost" id="plankStopBtn" type="button" hidden>End hold</button>
-      <button class="btn ghost" id="plankAgainBtn" type="button" hidden>New hold</button>
-    </div>
-    <div id="plankWrap" hidden style="margin-top:1rem;max-width:22rem;position:relative">
-      <div class="arcade-strip" id="plankHud">
-        <div class="arcade-cell"><span class="arcade-num" id="plankHudClock">0:00</span><span class="arcade-lbl">TUT</span></div>
-        <div class="arcade-cell"><span class="arcade-num" id="plankHudCount" hidden></span><span class="arcade-lbl" id="plankHudCountLbl" hidden>Go</span></div>
-      </div>
-      <div id="plankStage" style="position:relative">
-        <video id="plankVid" autoplay playsinline muted style="width:100%;border-radius:0 0 14px 14px;background:#101816;transform:scaleX(-1);display:block"></video>
-        <div id="plankOutline" class="plank-outline" aria-hidden="true"><span>head to heels</span></div>
-        <p class="plank-side-prompt" id="plankSidePrompt" hidden aria-live="polite"></p>
-      </div>
-      <button class="btn cam-end-btn" id="plankEndBtn" type="button" aria-label="End set and turn the camera off">End set</button>
-    </div>
-    <p class="note" id="plankStatus" aria-live="polite">Clock starts on a proper plank.</p>
-    <p class="fine">Every camera hold of 10 seconds or more counts as one set. New hold starts the next set without stopping the camera. Signed-in holds post to the Plank House board and today's sets board. Unsigned stays on this phone. Video never uploads.</p>
-    <h3 style="margin-top:1.6rem">Plank House board</h3>
-    <p class="lead">Longest hold first.</p>
-    <table>
-      <thead><tr><th>#</th><th>Player</th><th>Hold</th><th>When</th></tr></thead>
-      <tbody id="plankBoardBody"><tr><td colspan="4">Waiting for holds…</td></tr></tbody>
-    </table>
-    <h3 style="margin-top:1.6rem">Your plank days</h3>
-    <p class="fine">Saved on this phone. Last 7 days.</p>
-    <table>
-      <thead><tr><th>Day</th><th>Sets</th><th>Total</th><th>Best hold</th></tr></thead>
-      <tbody id="plankDaysBody"><tr><td colspan="4">No sets yet.</td></tr></tbody>
-    </table>
-    <h3 style="margin-top:1.6rem">Sets today</h3>
-    <p class="lead">Today's live board: most sets, then most total time.</p>
-    <table>
-      <thead><tr><th>#</th><th>Player</th><th>Sets</th><th>Total</th><th>Best hold</th></tr></thead>
-      <tbody id="plankDailyBody"><tr><td colspan="5">Waiting for sets…</td></tr></tbody>
-    </table>
-  </section>
-<section id="battles" role="tabpanel" aria-labelledby="pe-tab-battles" hidden>
-    <h2>Plank Battles</h2>
-    <p class="tut-theme" id="plankBattleTutLine"><strong>You're under tension the whole hold.</strong> Breathe through it.</p>
-    <p class="lead">Challenge a friend to a plank, phone to phone. Make a room, share the 4-letter code, and you both get the same countdown. Hold from GO. When you drop, tap I dropped. Last one holding wins. Forfeit or leave and your opponent wins. Keep this page open: switching away marks your hold unverified. Honor system. Optional ZAB wager: set a stake when you create the room, both lock it in before the countdown, and the winner takes the pot. With a wager, the longest hold wins. Holds within 1 second are a draw and both stakes come back. 30 seconds of silence is a forfeit.</p>
-    <p class="note" id="battleSignIn"><a href="#play">Sign in</a> to create or join a battle.</p>
-    <div id="battleStart" hidden>
-      <div class="row"><button class="btn" id="battleCreate" type="button">Create arena</button></div>
-      <label for="battleCode">Or join with a code</label>
-      <div class="row"><input id="battleCode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="K7QX" style="max-width:9rem;text-transform:uppercase;letter-spacing:.2em"><button class="btn ghost" id="battleJoin" type="button">Join</button></div>
-    </div>
-    <div class="card" id="battleLobby" hidden>
-      <p class="note" style="margin:0">Room code. Share it with your opponent.</p>
-      <div class="battle-code" id="battleRoomCode">----</div>
-      <div class="stats duo">
-        <div class="stat"><b id="battleP1">…</b><span id="battleP1s">Player 1</span></div>
-        <div class="stat"><b id="battleP2">Waiting…</b><span id="battleP2s">Player 2</span></div>
-      </div>
-      <div id="battleBoard" class="card wb-board" hidden aria-live="off"><div class="arc-head"><strong>Plank Battle live board</strong></div><div id="battleBoardBody" class="arc"><div class="arc-fx"></div><div class="arc-main"></div></div></div>
-      <div class="battle-count" id="battleCount" hidden></div>
-      <div class="row"><button class="btn" id="battleReady" type="button" hidden>I'm ready</button><button class="btn" id="battleDrop" type="button" hidden>I dropped</button><button class="btn danger" id="battleForfeit" type="button" hidden>Forfeit</button><button class="btn ghost" id="battleLeave" type="button">Leave</button></div>
-    </div>
-    <p class="note" id="battleStatus" aria-live="polite"></p>
-  </section>
   </section>
 
-  <section id="plank-prompt">
-    <h2>Plank</h2>
-    <p class="lead" id="plankPrompt">Phone on its side on the floor; the clock starts when you hold a proper plank. <strong class="tut-em" id="plankTutLine">You're under tension the whole hold, so breathe through it.</strong></p>
-    <p class="fine">Open <a href="#plank">Plank House</a> to start a timed hold.</p>
-  </section>
-
+  
   <section id="battles-hub">
     <h2>Battles</h2>
     <p class="lead">Every head-to-head on Zabbadat. Pick one and jump in.</p>
@@ -2901,6 +2789,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
       <a class="card" href="#zabbaMatch" data-battle="match"><h3>Live Match</h3><p>Play a friend on camera: real washers, phone to phone, packs of 3, first to 21.</p></a>
       <a class="card" href="#zabbaLive" data-battle="live"><h3>Watch Live</h3><p>Watch a Live Match by its code: both players' cameras and the score, live. No sign-in needed.</p></a>
       <a class="card" href="#tutbattles" data-battle="tutbattles"><h3>TUT Battles</h3><p><span class="tuts-l">T</span>ime <span class="tuts-l">U</span>nder <span class="tuts-l">T</span>ension <span class="tuts-l">S</span>et, three minutes, head to head. Optional ZAB wager.</p></a>
+      <a class="card" href="#limbobattles" data-battle="limbobattles"><h3>Gyatt Limbo Squat Battles</h3><p>Hold under the fire line. Clocks start together on Go and count up; longest under the line wins.</p></a>
       <a class="card" href="#battles" data-battle="battles"><h3>Plank Battles</h3><p>Longest hold wins. Challenge a friend, with an optional ZAB wager.</p></a>
     </div>
   </section>
@@ -2960,6 +2849,153 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
     </div>
   </div>
 
+  <section id="tutbattles">
+    <h2>TUT Battles</h2>
+    <p class="tut-theme" id="tbTutLine"><strong>Keep the tension going.</strong> The clock is counting it.</p>
+    <p class="lead" data-app-copy='[["each top hold counts for at most 10 seconds", "each plank push press counts for at most 10 seconds"]]'>Three minutes, head to head. Both tap ready. A shared countdown ("Set up, go on three. One, two, three, Go.") starts the clock. Then a 3:00 clock runs on both phones, and each phone counts its own reps. Stay in plank: push-ups or resting at the top are fine, but each top hold counts for at most 10 seconds of time under tension. Drop a knee, stand up, or leave the frame and you lose on the spot. If nobody breaks, more time under tension at 3:00 wins, then more reps; still tied is a draw. Video never uploads. Optional ZAB wager: set a stake when you create the room, both lock it in before the countdown, and the winner takes the pot. A tie refunds both stakes. Leaving or 30 seconds of silence is a forfeit.</p>
+    <p class="note" id="tbSignIn"><a href="#play">Sign in</a> to create or join a TUT battle.</p>
+    <div id="tbStart" hidden>
+      <div class="row"><button class="btn" id="tbCreate" type="button">Create arena</button></div>
+      <label for="tbCode">Or join with a code</label>
+      <div class="row"><input id="tbCode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="K7QX" style="max-width:9rem;text-transform:uppercase;letter-spacing:.2em"><button class="btn ghost" id="tbJoin" type="button">Join</button></div>
+    </div>
+    <div class="card" id="tbLobby" hidden>
+      <p class="note" style="margin:0">Room code. Share it with your opponent.</p>
+      <div class="battle-code" id="tbRoomCode">----</div>
+      <div class="stats duo">
+        <div class="stat"><b id="tbP1">…</b><span id="tbP1s">Player 1</span></div>
+        <div class="stat"><b id="tbP2">Waiting…</b><span id="tbP2s">Player 2</span></div>
+      </div>
+      <div id="tbBoard" class="card wb-board" hidden aria-live="off"><div class="arc-head"><strong>TUT Battle live board</strong></div><div id="tbBoardBody" class="arc"><div class="arc-fx"></div><div class="arc-main"></div></div></div>
+      <div class="battle-count" id="tbCount" hidden></div>
+      <div id="tbCamWrap" hidden style="margin:.6rem auto;max-width:16rem"><video id="tbVid" autoplay playsinline muted style="width:100%;border-radius:14px;background:#101816;transform:scaleX(-1)"></video><button class="btn cam-end-btn" id="tbEndBtn" type="button" aria-label="End set and turn the camera off">End set</button></div>
+      <p class="note" id="tbCamNote" style="text-align:center"></p>
+      <div class="row"><button class="btn ghost rec-btn" type="button" data-rec="tbCamWrap" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button><button class="btn ghost" id="tbCam" type="button" hidden>Turn on camera</button><button class="btn" id="tbReady" type="button" hidden>I'm ready</button><button class="btn" id="tbRematch" type="button" hidden>Rematch</button><button class="btn ghost" id="tbLeave" type="button">Leave</button></div>
+    </div>
+    <p class="note" id="tbStatus" aria-live="polite"></p>
+    <h3 style="margin-top:1.6rem">TUT battle ranking</h3>
+    <table>
+      <thead><tr><th>#</th><th>Player</th><th>W</th><th>L</th><th>Best TUT</th><th>Best reps</th></tr></thead>
+      <tbody id="tbRankBody"><tr><td colspan="6">Waiting for battles…</td></tr></tbody>
+    </table>
+  </section>
+
+  <section id="limbobattles">
+    <h2>Gyatt Limbo Squat Battles</h2>
+    <p class="tut-theme" id="glbTutLine"><strong>Stay under the fire line.</strong> The clock only counts while you hold there.</p>
+    <p class="lead" id="glbRules">Head to head, one on one. Both tap ready. When both are ready, both clocks start at the same moment on a single Go — no countdown. Each clock counts up from 0:00 while you hold underneath the fire line. Your clock stops for good if you rise above the fire line, or if you leave the frame for 3 seconds. Whoever holds under the fire line the longest wins. The battle ends when both clocks have stopped, or as soon as one clock stops and the other player is already ahead. If the hold times are within 0.5 seconds, the deeper position reached wins; still tied is a draw. Video never uploads. Leaving the match, or 30 seconds of silence before Go, is a forfeit.</p>
+    <p class="note" id="glbSignIn"><a href="#play">Sign in</a> to create or join a Gyatt Limbo Squat battle.</p>
+    <div id="glbStart" hidden>
+      <div class="row"><button class="btn" id="glbCreate" type="button">Create arena</button></div>
+      <label for="glbCode">Or join with a code</label>
+      <div class="row"><input id="glbCode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="K7QX" style="max-width:9rem;text-transform:uppercase;letter-spacing:.2em"><button class="btn ghost" id="glbJoin" type="button">Join</button></div>
+    </div>
+    <div class="card" id="glbLobby" hidden>
+      <p class="note" style="margin:0">Room code. Share it with your opponent.</p>
+      <div class="battle-code" id="glbRoomCode">----</div>
+      <div class="stats duo">
+        <div class="stat"><b id="glbP1Clock">0:00</b><span id="glbP1s">Player 1</span><span class="fine" id="glbP1state">Waiting</span></div>
+        <div class="stat"><b id="glbP2Clock">0:00</b><span id="glbP2s">Player 2</span><span class="fine" id="glbP2state">Waiting</span></div>
+      </div>
+      <div id="glbBoard" class="card wb-board" hidden aria-live="off"><div class="arc-head"><strong>Gyatt Limbo Squat Battle live board</strong></div><div id="glbBoardBody" class="arc"><div class="arc-fx"></div><div class="arc-main"></div></div></div>
+      <p class="battle-count" id="glbGo" hidden aria-live="assertive">Go</p>
+      <div id="glbCamWrap" hidden style="margin:.6rem auto;max-width:16rem"><video id="glbVid" autoplay playsinline muted style="width:100%;border-radius:14px;background:#101816;transform:scaleX(-1)"></video><button class="btn cam-end-btn" id="glbEndBtn" type="button" aria-label="End set and turn the camera off">End set</button></div>
+      <p class="note" id="glbCamNote" style="text-align:center"></p>
+      <div class="row"><button class="btn ghost rec-btn" type="button" data-rec="glbCamWrap" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button><button class="btn ghost" id="glbCam" type="button" hidden>Turn on camera</button><button class="btn" id="glbReady" type="button" hidden>I'm ready</button><button class="btn ghost" id="glbLeave" type="button">Leave</button></div>
+    </div>
+    <p class="note" id="glbStatus" aria-live="polite"></p>
+    <h3 style="margin-top:1.6rem">Gyatt Limbo Squat battle ranking</h3>
+    <table>
+      <thead><tr><th>#</th><th>Player</th><th>W</th><th>L</th><th>Best hold</th></tr></thead>
+      <tbody id="glbRankBody"><tr><td colspan="5">Waiting for battles…</td></tr></tbody>
+    </table>
+  </section>
+
+  <section id="plank-prompt">
+    <h2>Plank</h2>
+    <p class="lead" id="plankPrompt">Phone on its side on the floor; the clock starts when you hold a proper plank. <strong class="tut-em" id="plankTutLine">You're under tension the whole hold, so breathe through it.</strong></p>
+    <p class="fine">Open <a href="#plank">Plank House</a> to start a timed hold.</p>
+  </section>
+
+  <section id="plank">
+    <h2>Plank House</h2>
+    <p class="lead">Longest good plank in the House wins. The camera times your hold. Same login as washers and pushups. Honor system. Not a form judge and not medical treatment.</p>
+    <p class="tut-theme" id="plankHouseTutLine"><strong>You're under tension the whole hold, so breathe through it.</strong></p>
+    <p class="note" id="plankSetup">Phone on the floor, on its side, off to your side. Step back until you're head to heels.</p>
+    <div class="stats duo">
+      <div class="stat"><b id="plankCount" hidden aria-live="assertive" style="display:block;font-size:4rem;line-height:1"></b><b id="plankClock">0:00</b><span>This hold</span></div>
+      <div class="stat"><b id="plankBest">—</b><span>Your best</span></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="plankSetsToday">0</b><span>Sets today</span></div>
+      <div class="stat"><b id="plankTotalToday">0:00</b><span>Time today</span></div>
+      <div class="stat"><b id="plankBestToday">—</b><span>Best today</span></div>
+    </div>
+    <p class="reps-display" id="plankMsg" style="font-size:clamp(1.4rem,6vw,2rem)">Ready</p>
+    <div class="row">
+      <button class="btn ghost rec-btn" type="button" data-rec="plankWrap" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button>
+      <button class="btn" id="plankCamBtn" type="button">Start plank camera</button>
+      <button class="btn ghost" id="plankStopBtn" type="button" hidden>End hold</button>
+      <button class="btn ghost" id="plankAgainBtn" type="button" hidden>New hold</button>
+    </div>
+    <div id="plankWrap" hidden style="margin-top:1rem;max-width:22rem;position:relative">
+      <div class="arcade-strip" id="plankHud">
+        <div class="arcade-cell"><span class="arcade-num" id="plankHudClock">0:00</span><span class="arcade-lbl">TUT</span></div>
+        <div class="arcade-cell"><span class="arcade-num" id="plankHudCount" hidden></span><span class="arcade-lbl" id="plankHudCountLbl" hidden>Go</span></div>
+      </div>
+      <div id="plankStage" style="position:relative">
+        <video id="plankVid" autoplay playsinline muted style="width:100%;border-radius:0 0 14px 14px;background:#101816;transform:scaleX(-1);display:block"></video>
+        <div id="plankOutline" class="plank-outline" aria-hidden="true"><span>head to heels</span></div>
+        <p class="plank-side-prompt" id="plankSidePrompt" hidden aria-live="polite"></p>
+      </div>
+      <button class="btn cam-end-btn" id="plankEndBtn" type="button" aria-label="End set and turn the camera off">End set</button>
+    </div>
+    <p class="note" id="plankStatus" aria-live="polite">Clock starts on a proper plank.</p>
+    <p class="fine">Every camera hold of 10 seconds or more counts as one set. New hold starts the next set without stopping the camera. Signed-in holds post to the Plank House board and today's sets board. Unsigned stays on this phone. Video never uploads.</p>
+    <h3 style="margin-top:1.6rem">Plank House board</h3>
+    <p class="lead">Longest hold first.</p>
+    <table>
+      <thead><tr><th>#</th><th>Player</th><th>Hold</th><th>When</th></tr></thead>
+      <tbody id="plankBoardBody"><tr><td colspan="4">Waiting for holds…</td></tr></tbody>
+    </table>
+    <h3 style="margin-top:1.6rem">Your plank days</h3>
+    <p class="fine">Saved on this phone. Last 7 days.</p>
+    <table>
+      <thead><tr><th>Day</th><th>Sets</th><th>Total</th><th>Best hold</th></tr></thead>
+      <tbody id="plankDaysBody"><tr><td colspan="4">No sets yet.</td></tr></tbody>
+    </table>
+    <h3 style="margin-top:1.6rem">Sets today</h3>
+    <p class="lead">Today's live board: most sets, then most total time.</p>
+    <table>
+      <thead><tr><th>#</th><th>Player</th><th>Sets</th><th>Total</th><th>Best hold</th></tr></thead>
+      <tbody id="plankDailyBody"><tr><td colspan="5">Waiting for sets…</td></tr></tbody>
+    </table>
+  </section>
+
+  <section id="battles">
+    <h2>Plank Battles</h2>
+    <p class="tut-theme" id="plankBattleTutLine"><strong>You're under tension the whole hold.</strong> Breathe through it.</p>
+    <p class="lead">Challenge a friend to a plank, phone to phone. Make a room, share the 4-letter code, and you both get the same countdown. Hold from GO. When you drop, tap I dropped. Last one holding wins. Forfeit or leave and your opponent wins. Keep this page open: switching away marks your hold unverified. Honor system. Optional ZAB wager: set a stake when you create the room, both lock it in before the countdown, and the winner takes the pot. With a wager, the longest hold wins. Holds within 1 second are a draw and both stakes come back. 30 seconds of silence is a forfeit.</p>
+    <p class="note" id="battleSignIn"><a href="#play">Sign in</a> to create or join a battle.</p>
+    <div id="battleStart" hidden>
+      <div class="row"><button class="btn" id="battleCreate" type="button">Create arena</button></div>
+      <label for="battleCode">Or join with a code</label>
+      <div class="row"><input id="battleCode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="K7QX" style="max-width:9rem;text-transform:uppercase;letter-spacing:.2em"><button class="btn ghost" id="battleJoin" type="button">Join</button></div>
+    </div>
+    <div class="card" id="battleLobby" hidden>
+      <p class="note" style="margin:0">Room code. Share it with your opponent.</p>
+      <div class="battle-code" id="battleRoomCode">----</div>
+      <div class="stats duo">
+        <div class="stat"><b id="battleP1">…</b><span id="battleP1s">Player 1</span></div>
+        <div class="stat"><b id="battleP2">Waiting…</b><span id="battleP2s">Player 2</span></div>
+      </div>
+      <div id="battleBoard" class="card wb-board" hidden aria-live="off"><div class="arc-head"><strong>Plank Battle live board</strong></div><div id="battleBoardBody" class="arc"><div class="arc-fx"></div><div class="arc-main"></div></div></div>
+      <div class="battle-count" id="battleCount" hidden></div>
+      <div class="row"><button class="btn" id="battleReady" type="button" hidden>I'm ready</button><button class="btn" id="battleDrop" type="button" hidden>I dropped</button><button class="btn danger" id="battleForfeit" type="button" hidden>Forfeit</button><button class="btn ghost" id="battleLeave" type="button">Leave</button></div>
+    </div>
+    <p class="note" id="battleStatus" aria-live="polite"></p>
+  </section>
+
   <section id="za-honey" aria-labelledby="zaHoneyTitle">
     <h2 id="zaHoneyTitle">Za Honey</h2>
     <p class="zh-credit"><span>Powered by Za Honey</span><a class="zh-logo-link" href="#za-honey" aria-label="Za Honey: go to the Za Honey section"><picture><source srcset="/za-honey-logo.webp" type="image/webp"><img src="/za-honey-logo.png" width="207" height="240" alt="Za Honey logo" loading="lazy" decoding="async"></picture></a><span class="zh-shopify" data-shopify-url="">Za Honey on Shopify, coming soon</span></p>
@@ -3010,9 +3046,6 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
   <button class="btn" type="submit">Join the list</button>
 </form>
 <p class="fine">Or email the same details to your league address. Season players keep one name on the live board.</p>  </section>
-
-
-
   <section id="corporate">
     <h2>For companies</h2>
     <p class="lead">A live session and a walking contest for health equity, not another unused wellness app. People pitch, walk the court, and post first-to-21 with steps and time. You get a board and a participation note.</p>
@@ -3187,6 +3220,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
   <script src="/squat-page.js" defer></script>
   <script src="/limbo-squat-session.js"></script>
   <script src="/limbo-page.js" defer></script>
+  <script src="/limbo-battle.js"></script>
   <script type="module">
     const PHONE_GIS_HASH = (typeof location !== "undefined" && location.hash) || "";
     const PHONE_GIS_SEARCH = (typeof location !== "undefined" && location.search) || "";
@@ -3217,7 +3251,7 @@ function paintPlayEarn10k(steps) {
   if (text) text.textContent = n >= 10000 ? "10K hit · 4 " : (n.toLocaleString() + " / 10,000 · 4 ");
 }
 // Play and Earn tabs: CSS-hide panels (never remove them). Default tab is Steps.
-const PE_TABS = ["zab", "washerbattle", "steps", "tutbattles", "plank", "battles"];
+const PE_TABS = ["zab", "washerbattle", "steps"];
 (function peMottoRotate() {
   if (typeof window !== "undefined" && window.PE_SKIP) return;
   const el = document.getElementById("peMotto");
@@ -3305,9 +3339,25 @@ function peTabFor(name) {
   const panel = el.closest && el.closest(PE_TABS.map((id) => "#" + id).join(","));
   return panel ? panel.id : "";
 }
+function peScrollToId(id, opts) {
+  const el = $(id);
+  if (!el) return;
+  opts = opts || {};
+  const go = () => {
+    const navh = parseFloat((document.documentElement && getComputedStyle(document.documentElement).getPropertyValue("--navh")) || "72") || 72;
+    const y = el.getBoundingClientRect().top + (window.scrollY || 0) - navh - 8;
+    window.scrollTo({ top: Math.max(0, y), behavior: opts.smooth ? "smooth" : "auto" });
+  };
+  go();
+  if (!opts.smooth) { setTimeout(go, 50); setTimeout(go, 200); }
+}
 function peApplyHash(opts) {
   const name = peHashName(location.hash);
   if (name === "live" || name === "zabbaMatch" || name === "zabbaLive" || name === "live-cameras") return; // live cameras stay above the tabs
+  if (name === "tutbattles" || name === "plank" || name === "battles" || name === "plank-prompt" || name === "limbobattles") {
+    if (!opts || opts.scroll !== false) peScrollToId(name, opts);
+    return;
+  }
   if (name === "userDash") {
     if (opts && opts.scroll === false) peShowTab("steps", { scroll: false });
     else goToUserDash();
@@ -3338,6 +3388,13 @@ document.addEventListener("click", (e) => {
   if (name === "userDash") {
     e.preventDefault();
     goToUserDash();
+    return;
+  }
+  if (name === "tutbattles" || name === "plank" || name === "battles" || name === "plank-prompt" || name === "limbobattles") {
+    e.preventDefault();
+    if (history && history.replaceState) history.replaceState(null, "", "#" + name);
+    else location.hash = name;
+    peScrollToId(name, { smooth: false });
     return;
   }
   const tab = peTabFor(name);
@@ -4808,7 +4865,7 @@ const MOVENET_URL = "/models/movenet-lightning-4/model.json";
 // when a camera is likely: a camera section is open (#push / #plank / #squats / #tutbattles / #battles, or tapped into), or
 // the signed-in user has the face logo on. Skipped on Data Saver / 2G (the camera start still loads it as before) and on the
 // iOS app's Apple Vision path (no download there).
-const POSE_WARM_SECTIONS = ["push", "plank", "squats", "tutbattles", "battles"];
+const POSE_WARM_SECTIONS = ["push", "plank", "squats", "tutbattles", "limbobattles", "battles"];
 let poseWarmState = "";
 // Ad landing speed (Nov 29): the face-logo setting defaults ON for everyone, so a signed-out visitor on the bare homepage
 // was downloading TF.js + the 4.6 MB MoveNet model on every first visit. The face-logo warm-up now waits for a signed-in
@@ -6729,6 +6786,74 @@ function tbEnter(code) {
 }
 function tbExit() { if (wgTut) wgTut.stop(); tbPres.stop(); tbArc.reset(); clearTimeout(tbSettleTimer); tbDraw = null; try { localStorage.removeItem("zdTutBattle"); } catch (e) {} if (tbOff) tbOff(); tbOff = null; tbRoom = null; tbCodeCur = null; clearInterval(tbTick); tbTick = null; tbCamOff(); tbLiveT0 = null; tbPaint(); }
 async function tbResume(u) { let code = null; try { code = localStorage.getItem("zdTutBattle"); } catch (e) {} if (!code || tbCodeCur) return; try { if (await tb.resume(code, { uid: u.uid })) tbEnter(code); else localStorage.removeItem("zdTutBattle"); } catch (e) {} }
+
+
+let glbLoop = false, glbStream = null, glbScorer = null;
+async function glbPose() {
+  if (!glbLoop) return;
+  try {
+    const v = $("glbVid"), tFrame = performance.now(), det = (typeof pushVisionDet !== "undefined" && pushVisionDet) || poseDetector;
+    if (v && det && det.estimatePoses) {
+      const poses = await det.estimatePoses((window.ZabPfp && window.ZabPfp.input ? window.ZabPfp.input(v, det) : v), { flipHorizontal: true }), kps = poses && poses[0] ? poses[0].keypoints : [];
+      if (window.ZabPfp) window.ZabPfp.frame(v, kps, tFrame); // PFP face cover: visual only, never throws
+      if (glbScorer && glbScorer.updatePose) glbScorer.updatePose(kps, tFrame, v.videoHeight || 0);
+    }
+  } catch (e) {}
+  if (glbLoop) requestAnimationFrame(() => glbPose());
+}
+async function glbCamOn() {
+  try { if (typeof stopCoolingCamIfAny === "function") stopCoolingCamIfAny(); } catch (e) {}
+  try {
+    $("glbCamWrap").hidden = false;
+    try { if (window.ZabPfp && window.ZabPfp.prepare) window.ZabPfp.prepare($("glbVid")); } catch (e) {}
+    const gum = navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+    if (typeof loadCamLibs === "function") loadCamLibs().catch(() => {});
+    if (typeof ensurePose === "function") ensurePose().catch(() => {});
+    const stream = await gum;
+    if (glbStream) glbStream.getTracks().forEach((t) => t.stop());
+    glbStream = stream;
+    const v = $("glbVid"); if (v) { v.srcObject = stream; try { await v.play(); } catch (e) {} }
+    glbLoop = true; glbPose();
+  } catch (e) {
+    if ($("glbStatus")) $("glbStatus").textContent = "Camera unavailable: " + (e.message || e);
+  }
+}
+function glbCamOff() {
+  glbLoop = false;
+  try { if (window.ZabPfp && window.ZabPfp.clear) window.ZabPfp.clear("glbVid"); } catch (e) {}
+  if (glbStream) { glbStream.getTracks().forEach((t) => t.stop()); glbStream = null; }
+  const v = $("glbVid"); if (v) v.srcObject = null;
+  if ($("glbCamWrap")) $("glbCamWrap").hidden = true;
+}
+if ($("glbEndBtn")) $("glbEndBtn").onclick = () => glbCamOff();
+
+// ---- Gyatt Limbo Squat Battles (UI + client scorer; live rooms blocked until Firestore rules add limboBattles) ----
+const GLBm = window.ZabbaLimboBattle;
+function glbStat(m) { if ($("glbStatus")) $("glbStatus").textContent = m || ""; }
+function glbPaint() {
+  if (!$("glbSignIn")) return;
+  $("glbSignIn").hidden = !!currentUser;
+  $("glbStart").hidden = !currentUser;
+}
+function glbBlocked(action) {
+  const msg = (GLBm && GLBm.ROOMS_BLOCKED) || "Gyatt Limbo Squat Battles rooms aren't live yet.";
+  glbStat(msg);
+  return msg;
+}
+if ($("glbCreate")) $("glbCreate").onclick = () => {
+  const u = typeof battleUser === "function" ? battleUser() : currentUser;
+  if (!u) { if (typeof requireSignIn === "function") requireSignIn("limbo battle"); return void glbStat("Sign in to create a battle."); }
+  glbBlocked("create");
+};
+if ($("glbJoin")) $("glbJoin").onclick = () => {
+  const u = typeof battleUser === "function" ? battleUser() : currentUser;
+  if (!u) { if (typeof requireSignIn === "function") requireSignIn("limbo battle"); return void glbStat("Sign in to join a battle."); }
+  glbBlocked("join");
+};
+if ($("glbLeave")) $("glbLeave").onclick = () => { $("glbLobby").hidden = true; $("glbStart").hidden = !currentUser; glbStat(""); };
+if ($("glbReady")) $("glbReady").onclick = () => { glbBlocked("ready"); };
+glbPaint();
+
 /* ---- Zabba Washer Battle: Bariboshi match (rules.html v1.9). Rooms/ready/countdown from battle-rooms.js on washersBattles/{code}.
    No video: each player pitches at their own box and reports; the opponent confirms or disputes. Phones count steps (optional extra). ---- */
 const WB = window.ZabbaWasherBattle, ARC = window.ZabbaArcade;
@@ -7417,7 +7542,7 @@ function dailyDocSub(u) {
     postDaily(true);
   }, () => {});
 }
-onAuthStateChanged(auth, (u) => { showUser(u); zabOnUser(u); if (dailySyncOff) { dailySyncOff(); dailySyncOff = null; } if (liveWalkOff) { liveWalkOff(); liveWalkOff = null; } liveRemote = null; paintLiveRemote(); if (u && LW && WS) { liveWalkOff = onSnapshot(doc(db, "liveWalk", u.uid), (d) => { const x = d.exists() ? d.data() : null; liveRemote = x ? { d: x, u: x.updatedAt && x.updatedAt.toMillis ? x.updatedAt.toMillis() : 0, rx: Date.now() } : null; paintLiveRemote(); }, () => {}); } if (u && daily && DS) { daily.checkDay(); dailyDocSub(u); } if (!u && tbCodeCur) tbExit(); if (!u) { if (battleOff) battleOff(); battleOff = null; battleRoom = null; battleCode = null; paintBattle(); } else { resumeBattle(u); paintBattle(); tbResume(u); } tbPaint(); if (!u && wbCodeCur) wbExit(); else if (u) wbResume(u); if (!u && waCodeCur) waExit(); else if (u) waResume(u); wbPaint(); bbOnUser(u); renderPush(); if (window.ZabbaMembers) window.ZabbaMembers.onUser(u, { watch: (uid, cb) => onSnapshot(doc(db, "members", uid), (d) => cb(d.exists() ? d.data() : null), () => cb(null)) }); });
+onAuthStateChanged(auth, (u) => { showUser(u); zabOnUser(u); if (dailySyncOff) { dailySyncOff(); dailySyncOff = null; } if (liveWalkOff) { liveWalkOff(); liveWalkOff = null; } liveRemote = null; paintLiveRemote(); if (u && LW && WS) { liveWalkOff = onSnapshot(doc(db, "liveWalk", u.uid), (d) => { const x = d.exists() ? d.data() : null; liveRemote = x ? { d: x, u: x.updatedAt && x.updatedAt.toMillis ? x.updatedAt.toMillis() : 0, rx: Date.now() } : null; paintLiveRemote(); }, () => {}); } if (u && daily && DS) { daily.checkDay(); dailyDocSub(u); } if (!u && tbCodeCur) tbExit(); if (!u) { if (battleOff) battleOff(); battleOff = null; battleRoom = null; battleCode = null; paintBattle(); } else { resumeBattle(u); paintBattle(); tbResume(u); } tbPaint(); glbPaint(); if (!u && wbCodeCur) wbExit(); else if (u) wbResume(u); if (!u && waCodeCur) waExit(); else if (u) waResume(u); wbPaint(); bbOnUser(u); renderPush(); if (window.ZabbaMembers) window.ZabbaMembers.onUser(u, { watch: (uid, cb) => onSnapshot(doc(db, "members", uid), (d) => cb(d.exists() ? d.data() : null), () => cb(null)) }); });
 /* ---- Zabba Washers Live Match (zabba-match.js): remote 1v1, real washers on camera, each player scores their own pack of 3,
    turns alternate with a 45 s clock, first to 21. Shared doc matches/{code}; both phones follow it with onSnapshot. ---- */
 const ZM = window.ZabbaMatch;

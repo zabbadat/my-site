@@ -685,7 +685,7 @@
   function plankFrame(vid, kps, phase, t) { frame(vid, kps, t, plankHead); }
   // Camera opened (its <video> starts playing): show the logo LARGE at once, before any detection (owner, Nov 16).
   // The first pose frame that finds the head moves + shrinks it onto the head (tracker open/lock). Only the solo camera views.
-  var OPEN_IDS = { camVid: 1, plankVid: 1, tbVid: 1, sqVid: 1, zlSelf: 1, zmCamVid: 1, coolingVid: 1 };
+  var OPEN_IDS = { camVid: 1, plankVid: 1, tbVid: 1, glbVid: 1, sqVid: 1, zlSelf: 1, zmCamVid: 1, coolingVid: 1 };
   // Called from a camera-start tap, before the camera request returns: stand up the shield so the logo paints at once
   // (even before the first decoded frame). Safe with no stream and no videoWidth yet.
   function prepare(vid) {

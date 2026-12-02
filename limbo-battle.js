@@ -1,0 +1,162 @@
+/* Gyatt Limbo Squat Battles: running clocks, no countdown. Reuses Gyatt limbo fire-line /
+ * depth helpers from limbo-squat-session.js (ZabbadatLimbo). Rooms would live in
+ * limboBattles/{code} — that collection is not in the published Firestore rules, so
+ * live create/join is blocked until a rules change. Wager is not wired (zaba-wager.js
+ * has no limbo game type).
+ * Browser: window.ZabbaLimboBattle. Node: require("./limbo-battle.js").
+ */
+(function (root) {
+  const LIMBO = (typeof module !== "undefined" && module.exports)
+    ? require("./limbo-squat-session.js")
+    : (root && root.ZabbadatLimbo);
+  const PR = typeof module !== "undefined" && module.exports ? require("./battle-presence.js") : root && root.ZabbaPresence;
+
+  // frameGoneMs: leave the frame this long and that player's clock stops for good.
+  // tieMs: hold times within this window are a tie on time (then deepest, then draw).
+  // silenceMs: 30 s of silence before Go is a forfeit (not after Go).
+  const RULES = { frameGoneMs: 3000, tieMs: 500, silenceMs: 30000, okMs: (LIMBO && LIMBO.LIMBO && LIMBO.LIMBO.okMs) || 200 };
+
+  function fmt(ms) {
+    const n = Math.max(0, Math.round(Number(ms) || 0) / 1000);
+    const m = Math.floor(n / 60), s = Math.floor(n % 60);
+    return m + ":" + String(s).padStart(2, "0");
+  }
+
+  function other(r, uid) { return Object.keys((r && r.players) || {}).find((u) => u !== uid) || null; }
+
+  // runningHold is already ahead of a stopped clock by more than the tie window, so the runner cannot be caught.
+  function alreadyAhead(stoppedHoldMs, runningHoldMs, o) {
+    const w = (o && o.tieMs) || RULES.tieMs;
+    return (Number(runningHoldMs) || 0) - (Number(stoppedHoldMs) || 0) > w;
+  }
+
+  // Compare two finished (or decided) seats. Returns loser uid, or null for a draw.
+  // Longer hold wins; within tieMs, deeper drop wins; else draw.
+  function holdWinner(a, b, o) {
+    const w = (o && o.tieMs) || RULES.tieMs;
+    const ah = Number(a.holdMs) || 0, bh = Number(b.holdMs) || 0;
+    if (Math.abs(ah - bh) > w) return ah < bh ? a.u : b.u;
+    const ad = Number(a.deepest) || 0, bd = Number(b.deepest) || 0;
+    if (ad !== bd) return ad < bd ? a.u : b.u;
+    return null;
+  }
+
+  function decide(room, o) {
+    const ids = Object.keys((room && room.players) || {});
+    if (ids.length !== 2) return null;
+    const [a, b] = ids.map((u) => {
+      const p = room.players[u] || {};
+      return { u, holdMs: Number(p.holdMs) || 0, deepest: Number(p.deepest) || 0, stopped: !!p.stopped };
+    });
+    if (a.stopped && b.stopped) {
+      const loser = holdWinner(a, b, o);
+      if (loser == null) return { status: "draw" };
+      return { status: "done", loserUid: loser, winnerUid: loser === a.u ? b.u : a.u };
+    }
+    if (a.stopped && !b.stopped && alreadyAhead(a.holdMs, b.holdMs, o)) {
+      return { status: "done", loserUid: a.u, winnerUid: b.u };
+    }
+    if (b.stopped && !a.stopped && alreadyAhead(b.holdMs, a.holdMs, o)) {
+      return { status: "done", loserUid: b.u, winnerUid: a.u };
+    }
+    return null;
+  }
+
+  // Forfeit only before Go (status waiting / countdown, no startAt / not live).
+  function forfeitBeforeGo(room) {
+    if (!room || room.status === "live" || room.status === "done" || room.startAt) return null;
+    if (!room.players) return null;
+    const ids = Object.keys(room.players);
+    const gone = PR && PR.goneUids ? PR.goneUids(room) : [];
+    const out = ids.filter((u) => !!room.players[u].leftAt || gone.indexOf(u) >= 0);
+    if (out.length === 0) return null;
+    return out.length === 2 ? { loser: null, both: true } : { loser: out[0], both: false };
+  }
+
+  // Per-player running clock: counts up only while under the fire line at legal depth.
+  // Stops for good when the head rises over the line, or the player is out of frame for frameGoneMs.
+  function createScorer(opts) {
+    const o = Object.assign({}, RULES, (LIMBO && LIMBO.LIMBO) || {}, opts || {});
+    const set = LIMBO && LIMBO.createLimboSet ? LIMBO.createLimboSet(Object.assign({}, o, { holdMs: 1e12, overLine: "pause" })) : null;
+    let st = null;
+    function reset() {
+      st = { t0: null, lastT: null, holdMs: 0, deepest: 0, counting: false, stopped: false, stopReason: null, goneSince: null, inFrame: false, under: false };
+      if (set && set.stop) { try { set.stop(); } catch (e) {} }
+    }
+    reset();
+    function start(t0) { st.t0 = t0; st.lastT = t0; if (set && set.start) set.start(t0); }
+    function stopForGood(reason, t) {
+      if (st.stopped) return st;
+      st.stopped = true; st.stopReason = reason || "over"; st.counting = false; st.lastT = t;
+      return st;
+    }
+    // Simple test hook (no pose): { t, under, inFrame, drop }
+    function tick(ev) {
+      const t = ev.t, dt = st.lastT == null ? 0 : Math.max(0, t - st.lastT);
+      if (st.lastT != null) { /* continue */ }
+      st.lastT = t;
+      if (st.stopped) return snapshot();
+      const inFrame = ev.inFrame !== false;
+      st.inFrame = inFrame;
+      if (!inFrame) {
+        if (st.goneSince == null) st.goneSince = t;
+        if (t - st.goneSince >= o.frameGoneMs) return snapshot(stopForGood("frame", t));
+      } else st.goneSince = null;
+      const under = inFrame && ev.under === true;
+      st.under = under;
+      if (isFinite(ev.drop) && ev.drop > st.deepest) st.deepest = ev.drop;
+      if (st.t0 != null && under && !st.stopped) {
+        st.counting = true;
+        st.holdMs += dt;
+      } else {
+        st.counting = false;
+        // Rising above the fire line after the clock has started (and after any hold) stops it for good.
+        if (st.t0 != null && inFrame && ev.under === false && (st.holdMs > 0 || ev.risen === true)) {
+          return snapshot(stopForGood("over", t));
+        }
+      }
+      return snapshot();
+    }
+    // Pose hook: reuse Gyatt limbo fire-line + depth (createLimboSet counts only while under+deep).
+    function updatePose(kps, t, frameH, extra) {
+      if (st.stopped) return snapshot();
+      if (!set) return tick({ t: t, under: false, inFrame: false });
+      if (st.t0 != null && set.state && !set.state().started && set.start) set.start(st.t0 || t);
+      const r = set.update(kps, t, frameH, extra || {});
+      const inFrame = !!(r && (r.frameH || r.head || r.side !== "unknown"));
+      const gone = !inFrame || (r && r.why === "frame") || (r && r.hint === "stepback" && !r.counting && !r.deep && !r.head);
+      const under = !!(r && r.counting);
+      const drop = r && isFinite(r.drop) ? r.drop : NaN;
+      // Rising over the line: limbo set pauses counting (overLine: pause). After any hold, treat "over" as stop-for-good.
+      const risen = !!(r && r.side === "over" && st.holdMs > 0);
+      return tick({ t: t, under: under && !risen, inFrame: !gone, drop: drop, risen: risen });
+    }
+    function snapshot() {
+      return { holdMs: Math.round(st.holdMs), deepest: st.deepest, counting: st.counting, stopped: st.stopped, stopReason: st.stopReason, clock: fmt(st.holdMs) };
+    }
+    return { start, tick, updatePose, reset, state: snapshot, fmt };
+  }
+
+  function resultText(decision, uid) {
+    if (!decision) return "";
+    if (decision.status === "draw") return "Draw: hold times within 0.5 s and the same depth.";
+    if (decision.status === "done" && decision.winnerUid === uid) return "You held under the fire line longer.";
+    if (decision.status === "done" && decision.loserUid === uid) return "Opponent held under the fire line longer.";
+    return "";
+  }
+
+  function nextStats(prev, room, uid) {
+    const s = Object.assign({ wins: 0, losses: 0, bestHoldMs: 0, battles: 0, lastBattle: null }, prev || {});
+    if (!room || room.status !== "done" || s.lastBattle === room.code || !(uid in (room.players || {}))) return null;
+    const me = room.players[uid] || {}, won = room.winnerUid === uid;
+    return { name: me.name || s.name || "Player", wins: s.wins + (won ? 1 : 0), losses: s.losses + (won ? 0 : 1), battles: s.battles + 1,
+      bestHoldMs: Math.max(s.bestHoldMs, me.holdMs | 0), lastBattle: room.code };
+  }
+  function rankStats(list) { return list.slice().sort((a, b) => b.wins - a.wins || a.losses - b.losses || b.bestHoldMs - a.bestHoldMs); }
+
+  const ROOMS_BLOCKED = "Gyatt Limbo Squat Battles rooms aren't live yet — they need a Firestore rules update for a limboBattles collection. Create and join are disabled until then.";
+
+  const api = { RULES, fmt, other, alreadyAhead, holdWinner, decide, forfeitBeforeGo, createScorer, resultText, nextStats, rankStats, ROOMS_BLOCKED };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (root) root.ZabbaLimboBattle = api;
+})(typeof window !== "undefined" ? window : null);

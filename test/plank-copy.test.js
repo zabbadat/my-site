@@ -32,9 +32,10 @@ check("plank start cue is the exact owner line, once (no doubled count)",
   && !/one, two, three, hold/i.test(G.PLANK_SIDE_LINE));
 check("TUT theme line kept in COACH and on the prompt card, but no longer stacked into the spoken start (Dec 2: one short start sentence)", C.theme === "You're under tension the whole hold, so breathe through it." && !/COACH\.plank\.theme\)/.test(html));
 const promptTxt = html.match(/id="plankPrompt">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, "");
-check("homepage plank prompt (Dec 2): after Activate & Earn / before Battles hub, one short start sentence plus the TUT line, no 'hold on three' count",
-  html.indexOf('<section id="battles"') < html.indexOf('id="plank-prompt"') &&
-  html.indexOf('id="plank-prompt"') < html.indexOf('<section id="battles-hub">') &&
+check("homepage plank prompt (Dec 2): in Battles after Gyatt Limbo Squat Battles / before Plank House, one short start sentence plus the TUT line, no 'hold on three' count",
+  html.indexOf('<section id="battles-hub">') < html.indexOf('id="plank-prompt"') &&
+  html.indexOf('<section id="limbobattles"') < html.indexOf('id="plank-prompt"') &&
+  html.indexOf('id="plank-prompt"') < html.indexOf('<section id="plank">') &&
   html.indexOf('<section id="play-and-earn">') < html.indexOf('id="plank-prompt"') &&
   ((html.slice(html.indexOf('<section id="push">')).match(/<h2[^>]*>([\s\S]*?)<\/h2>/) || ["",""])[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim() === "TUTS & PUSH up sets") &&
   promptTxt === "Phone on its side on the floor; the clock starts when you hold a proper plank. You're under tension the whole hold, so breathe through it." &&
