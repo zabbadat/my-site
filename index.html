@@ -5481,7 +5481,10 @@ window.ZabSquatHost = {
   user: () => currentUser,
   playerName: () => { const typed = ($("player").value || "").trim().slice(0, 20); return currentUser ? (typed || displayNameOf(currentUser)) : (typed || "Player"); },
   save: async () => { throw new Error("Squat board is not connected"); }, // replaced once Firebase loads (below)
-  awardLimbo: (extra) => awardZab("limbo", (ZT && ZT.newSetId) ? ZT.newSetId() : String(Date.now()), extra), // Gyatt limbo squat: 1 ZAB per full 60 s set, once per set id (zab-earn.js)
+  // Gyatt limbo squat: 1 ZAB per full 60 s set. startLimbo asks the server for the set start (server-made id + server clock, signed in only);
+  // awardLimbo claims that id (zab-earn.js: must be this user's open set, unclaimed, 60 s to 15 min of server time after the start).
+  startLimbo: async () => { if (!ZT || !auth.currentUser) return null; const r = await zabPost({ action: "limbo-start" }); return r && r.id ? r.id : null; },
+  awardLimbo: (id, extra) => awardZab("limbo", id, extra),
   award: (id) => awardZab("squats", id), zabNote: (r) => zabNote(r), zabRing: (el) => zabRing(el)
 };
 // Cooling box camera: same shared helpers as squat-page.js (CAM_CONSTRAINTS, attachCam, stopCamTracks).

@@ -189,7 +189,10 @@
   function claimSet(r) {
     var H = host();
     if (!H || !H.user || !H.user() || !H.awardLimbo) return Promise.resolve({ signedIn: !!(H && H.user && H.user()), paid: false });
-    return Promise.resolve().then(function () { return H.awardLimbo({ ms: Math.round(r.underMs), elapsed: Math.round(r.ms) }); })
+    // The set id is the one the SERVER issued when this set began (H.startLimbo, requested during the countdown, before Go). No id
+    // (start failed / server unreachable) = nothing to claim = no payout and no "earned" cue. The server refuses anything that is
+    // not this user's current set, claims it twice, or arrives under 60 s of server time after the start.
+    return Promise.resolve(st.zabStart).then(function (id) { return id ? H.awardLimbo(id, { ms: Math.round(r.underMs) }) : null; })
       .then(function (res) { return { signedIn: true, paid: !!(res && res.credited > 0), res: res }; }, function () { return { signedIn: true, paid: false }; });
   }
   function speakDone(claim) {
@@ -233,7 +236,7 @@
     if (H.unlockGetSet) H.unlockGetSet(); // iOS: unlock speech inside the tap
     H.stopOtherCams(); // also stops a running limbo set (none here)
     var my = ++st.seq, live = function () { return my === st.seq; };
-    st.variant = "hold";
+    st.variant = "hold"; st.zabStart = null;
     st.starting = true; st.active = true; buttons(true);
     try {
       status(P.lean); msg(ABOUT);
@@ -257,6 +260,9 @@
       if (GS && GS.sayAndWait) { if (!(await GS.sayAndWait(SAY.place, { minMs: 1500, maxMs: 9000, cancelled: function () { return !live(); }, now: now }))) return; }
       if (!live()) return;
       st.calibrating = true; // line set from the standing frames ("Stand tall, face the camera." then "Stand tall. One, two, three, Go")
+      // Signed in: ask the server for this set's start (its id and clock). Done before Go so the server start is never later than the
+      // hold clock; a failure just means this set cannot be paid. Signed out: no start, no claim.
+      st.zabStart = H.user && H.user() && H.startLimbo ? Promise.resolve().then(function () { return H.startLimbo(); }).catch(function () { return null; }) : Promise.resolve(null);
       st.countdown = GS && GS.makeNextSetCountdown ? GS.makeNextSetCountdown({ line: SAY.start }) : null;
       var show = function (t) { msg(t); if ($("lbHudPhase")) $("lbHudPhase").textContent = P.stand; };
       var go = st.countdown ? await st.countdown.run(show, function () { return !live(); }) : true;

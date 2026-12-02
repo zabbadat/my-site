@@ -11,6 +11,6 @@ exports.handler = async (event) => {
   const since = Number(process.env.ZAB_EARN_SINCE); if (!(since > 0)) return notConfigured(["ZAB_EARN_SINCE"]);
   const uid = await uidFrom(event); if (!uid) return json(401, { error: "Sign in to earn ZAB." });
   let body = {}; try { body = JSON.parse(event.body || "{}"); } catch { return json(400, { error: "Bad JSON" }); }
-  try { const { wagerFs } = require("../lib/wager-fs"); return json(200, await E.claim(wagerFs(), uid, body, Date.now(), since)); }
+  try { const { wagerFs } = require("../lib/wager-fs"); if (body.action === "limbo-start") return json(200, await E.startLimbo(wagerFs(), uid, Date.now())); return json(200, await E.claim(wagerFs(), uid, body, Date.now(), since)); }
   catch (e) { return json(e.status || 500, { error: e.status ? e.message : "Earn failed" }); }
 };

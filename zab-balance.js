@@ -138,14 +138,16 @@
       if (extra.minutes != null) c.minutes = extra.minutes;
       if (extra.rounds != null) c.rounds = extra.rounds;
       if (extra.ms != null) c.ms = extra.ms;
-      if (extra.elapsed != null) c.elapsed = extra.elapsed;
       if (extra.mode != null) c.mode = extra.mode;
     }
     if (CLAIM_SOURCES.indexOf(c.source) < 0 || !c.id) return Promise.resolve({ credited: 0, skipped: "invalid" });
-    keepClaim(store, c);
-    return post(c).then(function (r) { dropClaim(store, c); return r; }, function (e) { if (e && e.status && e.status < 500) dropClaim(store, c); throw e; });
+    // Limbo claims are never queued in localStorage: the id is a server-issued, short-lived set id (zab-earn.js startLimbo), so a stored
+    // claim could only be stale or hand-written. They are posted once, live, and dropped.
+    if (c.source !== "limbo") keepClaim(store, c);
+    return post(c).then(function (r) { dropClaim(store, c); return r; }, function (e) { if (c.source === "limbo" || (e && e.status && e.status < 500)) dropClaim(store, c); throw e; });
   }
   function flushClaims(post, store) {
+    readClaims(store).filter(function (c) { return c.source === "limbo"; }).forEach(function (c) { dropClaim(store, c); }); // never credit a stored limbo claim
     return readClaims(store).reduce(function (p, c) { return p.then(function () { return claimEarn(post, store, c.source, c.id, c).catch(function () {}); }); }, Promise.resolve());
   }
   // App only (Capacitor native): the 30-second top hold is called "plank push press". Browsers keep "30-second holds".

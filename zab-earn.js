@@ -16,9 +16,12 @@
  *   tutBattle tutBattles/{code}  players[uid].tutMs of a finished TUT Battle (credited as source "tut")
  *   squats   squats/{id}       reps (Gyatt Squats, front camera)   10 reps = 1 ZAB per set (whole tens; NO daily cap)
  *   steps10k dailySteps/{uid}_{YYYY-MM-DD}  steps >= 10,000 on that Eastern day   4 ZAB once per person per day
- *   limbo    (no client session doc)        Gyatt limbo squat: a full 60 s under the line = 1 ZAB per set (day cap 10)
- *             Claimed from the request body (ms under the line, elapsed ms) like breath, so it needs no new collection and no
- *             rules change. Once per set id (claim marker zabClaims/limbo_limbos_{id}). Client-attested: same residual risk as breath.
+ *   limbo    (server-issued set start)     Gyatt limbo squat: a full 60 s under the line = 1 ZAB per set (day cap 10)
+ *             The page asks the server for a set start when the set begins (startLimbo: authenticated; the server makes the id
+ *             and stores { id, startedAt: server time } in zabLimboOpen/{uid}, admin SDK only, so no rules change; one open set per
+ *             user, a new start replaces the old). The claim must present that id (so it is this uid's current set), it must be
+ *             unclaimed, and arrive 60 s to 15 min of SERVER time after the start. Once per set id (marker zabClaims/limbo_limbos_{id}
+ *             plus the open doc is consumed). Client-chosen ids, claims with no start, early claims and other users' ids are refused.
  *   breath   (no client session doc)        completed minutes  2–4 min = 1 ZAB, 5+ min = 3 ZAB
  *             Claimed from the request body (minutes/rounds/ms) so it works under current Firestore rules
  *             without a breaths collection or a rules publish.
@@ -37,6 +40,7 @@ const DAY_CAP = { pushups: 50, tut: 30, hold: 10, plank: 30, plankTut: 30, walk:
 const NO_DAY_CAP = { squats: true };
 const MAX_AGE_MS = 48 * 3600000;          // a session can be claimed for 48 h after it was recorded
 const SLACK_MS = 10000;
+const LIMBO_MIN_MS = 60000, LIMBO_MAX_MS = 15 * 60000; // a limbo claim must arrive 60 s to 15 min of server time after its start
 
 const KINDS = {
   pushups:   { col: "pushups", source: "pushups" },
@@ -145,11 +149,12 @@ function measure(kind, d, uid, nowMs) {
     return { qty: minutes, units: "minutes", amount };
   }
   if (kind === "limbo") {
-    // Body-only (no limbos collection): a full 60 s under the line (the clock stops the moment it reaches 60 s, at most a frame over),
-    // and the wall-clock set time must be at least the time under the line (minus slack), so a made-up quick claim fails.
-    const ms = num(d.ms), el = num(d.elapsed);
-    if (!(ms >= 60000) || ms > 61000) bad("not a full 60 seconds under the line");
-    if (!(el >= ms - SLACK_MS) || el > 3 * 3600000) bad("set time doesn't match");
+    // d = { uid, ms (time under the line, client), startedAt (SERVER time of the set start) }. The server clock is the proof:
+    // at least 60 s must have really passed since the server issued the start, and no more than 15 min.
+    const el = nowMs - num(d.startedAt), ms = num(d.ms);
+    if (!(el >= LIMBO_MIN_MS)) bad("less than 60 seconds since the set started");
+    if (el > LIMBO_MAX_MS) throw err(410, "That set is too old to claim.");
+    if (!(ms >= 60000) || ms > 61000 || ms > el + 2000) bad("not a full 60 seconds under the line");
     return { qty: 1, units: "sets", amount: ZB.zabFor("limbo", 1) };
   }
   throw err(400, "Unknown source.");
@@ -192,11 +197,14 @@ function claim(fs, uid, body, nowMs, sinceMs) {
   }
   // Breath Equity: no client-writable session collection under current rules. Measure from the request body.
   if (kind === "limbo") {
-    const d = { uid, ms: Math.floor(Number(body.ms)), elapsed: Math.floor(Number(body.elapsed)) };
-    return fs.tx((t) => {
-      try { return credit(t, d, now); }
-      catch (e) { return Promise.reject(e); }
-    });
+    // Needs the server-issued start: zabLimboOpen/{uid} = { id, startedAt, claimed? } written by startLimbo (admin only).
+    const openRef = ["zabLimboOpen", uid];
+    return fs.tx((t) => t.get(openRef).then((open) => {
+      if (!open || open.id !== id) throw err(403, "No such set for you.");  // invented id, no start, another user's id, or an older set
+      if (open.claimed) throw err(409, "ZAB for that session was already claimed.");
+      const d = { uid, ms: Math.floor(Number(body.ms)), startedAt: open.startedAt };
+      return credit(t, d, open.startedAt).then((res) => { t.set(openRef, Object.assign({}, open, { claimed: true, claimedAt: now })); return res; });
+    }));
   }
   if (kind === "breath") {
     const d = {
@@ -218,4 +226,11 @@ function claim(fs, uid, body, nowMs, sinceMs) {
     return credit(t, d, created);
   }));
 }
-module.exports = { CLAIM_CAP, DAY_CAP, NO_DAY_CAP, MAX_AGE_MS, KINDS, measure, claim, capDay, etDay };
+// A signed-in player's set begins: the SERVER makes the set id and records its start (server clock). One open set per user:
+// a new start replaces the previous one (its id can no longer be claimed). fs adapter as claim(); newId() -> fresh id.
+function startLimbo(fs, uid, nowMs, newId) {
+  if (!uid) return Promise.reject(err(401, "Sign in to earn ZAB."));
+  const now = nowMs || Date.now(), id = String((newId || (() => require("crypto").randomBytes(12).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")))());
+  return fs.tx((t) => t.get(["zabLimboOpen", uid]).then(() => { t.set(["zabLimboOpen", uid], { uid, id, startedAt: now }); return { ok: true, id, startedAt: now }; }));
+}
+module.exports = { startLimbo, LIMBO_MIN_MS, LIMBO_MAX_MS, CLAIM_CAP, DAY_CAP, NO_DAY_CAP, MAX_AGE_MS, KINDS, measure, claim, capDay, etDay };
