@@ -8,13 +8,17 @@ const start = html.indexOf('id="play-and-earn"');
 const live = html.indexOf('id="live-cameras"');
 const hub = html.indexOf('<section id="battles-hub">');
 check("Play and Earn section and live cameras block exist", start > 0 && live > 0 && html.includes("<h2>Activate &amp; Earn</h2>"));
-check("Play and Earn sits after #squats and before the Battles hub; live cameras stay after the hub and before Za Honey; Plank House follows Limbo Battles (no separate plank intro)", (() => {
+check("Play and Earn sits after #squats and before the Battles hub; live cameras stay after the hub and before Za Honey; Plank House sits above the 10K strip, not in Battles", (() => {
   const squats = html.indexOf('<section id="squats"');
   const honey = html.indexOf('<section id="za-honey"');
   const limbo = html.indexOf('<section id="limbobattles">');
   const plank = html.indexOf('<section id="plank">');
+  const ten = html.indexOf('id="playEarn10k"');
+  const battles = html.indexOf('<section id="battles">');
+  const navEnd = html.indexOf("</nav>");
   return squats > 0 && start > squats && start < hub && hub > 0 && live > hub && honey > live && start < live
-    && limbo > live && plank > limbo && plank < honey
+    && limbo > live && battles > limbo && battles < honey
+    && plank > navEnd && plank < ten && ten < hub
     && !/<section id="plank-prompt">/.test(html);
 })());
 check("Live Match and Watch Live cards are in the live cameras block, not in the Washer Battle tab", (() => {
@@ -51,7 +55,7 @@ check("motto sits between the Activate & Earn heading and the tab row, with no 1
     && !pe.includes('id="playEarn10k"') && !pe.includes("pe-10k") && !pe.includes('id="playEarnSteps"')
     && pe.includes("id=\"tenKBonus\"") && pe.includes("id=\"dailyCount\"") && pe.includes("id=\"dailyStepBoard\"");
 })());
-check("10K strip sits in page content just after the nav, not inside the nav, not fixed, and not in Activate & Earn", (() => {
+check("10K strip sits in page content just after Plank House, not inside the nav, not fixed, and not in Activate & Earn", (() => {
   const navStart = html.indexOf("<nav>"), navEnd = html.indexOf("</nav>");
   const strip = html.indexOf('id="playEarn10k"'), home = html.indexOf('class="home-art"'), pe = html.indexOf('id="play-and-earn"');
   const block = html.slice(strip, strip + 900);
@@ -60,7 +64,7 @@ check("10K strip sits in page content just after the nav, not inside the nav, no
     && !html.slice(navStart, navEnd).includes("playEarn10k")
     && /href="#steps"/.test(block)
     && /id="playEarnSteps"/.test(block) && /Steps today/.test(block)
-    && /margin:calc\(var\(--navh,4\.6rem\) \+ \.2rem\) 8%/.test(css) && /var\(--navh/.test((html.match(/\.home-art\{position:relative;[^}]+\}/) || [""])[0]) && !/position:\s*fixed/.test(css)
+    && /margin:\.55rem 8%/.test(css) && /#plank\{margin-top:calc\(var\(--navh,4\.6rem\) \+ \.2rem\)\}/.test(html) && /var\(--navh/.test((html.match(/\.home-art\{position:relative;[^}]+\}/) || [""])[0]) && !/position:\s*fixed/.test(css)
     && !/#playEarn10k[^}]*position:\s*fixed/.test(html)
     && /function paintPlayEarn10k/.test(html);
 })());
