@@ -337,6 +337,109 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Gyatt Limbo Squat Battles rooms (limbo-battle.js): same model as TUT Battles (seats keyed by uid, create / join / ready,
+    // 30-min expiry, heartbeat seenAt, silence forfeit claimGone, leftAt) with NO stake / wager. No countdown clock: when both
+    // seats are ready either player flips waiting -> live with one shared startAt (a short lead so both phones hit Go together);
+    // each seat then publishes its own running hold (holdMs, deepest, bounded by the shared clock) until it stops for good
+    // (stopped + stopReason + stoppedAt, write-once). waiting -> live -> done; done needs the clocks to agree with the winner
+    // (or a forfeit: left / silent 30 s). Release 2026-12-02.
+    match /limboBattles/{code} {
+      function signedIn() { return request.auth != null; }
+      function me() { return request.auth.uid; }
+      function d() { return resource.data; }
+      function n() { return request.resource.data; }
+      function changed() { return n().diff(d()).affectedKeys(); }
+      function seatChanges() { return n().players.diff(d().players).affectedKeys(); }
+      function isPlayer() { return me() in d().players; }
+      function started() { return d().status in ['live','done']; }
+      function expired() { return !started() && d().createdAt < request.time - duration.value(30, 'm'); }
+      function freshSeat(p) { return p.keys().hasOnly(['name','ready','joinedAt']) && p.name is string
+        && p.name.size() <= 40 && p.ready == false && p.joinedAt == request.time; }
+      function newRoom() { return n().keys().hasOnly(['code','createdBy','status','createdAt','startAt','players'])
+        && n().code == code && n().createdBy == me() && n().status == 'waiting'
+        && n().startAt == null && n().createdAt == request.time
+        && n().players.keys().hasOnly([me()]) && freshSeat(n().players[me()]); }
+      // Heartbeat + silence forfeit (battle-presence.js): seenAt = server time; claimGone only while live, only on your own seat,
+      // only when the other seat has been silent for 30 s (since the shared start) and has not stopped / left.
+      function otherSeat() { return d().players[d().players.keys().removeAll([me()])[0]]; }
+      // stale = no heartbeat (and not even the shared start) for 30 s; a seat that stopped / left / already claimed is never stale
+      function otherStale(o) { return d().players.size() == 2 && d().startAt is int && !o.keys().hasAny(['stopped','leftAt','claimGone'])
+        && request.time.toMillis() - d().startAt > 30000 && (!('seenAt' in o) || request.time.toMillis() - o.seenAt.toMillis() > 30000); }
+      function presOk(o, p, ak) {
+        return (!('seenAt' in ak) || p.seenAt == request.time)
+          && (!('leftAt' in ak) || (!('leftAt' in o) && p.leftAt == request.time))
+          && (!('claimGone' in ak) || (p.claimGone == true && d().status == 'live' && otherStale(otherSeat())));
+      }
+      // Own running hold / final stop. holdMs counts up only (int, max 2 h) and can never run ahead of the shared clock
+      // (request time - startAt, 2 s slack); deepest only grows (hip drop, 0..5). stopped is final: it needs stopReason +
+      // stoppedAt == request.time and freezes holdMs / deepest / stopReason / stoppedAt for good.
+      function holdOk(o, p, ak) {
+        return !ak.hasAny(['holdMs','deepest','stopped','stopReason','stoppedAt'])
+          || (d().status == 'live' && d().startAt is int && !('stopped' in o)
+            && (!('holdMs' in ak) || (p.holdMs is int && p.holdMs >= o.get('holdMs', 0) && p.holdMs <= 7200000
+              && p.holdMs <= request.time.toMillis() - d().startAt + 2000))
+            && (!('deepest' in ak) || ((p.deepest is int || p.deepest is float) && p.deepest >= o.get('deepest', 0) && p.deepest <= 5))
+            && (!('stopped' in ak) || (p.stopped == true && p.stopReason in ['over','frame'] && p.stoppedAt == request.time
+              && 'holdMs' in p && 'deepest' in p))
+            && ('stopped' in p || !ak.hasAny(['stopReason','stoppedAt'])));
+      }
+      // Result of the match, derived from the two seats (same call as limbo-battle.js decide()): longer hold wins; holds within
+      // 0.5 s: the deeper drop wins; still equal: draw. One clock stopped and the other already > 0.5 s ahead ends it early.
+      // Or a forfeit: the loser left (leftAt) or the winner recorded claimGone (other seat silent 30 s).
+      function levelSeats(x, y) { return x.get('holdMs', 0) - y.get('holdMs', 0) <= 500 && y.get('holdMs', 0) - x.get('holdMs', 0) <= 500
+        && x.get('deepest', 0) == y.get('deepest', 0); }
+      function seatLoses(x, y) {
+        let hx = x.get('holdMs', 0); let hy = y.get('holdMs', 0);
+        let sx = x.get('stopped', false) == true; let sy = y.get('stopped', false) == true;
+        return (sx && sy) ? (!levelSeats(x, y) && ((hx - hy > 500 || hy - hx > 500) ? hx < hy : x.get('deepest', 0) < y.get('deepest', 0)))
+          : (sx && hy - hx > 500);
+      }
+      // own seat: only these fields may change, and each one under its own rule
+      function seatOk() {
+        let o = d().players[me()]; let p = n().players[me()]; let ak = p.diff(o).affectedKeys();
+        return ak.hasOnly(['ready','seenAt','leftAt','claimGone','holdMs','deepest','stopped','stopReason','stoppedAt'])
+          && (!started() || !('ready' in ak)) && presOk(o, p, ak) && holdOk(o, p, ak);
+      }
+      function koHas() { return n().loserUid in d().players && n().winnerUid in d().players && n().loserUid != n().winnerUid; }
+      // end of the match: the fields written, then the reason it is true (n().endedAt is server time)
+      function endOk() {
+        let ps = d().players;
+        return ps.size() == 2 && n().endedAt == request.time && (n().loseReason == 'draw'
+          ? (changed().hasOnly(['status','loseReason','endedAt'])
+            && ps[ps.keys()[0]].get('stopped', false) == true && ps[ps.keys()[1]].get('stopped', false) == true
+            && levelSeats(ps[ps.keys()[0]], ps[ps.keys()[1]]))
+          : (changed().hasOnly(['status','loserUid','winnerUid','loseReason','endedAt']) && koHas()
+            && (n().loseReason == 'clock' ? seatLoses(ps[n().loserUid], ps[n().winnerUid])
+              : n().loseReason == 'left' ? ('leftAt' in ps[n().loserUid] && !('leftAt' in ps[n().winnerUid]))
+              : n().loseReason == 'gone' && ps[n().winnerUid].get('claimGone', false) == true && !('leftAt' in ps[n().winnerUid]))));
+      }
+      allow read: if signedIn();
+      allow create: if signedIn() && code.matches('^[A-HJ-NP-Z2-9]{4}$') && newRoom();
+      allow update: if signedIn() && (
+        // reuse an ended/expired code
+        ((d().status in ['abandoned','done'] || expired()) && newRoom())
+        // join an open seat (max 2), before start
+        || (!isPlayer() && !started() && d().status == 'waiting' && !expired() && d().players.size() < 2
+          && changed().hasOnly(['players']) && seatChanges().hasOnly([me()]) && freshSeat(n().players[me()]))
+        // a seated player: own seat fields only (ready / seenAt / leftAt / hold + stop / claimGone); before start may also free own seat
+        || (isPlayer() && d().status != 'done' && changed().hasOnly(['players','status']) && seatChanges().hasOnly([me()])
+          && (!('status' in changed()) || (!started() && !(me() in n().players)
+              && n().status == (n().players.size() == 0 ? 'abandoned' : 'waiting')))
+          && (!(me() in n().players) ? !started() : seatOk()))
+        // either player: both ready -> live with one shared startAt = now..now+15s (only once)
+        || (isPlayer() && d().status == 'waiting' && d().startAt == null && d().players.size() == 2
+          && d().players[d().players.keys()[0]].ready == true && d().players[d().players.keys()[1]].ready == true
+          && changed().hasOnly(['status','startAt']) && n().status == 'live' && n().startAt is int
+          && n().startAt > request.time.toMillis() && n().startAt < request.time.toMillis() + 15000)
+        // either player: end the match (live -> done), result must match the seats
+        || (isPlayer() && d().status == 'live' && n().status == 'done' && endOk())
+        // rematch pointer after the result
+        || (isPlayer() && d().status == 'done' && changed().hasOnly(['rematchCode','rematchBy']) && n().rematchBy == me()
+          && n().rematchCode is string && n().rematchCode.matches('^[A-HJ-NP-Z2-9]{4}$'))
+      );
+      allow delete: if false;
+    }
+
     // Zabba Washer Battle rooms (washers-battle.js + battle-rooms.js), Bariboshi style (rules.html v1.9). Seats keyed by
     // request.auth.uid. No video: each player writes ONLY their own seat: a heartbeat (seenAt = server time), optional
     // live steps, an APPEND-ONLY list of write-once reports (rep: Bariboshi distance, round pack, confirm/dispute of the
