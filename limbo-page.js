@@ -64,6 +64,48 @@
     try { drawLine(lineState.vid, lineState.y, lineState.locked, lineState.under); } catch (e) {}
     requestAnimationFrame(paintLine);
   }
+  // The fire line: a glowing, flame-textured limbo bar with cartoon flame tongues licking up from it (the "hot" side you duck under).
+  // Playful and obviously fake: flat gradients, rounded tongues, no smoke or sparks. Placing = dim dashed ember bar; locked = warm
+  // bar with a lively flame row; clock running (head under AND real depth) = hotter core, taller flames, stronger glow.
+  // Visual only: it is drawn on #lbLine from the same line state as before, never read by the pose or count logic. Reduced motion
+  // = the same picture frozen (static glow, no flicker). Every pixel inside the face circle is cut out afterwards (see drawLine).
+  var rmq = null; try { rmq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null; } catch (e) {}
+  function fireLine(x, x0, x1, y, th, locked, hot, cw) {
+    var tt = rmq && rmq.matches ? 0 : performance.now(), w = x1 - x0;
+    var fh = th * (!locked ? 0 : hot ? 3.4 : 2.3), n = Math.max(5, Math.round(w / (th * 2.4)));
+    if (fh > 0) { // flame tongues (outer orange, inner yellow), one gradient for the whole row
+      var g = x.createLinearGradient(0, y, 0, y - fh * 1.15);
+      g.addColorStop(0, "rgba(255,92,24,0.95)"); g.addColorStop(0.55, "rgba(255,168,28,0.78)"); g.addColorStop(1, "rgba(255,214,90,0)");
+      var g3 = x.createLinearGradient(0, y, 0, y - fh); g3.addColorStop(0, "rgba(214,52,24,0.85)"); g3.addColorStop(1, "rgba(255,120,30,0)");
+      var g2 = x.createLinearGradient(0, y, 0, y - fh * 0.7);
+      g2.addColorStop(0, "rgba(255,236,150,0.95)"); g2.addColorStop(1, "rgba(255,226,120,0)");
+      var pass = function (scale, wScale, fill, off, seed) {
+        x.beginPath();
+        for (var i = 0; i < n; i++) {
+          var cx = x0 + (i + 0.5 + off) * (w / n), fw = (w / n) * 1.5 * wScale;
+          var f = 0.5 + 0.5 * Math.abs(Math.sin(i * 2.3 + seed + tt * 0.0035 * (1 + (i % 3) * 0.35)));
+          var hh = fh * f * scale, sway = Math.sin(i * 1.1 + seed + tt * 0.004) * fw * 0.4;
+          x.moveTo(cx - fw / 2, y);
+          x.bezierCurveTo(cx - fw * 0.55, y - hh * 0.4, cx - fw * 0.1 + sway * 0.4, y - hh * 0.62, cx + sway, y - hh);
+          x.bezierCurveTo(cx + fw * 0.15 + sway * 0.5, y - hh * 0.55, cx + fw * 0.6, y - hh * 0.4, cx + fw / 2, y);
+        }
+        x.fillStyle = fill; x.fill();
+      };
+      x.shadowColor = "rgba(255,120,20,0.9)"; x.shadowBlur = hot ? 12 : 7; x.globalAlpha = hot ? 1 : 0.88;
+      pass(0.8, 1.15, g3, 0.5, 2); pass(1, 1, g, 0, 0); x.shadowBlur = 0; pass(0.55, 0.6, g2, 0, 0);
+    }
+    // the bar: hot gradient across its thickness (deep orange edges, pale-yellow core), soft glow, round ends once locked
+    var bg = x.createLinearGradient(0, y - th / 2, 0, y + th / 2);
+    bg.addColorStop(0, "#ff8a1f"); bg.addColorStop(0.5, hot ? "#fff3c4" : "#ffd36a"); bg.addColorStop(1, "#e8431a");
+    x.shadowColor = "rgba(255,140,30,0.95)"; x.shadowBlur = !locked ? 6 : hot ? 22 : 14;
+    x.globalAlpha = !locked ? 0.55 : 0.95; x.strokeStyle = bg; x.lineWidth = th; x.lineCap = locked ? "round" : "butt";
+    if (!locked) x.setLineDash([th * 1.6, th * 1.1]);
+    x.beginPath(); x.moveTo(x0 + (locked ? th / 2 : 0), y); x.lineTo(x1 - (locked ? th / 2 : 0), y); x.stroke(); x.setLineDash([]);
+    if (locked) { // ember flecks along the bar = flame texture (slow drift, frozen under reduced motion)
+      x.shadowBlur = 0; x.globalAlpha = hot ? 0.7 : 0.45; x.fillStyle = "#fff6d6";
+      for (var j = 0; j < n; j++) { var fx = x0 + ((j + 0.5 + 0.35 * Math.sin(tt * 0.0012 + j)) / n) * w; x.beginPath(); x.ellipse(fx, y - th * 0.12, th * 0.55, th * 0.12, 0, 0, 6.2832); x.fill(); }
+    }
+  }
   function drawLine(vid, lineY, locked, under) {
     var c = $("lbLine"); if (!c || !vid) return;
     var cw = c.clientWidth || vid.clientWidth, ch = c.clientHeight || vid.clientHeight, vw = vid.videoWidth, vh = vid.videoHeight;
@@ -73,16 +115,8 @@
     x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, cw, ch);
     if (lineY == null || !(vw > 0 && vh > 0 && cw > 0 && ch > 0)) { window.__lbLine = null; return; }
     var k = Math.min(cw / vw, ch / vh), ox = (cw - vw * k) / 2, oy = (ch - vh * k) / 2, y = Math.round(oy + lineY * k) + 0.5;
-    x.save();
-    // Colour shows state: dashed white while it is being placed; locked = neutral white (head above / not deep yet);
-    // fire glow (orange, soft glow) while the head is under the line at real depth. Never green (the PFP proof's face colour).
-    var fire = locked && under;
-    x.globalAlpha = fire ? 0.7 : locked ? 0.55 : 0.4;
-    x.strokeStyle = fire ? "#ff7a1a" : "#ffffff";
-    if (fire) { x.shadowColor = "#ffb000"; x.shadowBlur = 10; }
-    x.lineWidth = locked ? 3 : 2;
-    if (!locked) x.setLineDash([10, 8]);
-    x.beginPath(); x.moveTo(ox, y); x.lineTo(ox + vw * k, y); x.stroke();
+    x.save(); x.beginPath(); x.rect(ox, 0, vw * k, ch); x.clip(); // flames and glow stay inside the camera picture
+    fireLine(x, ox, ox + vw * k, y, Math.max(10, Math.min(18, cw * 0.026)), !!locked, !!(locked && under), cw);
     var head = null; try { head = window.ZabPfp && window.ZabPfp.lastHead ? window.ZabPfp.lastHead("sqVid", performance.now()) : null; } catch (e) {}
     if (head && head.r > 0) { x.shadowBlur = 0; x.globalAlpha = 1; x.globalCompositeOperation = "destination-out"; x.beginPath(); x.arc(ox + head.x * k, oy + head.y * k, head.r * k * 1.15 + 4, 0, Math.PI * 2); x.fill(); }
     x.restore();
