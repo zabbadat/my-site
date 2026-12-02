@@ -16,6 +16,9 @@
  *   tutBattle tutBattles/{code}  players[uid].tutMs of a finished TUT Battle (credited as source "tut")
  *   squats   squats/{id}       reps (Gyatt Squats, front camera)   10 reps = 1 ZAB per set (whole tens; NO daily cap)
  *   steps10k dailySteps/{uid}_{YYYY-MM-DD}  steps >= 10,000 on that Eastern day   4 ZAB once per person per day
+ *   limbo    (no client session doc)        Gyatt limbo squat: a full 60 s under the line = 1 ZAB per set (day cap 10)
+ *             Claimed from the request body (ms under the line, elapsed ms) like breath, so it needs no new collection and no
+ *             rules change. Once per set id (claim marker zabClaims/limbo_limbos_{id}). Client-attested: same residual risk as breath.
  *   breath   (no client session doc)        completed minutes  2–4 min = 1 ZAB, 5+ min = 3 ZAB
  *             Claimed from the request body (minutes/rounds/ms) so it works under current Firestore rules
  *             without a breaths collection or a rules publish.
@@ -29,7 +32,7 @@ const ZB = require("./zab-balance.js");
 
 // ---- OWNER DECISION: caps (ZAB). Per claim and per source per America/New_York day (resets at Eastern midnight, see capDay). ----
 const CLAIM_CAP = 500;
-const DAY_CAP = { pushups: 50, tut: 30, hold: 10, plank: 30, plankTut: 30, walk: 24, washers: 20, steps10k: 4, breath: 15 };
+const DAY_CAP = { pushups: 50, tut: 30, hold: 10, plank: 30, plankTut: 30, walk: 24, washers: 20, steps10k: 4, breath: 15, limbo: 10 };
 // Sources with NO daily cap (owner, Nov 16: Gyatt Squats). Only CLAIM_CAP and the per-set rule cap (1000 reps = 100 ZAB) bound a claim.
 const NO_DAY_CAP = { squats: true };
 const MAX_AGE_MS = 48 * 3600000;          // a session can be claimed for 48 h after it was recorded
@@ -46,7 +49,8 @@ const KINDS = {
   tutBattle: { col: "tutBattles", source: "tut" },
   steps10k:  { col: "dailySteps", source: "steps10k" },
   squats:    { col: "squats", source: "squats" },
-  breath:    { col: "breaths", source: "breath" }
+  breath:    { col: "breaths", source: "breath" },
+  limbo:     { col: "limbos", source: "limbo" }
 };
 const ID = /^[A-Za-z0-9_-]{1,60}$/;
 const err = (status, message) => Object.assign(new Error(message), { status });
@@ -140,6 +144,14 @@ function measure(kind, d, uid, nowMs) {
     if (!(amount >= 0.1)) bad("shorter than 2 minutes");
     return { qty: minutes, units: "minutes", amount };
   }
+  if (kind === "limbo") {
+    // Body-only (no limbos collection): a full 60 s under the line (the clock stops the moment it reaches 60 s, at most a frame over),
+    // and the wall-clock set time must be at least the time under the line (minus slack), so a made-up quick claim fails.
+    const ms = num(d.ms), el = num(d.elapsed);
+    if (!(ms >= 60000) || ms > 61000) bad("not a full 60 seconds under the line");
+    if (!(el >= ms - SLACK_MS) || el > 3 * 3600000) bad("set time doesn't match");
+    return { qty: 1, units: "sets", amount: ZB.zabFor("limbo", 1) };
+  }
   throw err(400, "Unknown source.");
 }
 
@@ -179,6 +191,13 @@ function claim(fs, uid, body, nowMs, sinceMs) {
     });
   }
   // Breath Equity: no client-writable session collection under current rules. Measure from the request body.
+  if (kind === "limbo") {
+    const d = { uid, ms: Math.floor(Number(body.ms)), elapsed: Math.floor(Number(body.elapsed)) };
+    return fs.tx((t) => {
+      try { return credit(t, d, now); }
+      catch (e) { return Promise.reject(e); }
+    });
+  }
   if (kind === "breath") {
     const d = {
       uid,

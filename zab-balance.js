@@ -28,7 +28,9 @@
     // 30-second top hold (push-ups): each hold credits 0.5 ZAB (qty 1 hold, amount 0.5).
     hold: { units: "holds", per: 1, max: 1, zab: 0.5 },
     // 10,000 steps in a local day: a 4 ZAB bonus once per day (setId = YYYY-MM-DD), on top of the walk earn.
-    steps10k: { units: "steps", per: 10000, max: 10000, zab: 4 }
+    steps10k: { units: "steps", per: 10000, max: 10000, zab: 4 },
+    // Gyatt limbo squat: a full 60 s under the line = 1 ZAB per set (server-checked, body-only claim; day cap in zab-earn.js).
+    limbo: { units: "sets", per: 1, max: 1 }
   };
   // Breath Equity: completing 2–4 minutes = 1 ZAB, 5+ minutes = 3 ZAB, under 2 minutes = 0. Only on a finished session.
   function breathZabFor(minutes) {
@@ -129,13 +131,14 @@
   function claimKey(c) { return c.source + ":" + c.id; }
   function keepClaim(store, c) { var q = readClaims(store); if (!q.some(function (x) { return claimKey(x) === claimKey(c); })) q.push(c); store.setItem(CLAIM_KEY, JSON.stringify(q.slice(-50))); }
   function dropClaim(store, c) { store.setItem(CLAIM_KEY, JSON.stringify(readClaims(store).filter(function (x) { return claimKey(x) !== claimKey(c); }))); }
-  var CLAIM_SOURCES = ["pushups", "tut", "hold", "plank", "plankTut", "walk", "washers", "tutBattle", "steps10k", "squats", "breath"];
+  var CLAIM_SOURCES = ["pushups", "tut", "hold", "plank", "plankTut", "walk", "washers", "tutBattle", "steps10k", "squats", "breath", "limbo"];
   function claimEarn(post, store, source, id, extra) {
     var c = { source: String(source || ""), id: cleanId(id) };
     if (extra && typeof extra === "object") {
       if (extra.minutes != null) c.minutes = extra.minutes;
       if (extra.rounds != null) c.rounds = extra.rounds;
       if (extra.ms != null) c.ms = extra.ms;
+      if (extra.elapsed != null) c.elapsed = extra.elapsed;
       if (extra.mode != null) c.mode = extra.mode;
     }
     if (CLAIM_SOURCES.indexOf(c.source) < 0 || !c.id) return Promise.resolve({ credited: 0, skipped: "invalid" });
@@ -148,7 +151,7 @@
   // App only (Capacitor native): the 30-second top hold is called "plank push press". Browsers keep "30-second holds".
   function isNativeApp() { return typeof root !== "undefined" && !!(root && root.Capacitor && typeof root.Capacitor.isNativePlatform === "function" && root.Capacitor.isNativePlatform()); }
   var APP = isNativeApp();
-  var LABEL = { pushups: "Push-ups", squats: "Gyatt Squats", plank: "Plank", plankTut: "Plank TUT", walk: "Walking", tut: "TUT", washers: "Won Zabba Washers", hold: APP ? "30-second plank push presses" : "30-second holds", steps10k: "10K steps bonus", breath: "Breath Equity" };
+  var LABEL = { pushups: "Push-ups", squats: "Gyatt Squats", plank: "Plank", plankTut: "Plank TUT", walk: "Walking", tut: "TUT", washers: "Won Zabba Washers", hold: APP ? "30-second plank push presses" : "30-second holds", steps10k: "10K steps bonus", breath: "Breath Equity", limbo: "Gyatt limbo squat" };
   var WAGER_TYPE = { stake: "Battle stake", payout: "Battle win", refund: "Battle refund" };
   var WAGER_GAME = { washers: "Zabba Washer Battle", tut: "TUT Battle", plank: "Plank Battle" };
   function mins(m) { m = Math.floor(m); return m + " minute" + (m === 1 ? "" : "s"); }
@@ -156,6 +159,7 @@
     tut: function (n) { return mins(n / 60); }, walk: function (n) { return mins(n); },
     washers: function (n) { return n + " game" + (n === 1 ? "" : "s") + " won"; }, hold: function (n) { return APP ? n + " 30-second plank push press" + (n === 1 ? "" : "es") : n + " 30-second hold" + (n === 1 ? "" : "s"); },
     steps10k: function (n) { return Number(n).toLocaleString("en-US") + " steps in a day"; },
+    limbo: function (n) { return n + " set" + (n === 1 ? "" : "s"); },
     breath: function (n) { return n + " minute" + (n === 1 ? "" : "s") + " of Breath Equity"; } };
   var OF = { pushups: "", squats: "", plank: " of plank", tut: " of TUT", walk: " of walking", hold: "", steps10k: "" };
   // Display lines built from RATES so the page always matches the earn math.

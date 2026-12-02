@@ -2571,9 +2571,9 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
         <div class="stat"><b id="lbSetsToday">0</b><span>Sets today</span></div>
       </div>
       <p class="reps-display" id="lbMsg" style="font-size:clamp(1.4rem,6vw,2rem)">Ready</p>
-      <div class="row"><button class="btn" id="lbHoldBtn" type="button">Limbo hold</button><button class="btn ghost" id="lbSumoBtn" type="button">Sumo limbo</button></div>
-      <p class="note" id="lbStatus" aria-live="polite">Feet a bit wider than your shoulders (Sumo: much wider). 60 seconds under the line and you're done.</p>
-      <p class="fine">Practice for now: not saved to your account, no ZAB yet. Video never uploads.</p>
+      <div class="row"><button class="btn" id="lbHoldBtn" type="button">Gyatt limbo squat</button></div>
+      <p class="note" id="lbStatus" aria-live="polite">Feet a bit wider than your shoulders. 60 seconds under the line and you're done.</p>
+      <p class="fine">Sign in to earn 1 ZAB per set. Day totals stay on this device. Video never uploads.</p>
     </div>
   </section>
 
@@ -5481,6 +5481,7 @@ window.ZabSquatHost = {
   user: () => currentUser,
   playerName: () => { const typed = ($("player").value || "").trim().slice(0, 20); return currentUser ? (typed || displayNameOf(currentUser)) : (typed || "Player"); },
   save: async () => { throw new Error("Squat board is not connected"); }, // replaced once Firebase loads (below)
+  awardLimbo: (extra) => awardZab("limbo", (ZT && ZT.newSetId) ? ZT.newSetId() : String(Date.now()), extra), // Gyatt limbo squat: 1 ZAB per full 60 s set, once per set id (zab-earn.js)
   award: (id) => awardZab("squats", id), zabNote: (r) => zabNote(r), zabRing: (el) => zabRing(el)
 };
 // Cooling box camera: same shared helpers as squat-page.js (CAM_CONSTRAINTS, attachCam, stopCamTracks).

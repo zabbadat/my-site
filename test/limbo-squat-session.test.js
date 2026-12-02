@@ -1,5 +1,5 @@
 // Gyatt Limbo Squat logic (limbo-squat-session.js): line placement from the standing pose, under / over the line,
-// pulse counting, sumo stance check, depth anti-cheat, pauses vs give-ups, goal, front and back camera (mirroring).
+// pulse counting, depth anti-cheat, pauses vs give-ups, goal, front and back camera (mirroring).
 const L = require("../limbo-squat-session.js");
 const { pose } = require("./lib/squat-synth.js");
 let pass = 0, fail = 0;
@@ -94,18 +94,11 @@ function run(s, t0, ms, dAt, o) { let r, t = t0; for (let dt = 0; dt < ms; dt +=
   const pc = L.createPulseCounter(); let n = 0; for (let t = 0; t < 2000; t += 33) n += pc.update(0.5 + 0.3 * Math.sin(2 * Math.PI * t / 100), t) ? 1 : 0;
   check("pulses are debounced (>= 250 ms apart): a 10 Hz shake cannot rack up pulses", n <= 8, n);
 }
-// ---- sumo stance ----
-{ check("stance ratio = ankle width / shoulder width (44/60 narrow, sumo 1.6+)", Math.abs(L.stance(L.features(pose(0))).ratio - 44 / 60) < 1e-6 && !L.stance(L.features(pose(0))).wide);
-  check("ankles 1.7x shoulders = wide (sumo ok)", L.stance(L.features(pose(0, { ankOut: 29 }))).wide);
-  check("ankles 1.4x shoulders = not wide enough for sumo", !L.stance(L.features(pose(0, { ankOut: 20 }))).wide);
-  const noAnk = L.features(pose(0.8, { kneeOut: 60, drop: ["left_ankle", "right_ankle"] }));
-  check("ankles cut off: knee width / shoulder width >= 1.3 is the fallback", L.stance(noAnk).src === "knees" && L.stance(noAnk).wide);
-  const s = calibrated("sumo"); let { r } = run(s, 1700, 2000, () => 0.8);
-  check("sumo with a narrow stance: under the line but NOT counting, hint 'wider'", !r.counting && r.underMs === 0 && r.hint === "wider", JSON.stringify([r.hint, r.underMs]));
-  const s2 = calibrated("sumo", { ankOut: 29 }); ({ r } = run(s2, 1700, 2000, () => 0.8, { ankOut: 29 }));
-  check("sumo with ankles clearly wider than the shoulders: counts", r.counting && r.underMs > 1500, JSON.stringify([r.hint, r.underMs]));
-  const s3 = calibrated("hold"); ({ r } = run(s3, 1700, 2000, () => 0.8));
-  check("hold version never blocks on stance (feet hint only when not counting)", r.counting);
+// ---- one version: no stance gate, no sumo (owner, Dec 1) ----
+{ const s3 = calibrated("hold"); let { r } = run(s3, 1700, 2000, () => 0.8);
+  check("a normal (narrow) stance counts; nothing blocks on stance, no 'wider' hint", r.counting && r.hint !== "wider" && r.stance === undefined, JSON.stringify([r.hint, r.underMs]));
+  const s4 = L.createLimboSet({ variant: "sumo" }); check("an old 'sumo' variant request is just the one version", s4.variant === "hold" && Object.keys(L.VARIANTS).join() === "hold" && L.VARIANTS.hold === "Gyatt limbo squat");
+  check("no sumo constants, stance check or 'Feet wider' cue left in the logic", L.stance === undefined && L.LIMBO.sumoMin === undefined && L.LIMBO.sumoKneeMin === undefined && L.LIMBO.sumoDepth === undefined && L.LIMBO.sumoKeep === undefined && L.LIMBO.stanceHint === undefined && L.PROMPT.wider === undefined && L.HINT_TEXT.wider === undefined);
 }
 // ---- visibility: hips / knees gate; prompts not fails ----
 { const s = calibrated("hold"); let r;
@@ -143,13 +136,11 @@ function run(s, t0, ms, dAt, o) { let r, t = t0; for (let dt = 0; dt < ms; dt +=
   const ln = s.line();
   check("... then the line is reset and re-set from the new standing pose", ln && Math.abs(ln.sw - 78) < 1, ln && ln.sw);
 }
-// ---- sumo depth (own, lower constant) ----
-{ check("sumo has its own lower depth constant (sumoDepth 0.38 < Gyatt Squats 0.45), flagged for real-phone tuning", L.LIMBO.sumoDepth === 0.38 && L.LIMBO.sumoDepth < 0.45);
-  const a = calibrated("sumo", { ankOut: 29 }); let ra; ({ r: ra } = run(a, 1700, 3000, () => 0.42, { ankOut: 29, kneeOut: 0 }));
-  const b = calibrated("hold"); let rb; ({ r: rb } = run(b, 1700, 3000, () => 0.42, { kneeOut: 0 }));
-  check("drop ~0.42: sumo counts as depth, the regular hold does not", ra.deep && !rb.deep, JSON.stringify([ra.drop, ra.deep, rb.drop, rb.deep, ra.hint, rb.hint]));
-  const c = calibrated("sumo", { ankOut: 29 }); let rc; ({ r: rc } = run(c, 1700, 3000, () => 0, { ankOut: 29, bend: 0.9 }));
-  check("sumo still uses the chest-down / torso-shortening guard (bending over never counts)", !rc.counting && rc.underMs === 0, JSON.stringify([rc.guard, rc.hint]));
+// ---- depth: Gyatt Squats depth only ----
+{ const a = calibrated("hold"); let ra; ({ r: ra } = run(a, 1700, 3000, () => 0.42, { kneeOut: 0 }));
+  check("drop ~0.42 is not depth (Gyatt Squats 0.45 bottom); no lower depth constant", !ra.deep && !ra.counting, JSON.stringify([ra.drop, ra.deep]));
+  const c = calibrated("hold"); let rc; ({ r: rc } = run(c, 1700, 3000, () => 0, { bend: 0.9 }));
+  check("the chest-down / torso-shortening guard still applies (bending over never counts)", !rc.counting && rc.underMs === 0, JSON.stringify([rc.guard, rc.hint]));
 }
 // ---- spoken time schedule (LIMBO.timeCalls) ----
 { check("schedule constant: calls at 45 / 30 / 15 s left, then Five..One over the last 5 s (Done at the end)", JSON.stringify(L.LIMBO.timeCalls) === "[45,30,15]" && L.LIMBO.countdownFrom === 5 && JSON.stringify(L.timeMarks().map((m) => m.word)) === JSON.stringify(["45 seconds", "30 seconds", "15 seconds", "Five", "Four", "Three", "Two", "One"]));

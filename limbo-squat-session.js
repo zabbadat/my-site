@@ -3,10 +3,10 @@
  *  - A "limbo line" goes across the picture between just above the shoulders and below the chin. It is set ONCE from the
  *    standing pose (1-2 s calibration: median shoulder-mid y and head y) and stays fixed for the set. Default height is
  *    mid-neck, halfway between the chin and the shoulder line (LIMBO.chinAt / lineBetween; the owner wants it easy, not too high and not too hard).
- *  - Squat with feet a little wider than shoulder width, hold, and pulse (small bounces) while the head stays UNDER the line.
+ *  - Squat with feet a little past shoulder width, hold, and pulse (small bounces) while the head stays UNDER the line.
  *    Head over the line PAUSES the clock and pulses ("Get under the line", LIMBO.overLine = "pause"); it never fails the set.
- *  - Version "hold": timed count-and-hold under tension. Version "sumo": same rule plus a wide-stance check
- *    (ankle width / shoulder width >= sumoMin; knees as a fallback when the ankles are cut off).
+ *  - One version: the timed count-and-hold under tension (the Gyatt limbo squat). (A second version was removed by the
+ *    owner on Dec 1, 2026.)
  *  - Depth (anti-cheat) REUSES the Gyatt Squats front-view counter (squat-counter.js createCounter, unchanged): drop =
  *    (hip drop from standing, scaled by current / standing shoulder width) / standing thigh; depth at drop >= 0.45 (or hip
  *    y at knee y), the counter's own hysteresis (bottom until drop < 0.40), the 2D knee angle (<= 120 deg) only as its
@@ -44,12 +44,8 @@
     kneelFrac: 0.35,      // knees on the floor: knee y within 35 % of the standing shin length above the standing ankle (floor) line
     okMs: 200,            // the clock runs only once head-under-the-line AND depth have BOTH held this long
     depthKeep: 0.35,      // once at depth (Gyatt Squats bottom), stay "deep" while hip drop >= this (so a pulse top still counts)
-    sumoDepth: 0.38,      // SUMO DEPTH (own, lower constant: a wide stance sits shallower in 2D). Needs real-phone tuning.
-    sumoKeep: 0.30,       // sumo: stay deep while drop >= this
     pulseHigh: 0.55, pulseLow: 0.40, // one pulse = hip drop rises above pulseHigh, then falls below pulseLow, head under the line throughout
     pulseMinMs: 250,
-    stanceHint: 1.0,      // regular version: hint (never blocks) when ankle width < shoulder width
-    sumoMin: 1.6, sumoKneeMin: 1.3, // sumo: ankles clearly wider than shoulders (knees fallback)
     holdMs: 60000,        // HOLD TIME (named constant): time under the line that completes a set, both versions.
                           // Owner decision Nov 30 (6:56 PM ET): 60 s.
     // SPOKEN TIME SCHEDULE (named constant, owner 7:00 PM ET): on the hold countdown, by time UNDER the line (a pause
@@ -59,7 +55,7 @@
     overLine: "pause",    // PAUSE VS FAIL (named constant): head over the line pauses the clock and pulses. Never "fail".
     leaveMs: 3000, neverSeenMs: 10000, maxDtMs: 250
   };
-  var VARIANTS = { hold: "Limbo hold", sumo: "Sumo limbo" };
+  var VARIANTS = { hold: "Gyatt limbo squat" };
   // A set ends ONLY on: the hold time (done), the End set button, or a real give-up (walked off / left the frame).
   var REASON = { goal: "done", stopped: "End set", frame: "left the frame" };
 
@@ -80,7 +76,7 @@
     if (good(ls, o.minScore) && good(rs, o.minScore)) { var m = mid(ls, rs), sw = Math.hypot(ls.x - rs.x, ls.y - rs.y); return { x: m.x, y: m.y - o.neckK * sw, src: "shoulders" }; }
     return null;
   }
-  // One frame's body features. hipsSeen / kneesSeen gate counting; ankles are optional (sumo uses them when present).
+  // One frame's body features. hipsSeen / kneesSeen gate counting; ankles are optional.
   function features(kps, o) {
     o = o || LIMBO; var b = byName(kps), f = { head: headPoint(kps, o) };
     var ls = b.left_shoulder, rs = b.right_shoulder, lh = b.left_hip, rh = b.right_hip, lk = b.left_knee, rk = b.right_knee, la = b.left_ankle, ra = b.right_ankle;
@@ -126,13 +122,6 @@
     if (headY >= line.y + h) return "under";
     if (headY <= line.y - h) return "over";
     return "edge";
-  }
-  // Sumo stance: ankle width / shoulder width >= sumoMin (knees >= sumoKneeMin when the ankles are not in view).
-  function stance(f, o) {
-    o = o || LIMBO; if (!f || !(f.sw > 0)) return { ratio: null, wide: false, src: null };
-    if (f.ankleW > 0) { var r = f.ankleW / f.sw; return { ratio: r, wide: r >= o.sumoMin, hint: r < o.stanceHint, src: "ankles" }; }
-    if (f.kneeW > 0) { var k = f.kneeW / f.sw; return { ratio: k, wide: k >= o.sumoKneeMin, hint: false, src: "knees" }; }
-    return { ratio: null, wide: false, src: null };
   }
   // Real squat depth from one Gyatt Squats counter frame (squat-counter.js update() result): tracked, not walking / bending
   // over, and at the bottom (drop >= 0.45, held, with the counter's hysteresis) or the hips at knee height. Never the head.
@@ -208,11 +197,11 @@
     }
     return { add: add, ready: ready, reset: reset, frames: function () { return fr.length; } };
   }
-  // One limbo set. variant "hold" | "sumo". calibrate(kps, t, frameH) before Go (standing); start(t) at Go;
+  // One limbo set (variant "hold" only). calibrate(kps, t, frameH) before Go (standing); start(t) at Go;
   // update(kps, t, frameH, extra) -> per-frame result; stop(t) for End set.
   function createLimboSet(opts) {
     opts = opts || {};
-    var o = Object.assign({}, LIMBO, opts.options || {}), variant = opts.variant === "sumo" ? "sumo" : "hold";
+    var o = Object.assign({}, LIMBO, opts.options || {}), variant = "hold";
     var cal = createCalibrator(o), pulses = createPulseCounter(o), calls = createTimeCalls(o), base = null, line = null, s, ank = {};
     var counter = SC && SC.createCounter ? SC.createCounter() : null; // Gyatt Squats depth (unchanged), fed every frame
     var giveUp = ZSS && ZSS.createGiveUpWatch ? ZSS.createGiveUpWatch({ leaveMs: o.leaveMs, neverSeenMs: o.neverSeenMs, leaveReason: "frame" }) : null;
@@ -249,23 +238,21 @@
       var under = s.underN >= o.underFrames;
       s.side = under ? "under" : side === "unknown" ? "unknown" : "over";
       var rc = counter ? counter.update(withAnkles(kps, ank, o), t, extra) : null;
-      var kneel = kneesDown(f, base, o), st = stance(f, o), sumo = variant === "sumo";
+      var kneel = kneesDown(f, base, o);
       // Depth: Gyatt Squats bottom (drop >= 0.45 held, or hips at knee height), with its chest-down / torso-shortening guard;
-      // sumo also enters at its own lower sumoDepth. Once deep, stays deep while drop >= depthKeep (sumoKeep), guard ok.
+      // Once deep, stays deep while drop >= depthKeep, guard ok.
       var rok = !!(rc && rc.frame === "ok" && rc.guard === "ok"), drop = rc && isFinite(rc.drop) ? rc.drop : NaN;
-      var enter = depthOk(rc) || (sumo && rok && drop >= o.sumoDepth), keep = rok && drop >= (sumo ? o.sumoKeep : o.depthKeep);
+      var enter = depthOk(rc), keep = rok && drop >= o.depthKeep;
       s.deepLatch = !kneel && !!(enter || (s.deepLatch && keep));
       var deep = s.deepLatch;
       if (f.hipsMissing) hint = hint || "stepback";
       else if (f.hipsLow) hint = hint || "hipslow";
       else if (!f.kneesSeen) hint = hint || "stepback";
       var bodyOk = f.shouldersSeen && f.hipsSeen && f.kneesSeen;
-      var wideOk = variant !== "sumo" || st.wide;
       var arming = false, call = null;
       if (line && bodyOk && !hint) {
         if (!under) hint = s.underMs > 0 ? "over" : "squat"; // before the first hold: the instruction; after it: the pause cue
         else if (!deep) hint = "depth";
-        else if (!wideOk) hint = "wider";
         else { if (s.okSince == null) s.okSince = t; if (t - s.okSince >= o.okMs) counting = true; else arming = true; }
       }
       if (!counting && !arming) s.okSince = null;
@@ -277,23 +264,25 @@
         if (o.overLine === "fail" && line && s.side === "over" && s.underMs > 0) return end("over", t);
         if (s.underMs >= o.holdMs) return end("goal", t);
       }
-      return result({ hint: hint, arming: arming, call: call, head: f.head, stance: st, deep: deep, kneel: kneel, drop: rc ? rc.drop : null, squatPhase: rc ? rc.phase : null, guard: rc ? rc.guard : null, frameH: frameH, lineY: lineYFor(line, frameH) });
+      return result({ hint: hint, arming: arming, call: call, head: f.head, deep: deep, kneel: kneel, drop: rc ? rc.drop : null, squatPhase: rc ? rc.phase : null, guard: rc ? rc.guard : null, frameH: frameH, lineY: lineYFor(line, frameH) });
     }
     return { calibrate: calibrate, start: start, update: update, stop: stop, line: function () { return line; }, baseline: function () { return base; }, state: function () { return result(); }, options: o, variant: variant };
   }
   // Short coaching text per hint (on screen; the page speaks some of them).
   // The owner's prompt list (Nov 30): Stand tall · Squat under the line · Hold · Get under the line · Step back, show your hips ·
-  // Done · Can't see your hips. Sumo adds one stance cue, "Feet wider" (flagged for the owner).
+  // Done · Can't see your hips.
   var PROMPT = { lean: "Lean the phone up in front of you, camera facing you", fit: "Step back until your head, hips and knees fit", calibrate: "Stand tall, face the camera", reset: "Hold still, resetting your line", stand: "Stand tall", squat: "Squat under the line", hold: "Hold", over: "Get under the line",
-    stepback: "Step back, show your hips", hipslow: "Can't see your hips", done: "Done", wider: "Feet wider",
-    complete: "Gyatt limbo squat, squat set complete" }; // complete: the set-complete cue (owner Dec 1): spoken and shown after "Done" when 60 s under the line is reached; practice only, no ZAB is awarded and nothing is saved beyond the local day totals
-  var HINT_TEXT = { setline: PROMPT.stand, reset: PROMPT.reset, stepback: PROMPT.stepback, hipslow: PROMPT.hipslow, over: PROMPT.over, squat: PROMPT.squat, depth: PROMPT.squat, wider: PROMPT.wider };
+    stepback: "Step back, show your hips", hipslow: "Can't see your hips", done: "Done",
+    // Set-complete cues (owner Dec 1): spoken and shown after "Done" when 60 s under the line is reached. "earned" only when the
+    // 1 ZAB payout was made (signed in, server accepted); signed out / not paid: "complete" alone.
+    complete: "Gyatt limbo squat set complete", earned: "Gyatt limbo squat set complete. One ZAB earned" };
+  var HINT_TEXT = { setline: PROMPT.stand, reset: PROMPT.reset, stepback: PROMPT.stepback, hipslow: PROMPT.hipslow, over: PROMPT.over, squat: PROMPT.squat, depth: PROMPT.squat };
   // Local day totals (Eastern day): time under the line and sets. Practice only: nothing is saved to the account.
   var DAY_PREFIX = "zabbadat-limbo-day-";
   function dayKey(ms) { return DAY_PREFIX + (ETD ? ETD.key(ms) : new Date(ms == null ? Date.now() : ms).toISOString().slice(0, 10)); }
   function getDay(store, ms) { try { var v = JSON.parse(store.getItem(dayKey(ms)) || "null"); return { underMs: Number(v && v.underMs) || 0, sets: Number(v && v.sets) || 0 }; } catch (e) { return { underMs: 0, sets: 0 }; } }
   function recordSet(store, underMs, ms) { var d = getDay(store, ms); if (!(underMs > 0)) return d; d.underMs += Math.round(underMs); d.sets += 1; try { store.setItem(dayKey(ms), JSON.stringify(d)); } catch (e) {} return d; }
   function fmt(ms) { var t = Math.max(0, Math.floor((Number(ms) || 0) / 1000)), m = Math.floor(t / 60), sec = t % 60; return m + ":" + (sec < 10 ? "0" : "") + sec; }
-  var api = { LIMBO: LIMBO, PROMPT: PROMPT, lineAtOf: lineAtOf, withAnkles: withAnkles, kneesDown: kneesDown, VARIANTS: VARIANTS, REASON: REASON, HINT_TEXT: HINT_TEXT, headPoint: headPoint, features: features, lineFrom: lineFrom, lineYFor: lineYFor, previewLine: previewLine, lineSide: lineSide, stance: stance, depthOk: depthOk, createPulseCounter: createPulseCounter, createTimeCalls: createTimeCalls, timeMarks: timeMarks, createCalibrator: createCalibrator, createLimboSet: createLimboSet, getDay: getDay, recordSet: recordSet, dayKey: dayKey, fmt: fmt };
+  var api = { LIMBO: LIMBO, PROMPT: PROMPT, lineAtOf: lineAtOf, withAnkles: withAnkles, kneesDown: kneesDown, VARIANTS: VARIANTS, REASON: REASON, HINT_TEXT: HINT_TEXT, headPoint: headPoint, features: features, lineFrom: lineFrom, lineYFor: lineYFor, previewLine: previewLine, lineSide: lineSide, depthOk: depthOk, createPulseCounter: createPulseCounter, createTimeCalls: createTimeCalls, timeMarks: timeMarks, createCalibrator: createCalibrator, createLimboSet: createLimboSet, getDay: getDay, recordSet: recordSet, dayKey: dayKey, fmt: fmt };
   if (NODE) module.exports = api; else root.ZabbadatLimbo = api;
 })(typeof window !== "undefined" ? window : this);

@@ -6,11 +6,12 @@
  * into the video or into the frame the model reads, so it cannot change tracking. It is thin and semi-transparent and sits
  * BELOW the PFP cover in the stacking order (same z-index as the shield but later in the DOM, cover is z-index 2), and each
  * frame the line is drawn first and the PFP cover after it, so the face stays fully covered.
- * Flow: tap Limbo hold / Sumo limbo -> camera opens -> "Stand tall, face the camera." with a live (dashed) line on the
+ * Flow: tap Gyatt limbo squat -> camera opens -> "Stand tall, face the camera." with a live (dashed) line on the
  * standing pose -> "Stand tall. One, two, three, Go" (line set from 1-2 s of standing) -> line locks (solid) -> "Squat under
- * the line." -> clock runs only while the head is under the line in a real squat (sumo: ankles >= 1.6x shoulders): "Hold."
+ * the line." -> clock runs only while the head is under the line in a real squat: "Hold."
  * Head over the line pauses ("Get under the line."), never fails. Ends: hold time ("Done."), End set, or leaving the frame.
- * Practice only for now: day totals on this device, nothing saved to the account, no ZAB.
+ * Day totals stay on this device (localStorage). A signed-in user who reaches the full 60 s earns 1 ZAB for the set through the same
+ * server-checked path as the other moves (awardZab("limbo") -> zab-earn); signed out: no award, a note says to sign in.
  */
 (function () {
   "use strict";
@@ -18,15 +19,15 @@
   if (!$("lbHoldBtn")) return;
   var LB = window.ZabbadatLimbo, GS = window.ZabbadatGetSet;
   // Every spoken / shown limbo prompt comes from the owner's list (LB.PROMPT): Stand tall · Squat under the line · Hold ·
-  // Get under the line · Step back, show your hips · Done · Can't see your hips (+ "Feet wider" for Sumo only).
+  // Get under the line · Step back, show your hips · Done · Can't see your hips, plus the set-complete cues (complete / earned).
   var P = LB ? LB.PROMPT : {};
   var SAY = {
     setup: [P.lean + ".", P.fit + "."], // first-time setup, before the calibration prompt
     place: P.calibrate + ".",       // "Stand tall, face the camera." (1-2 s standing sets the line)
     start: P.stand + ".",            // countdown line: "Stand tall. One, two, three, Go"
     go: P.squat + ".",
-    over: P.over + ".", squat: P.squat + ".", depth: P.squat + ".", wider: P.wider + ".", stepback: P.stepback + ".", hipslow: P.hipslow + ".", setline: P.stand + ".", reset: P.reset + ".",
-    hold: P.hold + ".", done: P.done + ".", complete: P.complete + ".",
+    over: P.over + ".", squat: P.squat + ".", depth: P.squat + ".", stepback: P.stepback + ".", hipslow: P.hipslow + ".", setline: P.stand + ".", reset: P.reset + ".",
+    hold: P.hold + ".", done: P.done + ".", complete: P.complete + ".", earned: P.earned + ".",
     end: { frame: P.stepback + "." }
   };
   // Spoken prompts are short and never stacked: plankSpeak replaces anything still speaking, at most one prompt per
@@ -175,36 +176,55 @@
     if ($("sqWrap")) $("sqWrap").hidden = true;
     if (H) { H.camFs("sqWrap", false); if (H.wake) H.wake.stop().catch(function () {}); }
   }
-  function buttons(disabled) { $("lbHoldBtn").disabled = disabled; $("lbSumoBtn").disabled = disabled; }
+  function buttons(disabled) { $("lbHoldBtn").disabled = disabled; }
   function cancelStart(text) {
     st.seq += 1; st.starting = false; st.calibrating = false;
     if (st.countdown && st.countdown.cancel) st.countdown.cancel();
     closeCam(); buttons(false); if (text) status(text);
   }
-  // Set complete (60 s under the line, both versions): "Done." then the set-complete cue, spoken in order (the second waits for the
-  // first), same plank voice as every other limbo cue. Practice only: this speaks and shows text, it awards and saves nothing.
-  function speakDone() {
-    if (GS && GS.sayAndWait) { try { GS.sayAndWait(SAY.done, { minMs: 700, maxMs: 2500, now: now }).then(function () { speak(SAY.complete); }); return; } catch (e) {} }
-    speak(SAY.done); speak(SAY.complete);
+  // Set complete (60 s under the line): "Done." then the set-complete cue, spoken in order (the second waits for the first), same plank
+  // voice as every other limbo cue. Signed in: the set is claimed for 1 ZAB (server-checked, once per set id) and the cue is
+  // "Gyatt limbo squat set complete. One ZAB earned." only if the server credited it; otherwise "Gyatt limbo squat set complete."
+  // Signed out: no award, the status line says to sign in. Returns the promise of the paid flag.
+  function claimSet(r) {
+    var H = host();
+    if (!H || !H.user || !H.user() || !H.awardLimbo) return Promise.resolve({ signedIn: !!(H && H.user && H.user()), paid: false });
+    return Promise.resolve().then(function () { return H.awardLimbo({ ms: Math.round(r.underMs), elapsed: Math.round(r.ms) }); })
+      .then(function (res) { return { signedIn: true, paid: !!(res && res.credited > 0), res: res }; }, function () { return { signedIn: true, paid: false }; });
+  }
+  function speakDone(claim) {
+    var after = function () { return claim.then(function (c) { speak(c.paid ? SAY.earned : SAY.complete); return c; }); };
+    if (GS && GS.sayAndWait) { try { return GS.sayAndWait(SAY.done, { minMs: 700, maxMs: 2500, now: now }).then(after); } catch (e) {} }
+    speak(SAY.done); return after();
   }
   function endSet(r) {
     if (!st.running) return;
     st.running = false; st.calibrating = false;
     var done = r.reason === "goal";
-    if (done) speakDone(); else if (SAY.end[r.reason]) speak(SAY.end[r.reason]);
+    var claim = done ? claimSet(r) : null;
+    if (done) speakDone(claim); else if (SAY.end[r.reason]) speak(SAY.end[r.reason]);
     closeCam(); buttons(false);
     var H = host(); if (H && H.sessionTouch) H.sessionTouch();
     paint(r);
     var day = LB.recordSet(localStorage, r.underMs); paintDay();
+    var seq = st.seq;
     msg(done ? P.complete + "." : fmt(r.underMs) + " under the line");
     status((done ? P.done + ": " : "Set ended (" + (r.why || "End set") + "): ") + fmt(r.underMs) + " under the line, " + r.pulses + (r.pulses === 1 ? " pulse." : " pulses.") + (r.underMs > 0 ? " Set " + day.sets + " today." : ""));
+    if (done) { // payout result (signed in) or the sign-in note (signed out); skipped if a new set has started meanwhile
+      var base = $("lbStatus") ? $("lbStatus").textContent : "";
+      claim.then(function (c) {
+        if (seq !== st.seq || st.running || st.starting) return;
+        if (c.paid) { msg(P.earned + "."); status(base + (H && H.zabNote ? H.zabNote(c.res) : " +1 ZAB.")); try { if (H && H.zabRing) H.zabRing($("lbStatus")); } catch (e) {} }
+        else if (!c.signedIn) status(base + " Sign in to earn 1 ZAB per set.");
+      });
+    }
     window.__lbLast = r;
   }
   function stop() {
     if (st.starting) { cancelStart("Stopped."); return; }
     if (st.running && st.set) endSet(st.set.stop(now()));
   }
-  async function start(variant) {
+  async function start() {
     var H = host();
     if (st.running || st.starting) return;
     if (!H || !LB) { status("Loading… try again in a moment."); return; }
@@ -213,7 +233,7 @@
     if (H.unlockGetSet) H.unlockGetSet(); // iOS: unlock speech inside the tap
     H.stopOtherCams(); // also stops a running limbo set (none here)
     var my = ++st.seq, live = function () { return my === st.seq; };
-    st.variant = variant === "sumo" ? "sumo" : "hold";
+    st.variant = "hold";
     st.starting = true; st.active = true; buttons(true);
     try {
       status(P.lean); msg(ABOUT);
@@ -248,8 +268,7 @@
       buttons(true);
     } catch (e) { if (live()) cancelStart(H.camErrorText ? H.camErrorText(e) : "Camera or pose blocked."); }
   }
-  $("lbHoldBtn").addEventListener("click", function () { start("hold"); });
-  $("lbSumoBtn").addEventListener("click", function () { start("sumo"); });
+  $("lbHoldBtn").addEventListener("click", function () { start(); });
   if ($("sqEndBtn")) $("sqEndBtn").addEventListener("click", function () { if (st.active) stop(); });
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") paintDay(); });
   paintDay();
