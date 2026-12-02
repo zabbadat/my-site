@@ -52,7 +52,7 @@ const ok = R.filter(Boolean).length; console.log(`\n${ok}/${R.length} passed`); 
   const s=h.indexOf('<section id="battles-hub"'),hub=h.slice(s,h.indexOf('</section>',s));
   assert(/<a class="card" href="#washerbattle"[^>]*><h3>Zabba Washer Battle<\/h3>/.test(hub),'hub has Zabba Washer Battle card -> #washerbattle');
   assert( /<section id="washerbattle"[^>]*>/.test(h),'#washerbattle target exists');
-  assert(hub.indexOf('Zabba Washer Battle')<hub.indexOf('TUT Battles') && hub.indexOf('TUT Battles')<hub.indexOf('Plank Battles'),'Washer Battle card first, above TUT Battles, then Plank Battles');
+  assert(hub.indexOf('Zabba Washer Battle')<hub.indexOf('Push Press TUT Battle') && hub.indexOf('Push Press TUT Battle')<hub.indexOf('Plank Battles'),'Washer Battle card first, above Push Press TUT Battle, then Plank Battles');
   console.log('PASS hub Zabba Washer Battle card'); }
 
 // Activate & Earn tabs (ZAB, Washer Battle, Steps) after #squats and before Battles hub; TUT / Limbo / plank family follow the hub
