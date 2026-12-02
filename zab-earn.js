@@ -251,7 +251,7 @@ function claim(fs, uid, body, nowMs, sinceMs) {
     const refs = { claim: ["zabClaims", claimId], user: ["users", uid], dayDoc: ["zabEarnDay", uid + "_" + today], board: ["zabBoard", uid] };
     const pr = prCandidate(kind, d, uid);
     const prBestRef = pr ? ["zabPrBest", uid + "_" + pr.move] : null;
-    const prClaimRef = pr ? ["zabClaims", "pr_" + pr.move + "_" + today] : null;
+    const prClaimRef = pr ? ["zabClaims", "pr_" + uid + "_" + pr.move + "_" + today] : null;
     const gets = [t.get(refs.claim), t.get(refs.user), t.get(refs.dayDoc), t.get(refs.board)];
     if (pr) { gets.push(t.get(prBestRef)); gets.push(t.get(prClaimRef)); }
     return Promise.all(gets).then((arr) => {

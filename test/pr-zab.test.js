@@ -51,7 +51,7 @@ const html = read("index.html"), rules = read("firestore.rules"), fn = read("net
   check("strictly longer plank pays 1 PR ZAB and raises zabPrBest",
     r.ok && r.r.credited === 1 && r.r.pr.credited === 1 && r.r.pr.beaten === true && r.r.pr.prior === 65000 && r.r.pr.best === 90000
     && f.db["zabPrBest/u1_plank"].best === 90000 && f.db["users/u1"].zabBalance === 3
-    && f.db["users/u1/zabLedger/pr-plank-" + E.etDay(NOW)] && f.db["zabClaims/pr_plank_" + E.etDay(NOW)].amount === 1
+    && f.db["users/u1/zabLedger/pr-plank-" + E.etDay(NOW)] && f.db["zabClaims/pr_u1_plank_" + E.etDay(NOW)].amount === 1
     && f.db["zabEarnDay/u1_" + E.etDay(NOW)]["pr_plank"] === 1);
 
   f.db["planks/a3"] = { uid: "u1", holdSec: 80, ms: 80000, source: "camera", createdAt: NOW - 200 };
@@ -84,7 +84,7 @@ const html = read("index.html"), rules = read("firestore.rules"), fn = read("net
   r = await st(E.claim(f, "u1", { source: "plank", id: "a5" }, NEXT, SINCE));
   check("next Eastern day: another 1 PR ZAB when the hold beats the server best",
     r.ok && r.r.pr.credited === 1 && E.etDay(NEXT) !== E.etDay(NOW)
-    && f.db["zabClaims/pr_plank_" + E.etDay(NEXT)].amount === 1
+    && f.db["zabClaims/pr_u1_plank_" + E.etDay(NEXT)].amount === 1
     && f.db["zabPrBest/u1_plank"].best === 150000);
 
   // replay / idempotency
@@ -122,13 +122,44 @@ const html = read("index.html"), rules = read("firestore.rules"), fn = read("net
   const h = fakeFs(NOW);
   h.db["planks/c1"] = { uid: "u3", holdSec: 100, ms: 100000, source: "camera", createdAt: NOW - 1000 };
   h.db["zabPrBest/u3_plank"] = { uid: "u3", move: "plank", best: 50000, units: "ms" };
-  h.db["zabClaims/pr_plank_" + E.etDay(NOW)] = { uid: "u3", source: "pr", amount: 1 };
+  h.db["zabClaims/pr_u3_plank_" + E.etDay(NOW)] = { uid: "u3", source: "pr", amount: 1 };
   h.db["zabEarnDay/u3_" + E.etDay(NOW)] = { uid: "u3", day: E.etDay(NOW), pr_plank: 1 };
   h.db["users/u3"] = { uid: "u3", zabBalance: 5 };
   r = await st(E.claim(h, "u3", { source: "plank", id: "c1" }, NOW, SINCE));
   check("concurrent / already-paid marker: session may pay, PR does not double, server best still rises",
     r.ok && r.r.pr.credited === 0 && r.r.pr.capped === true && h.db["zabPrBest/u3_plank"].best === 100000
     && h.db["users/u3"].zabBalance === 6); // +1 session only
+
+  // B1: PR claim marker is per user (pr_{uid}_{move}_{day}), so one user's PR does not block another's
+  const two = fakeFs(NOW);
+  const day = E.etDay(NOW);
+  two.db["planks/ua1"] = { uid: "ua", holdSec: 60, ms: 60000, source: "camera", createdAt: NOW - 2000 };
+  two.db["planks/ua2"] = { uid: "ua", holdSec: 80, ms: 80000, source: "camera", createdAt: NOW - 1000 };
+  two.db["planks/ub1"] = { uid: "ub", holdSec: 60, ms: 60000, source: "camera", createdAt: NOW - 2000 };
+  two.db["planks/ub2"] = { uid: "ub", holdSec: 90, ms: 90000, source: "camera", createdAt: NOW - 1000 };
+  two.db["users/ua"] = { uid: "ua", zabBalance: 0 };
+  two.db["users/ub"] = { uid: "ub", zabBalance: 0 };
+  const ua1 = await st(E.claim(two, "ua", { source: "plank", id: "ua1" }, NOW, SINCE));
+  const ub1 = await st(E.claim(two, "ub", { source: "plank", id: "ub1" }, NOW, SINCE));
+  const ua2 = await st(E.claim(two, "ua", { source: "plank", id: "ua2" }, NOW, SINCE));
+  const ub2 = await st(E.claim(two, "ub", { source: "plank", id: "ub2" }, NOW, SINCE));
+  check("two users beat their own plank PR the same Eastern day: both paid 1",
+    ua1.ok && ua1.r.pr.first && ua1.r.pr.credited === 0
+    && ub1.ok && ub1.r.pr.first && ub1.r.pr.credited === 0
+    && ua2.ok && ua2.r.pr.credited === 1 && ub2.ok && ub2.r.pr.credited === 1
+    && two.db["zabClaims/pr_ua_plank_" + day].amount === 1
+    && two.db["zabClaims/pr_ub_plank_" + day].amount === 1
+    && !two.db["zabClaims/pr_plank_" + day]
+    && two.db["users/ua"].zabBalance === 3 && two.db["users/ub"].zabBalance === 3);
+  two.db["planks/ua3"] = { uid: "ua", holdSec: 100, ms: 100000, source: "camera", createdAt: NOW - 100 };
+  const ua3 = await st(E.claim(two, "ua", { source: "plank", id: "ua3" }, NOW, SINCE));
+  check("same user second beat same day: 0 capped",
+    ua3.ok && ua3.r.pr.credited === 0 && ua3.r.pr.capped === true && two.db["zabPrBest/ua_plank"].best === 100000);
+  two.db["planks/ua4"] = { uid: "ua", holdSec: 120, ms: 120000, source: "camera", createdAt: NEXT - 1000 };
+  const ua4 = await st(E.claim(two, "ua", { source: "plank", id: "ua4" }, NEXT, SINCE));
+  check("same user next day: another 1 PR ZAB",
+    ua4.ok && ua4.r.pr.credited === 1 && two.db["zabClaims/pr_ua_plank_" + E.etDay(NEXT)].amount === 1
+    && two.db["zabPrBest/ua_plank"].best === 120000);
 
   // other movements: first then beat
   async function firstThenBeat(move, source, id1, doc1, id2, doc2, col, expectBest) {
@@ -191,6 +222,21 @@ const html = read("index.html"), rules = read("firestore.rules"), fn = read("net
     && !/G\.muted\(/.test(html)
     && /id="prHitToast"/.test(html)
     && /function speakPrHit\(/.test(html));
+  const hideCss = html.slice(html.indexOf('id="todaysHideCss"'), html.indexOf("</style>", html.indexOf('id="todaysHideCss"')));
+  check("PR claim marker is per user (pr_{uid}_{move}_{day})",
+    /"pr_" \+ uid \+ "_" \+ pr\.move \+ "_" \+ today/.test(read("zab-earn.js"))
+    && !/\["zabClaims", "pr_" \+ pr\.move \+ "_" \+ today\]/.test(read("zab-earn.js")));
+  check("PR toast CSS lives outside the todaysHideCss block",
+    !/#prHitToast/.test(hideCss) && /#prHitToast\s*\{/.test(html));
+  check("fullscreen plank hoists #plankMsg and #plankStatus above the cam-fs overlay",
+    /body:has\(#plankWrap\.cam-fs\) #plankMsg/.test(html)
+    && /body:has\(#plankWrap\.cam-fs\) #plankStatus/.test(html)
+    && /z-index:\s*10001/.test(html));
+  const holdFn = html.slice(html.indexOf("function newPlankHold("), html.indexOf("async function startPlankCam("));
+  check("New hold resets the top session strip clock along with the HUD",
+    /\$\("plankHudClock"\)\.textContent = "0:00"/.test(holdFn)
+    && /paintArcadeStrip\(\{ reps: "—", clock: "0:00", plankClock: "0:00", live: true \}\)/.test(holdFn));
+
   check("page: awardZab does not send a localStorage PR or body value; signed-out returns credited 0 with no cue",
     /awardZab = async \(source, sessionId, extra\) => \{/.test(html)
     && /if \(!ZT \|\| !auth\.currentUser \|\| !sessionId\) return \{ credited: 0 \};/.test(html)
