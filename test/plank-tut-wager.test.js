@@ -188,7 +188,7 @@ const START = T;
     && /forfeit/.test(ARC.battleModel("tut", { status: "live", startAt: START, players: { a: { name: "A", leftAt: 1 }, b: { name: "B" } } }, ps({ players: { a: { name: "A" }, b: { name: "B" } } }), "b", {}).mode.sub));
   check("board: wager shown in the ready label (no stake -> not shown)", /wager 2 ZAB/.test(ARC.battleMode("plank", { status: "waiting", stake: 2, players: { a: { ready: false }, b: { ready: false } } }, {}, null, {}).sub) && !/bet/.test(ARC.battleMode("plank", { status: "waiting", players: { a: { ready: false }, b: { ready: false } } }, {}, null, {}).sub));
   // ================= UI / RULES / COPY =================
-  const html = read("index.html"), rules = read("firestore.rules");
+  const html = read("index.html"), rules = read("firestore.rules").replace(/    \/\/ Gyatt Limbo Squat Battles rooms[\s\S]*?\n    }\n\n(?=    \/\/ Zabba Washer Battle rooms)/, "") /* battles / tutBattles / washersBattles presence rules; limboBattles has its own check in limbo-battle.test.js */;
   check("stake button reads 'Lock in n ZAB' with the ring; old 'Stake n' text gone", /"Lock in " \+ window\.ZabCurrency\.fmtZab\(r\.stake\) \+ " ZAB"/.test(html) && !/"Stake " \+ r\.stake/.test(html) && /window\.ZabCurrency\.set\(\$\(P \+ "StakeBtn"\)/.test(html));
   check("joiner sees the bet (confirm dialog + pot line) and locks in with the button (no auto-stake)", /This battle has a wager of/.test(html) && !/setTimeout\(\(\) => wg\.autoStake/.test(html) && /locked in/.test(html));
   check("countdown is gated on escrow only when a stake exists (wagerGate -> allStaked)", /canStart: \(r\) => !wagerOk\[g\] \|\| wagerOk\[g\]\(r\)/.test(html) && /wagerOk\[game\] = \(r\) => WG\.allStaked/.test(html));

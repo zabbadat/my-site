@@ -89,7 +89,7 @@ check("TUT copy says the set ends and time reps and tut sets will post (no 'void
 
 // ---- regular Sets: no timed voice, no failure. Sets-mode code path speaks only rep numbers and the start coaching.
 check("regular Sets get NO 15 s count: the one tutTimeVoice.tick call is gated on long/challenge only", html.split("tutTimeVoice.tick(").length === 2 && /\(pushMode === "long" \|\| pushMode === "challenge"\) && pushState\.running && !pushState\.finished\) tutTimeVoice\.tick\(now\)/.test(html));
-check("regular Sets: no 15 s count; Set complete. is spoken on finish (7 interruptSpeak call sites: speakSetDone + void/finish fallbacks, TUT Battle loss, TUT go-cue, 30-second hold cue, sayPushHint); plank lines use queued plankSpeak", (html.match(/interruptSpeak\(/g) || []).length === 7 && (html.match(/GSh\.interruptSpeak\(line\.replace/g) || []).length === 1 && !/pushMode === "sets"[^\n]*tick\(/.test(html));
+check("regular Sets: no 15 s count; Set complete. is spoken on finish (9 interruptSpeak call sites: speakSetDone + void/finish fallbacks, TUT Battle loss, TUT go-cue, 30-second hold cue, sayPushHint, Limbo Battle Go + Set complete); plank lines use queued plankSpeak", (html.match(/interruptSpeak\(/g) || []).length === 9 && (html.match(/GSh\.interruptSpeak\(line\.replace/g) || []).length === 1 && !/pushMode === "sets"[^\n]*tick\(/.test(html));
 check("Sets panel has no Pause / Finish set / Reset total buttons or handlers (owner, Nov 16: Start set only)", !/pushPauseBtn|pushFinishBtn|pushTotalResetBtn/.test(html));
 
 // ---- Two-minute challenge voice: marks 15..105 s, never a '2 minutes' (renderPush returns into finishChallenge at 120 s first)

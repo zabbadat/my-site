@@ -18,7 +18,7 @@ const rc = html.slice(html.indexOf("function renderPush() {"), html.indexOf("fun
 check("renderPush fires speakTutExecuted only inside the tutCompleted qualification block (One long set)", /tutCompleted\("long", now, pushState\.reps\)\) \{[\s\S]*?speakTutExecuted\(\);/.test(rc) && (html.match(/speakTutExecuted\(/g) || []).length === 1);
 check("qualification still uses tutCompleted (so changing TUT_DONE.minMs moves the cue) and does not finish, end, or stop the set", /window\.ZabbadatSession\.tutCompleted\("long", now, pushState\.reps\)/.test(rc) && /the set now counts as a completed TUT set\. It keeps going/.test(rc) && !/finishPushSet|voidTutSet|finishChallenge|pushState\.finished = true|pushState\.running = false/.test(rc.slice(rc.indexOf("tutCompleted"), rc.indexOf("if ($(\"pushTut\"))"))));
 check("TUT Battles 3:00 / 10 s cap path does not call the executed cue (only One long set at TUT_DONE)", !/speakTutExecuted/.test(html.slice(html.indexOf("const tbTimeVoice"), html.indexOf("const tbNow") > 0 ? html.indexOf("const tbNow") : html.length)) && !/speakTutExecuted/.test(fs.readFileSync(path.join(__dirname, "../tut-battle.js"), "utf8")));
-check("interruptSpeak call-site count is unchanged (the new cue is queued, not interruptSpeak)", (html.match(/interruptSpeak\(/g) || []).length === 7);
+check("interruptSpeak call-site count is unchanged by this cue (the new cue is queued, not interruptSpeak; the 2 extra sites are the Limbo Battle Go / Set complete cues)", (html.match(/interruptSpeak\(/g) || []).length === 9);
 check("the page still never mentions the speech engine directly", html.split("speechSynthesis").length === 1);
 
 // ---- headless speechSynthesis: speak() is called with the line when the clock first crosses TUT_DONE

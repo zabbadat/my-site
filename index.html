@@ -2901,7 +2901,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
       <p class="battle-count" id="glbGo" hidden aria-live="assertive">Go</p>
       <div id="glbCamWrap" hidden style="margin:.6rem auto;max-width:16rem"><video id="glbVid" autoplay playsinline muted style="width:100%;border-radius:14px;background:#101816;transform:scaleX(-1)"></video><button class="btn cam-end-btn" id="glbEndBtn" type="button" aria-label="End set and turn the camera off">End set</button></div>
       <p class="note" id="glbCamNote" style="text-align:center"></p>
-      <div class="row"><button class="btn ghost rec-btn" type="button" data-rec="glbCamWrap" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button><button class="btn ghost" id="glbCam" type="button" hidden>Turn on camera</button><button class="btn" id="glbReady" type="button" hidden>I'm ready</button><button class="btn ghost" id="glbLeave" type="button">Leave</button></div>
+      <div class="row"><button class="btn ghost rec-btn" type="button" data-rec="glbCamWrap" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button><button class="btn ghost" id="glbCam" type="button" hidden>Turn on camera</button><button class="btn" id="glbReady" type="button" hidden>I'm ready</button><button class="btn ghost" id="glbRematch" type="button" hidden>Rematch</button><button class="btn ghost" id="glbLeave" type="button">Leave</button></div>
     </div>
     <p class="note" id="glbStatus" aria-live="polite"></p>
     <h3 style="margin-top:1.6rem">Gyatt Limbo Squat battle ranking</h3>
@@ -6788,7 +6788,21 @@ function tbExit() { if (wgTut) wgTut.stop(); tbPres.stop(); tbArc.reset(); clear
 async function tbResume(u) { let code = null; try { code = localStorage.getItem("zdTutBattle"); } catch (e) {} if (!code || tbCodeCur) return; try { if (await tb.resume(code, { uid: u.uid })) tbEnter(code); else localStorage.removeItem("zdTutBattle"); } catch (e) {} }
 
 
+// ---- Gyatt Limbo Squat Battles: rooms on limboBattles/{code} (battle-rooms.js controller, startStatus "live"; no stake) ----
+// waiting -> live (one shared startAt: a short get-set lead, then a single Go, no countdown clock) -> done. Each phone times its own
+// clock with the limbo scorer and writes only its own seat (running hold, then one final stop); both phones settle the same winner.
+const GLBm = window.ZabbaLimboBattle;
+const glbFs = mkBattleFs("limboBattles");
+const glb = BR.controller(glbFs, { leadMs: 3000, startStatus: "live" });
+const glbWake = makeWake("glbStatus");
+let glbRoom = null, glbCodeCur = null, glbOff = null, glbTick = null, glbLiveT0 = null, glbStopSent = false, glbPubAt = 0, glbLastPoseT = 0, glbEndKey = null, glbEndTries = 0;
 let glbLoop = false, glbStream = null, glbScorer = null;
+const glbNow = () => BR.serverNow(Date.now(), glb.offset);
+const glbSaid = {};
+function glbStat(m) { if ($("glbStatus")) $("glbStatus").textContent = m || ""; }
+const glbPres = mkPresence({ fs: glbFs, room: () => glbRoom, code: () => glbCodeCur, done: (r) => !!(r && r.status === "done"),
+  canBeat: (r, uid) => !(r.players[uid] && r.players[uid].leftAt), now: glbNow,
+  stale: (r, u, n, t) => GLBm.stale(r, u, n, t), claim: (fs, c, u, n) => GLBm.claimGone(fs, c, u, n) });
 async function glbPose() {
   if (!glbLoop) return;
   try {
@@ -6796,7 +6810,8 @@ async function glbPose() {
     if (v && det && det.estimatePoses) {
       const poses = await det.estimatePoses((window.ZabPfp && window.ZabPfp.input ? window.ZabPfp.input(v, det) : v), { flipHorizontal: true }), kps = poses && poses[0] ? poses[0].keypoints : [];
       if (window.ZabPfp) window.ZabPfp.frame(v, kps, tFrame); // PFP face cover: visual only, never throws
-      if (glbScorer && glbScorer.updatePose) glbScorer.updatePose(kps, tFrame, v.videoHeight || 0);
+      glbLastPoseT = tFrame;
+      if (glbScorer && glbLiveT0 != null && !glbStopSent && glbRoom && glbRoom.status === "live") glbScore(glbScorer.updatePose(kps, tFrame, v.videoHeight || 0), tFrame);
     }
   } catch (e) {}
   if (glbLoop) requestAnimationFrame(() => glbPose());
@@ -6813,8 +6828,9 @@ async function glbCamOn() {
     if (glbStream) glbStream.getTracks().forEach((t) => t.stop());
     glbStream = stream;
     const v = $("glbVid"); if (v) { v.srcObject = stream; try { await v.play(); } catch (e) {} }
-    glbLoop = true; glbPose();
+    glbLoop = true; glbPose(); glbPaint();
   } catch (e) {
+    $("glbCamWrap").hidden = true;
     if ($("glbStatus")) $("glbStatus").textContent = "Camera unavailable: " + (e.message || e);
   }
 }
@@ -6825,33 +6841,143 @@ function glbCamOff() {
   const v = $("glbVid"); if (v) v.srcObject = null;
   if ($("glbCamWrap")) $("glbCamWrap").hidden = true;
 }
-if ($("glbEndBtn")) $("glbEndBtn").onclick = () => glbCamOff();
-
-// ---- Gyatt Limbo Squat Battles (UI + client scorer; live rooms blocked until Firestore rules add limboBattles) ----
-const GLBm = window.ZabbaLimboBattle;
-function glbStat(m) { if ($("glbStatus")) $("glbStatus").textContent = m || ""; }
+// My clock stopped for good (rose over the line, or out of frame 3 s): write the final hold once (retried), camera off.
+// A hold can never be ahead of the shared clock (the rules refuse it by more than 2 s): stay 0.5 s inside that, whatever the phone's own clock says.
+const glbCap = (snap) => { const r = glbRoom; return r && r.startAt != null ? Object.assign({}, snap, { holdMs: Math.min(Number(snap.holdMs) || 0, Math.max(0, glbNow() - r.startAt + 1500)) }) : snap; };
+function glbSendStop(snap0) {
+  if (glbStopSent) return; glbStopSent = true;
+  const code = glbCodeCur, uid = currentUser && currentUser.uid; if (!code || !uid) return;
+  const snap = glbCap(snap0);
+  const send = (n) => GLBm.publishStop(glbFs, code, uid, snap).catch(() => { if (n < 5 && code === glbCodeCur) setTimeout(() => send(n + 1), 1500); });
+  send(0);
+  const G = window.ZabbadatGetSet; if (G && G.interruptSpeak) G.interruptSpeak(G.SET_DONE_LINE || "Set complete");
+  glbCamOff(); glbStat("Your clock stopped at " + GLBm.fmt(snap.holdMs) + ". Waiting for the result…");
+}
+function glbScore(s, tFrame) {
+  if (s.stopped) return glbSendStop(s);
+  if (tFrame - glbPubAt >= 1000 && currentUser && glbCodeCur) { glbPubAt = tFrame; GLBm.publishHold(glbFs, glbCodeCur, currentUser.uid, glbCap(s)).catch(() => {}); }
+}
+// Both phones: the clocks (or a forfeit) decide the match -> write it once. Retried a few times; the room is the source of truth.
+function glbSettle(r) {
+  if (!r || r.status !== "live" || !glbCodeCur) return;
+  if (!(GLBm.decide(r) || GLBm.forfeitOf(r))) return;
+  const key = glbCodeCur + ":" + r.startAt; if (glbEndKey !== key) { glbEndKey = key; glbEndTries = 0; }
+  if (glbEndTries >= 6) return; glbEndTries++;
+  const code = glbCodeCur; GLBm.endRoom(glbFs, code).catch(() => { if (code === glbCodeCur) setTimeout(() => { if (glbRoom && glbRoom.status === "live") glbSettle(glbRoom); }, 1500); });
+}
 function glbPaint() {
   if (!$("glbSignIn")) return;
-  $("glbSignIn").hidden = !!currentUser;
-  $("glbStart").hidden = !currentUser;
+  const r = glbRoom, me = currentUser && currentUser.uid;
+  $("glbSignIn").hidden = !!currentUser; $("glbStart").hidden = !currentUser || !!glbCodeCur; $("glbLobby").hidden = !glbCodeCur;
+  if (!glbCodeCur) { if (glbWake) glbWake.stop().catch(() => {}); return; }
+  $("glbRoomCode").textContent = glbCodeCur;
+  const ps = r ? BR.orderedPlayers(r, glbFs.toMs) : [], pre = !!(r && !BR.started(r) && r.status !== "abandoned"), live = !!(r && r.status === "live");
+  const sc = glbScorer && glbLiveT0 != null && !glbStopSent ? glbScorer.state() : null;
+  [0, 1].forEach((i) => { const p = ps[i];
+    $("glbP" + (i + 1)).textContent = p ? p.name + (p.uid === me ? " (you)" : "") : "Waiting…";
+    $("glbP" + (i + 1) + "Clock").textContent = p ? GLBm.fmt(p.uid === me && sc ? sc.holdMs : p.holdMs || 0) : "0:00";
+    let sub = "Player " + (i + 1);
+    if (p && pre) sub += p.ready ? " · Ready ✓" : " · Not ready";
+    if (p && (live || (r && r.status === "done"))) {
+      if (p.leftAt) sub += " · left"; else if (p.stopped) sub += " · stopped"; else if (live) sub += " · holding";
+      if (r.status === "done") sub += r.loseReason === "draw" ? " · DRAW" : p.uid === r.winnerUid ? " · WIN" : "";
+    }
+    $("glbP" + (i + 1) + "s").textContent = sub; });
+  const mine = r && me && r.players && r.players[me];
+  $("glbReady").hidden = !(pre && mine && ps.length === 2);
+  if (mine) $("glbReady").textContent = mine.ready ? "Not ready" : "I'm ready";
+  $("glbCam").hidden = !(mine && r && r.status !== "done" && r.status !== "abandoned") || !!glbStream || !!(mine && mine.stopped);
+  $("glbRematch").hidden = !(r && r.status === "done");
+  $("glbRematch").textContent = r && r.rematchCode && r.rematchBy !== me ? "Join rematch" : "Rematch";
+  if (!r || r.status === "abandoned") glbStat("This room is closed. Make a new one.");
+  else if (pre && ps.length < 2) glbStat("Waiting for a second player… Turn on your camera and get set while you wait.");
+  else if (pre) glbStat(!glbStream ? "Turn on the camera, then tap I'm ready." : mine && mine.ready ? "Waiting for the other player…" : "Tap I'm ready when you're in position.");
+  if (pre && BR.bothReady(r)) glb.maybeStart(glbCodeCur).catch(() => {});
+  if (glbWake) glbWake.want(!!(mine && r && (pre || live) && (glbStream || mine.ready || live))).catch(() => {});
+  if (live && r.startAt) { if (!glbTick) glbTick = setInterval(glbTickFn, 100); glbTickFn(); }
+  else { clearInterval(glbTick); glbTick = null; if (!(r && r.status === "done")) $("glbGo").hidden = true; }
+  glbPres.sync();
+  if (live) glbSettle(r);
+  if (r && r.status === "done") glbFinish(r);
 }
-function glbBlocked(action) {
-  const msg = (GLBm && GLBm.ROOMS_BLOCKED) || "Gyatt Limbo Squat Battles rooms aren't live yet.";
-  glbStat(msg);
-  return msg;
+// Shared start: a short "Get set" lead, then one Go at the same server moment on both phones. No numbers, no time limit.
+function glbTickFn() {
+  const r = glbRoom; if (!r || r.status !== "live") return;
+  const st = glb.state(r.startAt), c = $("glbGo"), G = window.ZabbadatGetSet, key = glbCodeCur + ":" + r.startAt;
+  const say = (w) => { if (!glbSaid[key + w]) { glbSaid[key + w] = 1; if (G && G.interruptSpeak) G.interruptSpeak(w); } };
+  c.hidden = st.phase === "wait"; c.className = "battle-count" + (st.phase === "live" ? " live" : "");
+  if (st.phase === "countdown") { c.textContent = "Get set"; glbStat("Stand tall to set the line. Go is coming."); say("Get set"); }
+  else if (st.phase === "go") { c.textContent = "GO!"; say("Go"); glbGoLive(r); }
+  else if (st.phase === "live") { c.textContent = "Hold under the line"; glbGoLive(r); }
+  if (glbLiveT0 != null && !glbStopSent) {
+    const now = performance.now();
+    // No camera frames for 1.5 s (camera off or stalled): the same 3 s out-of-frame rule stops the clock, so a phone that is not watching cannot hold the match open.
+    if (glbScorer && (!glbStream || now - glbLastPoseT > 1500)) glbScore(glbScorer.tick({ t: now, under: false, inFrame: false }), now);
+    glbPaint2();
+  }
 }
-if ($("glbCreate")) $("glbCreate").onclick = () => {
-  const u = typeof battleUser === "function" ? battleUser() : currentUser;
-  if (!u) { if (typeof requireSignIn === "function") requireSignIn("limbo battle"); return void glbStat("Sign in to create a battle."); }
-  glbBlocked("create");
+function glbPaint2() { const me = currentUser && currentUser.uid, ps = glbRoom ? BR.orderedPlayers(glbRoom, glbFs.toMs) : [], sc = glbScorer && !glbStopSent ? glbScorer.state() : null;
+  [0, 1].forEach((i) => { const p = ps[i]; if (p && p.uid === me && sc) $("glbP" + (i + 1) + "Clock").textContent = GLBm.fmt(sc.holdMs); }); }
+function glbGoLive(r) {
+  if (glbLiveT0 != null || !currentUser || !(currentUser.uid in r.players)) return;
+  const mine = r.players[currentUser.uid];
+  if (mine.stopped || mine.leftAt) { glbStopSent = true; glbLiveT0 = performance.now(); return; }
+  glbLiveT0 = performance.now() - Math.max(0, glbNow() - r.startAt); glbPubAt = 0; glbLastPoseT = performance.now(); glbStopSent = false;
+  glbScorer = GLBm.createScorer(); glbScorer.start(glbLiveT0);
+  // Reloaded mid-hold: the room already holds my running clock, which can only grow, so this phone cannot take it back up. My clock ends where it was.
+  if ((mine.holdMs | 0) > 0) { glbSendStop({ holdMs: mine.holdMs, deepest: mine.deepest || 0, stopReason: "frame" }); return; }
+  glbStat(glbStream ? "Go! Hold under the fire line." : "Camera is off: turn it on or your clock stops after 3 seconds.");
+}
+function glbFinish(r) {
+  sessionTouch(); clearInterval(glbTick); glbTick = null; glbCamOff(); if (glbWake) glbWake.stop().catch(() => {}); glbStopSent = true;
+  const me = currentUser && currentUser.uid, c = $("glbGo");
+  c.hidden = false; c.className = "battle-count result";
+  c.textContent = r.loseReason === "draw" ? "Draw" : r.winnerUid === me ? "You win!" : "You lose";
+  const t = (u) => { const p = r.players && r.players[u]; return p ? " (" + GLBm.fmt(p.holdMs || 0) + ")" : ""; };
+  glbStat(GLBm.resultText(r, me) + (r.loseReason === "clock" || r.loseReason === "draw" ? " You: " + GLBm.fmt((r.players[me] || {}).holdMs || 0) + ". Opponent: " + GLBm.fmt((r.players[GLBm.other(r, me)] || {}).holdMs || 0) + "." : ""));
+}
+function glbEnter(code) {
+  glbCodeCur = code; glbLiveT0 = null; glbStopSent = false; glbScorer = null; glbEndKey = null; try { localStorage.setItem("zdLimboBattle", code); } catch (e) {}
+  if (glbOff) glbOff(); glbOff = glb.watch(code, (r) => { glbRoom = r; glbPaint(); }); glbPaint();
+}
+function glbExit() { glbPres.stop(); try { localStorage.removeItem("zdLimboBattle"); } catch (e) {} if (glbOff) glbOff(); glbOff = null; glbRoom = null; glbCodeCur = null; clearInterval(glbTick); glbTick = null; glbCamOff(); glbLiveT0 = null; glbScorer = null; glbStopSent = false; $("glbGo").hidden = true; glbPaint(); }
+async function glbResume(u) { let code = null; try { code = localStorage.getItem("zdLimboBattle"); } catch (e) {} if (!code || glbCodeCur) return; try { if (await glb.resume(code, { uid: u.uid })) glbEnter(code); else localStorage.removeItem("zdLimboBattle"); } catch (e) {} }
+// End set: live and my clock running -> I rise, my clock stops for good now; before Go -> just the camera off.
+function glbEndSetNow() {
+  if (glbRoom && glbRoom.status === "live" && glbLiveT0 != null && !glbStopSent && glbScorer) { const now = performance.now(); glbScore(glbScorer.tick({ t: now, under: false, inFrame: true, risen: true }), now); return; }
+  glbCamOff(); glbPaint();
+}
+if ($("glbEndBtn")) $("glbEndBtn").onclick = glbEndSetNow;
+$("glbCreate").onclick = async () => {
+  const u = battleUser(); if (!u) { requireSignIn("limbo battle"); return void glbStat("Sign in to create a battle."); }
+  $("glbCreate").disabled = true; glbStat("Making an arena…");
+  try { glbEnter(await glb.createRoom(u)); } catch (e) { glbStat(e.code === "permission-denied" ? "Couldn't make a room. Try again." : e.message); } finally { $("glbCreate").disabled = false; }
 };
-if ($("glbJoin")) $("glbJoin").onclick = () => {
-  const u = typeof battleUser === "function" ? battleUser() : currentUser;
-  if (!u) { if (typeof requireSignIn === "function") requireSignIn("limbo battle"); return void glbStat("Sign in to join a battle."); }
-  glbBlocked("join");
+$("glbJoin").onclick = async () => {
+  const u = battleUser(); if (!u) { requireSignIn("limbo battle"); return void glbStat("Sign in to join a battle."); }
+  $("glbJoin").disabled = true; glbStat("Joining…");
+  try { glbEnter(await glb.joinRoom($("glbCode").value, u)); } catch (e) { glbStat(e.code === "permission-denied" ? "Couldn't join that room." : e.message); } finally { $("glbJoin").disabled = false; }
 };
-if ($("glbLeave")) $("glbLeave").onclick = () => { $("glbLobby").hidden = true; $("glbStart").hidden = !currentUser; glbStat(""); };
-if ($("glbReady")) $("glbReady").onclick = () => { glbBlocked("ready"); };
+$("glbCode").addEventListener("keydown", (e) => { if (e.key === "Enter") $("glbJoin").click(); });
+$("glbCam").onclick = () => { if (!requireSignIn("limbo battle")) return; if (glbWake) glbWake.start().catch(() => {}); unlockGetSet(); return glbCamOn(); };
+$("glbReady").onclick = async () => {
+  if (!requireSignIn("limbo battle")) return; unlockGetSet(); const u = battleUser(), m = glbRoom && glbRoom.players && glbRoom.players[u.uid];
+  if (glbWake && !(m && m.ready)) glbWake.start().catch(() => {});
+  try { await glb.setReady(glbCodeCur, u, !(m && m.ready)); } catch (e) { glbStat(e.message); }
+};
+$("glbRematch").onclick = async () => {
+  const u = battleUser(), r = glbRoom; if (!u || !r) return;
+  try {
+    if (r.rematchCode && r.rematchBy !== u.uid) { const c = await glb.joinRoom(r.rematchCode, u); glbExitKeepOff(); return glbEnter(c); }
+    const old = glbCodeCur, code = await glb.createRoom(u); await glbFs.update(old, { rematchCode: code, rematchBy: u.uid }).catch(() => {}); glbExitKeepOff(); glbEnter(code);
+  } catch (e) { glbStat(e.message); }
+};
+function glbExitKeepOff() { glbPres.stop(); clearInterval(glbTick); glbTick = null; glbCamOff(); glbLiveT0 = null; glbScorer = null; glbStopSent = false; $("glbGo").hidden = true; }
+$("glbLeave").onclick = async () => {
+  const c = glbCodeCur, u = battleUser(), r = glbRoom;
+  if (u && r && r.status === "live" && !confirm("Leaving now forfeits the battle. Leave?")) return;
+  glbExit(); glbStat("You left the room."); if (u && c) glb.leave(c, u).catch(() => {});
+};
 glbPaint();
 
 /* ---- Zabba Washer Battle: Bariboshi match (rules.html v1.9). Rooms/ready/countdown from battle-rooms.js on washersBattles/{code}.
@@ -7542,7 +7668,7 @@ function dailyDocSub(u) {
     postDaily(true);
   }, () => {});
 }
-onAuthStateChanged(auth, (u) => { showUser(u); zabOnUser(u); if (dailySyncOff) { dailySyncOff(); dailySyncOff = null; } if (liveWalkOff) { liveWalkOff(); liveWalkOff = null; } liveRemote = null; paintLiveRemote(); if (u && LW && WS) { liveWalkOff = onSnapshot(doc(db, "liveWalk", u.uid), (d) => { const x = d.exists() ? d.data() : null; liveRemote = x ? { d: x, u: x.updatedAt && x.updatedAt.toMillis ? x.updatedAt.toMillis() : 0, rx: Date.now() } : null; paintLiveRemote(); }, () => {}); } if (u && daily && DS) { daily.checkDay(); dailyDocSub(u); } if (!u && tbCodeCur) tbExit(); if (!u) { if (battleOff) battleOff(); battleOff = null; battleRoom = null; battleCode = null; paintBattle(); } else { resumeBattle(u); paintBattle(); tbResume(u); } tbPaint(); glbPaint(); if (!u && wbCodeCur) wbExit(); else if (u) wbResume(u); if (!u && waCodeCur) waExit(); else if (u) waResume(u); wbPaint(); bbOnUser(u); renderPush(); if (window.ZabbaMembers) window.ZabbaMembers.onUser(u, { watch: (uid, cb) => onSnapshot(doc(db, "members", uid), (d) => cb(d.exists() ? d.data() : null), () => cb(null)) }); });
+onAuthStateChanged(auth, (u) => { showUser(u); zabOnUser(u); if (dailySyncOff) { dailySyncOff(); dailySyncOff = null; } if (liveWalkOff) { liveWalkOff(); liveWalkOff = null; } liveRemote = null; paintLiveRemote(); if (u && LW && WS) { liveWalkOff = onSnapshot(doc(db, "liveWalk", u.uid), (d) => { const x = d.exists() ? d.data() : null; liveRemote = x ? { d: x, u: x.updatedAt && x.updatedAt.toMillis ? x.updatedAt.toMillis() : 0, rx: Date.now() } : null; paintLiveRemote(); }, () => {}); } if (u && daily && DS) { daily.checkDay(); dailyDocSub(u); } if (!u && tbCodeCur) tbExit(); if (!u) { if (battleOff) battleOff(); battleOff = null; battleRoom = null; battleCode = null; paintBattle(); } else { resumeBattle(u); paintBattle(); tbResume(u); } tbPaint(); if (!u && glbCodeCur) glbExit(); else if (u) glbResume(u); glbPaint(); if (!u && wbCodeCur) wbExit(); else if (u) wbResume(u); if (!u && waCodeCur) waExit(); else if (u) waResume(u); wbPaint(); bbOnUser(u); renderPush(); if (window.ZabbaMembers) window.ZabbaMembers.onUser(u, { watch: (uid, cb) => onSnapshot(doc(db, "members", uid), (d) => cb(d.exists() ? d.data() : null), () => cb(null)) }); });
 /* ---- Zabba Washers Live Match (zabba-match.js): remote 1v1, real washers on camera, each player scores their own pack of 3,
    turns alternate with a 45 s clock, first to 21. Shared doc matches/{code}; both phones follow it with onSnapshot. ---- */
 const ZM = window.ZabbaMatch;

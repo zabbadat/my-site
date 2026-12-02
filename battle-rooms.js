@@ -77,7 +77,7 @@
     async function maybeStart(code) {
       return fs.tx(code, (t) => { const r = t.get(); if (!r || started(r) || r.startAt != null || !bothReady(r)) return false;
         if (opts.canStart && !opts.canStart(r)) return false; // e.g. wager: both stakes must be in escrow first
-        t.update({ status: "countdown", startAt: Math.round(serverNow(now(), offset) + leadMs) }); return true; });
+        t.update({ status: opts.startStatus || "countdown", startAt: Math.round(serverNow(now(), offset) + leadMs) }); return true; }); // startStatus: "live" for games with one shared Go and no countdown state (Gyatt Limbo Squat Battles)
     }
     async function setReady(code, u, ready) {
       const ok = await fs.tx(code, (t) => { const r = t.get(); if (!r || started(r) || !(u.uid in r.players)) return false;
