@@ -156,7 +156,46 @@
 
   const ROOMS_BLOCKED = "Gyatt Limbo Squat Battles rooms aren't live yet — they need a Firestore rules update for a limboBattles collection. Create and join are disabled until then.";
 
-  const api = { RULES, fmt, other, alreadyAhead, holdWinner, decide, forfeitBeforeGo, createScorer, resultText, nextStats, rankStats, ROOMS_BLOCKED };
+  // Record to beat: longest hold from completed limboBattles rooms (status "done").
+  // Seats store holdMs on the player (limbo rules/schema). Also accepts players.{uid}.result.holdMs.
+  const NO_RECORD = "No record yet — be the first.";
+  const NEW_RECORD = "New record!";
+  function fmtTenths(ms) {
+    const tenths = Math.round(Math.max(0, Number(ms) || 0) / 100);
+    const m = Math.floor(tenths / 600), s = Math.floor((tenths % 600) / 10), t = tenths % 10;
+    return m + ":" + String(s).padStart(2, "0") + "." + t;
+  }
+  function playerHoldMs(p) {
+    if (!p || typeof p !== "object") return 0;
+    if (p.result && !p.result.forfeit && isFinite(Number(p.result.holdMs))) return Math.max(0, Number(p.result.holdMs) || 0);
+    return Math.max(0, Number(p.holdMs) || 0);
+  }
+  function playerName(p) {
+    if (!p || typeof p !== "object") return "";
+    const n = (typeof p.pubName === "string" && p.pubName.trim()) || (typeof p.name === "string" && p.name.trim()) || "";
+    return n.slice(0, 40);
+  }
+  function bestHold(rooms) {
+    let best = null;
+    for (const r of rooms || []) {
+      if (!r || r.status !== "done" || !r.players) continue;
+      for (const uid of Object.keys(r.players)) {
+        const p = r.players[uid], holdMs = playerHoldMs(p);
+        if (!(holdMs > 0)) continue;
+        if (!best || holdMs > best.holdMs) best = { holdMs: holdMs, name: playerName(p), uid: uid };
+      }
+    }
+    return best;
+  }
+  function recordText(best) {
+    if (!best || !(best.holdMs > 0)) return NO_RECORD;
+    const t = fmtTenths(best.holdMs);
+    return best.name ? t + " " + best.name : t;
+  }
+  // No top-level bestHoldMs is written, so a cheap orderBy is not available. Page query: where status=="done", limit 200, pick max client-side. No composite index.
+  const RECORD_QUERY = { collection: "limboBattles", status: "done", orderBy: null, limit: 200 };
+
+  const api = { RULES, fmt, fmtTenths, other, alreadyAhead, holdWinner, decide, forfeitBeforeGo, createScorer, resultText, nextStats, rankStats, ROOMS_BLOCKED, NO_RECORD, NEW_RECORD, playerHoldMs, bestHold, recordText, RECORD_QUERY };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.ZabbaLimboBattle = api;
 })(typeof window !== "undefined" ? window : null);

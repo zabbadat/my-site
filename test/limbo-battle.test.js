@@ -82,4 +82,24 @@ check("hash routing scrolls #limbobattles / #plank / #battles / #tutbattles / #p
   && /PE_TABS = \["zab", "washerbattle", "steps"\]/.test(html)
   && !/id="pe-tab-plank"/.test(html) && !/id="pe-tab-battles"/.test(html) && !/id="pe-tab-tutbattles"/.test(html));
 
+check("record placeholder and tenths format", L.NO_RECORD === "No record yet — be the first." && L.NEW_RECORD === "New record!" && L.fmtTenths(0) === "0:00.0" && L.fmtTenths(1000) === "0:01.0" && L.fmtTenths(12340) === "0:12.3" && L.fmtTenths(61500) === "1:01.5");
+check("recordText empty is the exact placeholder", L.recordText(null) === "No record yet — be the first." && L.recordText({}) === "No record yet — be the first." && L.recordText({ holdMs: 0 }) === "No record yet — be the first.");
+check("recordText is m:ss.s plus name when present", L.recordText({ holdMs: 75400, name: "Ava" }) === "1:15.4 Ava" && L.recordText({ holdMs: 75400 }) === "1:15.4");
+{
+  const rooms = [
+    { status: "live", players: { a: { holdMs: 999999, name: "Skip" } } },
+    { status: "done", players: { a: { holdMs: 12000, name: "Ann" }, b: { holdMs: 18100, name: "Bo" } } },
+    { status: "done", players: { c: { result: { holdMs: 20000 }, name: "Cee" }, d: { holdMs: 5000, name: "Dee" } } },
+    { status: "done", players: { e: { holdMs: 0, name: "Zero" } } }
+  ];
+  const best = L.bestHold(rooms);
+  check("bestHold picks the longest done hold (seat holdMs or result.holdMs) and ignores live rooms", best && best.holdMs === 20000 && best.name === "Cee" && L.recordText(best) === "0:20.0 Cee");
+}
+check("limbo record card is in #limbobattles with placeholder and Record to beat label, before create/join",
+  /id="glbRecordCard"/.test(sec) && /id="glbRecordVal">No record yet — be the first\.</.test(sec)
+  && /id="glbRecordLabel">Record to beat</.test(sec) && /id="glbRecordNew">New record!</.test(sec)
+  && sec.indexOf("glbRecordCard") < sec.indexOf("glbCreate"));
+check("limbo record query is a limited status==done scan (no undeployed index)", L.RECORD_QUERY && L.RECORD_QUERY.collection === "limboBattles" && L.RECORD_QUERY.status === "done" && L.RECORD_QUERY.orderBy == null && L.RECORD_QUERY.limit === 200
+  && /fetchDoneRooms\("limboBattles"/.test(html) && /where\("status", "==", "done"\)/.test(html));
+
 const f = R.filter((x) => !x).length; console.log(`\n${R.length - f}/${R.length} passed`); process.exit(f ? 1 : 0);

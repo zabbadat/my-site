@@ -19,6 +19,28 @@ check("rules: plank seat may write result (write-once, live only, holdMs/verifie
 check("plank-session readyMs unchanged (1500)", /readyMs:\s*1500/.test(fsx.readFileSync(__dirname + "/../plank-session.js", "utf8")));
 const html = fsx.readFileSync(__dirname + "/../index.html", "utf8");
 check("plank battle UI: I dropped + Forfeit, no 'coming next' placeholder", html.includes('id="battleDrop"') && html.includes('id="battleForfeit"') && !html.includes("Video and form check coming next") && html.includes('src="/plank-battle.js"'));
+check("plank record placeholder and tenths format", PB.NO_RECORD === "No record yet — be the first." && PB.NEW_RECORD === "New record!" && PB.fmtTenths(4500) === "0:04.5");
+check("recordText empty is the exact placeholder", PB.recordText(null) === "No record yet — be the first.");
+check("recordText is m:ss.s plus name", PB.recordText({ holdMs: 90000, name: "Sam" }) === "1:30.0 Sam");
+{
+  const rooms = [
+    { status: "done", players: { a: { name: "Ann", result: { holdMs: 40000, verified: true } }, b: { name: "Bo", result: { holdMs: 55000, verified: true } } } },
+    { status: "done", players: { c: { name: "Unv", result: { holdMs: 999999, verified: false } } } },
+    { status: "done", players: { d: { name: "Forfeit", result: { forfeit: true, at: 1 } } } },
+    { status: "live", players: { e: { name: "Live", result: { holdMs: 80000, verified: true } } } }
+  ];
+  const best = PB.bestHold(rooms);
+  check("bestHold uses only verified done holds and skips forfeits / unverified / live", best && best.holdMs === 55000 && best.name === "Bo" && PB.recordText(best) === "0:55.0 Bo");
+}
+const bsec = html.slice(html.indexOf('<section id="battles">'), html.indexOf("</section>", html.indexOf('<section id="battles">')) + 10);
+check("plank record card is in #battles with placeholder and Record to beat label, before create/join",
+  /id="battleRecordCard"/.test(bsec) && /id="battleRecordVal">No record yet — be the first\.</.test(bsec)
+  && /id="battleRecordLabel">Record to beat</.test(bsec) && /id="battleRecordNew">New record!</.test(bsec)
+  && bsec.indexOf("battleRecordCard") < bsec.indexOf("battleCreate"));
+check("plank record query is a limited status==done scan of battles (no undeployed index)", PB.RECORD_QUERY && PB.RECORD_QUERY.collection === "battles" && PB.RECORD_QUERY.status === "done" && PB.RECORD_QUERY.orderBy == null
+  && /fetchDoneRooms\("battles"/.test(html));
+check("battles rules already allow signed-in reads of done results", /allow read: if signedIn\(\);/.test(blk));
+
 // flow
 let T = 1e6; const docs = {}; const SERVER = { __ts: 1 };
 const deep = (v) => (v === SERVER ? T : v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deep(x)])) : v);
