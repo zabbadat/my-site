@@ -90,7 +90,8 @@ check("formatClock is m:ss", CB.formatClock(0) === "0:00" && CB.formatClock(2000
 check("visible section label is Breath Equity; #cooling-box id is unchanged",
   /<a href="#cooling-box">Breath Equity<\/a>/.test(html)
   && /id="cooling-box"/.test(html)
-  && /<h2> Breathwork & Meditation —<br>Zabsticking<br>Breath Equity <\/h2>/.test(html)
+  && /<section id="cooling-box">\s*<h2>Breath Equity<\/h2>\s*<p class="section-sub" id="coolingSub">Breathwork &amp; Meditation — Zabsticking<\/p>\s*<p class="lead">/.test(html)
+  && !/<h2> Breathwork & Meditation —<br>Zabsticking<br>Breath Equity <\/h2>/.test(html)
   && /allotted Breath Equity/.test(html)
   && /id="coolingStopBtn"[^>]*>Stop Breath Equity</.test(html));
 check("Today's Hide cooling-box comparison line is unchanged",

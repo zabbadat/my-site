@@ -50,7 +50,7 @@ check("dict typography is larger reference style (Georgia/Times, not merely bold
 check("one nutrition tile only, in #approach, matching .card, under the 10k steps card and above #practiceLine",
   html.split('id="playEarnNutrition"').length === 2
   && approach > 0 && approach < nut && nut < practice
-  && /<div class="card"><h3>10k steps<\/h3>[\s\S]*?<\/div>\s*<\/div>\s*<a class="card" id="playEarnNutrition" href="#za-honey">[\s\S]*?<h3>Nutrition<\/h3>\s*<p>Eat well\. Za Honey is simple daily fuel from the hive, with nothing added\.<\/p>\s*<\/a>\s*<p class="lead" id="practiceLine"/.test(html)
+  && /<div class="card"><h3>10k steps<\/h3>[\s\S]*?<\/div>\s*<\/div>\s*<a class="card" id="playEarnNutrition" href="#za-honey">[\s\S]*?<h3>Nutrition<\/h3>\s*<p>Fuel up clean\. Za Honey: straight from the hive, nothing added\. Your daily boost\.<\/p>\s*<\/a>\s*<p class="lead" id="practiceLine"/.test(html)
   && /class="tile-ic"[\s\S]*stroke="currentColor" stroke-width="2.5"/.test(html.slice(nut, practice))
   && !/#playEarnNutrition\{[^}]*position:\s*fixed/.test(html)
   && !/body\.arcade-live #playEarnNutrition\{margin-top:calc\(var\(--navh/.test(html)

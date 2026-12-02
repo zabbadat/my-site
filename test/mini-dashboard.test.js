@@ -47,7 +47,7 @@ check("#signInBtn, #signInXBtn, and startPhoneGoogle are unchanged on the page",
 check("10K tile and mini are not fixed or sticky, so they cannot cover the traveling wordmark",
   !/#playEarn10k[^}]*position:\s*(fixed|sticky)/.test(html)
   && !/\.pe-mini[^{]*\{[^}]*position:\s*(fixed|sticky)/.test(html)
-  && /margin:1rem 8%/.test((html.match(/#playEarn10k\.pe-10k\{[^}]+\}/) || [""])[0])
+  && /margin:calc\(var\(--navh,4\.6rem\) \+ \.2rem\) 8%/.test((html.match(/#playEarn10k\.pe-10k\{[^}]+\}/) || [""])[0])
   && /var\(--navh/.test((html.match(/\.home-art\{position:relative;[^}]+\}/) || [""])[0]));
 check("full dashboard is a focus target with sticky-header scroll margin",
   /id="userDash"[^>]*tabindex="-1"/.test(html)

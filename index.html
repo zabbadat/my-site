@@ -382,6 +382,10 @@
     section[id] { scroll-margin-top: 4.5rem; } /* no-JS fallback; overridden below with the live nav height */
     section[id], #push .stats, #plank .stats, #push .stat, #plank .stat { scroll-margin-top: calc(var(--navh, 4.5rem) + .5rem); }
     h2 { font-size: clamp(2rem, 4vw, 2.7rem); margin-bottom: .7rem; }
+#cooling-box > h2{margin-bottom:.2rem}
+#cooling-box > .section-sub{margin:0 0 .65rem;font-family:Outfit,sans-serif;font-size:1.1rem;font-weight:600;line-height:1.3;letter-spacing:.01em;color:var(--muted)}
+#cooling-box > .section-sub + .lead{margin-top:0}
+
     #squats #limboTitle { font-size: clamp(2rem, 4vw, 2.7rem); font-weight: 500; margin-bottom: .7rem; } /* Gyatt Limbo Squat title: same size, weight and bottom gap as the Gyatt Squats title (h2) above it */
     #push > h2.push-brand {
       font-weight: 700;
@@ -1192,8 +1196,8 @@ a.card[data-battle="tutbattles"] .tuts-l{color:#ffe566;text-shadow:0 0 6px #fff6
 /* ARC-END */
 
 /* Home layout layer (Nov 10 2026): B&W art flush on Holiday Frenzy, lockup, game tiles. */
-/* 10K strip: sits under the home-art / home-line strip. Not fixed; scrolls away. --navh is used by the logo strip at the top. */
-#playEarn10k.pe-10k{margin:1rem 8% .55rem;position:relative;z-index:1}
+/* 10K strip: first in-flow page content, directly under the fixed nav. Not fixed; scrolls away. --navh tracks signed-in PFP row height. */
+#playEarn10k.pe-10k{margin:calc(var(--navh,4.6rem) + .2rem) 8% .55rem;position:relative;z-index:1}
 @media (max-width:700px){#playEarn10k.pe-10k{margin-left:6%;margin-right:6%}}
 body.arcade-live #playEarn10k{display:none}
 /* Nutrition tile lives only in #approach, matching .card practice tiles. */
@@ -1832,7 +1836,7 @@ try{
     <a class="card" id="playEarnNutrition" href="#za-honey">
       <svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="34" rx="14" ry="6"/><path d="M10 34c0-7 6-16 14-16s14 9 14 16"/><path d="M24 18v-3"/><path d="M31 8.5c0 3-2.2 5-5 6.5 2.2 0 5 1.2 6.2 3.6"/><path d="M30 8.5h4M32 6.5v4"/></svg>
       <h3>Nutrition</h3>
-      <p>Eat well. Za Honey is simple daily fuel from the hive, with nothing added.</p>
+      <p>Fuel up clean. Za Honey: straight from the hive, nothing added. Your daily boost.</p>
     </a>
     <p class="lead" id="practiceLine" style="margin-top:1.6rem">Learn coordination, strength, breath, and meditation — games that make being active the point.</p>
   </section>
@@ -1928,7 +1932,8 @@ try{
     </div>
   </section>
   <section id="cooling-box">
-    <h2> Breathwork & Meditation —<br>Zabsticking<br>Breath Equity </h2>
+    <h2>Breath Equity</h2>
+    <p class="section-sub" id="coolingSub">Breathwork &amp; Meditation — Zabsticking</p>
     <p class="lead">Sitkari through the inhale, box counts on all four sides. Cool the mouth & mind, then close the cycle through the nose. Breath sits at the center of health equity.</p>
     <p class="tut-theme" id="coolingTutLine"><strong>Breathe through the tension,</strong> then move.</p>
     <div class="card" id="sitkari-how" style="margin-bottom:1.15rem">
@@ -2121,11 +2126,6 @@ html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .p
         <p id="coolingCamNote" hidden></p>
       </div>
     </div>
-  </section>
-  <section id="plank-prompt">
-    <h2>Plank</h2>
-    <p class="lead" id="plankPrompt">Phone on its side on the floor; the clock starts when you hold a proper plank. <strong class="tut-em" id="plankTutLine">You're under tension the whole hold, so breathe through it.</strong></p>
-    <p class="fine">Open <a href="#plank">Plank House</a> to start a timed hold.</p>
   </section>
 
 <style id="todaysHideCss">
@@ -2629,73 +2629,6 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
   </section>
 
 
-  <section id="battles-hub">
-    <h2>Battles</h2>
-    <p class="lead">Every head-to-head on Zabbadat. Pick one and jump in.</p>
-    <div class="grid">
-      <a class="card" href="#washerbattle" data-battle="washers"><h3>Zabba Washer Battle</h3><p>First to 21, Bariboshi style. Challenge a friend with a room code, with an optional ZAB wager.</p></a>
-      <a class="card" href="#zabbaMatch" data-battle="match"><h3>Live Match</h3><p>Play a friend on camera: real washers, phone to phone, packs of 3, first to 21.</p></a>
-      <a class="card" href="#zabbaLive" data-battle="live"><h3>Watch Live</h3><p>Watch a Live Match by its code: both players' cameras and the score, live. No sign-in needed.</p></a>
-      <a class="card" href="#tutbattles" data-battle="tutbattles"><h3>TUT Battles</h3><p><span class="tuts-l">T</span>ime <span class="tuts-l">U</span>nder <span class="tuts-l">T</span>ension <span class="tuts-l">S</span>et, three minutes, head to head. Optional ZAB wager.</p></a>
-      <a class="card" href="#battles" data-battle="battles"><h3>Plank Battles</h3><p>Longest hold wins. Challenge a friend, with an optional ZAB wager.</p></a>
-    </div>
-  </section>
-
-    <div id="live-cameras">
-    <div class="card zm" id="zabbaMatch">
-      <h3>Live Match: play a friend on camera</h3>
-      <p class="note">Two phones, anywhere. Throw real washers on camera while you both watch the video, then score your own pack of 3: Bank 5, Shoot 3, Box-bound 2, Out 0. Turns alternate, 45 seconds a turn, first to 21 after equal turns. No step tracking.</p>
-      <p class="note" id="zmSignIn"><a href="#play">Sign in</a> to start or join a live match.</p>
-      <div id="zmStart" hidden>
-        <div class="row"><button class="btn" id="zmCreate" type="button">Play a friend</button><button class="btn ghost" id="zmSolo" type="button">Go live solo</button></div>
-        <div class="row"><input id="zmCode" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="K7QX2" aria-label="Match code" style="max-width:9.5rem;text-transform:uppercase;letter-spacing:.2em"><button class="btn ghost" id="zmJoin" type="button">Join match</button></div>
-      </div>
-      <div id="zmGame" hidden>
-      <div class="arcade-strip washers-fs-strip" id="zmFsStrip" hidden><div class="arcade-cell" data-fs-cell="0"><span class="arcade-num" data-fs-score="0">0</span><span class="arcade-lbl" data-fs-lbl="0">Score</span></div><div class="arcade-cell"><span class="arcade-num" data-fs-clock>0:00</span><span class="arcade-lbl">Time</span></div><div class="arcade-cell" data-fs-cell="1" hidden><span class="arcade-num" data-fs-score="1">0</span><span class="arcade-lbl" data-fs-lbl="1">Score</span></div></div>
-
-        <div class="zm-code-row"><div class="battle-code" id="zmCodeShow">-----</div><button class="btn ghost" id="zmShare" type="button">Share link</button></div>
-        <div class="zm-banner" id="zmBanner" aria-live="polite"><span class="zm-ph" id="zmBannerPh"></span><span class="zm-banner-text" id="zmBannerText">…</span><b class="zm-timer" id="zmTimer"></b><b class="zm-clock" id="zmElapsed" title="Elapsed time">00:00</b></div>
-        <div class="zm-seats" id="zmSeats"></div>
-        <div id="zmCamBox" class="zm-cam-box" hidden>
-          <div class="row"><button class="btn ghost" id="zmCamBtn" type="button" aria-pressed="false">Camera</button><button class="btn ghost" id="zmCamFacing" type="button" hidden>Front camera</button></div>
-          <label class="pfp-row zm-pfp-row" id="zmShowPfpRow" for="zmShowPfp" title="Same setting as Enable profile - PFP at the top. When on, your profile picture (or the Zabbadat logo) floats above your head here, follows you, and shows in recordings. Off turns all of that off."><input type="checkbox" id="zmShowPfp" role="switch" aria-checked="true" checked><span class="pfp-sw" aria-hidden="true"></span><span class="pfp-lbl">Show my PFP</span><span class="pfp-hint">Picture floats above your head</span></label>
-          <div class="zm-cam" id="zmCamWrap" hidden><video id="zmCamVid" autoplay playsinline muted></video><canvas id="zmCamOverlay"></canvas></div>
-          <p class="note" id="zmCamNote">Local preview only. Video never leaves this phone. Tracks one person (the most confident in the frame). The logo stays on the head from the back (tripod facing out) and follows when you turn toward the camera. Accuracy still drops at a long distance.</p>
-        </div>
-        <div id="zmPad" hidden>
-          <div class="zm-slots" id="zmSlots" aria-label="Your pack of 3"></div>
-          <div class="zm-keys" role="group" aria-label="Score a washer"><button class="btn" type="button" data-zm="5">Bank 5</button><button class="btn" type="button" data-zm="3">Shoot 3</button><button class="btn" type="button" data-zm="2">Box-bound 2</button><button class="btn ghost" type="button" data-zm="0">Out 0</button></div>
-          <div class="row" id="zmVoiceConfirm" hidden><span id="zmVoiceHeard">Heard: —</span><button class="btn" id="zmVoiceYes" type="button">Confirm</button><button class="btn ghost" id="zmVoiceNo" type="button">Cancel</button></div>
-          <div class="row"><button class="btn ghost" id="zmUndo" type="button">Undo</button><button class="btn" id="zmSubmit" type="button" disabled>Submit pack</button></div>
-        </div>
-        <div id="zmTheirPack" class="note" hidden></div>
-        <div class="row"><button class="btn" id="zmClaim" type="button" hidden>Time's up: take the turn</button></div>
-        <ol class="zm-log" id="zmLog"></ol>
-        <div class="row"><button class="btn danger" id="zmForfeit" type="button" hidden>Forfeit</button><button class="btn ghost" id="zmCancel" type="button" hidden>Cancel match</button><button class="btn ghost" id="zmLeave" type="button" hidden>Close</button></div>
-        <div id="zmLiveSlot" class="zl-cast" hidden><!-- Live tab: this player's camera to viewers (zabba-live.js) -->
-          <p class="note" id="zlCastHelp">Go live so your opponent and anyone with the code can watch your throws. Prop the phone behind you, tilted at the board. Your face stays covered when Profile is on. Record saves a clip on this phone only until you share it. Video is not uploaded to us.</p>
-          <div class="row" id="zlLiveControls"><button class="btn" id="zlGoLive" type="button">Go live</button><button class="btn ghost rec-btn" id="zmRecBtn" type="button" data-rec="zmLiveSlot" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button><button class="btn ghost" id="zlMute" type="button" hidden aria-pressed="false">Mute</button><button class="btn ghost" id="zlFlip" type="button" hidden>Switch camera</button><button class="btn ghost" id="zlStop" type="button" hidden>Stop live</button><button class="btn ghost" id="zlWatchBoth" type="button">Watch both cameras</button><button class="btn ghost" id="zlYtBtn" type="button" hidden>YouTube</button><button class="btn ghost" id="zlFsBtn" type="button">Full screen</button><button class="btn" id="zlEndBtn" type="button" hidden>End</button><button class="btn ghost" id="zlMoreBtn" type="button" hidden aria-expanded="false" aria-controls="zlLiveControls">More</button></div>
-          <div class="zl-self-wrap" style="position:relative"><video class="zl-self" id="zlSelf" playsinline muted autoplay hidden></video></div>
-          <p class="note" id="zlCastNote" aria-live="polite"></p>
-        </div>
-      </div>
-      <p class="note" id="zmStatus" aria-live="polite"></p>
-    </div>
-    <div class="card zl" id="zabbaLive">
-      <h3>Watch Live: both cameras, live score</h3>
-      <p class="note">Enter a Live Match code to watch both players' cameras with the score, round and turn updating live. No sign-in needed. Video goes straight from each player's phone to you and is never recorded.</p>
-      <div class="row" id="zlPick"><input id="zlCode" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="K7QX2" aria-label="Match code to watch" style="max-width:9.5rem;text-transform:uppercase;letter-spacing:.2em"><button class="btn" id="zlWatch" type="button">Watch</button></div>
-      <div id="zlStage" hidden>
-        <div class="arcade-strip washers-fs-strip" id="zlWatchFsStrip" hidden><div class="arcade-cell" data-fs-cell="0"><span class="arcade-num" data-fs-score="0">0</span><span class="arcade-lbl" data-fs-lbl="0">Score</span></div><div class="arcade-cell"><span class="arcade-num" data-fs-clock>0:00</span><span class="arcade-lbl">Time</span></div><div class="arcade-cell" data-fs-cell="1" hidden><span class="arcade-num" data-fs-score="1">0</span><span class="arcade-lbl" data-fs-lbl="1">Score</span></div></div>
-
-        <div class="zm-code-row"><div class="battle-code" id="zlCodeShow">-----</div><button class="btn ghost" id="zlShare" type="button">Share watch link</button><button class="btn ghost" id="zlStopWatch" type="button">Stop watching</button><button class="btn ghost" id="zlWatchFsBtn" type="button">Full screen</button><button class="btn" id="zlWatchEndBtn" type="button">End</button></div>
-        <div class="zm-banner" aria-live="polite"><span class="zm-banner-text" id="zlBannerText">…</span><b class="zm-timer" id="zlTimer"></b></div>
-        <div class="zl-tiles"><div class="zl-tile" id="zlTile0"><video id="zlVid0" playsinline muted autoplay></video><span class="zl-state" id="zlState0">Offline</span><div class="zl-over"><span class="zm-ph" id="zlPh0"></span><span class="zl-name" id="zlName0">Player 1</span><b class="zl-score" id="zlScore0">0</b><b class="zl-clock" id="zlClock0">00:00</b></div></div><div class="zl-tile" id="zlTile1"><video id="zlVid1" playsinline muted autoplay></video><span class="zl-state" id="zlState1">Offline</span><div class="zl-over"><span class="zm-ph" id="zlPh1"></span><span class="zl-name" id="zlName1">Player 2</span><b class="zl-score" id="zlScore1">0</b><b class="zl-clock" id="zlClock1">00:00</b></div></div></div>
-      </div>
-      <p class="note" id="zlStatus" aria-live="polite"></p>
-    </div>
-  </div>
-
   <section id="play-and-earn">
     <div class="pe-chrome">
     <h2>Activate &amp; Earn</h2>
@@ -2954,6 +2887,78 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
   </section>
   </section>
 
+  <section id="plank-prompt">
+    <h2>Plank</h2>
+    <p class="lead" id="plankPrompt">Phone on its side on the floor; the clock starts when you hold a proper plank. <strong class="tut-em" id="plankTutLine">You're under tension the whole hold, so breathe through it.</strong></p>
+    <p class="fine">Open <a href="#plank">Plank House</a> to start a timed hold.</p>
+  </section>
+
+  <section id="battles-hub">
+    <h2>Battles</h2>
+    <p class="lead">Every head-to-head on Zabbadat. Pick one and jump in.</p>
+    <div class="grid">
+      <a class="card" href="#washerbattle" data-battle="washers"><h3>Zabba Washer Battle</h3><p>First to 21, Bariboshi style. Challenge a friend with a room code, with an optional ZAB wager.</p></a>
+      <a class="card" href="#zabbaMatch" data-battle="match"><h3>Live Match</h3><p>Play a friend on camera: real washers, phone to phone, packs of 3, first to 21.</p></a>
+      <a class="card" href="#zabbaLive" data-battle="live"><h3>Watch Live</h3><p>Watch a Live Match by its code: both players' cameras and the score, live. No sign-in needed.</p></a>
+      <a class="card" href="#tutbattles" data-battle="tutbattles"><h3>TUT Battles</h3><p><span class="tuts-l">T</span>ime <span class="tuts-l">U</span>nder <span class="tuts-l">T</span>ension <span class="tuts-l">S</span>et, three minutes, head to head. Optional ZAB wager.</p></a>
+      <a class="card" href="#battles" data-battle="battles"><h3>Plank Battles</h3><p>Longest hold wins. Challenge a friend, with an optional ZAB wager.</p></a>
+    </div>
+  </section>
+
+    <div id="live-cameras">
+    <div class="card zm" id="zabbaMatch">
+      <h3>Live Match: play a friend on camera</h3>
+      <p class="note">Two phones, anywhere. Throw real washers on camera while you both watch the video, then score your own pack of 3: Bank 5, Shoot 3, Box-bound 2, Out 0. Turns alternate, 45 seconds a turn, first to 21 after equal turns. No step tracking.</p>
+      <p class="note" id="zmSignIn"><a href="#play">Sign in</a> to start or join a live match.</p>
+      <div id="zmStart" hidden>
+        <div class="row"><button class="btn" id="zmCreate" type="button">Play a friend</button><button class="btn ghost" id="zmSolo" type="button">Go live solo</button></div>
+        <div class="row"><input id="zmCode" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="K7QX2" aria-label="Match code" style="max-width:9.5rem;text-transform:uppercase;letter-spacing:.2em"><button class="btn ghost" id="zmJoin" type="button">Join match</button></div>
+      </div>
+      <div id="zmGame" hidden>
+      <div class="arcade-strip washers-fs-strip" id="zmFsStrip" hidden><div class="arcade-cell" data-fs-cell="0"><span class="arcade-num" data-fs-score="0">0</span><span class="arcade-lbl" data-fs-lbl="0">Score</span></div><div class="arcade-cell"><span class="arcade-num" data-fs-clock>0:00</span><span class="arcade-lbl">Time</span></div><div class="arcade-cell" data-fs-cell="1" hidden><span class="arcade-num" data-fs-score="1">0</span><span class="arcade-lbl" data-fs-lbl="1">Score</span></div></div>
+
+        <div class="zm-code-row"><div class="battle-code" id="zmCodeShow">-----</div><button class="btn ghost" id="zmShare" type="button">Share link</button></div>
+        <div class="zm-banner" id="zmBanner" aria-live="polite"><span class="zm-ph" id="zmBannerPh"></span><span class="zm-banner-text" id="zmBannerText">…</span><b class="zm-timer" id="zmTimer"></b><b class="zm-clock" id="zmElapsed" title="Elapsed time">00:00</b></div>
+        <div class="zm-seats" id="zmSeats"></div>
+        <div id="zmCamBox" class="zm-cam-box" hidden>
+          <div class="row"><button class="btn ghost" id="zmCamBtn" type="button" aria-pressed="false">Camera</button><button class="btn ghost" id="zmCamFacing" type="button" hidden>Front camera</button></div>
+          <label class="pfp-row zm-pfp-row" id="zmShowPfpRow" for="zmShowPfp" title="Same setting as Enable profile - PFP at the top. When on, your profile picture (or the Zabbadat logo) floats above your head here, follows you, and shows in recordings. Off turns all of that off."><input type="checkbox" id="zmShowPfp" role="switch" aria-checked="true" checked><span class="pfp-sw" aria-hidden="true"></span><span class="pfp-lbl">Show my PFP</span><span class="pfp-hint">Picture floats above your head</span></label>
+          <div class="zm-cam" id="zmCamWrap" hidden><video id="zmCamVid" autoplay playsinline muted></video><canvas id="zmCamOverlay"></canvas></div>
+          <p class="note" id="zmCamNote">Local preview only. Video never leaves this phone. Tracks one person (the most confident in the frame). The logo stays on the head from the back (tripod facing out) and follows when you turn toward the camera. Accuracy still drops at a long distance.</p>
+        </div>
+        <div id="zmPad" hidden>
+          <div class="zm-slots" id="zmSlots" aria-label="Your pack of 3"></div>
+          <div class="zm-keys" role="group" aria-label="Score a washer"><button class="btn" type="button" data-zm="5">Bank 5</button><button class="btn" type="button" data-zm="3">Shoot 3</button><button class="btn" type="button" data-zm="2">Box-bound 2</button><button class="btn ghost" type="button" data-zm="0">Out 0</button></div>
+          <div class="row" id="zmVoiceConfirm" hidden><span id="zmVoiceHeard">Heard: —</span><button class="btn" id="zmVoiceYes" type="button">Confirm</button><button class="btn ghost" id="zmVoiceNo" type="button">Cancel</button></div>
+          <div class="row"><button class="btn ghost" id="zmUndo" type="button">Undo</button><button class="btn" id="zmSubmit" type="button" disabled>Submit pack</button></div>
+        </div>
+        <div id="zmTheirPack" class="note" hidden></div>
+        <div class="row"><button class="btn" id="zmClaim" type="button" hidden>Time's up: take the turn</button></div>
+        <ol class="zm-log" id="zmLog"></ol>
+        <div class="row"><button class="btn danger" id="zmForfeit" type="button" hidden>Forfeit</button><button class="btn ghost" id="zmCancel" type="button" hidden>Cancel match</button><button class="btn ghost" id="zmLeave" type="button" hidden>Close</button></div>
+        <div id="zmLiveSlot" class="zl-cast" hidden><!-- Live tab: this player's camera to viewers (zabba-live.js) -->
+          <p class="note" id="zlCastHelp">Go live so your opponent and anyone with the code can watch your throws. Prop the phone behind you, tilted at the board. Your face stays covered when Profile is on. Record saves a clip on this phone only until you share it. Video is not uploaded to us.</p>
+          <div class="row" id="zlLiveControls"><button class="btn" id="zlGoLive" type="button">Go live</button><button class="btn ghost rec-btn" id="zmRecBtn" type="button" data-rec="zmLiveSlot" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button><button class="btn ghost" id="zlMute" type="button" hidden aria-pressed="false">Mute</button><button class="btn ghost" id="zlFlip" type="button" hidden>Switch camera</button><button class="btn ghost" id="zlStop" type="button" hidden>Stop live</button><button class="btn ghost" id="zlWatchBoth" type="button">Watch both cameras</button><button class="btn ghost" id="zlYtBtn" type="button" hidden>YouTube</button><button class="btn ghost" id="zlFsBtn" type="button">Full screen</button><button class="btn" id="zlEndBtn" type="button" hidden>End</button><button class="btn ghost" id="zlMoreBtn" type="button" hidden aria-expanded="false" aria-controls="zlLiveControls">More</button></div>
+          <div class="zl-self-wrap" style="position:relative"><video class="zl-self" id="zlSelf" playsinline muted autoplay hidden></video></div>
+          <p class="note" id="zlCastNote" aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="note" id="zmStatus" aria-live="polite"></p>
+    </div>
+    <div class="card zl" id="zabbaLive">
+      <h3>Watch Live: both cameras, live score</h3>
+      <p class="note">Enter a Live Match code to watch both players' cameras with the score, round and turn updating live. No sign-in needed. Video goes straight from each player's phone to you and is never recorded.</p>
+      <div class="row" id="zlPick"><input id="zlCode" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="K7QX2" aria-label="Match code to watch" style="max-width:9.5rem;text-transform:uppercase;letter-spacing:.2em"><button class="btn" id="zlWatch" type="button">Watch</button></div>
+      <div id="zlStage" hidden>
+        <div class="arcade-strip washers-fs-strip" id="zlWatchFsStrip" hidden><div class="arcade-cell" data-fs-cell="0"><span class="arcade-num" data-fs-score="0">0</span><span class="arcade-lbl" data-fs-lbl="0">Score</span></div><div class="arcade-cell"><span class="arcade-num" data-fs-clock>0:00</span><span class="arcade-lbl">Time</span></div><div class="arcade-cell" data-fs-cell="1" hidden><span class="arcade-num" data-fs-score="1">0</span><span class="arcade-lbl" data-fs-lbl="1">Score</span></div></div>
+
+        <div class="zm-code-row"><div class="battle-code" id="zlCodeShow">-----</div><button class="btn ghost" id="zlShare" type="button">Share watch link</button><button class="btn ghost" id="zlStopWatch" type="button">Stop watching</button><button class="btn ghost" id="zlWatchFsBtn" type="button">Full screen</button><button class="btn" id="zlWatchEndBtn" type="button">End</button></div>
+        <div class="zm-banner" aria-live="polite"><span class="zm-banner-text" id="zlBannerText">…</span><b class="zm-timer" id="zlTimer"></b></div>
+        <div class="zl-tiles"><div class="zl-tile" id="zlTile0"><video id="zlVid0" playsinline muted autoplay></video><span class="zl-state" id="zlState0">Offline</span><div class="zl-over"><span class="zm-ph" id="zlPh0"></span><span class="zl-name" id="zlName0">Player 1</span><b class="zl-score" id="zlScore0">0</b><b class="zl-clock" id="zlClock0">00:00</b></div></div><div class="zl-tile" id="zlTile1"><video id="zlVid1" playsinline muted autoplay></video><span class="zl-state" id="zlState1">Offline</span><div class="zl-over"><span class="zm-ph" id="zlPh1"></span><span class="zl-name" id="zlName1">Player 2</span><b class="zl-score" id="zlScore1">0</b><b class="zl-clock" id="zlClock1">00:00</b></div></div></div>
+      </div>
+      <p class="note" id="zlStatus" aria-live="polite"></p>
+    </div>
+  </div>
 
   <section id="za-honey" aria-labelledby="zaHoneyTitle">
     <h2 id="zaHoneyTitle">Za Honey</h2>

@@ -8,9 +8,14 @@ const start = html.indexOf('id="play-and-earn"');
 const live = html.indexOf('id="live-cameras"');
 const hub = html.indexOf('<section id="battles-hub">');
 check("Play and Earn section and live cameras block exist", start > 0 && live > 0 && html.includes("<h2>Activate &amp; Earn</h2>"));
-check("live cameras sit after Battles hub and before Play and Earn", hub > 0 && live > hub && start > live);
+check("Play and Earn sits after #squats and before #plank-prompt; live cameras stay after Battles hub and before Za Honey", (() => {
+  const squats = html.indexOf('<section id="squats"');
+  const prompt = html.indexOf('<section id="plank-prompt">');
+  const honey = html.indexOf('<section id="za-honey"');
+  return squats > 0 && start > squats && start < prompt && prompt < hub && hub > 0 && live > hub && honey > live && start < live;
+})());
 check("Live Match and Watch Live cards are in the live cameras block, not in the Washer Battle tab", (() => {
-  const cam = html.slice(live, start);
+  const cam = html.slice(live, html.indexOf('<section id="za-honey"'));
   const wb = html.slice(html.indexOf('<section id="washerbattle"'), html.indexOf("</section>", html.indexOf('<section id="washerbattle"')));
   return cam.includes('id="zabbaMatch"') && cam.includes("Watch Live: both cameras, live score") && cam.includes('id="zabbaLive"') && !wb.includes("zabbaMatch") && !wb.includes("zabbaLive");
 })());
@@ -49,7 +54,7 @@ check("10K strip sits in page content just after the nav, not inside the nav, no
     && !html.slice(navStart, navEnd).includes("playEarn10k")
     && /href="#steps"/.test(block)
     && /id="playEarnSteps"/.test(block) && /Steps today/.test(block)
-    && /margin:1rem 8%/.test(css) && /var\(--navh/.test((html.match(/\.home-art\{position:relative;[^}]+\}/) || [""])[0]) && !/position:\s*fixed/.test(css)
+    && /margin:calc\(var\(--navh,4\.6rem\) \+ \.2rem\) 8%/.test(css) && /var\(--navh/.test((html.match(/\.home-art\{position:relative;[^}]+\}/) || [""])[0]) && !/position:\s*fixed/.test(css)
     && !/#playEarn10k[^}]*position:\s*fixed/.test(html)
     && /function paintPlayEarn10k/.test(html);
 })());
