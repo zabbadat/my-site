@@ -38,7 +38,7 @@ check("homepage plank prompt (Dec 2): above TUTS & PUSH up sets, one short start
   ((html.slice(html.indexOf('<section id="push">')).match(/<h2[^>]*>([\s\S]*?)<\/h2>/) || ["",""])[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim() === "TUTS & PUSH up sets") &&
   promptTxt === "Phone on its side on the floor; the clock starts when you hold a proper plank. You're under tension the whole hold, so breathe through it." &&
   !/hold on three|One, two, three, hold/i.test(promptTxt) &&
-  html.split("Go on, hold on three. One, two, three, hold.").length === 2 /* only the two-minute challenge note keeps its own cue */ &&
+  html.split("Go on, hold on three. One, two, three, hold.").length === 1 /* challenge note no longer quotes the spoken cue; behavior still uses it */ &&
   !/id="magicEye"/.test(html) && !/magic-eye\.js/.test(html));
 
 check("plank page no longer previews countdown and explains proper plank", !/3, 2, 1, Hold/.test(plank) && /Clock starts on a proper plank/.test(plank));

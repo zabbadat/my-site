@@ -45,11 +45,11 @@ check("10K strip sits in page content just after the nav, not inside the nav, no
   const strip = html.indexOf('id="playEarn10k"'), home = html.indexOf('class="home-art"'), pe = html.indexOf('id="play-and-earn"');
   const block = html.slice(strip, strip + 900);
   const css = (html.match(/#playEarn10k\.pe-10k\{[^}]+\}/) || [""])[0];
-  return navStart > 0 && navEnd > navStart && strip > navEnd && strip < home && home < pe
+  return navStart > 0 && navEnd > navStart && strip > navEnd && home > 0 && home < strip && strip < pe
     && !html.slice(navStart, navEnd).includes("playEarn10k")
     && /href="#steps"/.test(block)
     && /id="playEarnSteps"/.test(block) && /Steps today/.test(block)
-    && /var\(--navh/.test(css) && !/position:\s*fixed/.test(css)
+    && /margin:1rem 8%/.test(css) && /var\(--navh/.test((html.match(/\.home-art\{position:relative;[^}]+\}/) || [""])[0]) && !/position:\s*fixed/.test(css)
     && !/#playEarn10k[^}]*position:\s*fixed/.test(html)
     && /function paintPlayEarn10k/.test(html);
 })());

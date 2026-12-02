@@ -28,7 +28,7 @@ check("push section heading is TUTS & PUSH up sets, with larger gold TUTS and a 
 check("push heading tagline is Step equity, breath equity, under the title, and the earlier wording is gone",
   /#push > \.push-tagline \{/.test(html) &&
   !/Breath equity behind step equity/.test(html));
-check("plank section has a highlighted TUT line inside the prompt, before the cue", /id="plankTutLine"/.test(html) && /You're under tension the whole hold, so breathe through it/.test(html) && html.indexOf("plankTutLine") < html.indexOf(FULL_CUE));
+check("plank section has a highlighted TUT line inside the prompt, before the cue", /id="plankTutLine"/.test(html) && /You're under tension the whole hold, so breathe through it/.test(html) && html.indexOf("plankTutLine") < html.indexOf("Go on, hold on three."));
 check("Plank House has the same highlighted TUT line", /You're under tension the whole hold, so breathe through it/.test(themeEl("plankHouseTutLine")));
 check("TUT / push section has a highlighted line", /Stay under tension the whole set/.test(themeEl("pushTutLine")));
 check("Gyatt Squats have a dedicated highlighted TUT line (no goblet squat)", /Every Gyatt Squat rep is time under tension/.test(themeEl("squatsTutLine")) && !/goblet/i.test(html));
@@ -36,7 +36,7 @@ check("hero tagline is highlighted", /Breathe through every second of it\./.test
 check("cooling box pairs tension with breath", /Breathe through the tension/.test(themeEl("coolingTutLine")));
 check("TUT and plank battles get short highlighted lines", !!themeEl("tbTutLine") && !!themeEl("plankBattleTutLine"));
 check("completion and pay rules are unchanged", /A TUT set is complete at 1:20 with at least 10 push-ups/.test(html) && /Hold the top 30 seconds straight for the hold bonus, once per set/.test(html) && /A set is ten reps\. 10 squats = 1 ZAB\./.test(html) && /1 ZAB once per set at a continuous 60 s hold/.test(html));
-check("two-minute note still starts with the locked cue, and names TUT", /id="challengeNote"[^>]*>Two-minute challenge: hold a push-up plank, arms straight, while the clock runs from 2:00 to 0:00\. The start cue is "Go on, hold on three\. One, two, three, hold\." The clock starts at hold\./.test(html) && /Those two minutes are time under tension/.test(html));
+check("two-minute note names TUT and says the clock starts on a proper plank, with no countdown (spoken challenge cue is unchanged in code)", /id="challengeNote"[^>]*>Two-minute challenge: hold a push-up plank, arms straight, while the clock runs from 2:00 to 0:00\. The clock starts when a proper plank locks in, with no countdown\./.test(html) && /Those two minutes are time under tension/.test(html) && !/id="challengeNote"[^>]*>[^<]*Go on, hold on three/.test(html));
 check("live TUT timers exist for push, plank HUD, and Gyatt Squats HUD", /id="pushLiveTut"/.test(html) && /id="sqHudTut"/.test(html) && /id="plankHudClock"[\s\S]{0,80}>TUT</.test(html));
 check("Gyatt spoken theme has no number words and is said after criteria, before the countdown", G.COACH.squats.theme === "Stay under tension: down, hold, and up." && /theme: "Stay under tension: down, hold, and up\."/.test(pg) && pg.indexOf("SAY.theme") > 0 && pg.indexOf("SAY.theme") < pg.indexOf("makeNextSetCountdown({ line: SAY.start })"));
 check("plank spoken TUT line is before the go-cue", G.COACH.plank.theme === "You're under tension the whole hold, so breathe through it." && G.COACH.plank.next === "Go on, hold on three.");

@@ -30,7 +30,11 @@ check("intro speaks at the plank pace (VOICE rate 0.88) and resumes the speech e
 
 // ---- 3. labels / panel
 check("mode button says Two-minute challenge; no three-minute copy left in the solo challenge", /id="modeChallengeBtn"[^>]*>Two-minute challenge</.test(html) && !/Three-minute|three-minute challenge/.test(html + fs.readFileSync(path.join(ROOT, "tut.html"), "utf8")));
-check("challenge note: 2:00 down, hold a push-up plank, hold cue, what ends it, today's line", /id="challengeNote"[^>]*>Two-minute challenge: hold a push-up plank, arms straight, while the clock runs from 2:00 to 0:00\. The start cue is "Go on, hold on three\. One, two, three, hold\." The clock starts at hold\./.test(html) && /id="twoMinToday"/.test(html));
+check("challenge note: 2:00 down, hold a push-up plank, clock starts on a proper plank with no countdown, what ends it, today's line", (() => {
+  const note = (html.match(/id="challengeNote"[^>]*>([\s\S]*?)<\/p>/) || ["",""])[1];
+  return /Two-minute challenge: hold a push-up plank, arms straight, while the clock runs from 2:00 to 0:00\. The clock starts when a proper plank locks in, with no countdown\./.test(note)
+    && !/Go on, hold on three/.test(note) && /id="twoMinToday"/.test(html);
+})());
 check("I give up removed (DOM + handler); no Pause / Finish set / Reset total in the panel (Start-set-only panel on main); End set stays on the camera", !/pushGiveUpBtn|I give up/.test(html) && !/id="(pushPauseBtn|pushFinishBtn|pushTotalResetBtn)"/.test(html) && /<button class="btn cam-end-btn" id="camEndBtn" type="button"[^>]*>End set<\/button>/.test(html));
 { // renderPushMode in challenge: only Start challenge is visible in the panel row
   const els = {}; const $ = (id) => els[id] || (els[id] = { id, hidden: false, disabled: false, textContent: "", setAttribute() {} });

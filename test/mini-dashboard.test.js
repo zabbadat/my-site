@@ -20,34 +20,35 @@ check("full dashboard stays inside the Steps tab, in its original lower position
   dash > 0 && daily > 0 && live > 0 && daily < dash && dash < live);
 check("exactly one #userDash in the page, and it is not moved up next to the hero or the 10K tile",
   html.split('id="userDash"').length === 2 && strip > 0 && dash > 0 && html.indexOf('id="userDash"') > home && html.indexOf('id="userDash"') > pe);
-check("mini dashboard sits in the 10K step tile, after the nav and before the home-art ZD mark, not in the nav and not in Activate & Earn",
-  strip > navEnd && strip < home && home < pe
+check("mini dashboard sits in the 10K step tile, after the nav and the home-art ZD mark, not in the nav and not in Activate & Earn",
+  strip > navEnd && home > 0 && home < strip && strip < pe
   && html.slice(navStart, navEnd).indexOf("miniDash") < 0
   && html.slice(navStart, navEnd).indexOf("goToDash") < 0
   && html.slice(pe, html.indexOf('<section id="league">')).indexOf('id="miniDash"') < 0
-  && html.slice(strip, home).indexOf('id="miniDash"') > 0);
+  && html.slice(strip, html.indexOf('class="zh-powered"') > 0 ? html.indexOf('class="zh-powered"') : html.indexOf('class="zh-hero"')).indexOf('id="miniDash"') > 0);
 check("Go to dashboard button lives on the mini tile and targets #userDash",
-  /id="goToDash"[^>]*href="#userDash"/.test(html.slice(strip, home))
-  && /Go to dashboard/.test(html.slice(strip, home)));
+  /id="goToDash"[^>]*href="#userDash"/.test(html.slice(strip, html.indexOf('class="zh-powered"') > 0 ? html.indexOf('class="zh-powered"') : html.indexOf('class="zh-hero"')))
+  && /Go to dashboard/.test(html.slice(strip, html.indexOf('class="zh-powered"') > 0 ? html.indexOf('class="zh-powered"') : html.indexOf('class="zh-hero"'))));
 check("mini shows ZAB bag, TUT sets, and Breath cycles (no second Steps today readout)",
-  /id="miniDashZab"/.test(html.slice(strip, home))
-  && /ZAB bag/.test(html.slice(strip, home))
-  && /id="miniDashTut"/.test(html.slice(strip, home))
-  && /TUT sets/.test(html.slice(strip, home))
-  && /id="miniDashBreath"/.test(html.slice(strip, home))
-  && /Breath cycles/.test(html.slice(strip, home))
+  /id="miniDashZab"/.test(html.slice(strip, html.indexOf('class="zh-powered"') > 0 ? html.indexOf('class="zh-powered"') : html.indexOf('class="zh-hero"')))
+  && /ZAB bag/.test(html.slice(strip, html.indexOf('class="zh-powered"') > 0 ? html.indexOf('class="zh-powered"') : html.indexOf('class="zh-hero"')))
+  && /id="miniDashTut"/.test(html.slice(strip, html.indexOf('class="zh-powered"') > 0 ? html.indexOf('class="zh-powered"') : html.indexOf('class="zh-hero"')))
+  && /TUT sets/.test(html.slice(strip, html.indexOf('class="zh-powered"') > 0 ? html.indexOf('class="zh-powered"') : html.indexOf('class="zh-hero"')))
+  && /id="miniDashBreath"/.test(html.slice(strip, html.indexOf('class="zh-powered"') > 0 ? html.indexOf('class="zh-powered"') : html.indexOf('class="zh-hero"')))
+  && /Breath cycles/.test(html.slice(strip, html.indexOf('class="zh-powered"') > 0 ? html.indexOf('class="zh-powered"') : html.indexOf('class="zh-hero"')))
   && html.slice(html.indexOf('id="miniDash"'), home).indexOf("Steps today") < 0);
 check("signed-out nudge is present and does not add a second Google or X sign-in button",
   /id="miniDashNudge">Sign in to track your totals</.test(html)
-  && html.slice(strip, home).indexOf("signInBtn") < 0
-  && html.slice(strip, home).indexOf("signInXBtn") < 0
-  && html.slice(strip, home).indexOf("startPhoneGoogle") < 0);
+  && html.slice(strip, html.indexOf('class="zh-powered"') > 0 ? html.indexOf('class="zh-powered"') : html.indexOf('class="zh-hero"')).indexOf("signInBtn") < 0
+  && html.slice(strip, html.indexOf('class="zh-powered"') > 0 ? html.indexOf('class="zh-powered"') : html.indexOf('class="zh-hero"')).indexOf("signInXBtn") < 0
+  && html.slice(strip, html.indexOf('class="zh-powered"') > 0 ? html.indexOf('class="zh-powered"') : html.indexOf('class="zh-hero"')).indexOf("startPhoneGoogle") < 0);
 check("#signInBtn, #signInXBtn, and startPhoneGoogle are unchanged on the page",
   html.includes('id="signInBtn"') && html.includes('id="signInXBtn"') && /function startPhoneGoogle|startPhoneGoogle\(/.test(html));
 check("10K tile and mini are not fixed or sticky, so they cannot cover the traveling wordmark",
   !/#playEarn10k[^}]*position:\s*(fixed|sticky)/.test(html)
   && !/\.pe-mini[^{]*\{[^}]*position:\s*(fixed|sticky)/.test(html)
-  && /var\(--navh/.test((html.match(/#playEarn10k\.pe-10k\{[^}]+\}/) || [""])[0]));
+  && /margin:1rem 8%/.test((html.match(/#playEarn10k\.pe-10k\{[^}]+\}/) || [""])[0])
+  && /var\(--navh/.test((html.match(/\.home-art\{position:relative;[^}]+\}/) || [""])[0]));
 check("full dashboard is a focus target with sticky-header scroll margin",
   /id="userDash"[^>]*tabindex="-1"/.test(html)
   && /#userDash \{[^}]*scroll-margin-top:\s*calc\(var\(--navh/.test(html));
@@ -58,9 +59,9 @@ check("goToUserDash glides with a nav offset and jumps instantly when reduced mo
   && /scroll-behavior:\s*auto/.test(html)
   && /getPropertyValue\("--navh"\)/.test(html.slice(html.indexOf("function goToUserDash"), html.indexOf("function peHashName"))));
 check("existing 10K strip still links to #steps and keeps Steps today",
-  /class="pe-10k-main" href="#steps"/.test(html.slice(strip, home))
-  && /id="playEarnSteps"/.test(html.slice(strip, home))
-  && /Steps today/.test(html.slice(strip, home)));
+  /class="pe-10k-main" href="#steps"/.test(html.slice(strip, html.indexOf('class="zh-powered"') > 0 ? html.indexOf('class="zh-powered"') : html.indexOf('class="zh-hero"')))
+  && /id="playEarnSteps"/.test(html.slice(strip, html.indexOf('class="zh-powered"') > 0 ? html.indexOf('class="zh-powered"') : html.indexOf('class="zh-hero"')))
+  && /Steps today/.test(html.slice(strip, html.indexOf('class="zh-powered"') > 0 ? html.indexOf('class="zh-powered"') : html.indexOf('class="zh-hero"'))));
 check("nav wordmark and home-art ZD mark are still present",
   /<a class="logo" href="\/"[\s\S]*?Zabbadat/.test(html.slice(navStart, navEnd))
   && /class="home-art"[\s\S]*?zd-v2-mark\.svg[\s\S]*?class="word">Zabbadat</.test(html.slice(home, home + 600)));
