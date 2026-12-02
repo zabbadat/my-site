@@ -76,7 +76,7 @@ const coolingAt = html.indexOf('id="cooling-box"');
 const hideCssAt = html.indexOf('id="todaysHideCss"');
 const pushAt = html.indexOf('<section id="push">');
 check("#todays-hide sits after #cooling-box (todaysHideCss stays with it) and before the TUT section",
-  hideAt > 0 && coolingAt > 0 && hideCssAt > 0 && pushAt > 0 && coolingAt < hideCssAt && hideCssAt < hideAt && hideAt < pushAt && html.indexOf('id="plank-prompt"') > pushAt);
+  hideAt > 0 && coolingAt > 0 && hideCssAt > 0 && pushAt > 0 && coolingAt < hideCssAt && hideCssAt < hideAt && hideAt < pushAt && html.indexOf('<section id="plank">') > pushAt);
 const hideSection = html.slice(hideAt, pushAt);
 check("the hide section itself has no object name", !/washer/i.test(hideSection));
 check("section copy and breath cue are present",

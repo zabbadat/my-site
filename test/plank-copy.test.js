@@ -13,7 +13,7 @@ check("the rules line is the owner fail line", C.rules === "Bad form fails the p
 check("on-screen setup prompt (get-set.js POSITION.plank) matches", G.POSITION.plank.length <= 2 && G.POSITION.plank[0] === C.place && G.POSITION.plank[1] === C.criteria);
 const html = rd("index.html"), plank = rd("plank.html");
 const setup = html.match(/id="plankSetup">([\s\S]*?)<\/p>/)[1], status = html.match(/id="plankStatus"[^>]*>([\s\S]*?)<\/p>/)[1];
-check("index.html set-up note: shortened side-view setup, without previewing the countdown", /Phone on the floor, on its side, off to your side/.test(setup) && /head to heels/.test(setup) && !/in the outline/.test(setup) && !/3, 2, 1, Hold/.test(setup));
+check("index.html set-up note: shortened side-view setup plus when the clock starts, without previewing the countdown", setup === "Phone on the floor, on its side, off to your side. Step back until you're head to heels. The clock starts when you hold a proper plank." && !/in the outline/.test(setup) && !/3, 2, 1, Hold/.test(setup));
 check("index.html status note (Dec 2): one short sentence, the clock line", status === "Clock starts on a proper plank." && !/sagging/i.test(status));
 check("after start the on-screen line is the one short start line; no rules / theme / count stack is spoken", html.includes('$("plankStatus").textContent = "Clock starts on a proper plank.";') && !/plankSpeak\(window\.ZabbadatGetSet\.COACH\.plank\.(rules|theme|next)\)/.test(html) && /if \(typeof speakPlankStart === "function"\) speakPlankStart\(\)/.test(html));
 check("plank.html describes the same setup and the owner fail line", /Prop your phone on the floor, off to your side, sideways or upright/.test(plank) && /outline shows you head to heels/.test(plank) && /Turn to show your side/.test(plank) && /Bad form fails the plank/.test(plank));
@@ -31,15 +31,15 @@ check("plank start cue is the exact owner line, once (no doubled count)",
   && (G.PLANK_SET_LINE + " " + G.PLANK_STEPS.map((s) => s[1]).join(", ") + ".").split(/one, two, three, hold/i).length === 2
   && !/one, two, three, hold/i.test(G.PLANK_SIDE_LINE));
 check("TUT theme line kept in COACH and on the prompt card, but no longer stacked into the spoken start (Dec 2: one short start sentence)", C.theme === "You're under tension the whole hold, so breathe through it." && !/COACH\.plank\.theme\)/.test(html));
-const promptTxt = html.match(/id="plankPrompt">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, "");
-check("homepage plank prompt (Dec 2): in Battles after Gyatt Limbo Squat Battles / before Plank House, one short start sentence plus the TUT line, no 'hold on three' count",
-  html.indexOf('<section id="battles-hub">') < html.indexOf('id="plank-prompt"') &&
-  html.indexOf('<section id="limbobattles"') < html.indexOf('id="plank-prompt"') &&
-  html.indexOf('id="plank-prompt"') < html.indexOf('<section id="plank">') &&
-  html.indexOf('<section id="play-and-earn">') < html.indexOf('id="plank-prompt"') &&
+const plankLead = (html.match(/<section id="plank">[\s\S]*?<p class="lead">([\s\S]*?)<\/p>/) || ["",""])[1];
+check("homepage plank-prompt is gone; Plank House follows Limbo in Battles, with a shortened lead and the clock sentence on the setup note",
+  !/<section id="plank-prompt">/.test(html) && !/id="plankPrompt"/.test(html) &&
+  html.indexOf('<section id="battles-hub">') < html.indexOf('<section id="limbobattles"') &&
+  html.indexOf('<section id="limbobattles"') < html.indexOf('<section id="plank">') &&
+  html.indexOf('<section id="plank">') < html.indexOf('<section id="battles">') &&
+  html.indexOf('<section id="play-and-earn">') < html.indexOf('<section id="battles-hub">') &&
   ((html.slice(html.indexOf('<section id="push">')).match(/<h2[^>]*>([\s\S]*?)<\/h2>/) || ["",""])[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim() === "TUTS & PUSH up sets") &&
-  promptTxt === "Phone on its side on the floor; the clock starts when you hold a proper plank. You're under tension the whole hold, so breathe through it." &&
-  !/hold on three|One, two, three, hold/i.test(promptTxt) &&
+  plankLead === "Longest good plank in the House wins. The camera times your hold. Same login as washers and pushups." &&
   html.split("Go on, hold on three. One, two, three, hold.").length === 1 /* challenge note no longer quotes the spoken cue; behavior still uses it */ &&
   !/id="magicEye"/.test(html) && !/magic-eye\.js/.test(html));
 

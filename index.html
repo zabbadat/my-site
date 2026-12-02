@@ -349,7 +349,7 @@
     .tut-theme strong { color: var(--accent); font-weight: 800; }
     /* Desktop: the owner's exact Limbo line is longer than Squats; widen so 'tension.' does not wrap alone. Wording unchanged. */
     @media (min-width: 1100px) { #limboTutLine { max-width: 48rem; } }
-    .tut-em, #plankPrompt strong { color: var(--accent); font-weight: 800; }
+    .tut-em { color: var(--accent); font-weight: 800; }
     .hero p, .lead { color: var(--muted); max-width: 36rem; margin-bottom: 1.8rem; }
     .actions, .row { display: flex; gap: .8rem; flex-wrap: wrap; }
     .row { margin-top: .9rem; }
@@ -2918,17 +2918,11 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
     </table>
   </section>
 
-  <section id="plank-prompt">
-    <h2>Plank</h2>
-    <p class="lead" id="plankPrompt">Phone on its side on the floor; the clock starts when you hold a proper plank. <strong class="tut-em" id="plankTutLine">You're under tension the whole hold, so breathe through it.</strong></p>
-    <p class="fine">Open <a href="#plank">Plank House</a> to start a timed hold.</p>
-  </section>
-
   <section id="plank">
     <h2>Plank House</h2>
-    <p class="lead">Longest good plank in the House wins. The camera times your hold. Same login as washers and pushups. Honor system. Not a form judge and not medical treatment.</p>
+    <p class="lead">Longest good plank in the House wins. The camera times your hold. Same login as washers and pushups.</p>
     <p class="tut-theme" id="plankHouseTutLine"><strong>You're under tension the whole hold, so breathe through it.</strong></p>
-    <p class="note" id="plankSetup">Phone on the floor, on its side, off to your side. Step back until you're head to heels.</p>
+    <p class="note" id="plankSetup">Phone on the floor, on its side, off to your side. Step back until you're head to heels. The clock starts when you hold a proper plank.</p>
     <div class="stats duo">
       <div class="stat"><b id="plankCount" hidden aria-live="assertive" style="display:block;font-size:4rem;line-height:1"></b><b id="plankClock">0:00</b><span>This hold</span></div>
       <div class="stat"><b id="plankBest">—</b><span>Your best</span></div>
@@ -3363,9 +3357,10 @@ function peScrollToId(id, opts) {
   if (!opts.smooth) { setTimeout(go, 50); setTimeout(go, 200); }
 }
 function peApplyHash(opts) {
-  const name = peHashName(location.hash);
+  let name = peHashName(location.hash);
+  if (name === "plank-prompt") name = "plank";
   if (name === "live" || name === "zabbaMatch" || name === "zabbaLive" || name === "live-cameras") return; // live cameras stay above the tabs
-  if (name === "tutbattles" || name === "plank" || name === "battles" || name === "plank-prompt" || name === "limbobattles") {
+  if (name === "tutbattles" || name === "plank" || name === "battles" || name === "limbobattles") {
     if (!opts || opts.scroll !== false) peScrollToId(name, opts);
     return;
   }
@@ -3395,13 +3390,14 @@ document.addEventListener("click", (e) => {
   const a = e.target.closest && e.target.closest("a[href^='#']");
   if (!a) return;
   const href = a.getAttribute("href") || "";
-  const name = peHashName(href);
+  let name = peHashName(href);
+  if (name === "plank-prompt") name = "plank";
   if (name === "userDash") {
     e.preventDefault();
     goToUserDash();
     return;
   }
-  if (name === "tutbattles" || name === "plank" || name === "battles" || name === "plank-prompt" || name === "limbobattles") {
+  if (name === "tutbattles" || name === "plank" || name === "battles" || name === "limbobattles") {
     e.preventDefault();
     if (history && history.replaceState) history.replaceState(null, "", "#" + name);
     else location.hash = name;

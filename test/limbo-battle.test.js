@@ -77,8 +77,9 @@ check("limbo-battle.js is loaded; create/join do not call wager or write a tut/p
 check("solo Gyatt Limbo Squat IDs in #squats are unchanged (no glb/lb clash on the hold button)",
   /id="lbHoldBtn"/.test(html) && html.split('id="lbHoldBtn"').length === 2 && html.split('id="glbCreate"').length === 2);
 
-check("hash routing scrolls #limbobattles / #plank / #battles / #tutbattles / #plank-prompt instead of treating them as A&E tabs",
-  /name === "tutbattles" \|\| name === "plank" \|\| name === "battles" \|\| name === "plank-prompt" \|\| name === "limbobattles"/.test(html)
+check("hash routing scrolls #limbobattles / #plank / #battles / #tutbattles instead of treating them as A&E tabs; #plank-prompt remaps to #plank",
+  /if \(name === "plank-prompt"\) name = "plank";/.test(html)
+  && /name === "tutbattles" \|\| name === "plank" \|\| name === "battles" \|\| name === "limbobattles"/.test(html)
   && /PE_TABS = \["zab", "washerbattle", "steps"\]/.test(html)
   && !/id="pe-tab-plank"/.test(html) && !/id="pe-tab-battles"/.test(html) && !/id="pe-tab-tutbattles"/.test(html));
 

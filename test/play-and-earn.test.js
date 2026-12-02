@@ -8,14 +8,14 @@ const start = html.indexOf('id="play-and-earn"');
 const live = html.indexOf('id="live-cameras"');
 const hub = html.indexOf('<section id="battles-hub">');
 check("Play and Earn section and live cameras block exist", start > 0 && live > 0 && html.includes("<h2>Activate &amp; Earn</h2>"));
-check("Play and Earn sits after #squats and before the Battles hub; live cameras stay after the hub and before Za Honey; plank intro is in Battles after Limbo Battles", (() => {
+check("Play and Earn sits after #squats and before the Battles hub; live cameras stay after the hub and before Za Honey; Plank House follows Limbo Battles (no separate plank intro)", (() => {
   const squats = html.indexOf('<section id="squats"');
-  const prompt = html.indexOf('<section id="plank-prompt">');
   const honey = html.indexOf('<section id="za-honey"');
   const limbo = html.indexOf('<section id="limbobattles">');
   const plank = html.indexOf('<section id="plank">');
   return squats > 0 && start > squats && start < hub && hub > 0 && live > hub && honey > live && start < live
-    && limbo > live && prompt > limbo && prompt < plank && plank < honey;
+    && limbo > live && plank > limbo && plank < honey
+    && !/<section id="plank-prompt">/.test(html);
 })());
 check("Live Match and Watch Live cards are in the live cameras block, not in the Washer Battle tab", (() => {
   const cam = html.slice(live, html.indexOf('<section id="za-honey"'));
@@ -39,7 +39,7 @@ check("tablist with the three labels (ZAB, Washer Battle, Steps default); TUT / 
     && /<section id="limbobattles">/.test(html) && !/<section id="limbobattles"[^>]*role="tabpanel"/.test(html)
     && /<section id="plank">/.test(html) && !/<section id="plank"[^>]*role="tabpanel"/.test(html)
     && /<section id="battles">/.test(html) && !/<section id="battles"[^>]*role="tabpanel"/.test(html)
-    && /<section id="plank-prompt">/.test(html);
+    && !/<section id="plank-prompt">/.test(html);
 })());
 check("motto sits between the Activate & Earn heading and the tab row, with no 10K strip in the section", (() => {
   const pe = html.slice(start, html.indexOf('<section id="league">'));

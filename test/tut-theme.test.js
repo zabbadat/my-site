@@ -14,10 +14,14 @@ function between(s, a, b) {
 }
 
 check("highlighted theme class is defined", /\.tut-theme\s*\{/.test(html) && /font-weight:\s*700/.test(html));
-const promptTxt = html.match(/id="plankPrompt">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, "");
 const FULL_CUE = "Go on, hold on three. One, two, three, hold.";
-check("plank prompt (Dec 2): one short start sentence, then the TUT line; no hold-on-three cue",
-  promptTxt === "Phone on its side on the floor; the clock starts when you hold a proper plank. You're under tension the whole hold, so breathe through it." && !promptTxt.includes(FULL_CUE));
+const plankLead = (html.match(/<section id="plank">[\s\S]*?<p class="lead">([\s\S]*?)<\/p>/) || ["",""])[1];
+const setupTxt = (html.match(/id="plankSetup">([\s\S]*?)<\/p>/) || ["",""])[1];
+check("plank-prompt section is gone; Plank House lead is shortened; setup note now includes when the clock starts",
+  !/<section id="plank-prompt">/.test(html) && !/id="plankPrompt"/.test(html) && !/id="plankTutLine"/.test(html)
+  && plankLead === "Longest good plank in the House wins. The camera times your hold. Same login as washers and pushups."
+  && setupTxt === "Phone on the floor, on its side, off to your side. Step back until you're head to heels. The clock starts when you hold a proper plank."
+  && !setupTxt.includes(FULL_CUE) && !/Honor system\. Not a form judge and not medical treatment\./.test(plankLead));
 function themeEl(id) { const m = html.match(new RegExp("<p class=\"tut-theme\" id=\"" + id + "\">[\\s\\S]*?</p>")); return m ? m[0] : ""; }
 check("push section heading is TUTS & PUSH up sets, with larger gold TUTS and a pink arcade glow",
   /<section id="push">\s*<h2 class="push-brand"><span class="tuts-brand">TUTS<\/span> &amp; PUSH up sets<\/h2>\s*<p class="push-tagline">Step equity, breath equity<\/p>/.test(html) &&
@@ -28,7 +32,7 @@ check("push section heading is TUTS & PUSH up sets, with larger gold TUTS and a 
 check("push heading tagline is Step equity, breath equity, under the title, and the earlier wording is gone",
   /#push > \.push-tagline \{/.test(html) &&
   !/Breath equity behind step equity/.test(html));
-check("plank section has a highlighted TUT line inside the prompt, before the cue", /id="plankTutLine"/.test(html) && /You're under tension the whole hold, so breathe through it/.test(html) && html.indexOf("plankTutLine") < html.indexOf("Go on, hold on three."));
+check("plank section has a highlighted TUT line in Plank House, before the cue", /id="plankHouseTutLine"/.test(html) && /You're under tension the whole hold, so breathe through it/.test(html) && html.indexOf("plankHouseTutLine") < html.indexOf("Go on, hold on three."));
 check("Plank House has the same highlighted TUT line", /You're under tension the whole hold, so breathe through it/.test(themeEl("plankHouseTutLine")));
 check("TUT / push section has a highlighted line", /Stay under tension the whole set/.test(themeEl("pushTutLine")));
 check("Gyatt Squats have a dedicated highlighted TUT line (no goblet squat)", /Every Gyatt Squat rep is time under tension/.test(themeEl("squatsTutLine")) && !/goblet/i.test(html));
