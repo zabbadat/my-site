@@ -186,7 +186,9 @@ const html = read("index.html"), rules = read("firestore.rules"), fn = read("net
   // page wiring
   check("page: speak + toast run only after awardZab sees r.pr.credited from the server",
     /if \(r && r\.pr && r\.pr\.credited >= 0\.1\) \{ speakPrHit\(\); showPrHitToast\(\); \}/.test(html)
-    && /G\.interruptSpeak\("PR hit, one ZAB earned\."\)/.test(html)
+    && /G\.plankSpeak\("PR hit, one ZAB earned\."\)/.test(html)
+    && !/interruptSpeak\("PR hit/.test(html)
+    && !/G\.muted\(/.test(html)
     && /id="prHitToast"/.test(html)
     && /function speakPrHit\(/.test(html));
   check("page: awardZab does not send a localStorage PR or body value; signed-out returns credited 0 with no cue",
@@ -195,9 +197,13 @@ const html = read("index.html"), rules = read("firestore.rules"), fn = read("net
     && !/awardZab\("pr"/.test(html)
     && !/claimEarn\([^)]*prGet|claimEarn\([^)]*prUpdate/.test(html)
     && !/setAwardHook/.test(html + read("zab-pr.js")));
-  check("page: saveRemotePush sends category only for the two-minute challenge",
+  check("page: saveRemotePush sends category only for the two-minute challenge; challenge then hold awards run in sequence",
     /if \(record\.category === "challenge"\) payload\.category = "challenge";/.test(html)
-    && /awardZab\("challenge", id\)/.test(html));
+    && /awardZab\("challenge", id\)/.test(html)
+    && /return awardZab\("challenge", id\)\.catch\(\(\) => null\)\.then\(\(a\) => \{/.test(html)
+    && !/Promise\.all\(\[prP, holdP\]\)/.test(html));
+  check("earn-rates fine print names the PR ZAB rule after the Gyatt Squats line",
+    /Gyatt Squats have no daily cap\. Beat your existing record on a signed-in set and you earn 1 ZAB, once per movement per Eastern day\. Your first record sets the mark and does not pay\./.test(html));
 
   // rules: zabPrBest is not client-writable (no match = default deny). pushups category is optional "challenge" only.
   const pushBlk = (rules.match(/match \/pushups\/\{id\} \{[\s\S]*?allow update, delete: if false;\s*\}/) || [])[0] || "";

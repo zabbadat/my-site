@@ -34,8 +34,9 @@
     // Gyatt limbo squat beat-your-record bonus: 1 ZAB on top of the set's 1 ZAB when a paid set beats the server-kept record
     // (zab-earn.js zabLimboBest/{uid}); paid by the server inside the limbo claim, never claimable on its own without that flag.
     limboPr: { units: "sets", per: 1, max: 1 },
-    // Device personal-record beat (zab-pr.js): 1 ZAB when a signed-in user strictly beats an existing PR. First record pays nothing.
-    // Cap and verification are in zab-earn.js (PR_ZAB_PER_MOVE_PER_DAY, zabPrBest/{uid}_{move}, admin SDK, no rules change).
+    // Personal-record beat: 1 ZAB when a verified session strictly beats the server-kept zabPrBest/{uid}_{move} (zab-earn.js).
+    // First server-side record sets the mark and pays nothing. Cap: PR_ZAB_PER_MOVE_PER_DAY per movement per Eastern day.
+    // The device zab-pr.js store is never used for payout.
     pr: { units: "records", per: 1, max: 1 }
   };
   // Breath Equity: completing 2–4 minutes = 1 ZAB, 5+ minutes = 3 ZAB, under 2 minutes = 0. Only on a finished session.

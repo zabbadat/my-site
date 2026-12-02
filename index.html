@@ -2719,7 +2719,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
     <p class="note" id="ztSignedOut">Sign in to start earning. <a href="#play" id="ztSignInLink">Go to sign-in</a></p>
     <h3>Earn rates</h3>
     <ul class="zt-rates" id="ztRates"></ul>
-    <p class="fine">Each set or walk counts on its own. Leftovers from plank, TUT and walking don't carry over. A plank pays once per set, at 60 seconds. An 80-second plank TUT pays 1 more ZAB, once per set. The 10K steps bonus pays once per Eastern day. Gyatt Squats have no daily cap.</p>
+    <p class="fine">Each set or walk counts on its own. Leftovers from plank, TUT and walking don't carry over. A plank pays once per set, at 60 seconds. An 80-second plank TUT pays 1 more ZAB, once per set. The 10K steps bonus pays once per Eastern day. Gyatt Squats have no daily cap. Beat your existing record on a signed-in set and you earn 1 ZAB, once per movement per Eastern day. Your first record sets the mark and does not pay.</p>
     <h3>Recent earnings</h3>
     <table><thead><tr><th>Source</th><th><span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></th><th>Activity</th><th>When</th></tr></thead><tbody id="ztTxBody"><tr><td colspan="4">Sign in to see your earnings.</td></tr></tbody></table>
   </section>
@@ -3503,12 +3503,12 @@ function zabNote(r) {
   return " +" + n + " ZAB.";
 }
 // PR-ZAB cue: spoken + toast ONLY after zab-earn confirms r.pr.credited (server-kept zabPrBest). Never from zab-pr.js / localStorage.
+// Queued on plankSpeak (same non-interrupting queue as "One minute plank. Plus one ZAB.") so Set complete / earn lines are never cut.
 function speakPrHit() {
   try {
     var G = window.ZabbadatGetSet;
-    if (!G || typeof G.interruptSpeak !== "function") return;
-    if (typeof G.muted === "function" && G.muted()) return;
-    G.interruptSpeak("PR hit, one ZAB earned.");
+    if (!G || typeof G.plankSpeak !== "function") return;
+    G.plankSpeak("PR hit, one ZAB earned.");
   } catch (e) {}
 }
 function showPrHitToast() {
@@ -4421,13 +4421,13 @@ function endHoldChallenge(reason, failedAtPerf) {
   const typed = (($("player") || {}).value || "").trim().slice(0, 20), handle = (($("xHandle") || {}).value || "").trim().replace(/^@/, "");
   const record = { name: typed || displayNameOf(currentUser), xHandle: handle ? "@" + handle : "", uid: currentUser.uid, reps: 0, ms: Math.round(r.heldMs), tutMs: 0, holds, at: Date.now(), category: "challenge" };
   saveRemotePush(record).then((id) => {
-    const prP = awardZab("challenge", id).catch(() => null);
-    const holdP = holds > 0 ? awardZab("hold", id).catch(() => null) : Promise.resolve(null);
-    return Promise.all([prP, holdP]).then(([a, b]) => {
-      const credited = (a && a.credited || 0) + (b && b.credited || 0);
-      const pr = (a && a.pr && a.pr.credited >= 0.1) ? a.pr : (b && b.pr);
-      const balance = (pr && pr.balance != null) ? pr.balance : (b && b.balance != null ? b.balance : (a && a.balance));
-      return { credited, pr, balance };
+    return awardZab("challenge", id).catch(() => null).then((a) => {
+      return (holds > 0 ? awardZab("hold", id).catch(() => null) : Promise.resolve(null)).then((b) => {
+        const credited = (a && a.credited || 0) + (b && b.credited || 0);
+        const pr = (a && a.pr && a.pr.credited >= 0.1) ? a.pr : (b && b.pr);
+        const balance = (pr && pr.balance != null) ? pr.balance : (b && b.balance != null ? b.balance : (a && a.balance));
+        return { credited, pr, balance };
+      });
     });
   })
     .then((tk) => { $("pushStatus").textContent = line + " " + C.dayStatsText(today) + zabNote(tk); if (typeof zabRing === "function") zabRing($("pushStatus")); })
