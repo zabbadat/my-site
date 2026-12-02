@@ -1,4 +1,4 @@
-/* Personal records (PRs), per signed-in user and per movement. Silent: nothing on screen, no scoreboard.
+/* Personal records (PRs), per signed-in user and per movement. Stored silently by default (this module does not paint the page).
  * Stored on this device only (localStorage), so no Firestore rules / env / Firebase change. Signed out: nothing stored.
  * Keys: "<prefix>.<uid>" (the limbo key keeps the owner's original name zabLimboBestMs.<uid>).
  * A PR only ever goes up: update() keeps the larger value and reports whether the new one beat a previous record.
@@ -43,7 +43,16 @@
   // "Your record is 47 seconds." or "" (no record).
   function recordLine(ms) { var w = durationWords(ms); return w ? "Your record is " + w + "." : ""; }
   var NO_RECORD_LINE = "No record yet. Set one.";
-  var api = { MOVES: MOVES, key: key, get: get, update: update, sync: sync, durationWords: durationWords, recordLine: recordLine, NO_RECORD_LINE: NO_RECORD_LINE };
+  var NO_RECORD_YET = "No record yet — be the first.";
+  var NEW_RECORD = "New record!";
+  function fmtClock(ms) {
+    var t = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+    var h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = String(t % 60).padStart(2, "0");
+    return h ? h + ":" + String(m).padStart(2, "0") + ":" + sec : m + ":" + sec;
+  }
+  // On-screen Push Press TUT Set line (page override of the silent-PR default): "Your record: m:ss" or the shared placeholder.
+  function yourRecordLine(ms) { var v = Number(ms) || 0; return v > 0 ? "Your record: " + fmtClock(v) : NO_RECORD_YET; }
+  var api = { MOVES: MOVES, key: key, get: get, update: update, sync: sync, durationWords: durationWords, recordLine: recordLine, NO_RECORD_LINE: NO_RECORD_LINE, NO_RECORD_YET: NO_RECORD_YET, NEW_RECORD: NEW_RECORD, fmtClock: fmtClock, yourRecordLine: yourRecordLine };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.ZabPr = api;
 })(this);

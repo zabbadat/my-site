@@ -732,6 +732,13 @@
     #tbLobby .stat b { font-size: 1.35rem; overflow-wrap: anywhere; }
     #battleLobby .stat b { font-size: 1.35rem; overflow-wrap: anywhere; }
     .battle-count.live { font-size: 1.2rem; font-weight: 600; color: var(--text); }
+    .record-card { margin: 1rem 0 1.2rem; padding: .85rem 1rem; }
+    .record-card .stat { margin: 0; }
+    .record-card .stat b { font-size: clamp(1.15rem, 3.6vw, 1.7rem); overflow-wrap: anywhere; }
+    .record-card.is-dim { opacity: .4; }
+    .record-card .record-new { display: none; margin: .35rem 0 0; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; font-weight: 700; }
+    .record-card.is-new:not(.is-dim) .record-new { display: block; }
+    #pushTutRecordLine { text-align: center; }
 
     .email-auth a { color: var(--accent); }
     .note.err { color: var(--warn); }
@@ -2499,6 +2506,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
     </div>
     <div class="olt-banner" id="oltBanner"><span>TIME UNDER TENSION SET</span><span><a class="tut-link" href="#tut-board">TUT</a></span></div>
     <p class="note" id="longNote" hidden>Time under tension set. The clock runs non-stop. Do as many push-ups as you can, or hold a plank push press. A TUT set counts even with zero push-ups, as long as form isn't broken. Ends only on knees down or a failure motion. Time, reps and TUT sets will post.</p>
+    <p class="note" id="pushTutRecordLine" aria-live="polite">No record yet — be the first.</p>
     <span class="vcount" id="pushViol" hidden>0</span>
     <p class="note" id="challengeNote" hidden>Two-minute challenge: hold a push-up plank, arms straight, while the clock runs from 2:00 to 0:00. The clock starts when a proper plank locks in, with no countdown. Those two minutes are time under tension. Bad form fails the plank. You see how long you held. End set on the camera screen stops it.<br><span id="twoMinToday">Today: no tries yet.</span></p>
     <div class="twomin-intro" id="twoMinIntro" hidden role="dialog" aria-live="assertive" aria-label="Two-minute challenge"><div class="twomin-card"><h3 id="twoMinIntroTitle">Two-minute challenge</h3><p id="twoMinIntroBody"></p><p class="fine">Tap to skip</p></div></div>
@@ -2884,6 +2892,10 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
     <h2>Gyatt Limbo Squat Battles</h2>
     <p class="tut-theme" id="glbTutLine"><strong>Stay under the fire line.</strong> The clock only counts while you hold there.</p>
     <p class="lead" id="glbRules">Head to head, one on one. Both tap ready. When both are ready, both clocks start at the same moment on a single Go — no countdown. Each clock counts up from 0:00 while you hold underneath the fire line. Your clock stops for good if you rise above the fire line, or if you leave the frame for 3 seconds. Whoever holds under the fire line the longest wins. The battle ends when both clocks have stopped, or as soon as one clock stops and the other player is already ahead. If the hold times are within 0.5 seconds, the deeper position reached wins; still tied is a draw. Video never uploads. Leaving the match, or 30 seconds of silence before Go, is a forfeit.</p>
+    <div class="card record-card" id="glbRecordCard" aria-live="polite">
+      <div class="stat"><b id="glbRecordVal">No record yet — be the first.</b><span id="glbRecordLabel">Record to beat</span></div>
+      <p class="record-new" id="glbRecordNew">New record!</p>
+    </div>
     <p class="note" id="glbSignIn"><a href="#play">Sign in</a> to create or join a Gyatt Limbo Squat battle.</p>
     <div id="glbStart" hidden>
       <div class="row"><button class="btn" id="glbCreate" type="button">Create arena</button></div>
@@ -2976,6 +2988,10 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
     <h2>Plank Battles</h2>
     <p class="tut-theme" id="plankBattleTutLine"><strong>You're under tension the whole hold.</strong> Breathe through it.</p>
     <p class="lead">Challenge a friend to a plank, phone to phone. Make a room, share the 4-letter code, and you both get the same countdown. Hold from GO. When you drop, tap I dropped. Last one holding wins. Forfeit or leave and your opponent wins. Keep this page open: switching away marks your hold unverified. Honor system. Optional ZAB wager: set a stake when you create the room, both lock it in before the countdown, and the winner takes the pot. With a wager, the longest hold wins. Holds within 1 second are a draw and both stakes come back. 30 seconds of silence is a forfeit.</p>
+    <div class="card record-card" id="battleRecordCard" aria-live="polite">
+      <div class="stat"><b id="battleRecordVal">No record yet — be the first.</b><span id="battleRecordLabel">Record to beat</span></div>
+      <p class="record-new" id="battleRecordNew">New record!</p>
+    </div>
     <p class="note" id="battleSignIn"><a href="#play">Sign in</a> to create or join a battle.</p>
     <div id="battleStart" hidden>
       <div class="row"><button class="btn" id="battleCreate" type="button">Create arena</button></div>
@@ -3469,7 +3485,10 @@ if (window.ZabCurrency && $("ztBagLabel")) window.ZabCurrency.ring($("ztBagLabel
 if (ZT && $("ztRates")) $("ztRates").innerHTML = ZT.rateLines().map((l) => "<li>" + window.ZabCurrency.html(l) + "</li>").join("");
 let awardZab = async () => ({ credited: 0 });
 function zabRing(el) { if (window.ZabCurrency) window.ZabCurrency.ring(el); }
-// Personal records (zab-pr.js): silent, per signed-in user, this device only. No on-screen PR, no scoreboard. Signed out: nothing.
+// Personal records (zab-pr.js): per signed-in user, this device only. Most records stay silent (no on-screen PR, no scoreboard). Signed out: nothing stored. Override (Dec 2): Push Press TUT Set shows the signed-in device record on #pushTutRecordLine before the set ("Your record: m:ss"); Gyatt Limbo Squat Battles and Plank Battles show a "Record to beat" line from completed match results.
+var pushTutJustBeat = false;
+var glbRecordBest = null, glbRecordNew = false, glbRecordNewFor = null, glbRecordReason = "empty";
+var battleRecordBest = null, battleRecordNew = false, battleRecordNewFor = null, battleRecordReason = "empty";
 function prGet(move) { const u = typeof currentUser !== "undefined" && currentUser; return u && window.ZabPr ? window.ZabPr.get(localStorage, move, u.uid) : 0; }
 function prUpdate(move, value) { const u = typeof currentUser !== "undefined" && currentUser; return u && window.ZabPr ? window.ZabPr.update(localStorage, move, u.uid, value) : null; }
 function prSync(move, value) { return prUpdate(move, value); }
@@ -4164,6 +4183,7 @@ function renderPush() {
   if (typeof paintArcadeStrip === "function") paintArcadeStrip({ reps: pushState.reps, clock: formatTime(shown), live: !!(pushState.running && !pushState.finished) || (typeof camOn !== "undefined" && camOn) });
   const best = localPush().reduce((m, r) => Math.max(m, Number(r.reps) || 0), 0);
   if ($("pushBest")) $("pushBest").textContent = best ? String(best) : "—";
+  if (typeof paintPushTutRecord === "function") paintPushTutRecord();
 }
 // Eastern midnight while the page stays open: today's push-up tallies (Reps / Sets / TUT today, keyed by ET day in pushTotalKey)
 // repaint so the panel shows 0 without a reload. Checked every minute and when the page comes back into view (like paintTutRows).
@@ -4608,7 +4628,8 @@ function finishPushSet(endedBy) {
   const tutBit = " Time under tension " + formatTut(loadMs) + ".";
   const head = category === "tut-set" ? "TUT set complete: " + record.reps + " reps, " + formatTime(ms) + "." : failedTut ? "Set failed: " + record.reps + " reps, " + formatTime(ms) + ". Ready for the next set." : what + " done: " + record.reps + " reps, " + formatTime(ms) + ".";
   if (typeof prUpdate === "function") prUpdate("pushups", record.reps); // silent personal records (signed in only): most push-ups in a set, longest TUT set
-  if ((record.tutMs > 0) && typeof prUpdate === "function") prUpdate("tut", record.tutMs);
+  if ((record.tutMs > 0) && typeof prUpdate === "function") { const up = prUpdate("tut", record.tutMs); pushTutJustBeat = !!(up && (up.beaten || up.first)); } else if (pushMode === "long") pushTutJustBeat = false;
+  if (typeof paintPushTutRecord === "function") paintPushTutRecord();
   if (!currentUser) {
     $("pushStatus").textContent = head + " Saved on this device. Sign in to post." + why + tutBit;
     return;
@@ -4696,6 +4717,7 @@ function cancelPushStart(msg) {
 }
 async function startPush() {
   if (pushState.running || pushStarting) return;
+  pushTutJustBeat = false;
   if (pushState.finished) freshPushSet(); // a finished set never blocks Start: begin a clean set, no Reset tap
   else if (typeof clearPushPrompts === "function") clearPushPrompts(); // before this tap's own coaching line is spoken
 
@@ -6480,6 +6502,7 @@ function paintBattle() {
   if (plankBattleWake) plankBattleWake.want(!!(mine && r && r.status !== "abandoned" && (mine.ready || r.status === "countdown" || r.status === "live"))).catch(() => {});
   if (r && (r.status === "countdown" || r.status === "live") && r.startAt) { if (!battleTick) battleTick = setInterval(tickBattle, 100); tickBattle(); }
   else { clearInterval(battleTick); battleTick = null; $("battleCount").hidden = true; }
+  if (typeof paintBattleRecord === "function") paintBattleRecord();
 }
 const pbVoice = window.ZabbadatGetSet && window.ZabbadatGetSet.makeSharedCountdownVoice ? window.ZabbadatGetSet.makeSharedCountdownVoice() : null;
 // Plank Battle: spoken hold time every 15 s from GO (same helper as Plank House); silent once you drop / the battle is decided.
@@ -6834,6 +6857,7 @@ function glbPaint() {
   if (!$("glbSignIn")) return;
   $("glbSignIn").hidden = !!currentUser;
   $("glbStart").hidden = !currentUser;
+  if (typeof paintGlbRecord === "function") paintGlbRecord();
 }
 function glbBlocked(action) {
   const msg = (GLBm && GLBm.ROOMS_BLOCKED) || "Gyatt Limbo Squat Battles rooms aren't live yet.";
@@ -6853,6 +6877,85 @@ if ($("glbJoin")) $("glbJoin").onclick = () => {
 if ($("glbLeave")) $("glbLeave").onclick = () => { $("glbLobby").hidden = true; $("glbStart").hidden = !currentUser; glbStat(""); };
 if ($("glbReady")) $("glbReady").onclick = () => { glbBlocked("ready"); };
 glbPaint();
+
+/* ---- Record-to-beat / Your-record lines (limbo battles, plank battles, Push Press TUT Set). Kept off the create/join paths. ---- */
+const RECORD_NONE = "No record yet — be the first.";
+const RECORD_NEW = "New record!";
+async function fetchDoneRooms(col, limitN) {
+  if (typeof db === "undefined" || !db) return { rooms: [], reason: "no-db" };
+  if (typeof currentUser === "undefined" || !currentUser) return { rooms: [], reason: "signed-out" };
+  try {
+    const snap = await getDocs(query(collection(db, col), where("status", "==", "done"), limit(limitN || 200)));
+    return { rooms: snap.docs.map((d) => Object.assign({ code: d.id }, d.data())), reason: "ok" };
+  } catch (e) {
+    const msg = String((e && (e.code || e.message)) || e);
+    return { rooms: [], reason: /permission|insufficient|unauth/i.test(msg) ? "permission" : "error", error: msg };
+  }
+}
+function paintRecordCard(ids, best, isNew, live, textFn) {
+  const card = $(ids.card); if (!card) return;
+  card.classList.toggle("is-dim", !!live);
+  card.classList.toggle("is-new", !!isNew && !live);
+  if ($(ids.val)) $(ids.val).textContent = textFn(best);
+  if ($(ids.label)) $(ids.label).textContent = "Record to beat";
+}
+function paintGlbRecord() {
+  const room = typeof glbRoom !== "undefined" ? glbRoom : null;
+  const live = !!(room && room.status === "live");
+  const textFn = (b) => (GLBm && GLBm.recordText) ? GLBm.recordText(b) : RECORD_NONE;
+  if (room && room.status === "done" && GLBm && GLBm.bestHold) {
+    const m = GLBm.bestHold([room]);
+    if (m && m.holdMs > 0 && (!glbRecordBest || m.holdMs > glbRecordBest.holdMs) && glbRecordNewFor !== (room.code || (typeof glbCodeCur !== "undefined" ? glbCodeCur : null))) {
+      glbRecordBest = m; glbRecordNew = true; glbRecordNewFor = room.code || (typeof glbCodeCur !== "undefined" ? glbCodeCur : null) || null;
+    }
+  }
+  paintRecordCard({ card: "glbRecordCard", val: "glbRecordVal", label: "glbRecordLabel" }, glbRecordBest, glbRecordNew, live, textFn);
+}
+async function loadGlbRecord() {
+  const picked = (GLBm && GLBm.bestHold) ? GLBm.bestHold : () => null;
+  const rec = await fetchDoneRooms("limboBattles", 200);
+  glbRecordReason = rec.reason;
+  const best = picked(rec.rooms || []);
+  if (best && best.holdMs > 0) { if (!glbRecordNew) glbRecordBest = best; else if (!glbRecordBest || best.holdMs > glbRecordBest.holdMs) glbRecordBest = best; }
+  else if (!glbRecordNew) glbRecordBest = null;
+  paintGlbRecord();
+}
+function paintBattleRecord() {
+  const room = typeof battleRoom !== "undefined" ? battleRoom : null;
+  const live = !!(room && room.status === "live");
+  const textFn = (b) => (PBm && PBm.recordText) ? PBm.recordText(b) : RECORD_NONE;
+  const done = !!(room && (room.status === "done" || (typeof pbDec === "function" && pbDec(room).done)));
+  if (done && PBm && PBm.bestHold) {
+    const m = PBm.bestHold([Object.assign({}, room, { status: "done" })]);
+    if (m && m.holdMs > 0 && (!battleRecordBest || m.holdMs > battleRecordBest.holdMs) && battleRecordNewFor !== (room.code || battleCode)) {
+      battleRecordBest = m; battleRecordNew = true; battleRecordNewFor = room.code || battleCode || null;
+    }
+  }
+  if (room && room.status !== "done" && room.status !== "live" && !done) { battleRecordNew = false; battleRecordNewFor = null; }
+  paintRecordCard({ card: "battleRecordCard", val: "battleRecordVal", label: "battleRecordLabel" }, battleRecordBest, battleRecordNew, live, textFn);
+}
+async function loadBattleRecord() {
+  const picked = (PBm && PBm.bestHold) ? PBm.bestHold : () => null;
+  const rec = await fetchDoneRooms("battles", 200);
+  battleRecordReason = rec.reason;
+  const best = picked(rec.rooms || []);
+  if (best && best.holdMs > 0) { if (!battleRecordNew) battleRecordBest = best; else if (!battleRecordBest || best.holdMs > battleRecordBest.holdMs) battleRecordBest = best; }
+  else if (!battleRecordNew) battleRecordBest = null;
+  paintBattleRecord();
+}
+function paintPushTutRecord() {
+  const el = $("pushTutRecordLine"); if (!el) return;
+  const long = typeof pushMode !== "undefined" && pushMode === "long";
+  const running = !!(typeof pushState !== "undefined" && pushState.running && !pushState.finished);
+  el.hidden = !long || running;
+  if (!long || running) return;
+  if (pushTutJustBeat) { el.textContent = RECORD_NEW; return; }
+  const ms = typeof prGet === "function" ? prGet("tut") : 0;
+  el.textContent = (window.ZabPr && window.ZabPr.yourRecordLine) ? window.ZabPr.yourRecordLine(ms) : (ms > 0 && typeof formatTut === "function" ? "Your record: " + formatTut(ms) : RECORD_NONE);
+}
+loadGlbRecord();
+loadBattleRecord();
+paintPushTutRecord();
 
 /* ---- Zabba Washer Battle: Bariboshi match (rules.html v1.9). Rooms/ready/countdown from battle-rooms.js on washersBattles/{code}.
    No video: each player pitches at their own box and reports; the opponent confirms or disputes. Phones count steps (optional extra). ---- */
@@ -7542,7 +7645,7 @@ function dailyDocSub(u) {
     postDaily(true);
   }, () => {});
 }
-onAuthStateChanged(auth, (u) => { showUser(u); zabOnUser(u); if (dailySyncOff) { dailySyncOff(); dailySyncOff = null; } if (liveWalkOff) { liveWalkOff(); liveWalkOff = null; } liveRemote = null; paintLiveRemote(); if (u && LW && WS) { liveWalkOff = onSnapshot(doc(db, "liveWalk", u.uid), (d) => { const x = d.exists() ? d.data() : null; liveRemote = x ? { d: x, u: x.updatedAt && x.updatedAt.toMillis ? x.updatedAt.toMillis() : 0, rx: Date.now() } : null; paintLiveRemote(); }, () => {}); } if (u && daily && DS) { daily.checkDay(); dailyDocSub(u); } if (!u && tbCodeCur) tbExit(); if (!u) { if (battleOff) battleOff(); battleOff = null; battleRoom = null; battleCode = null; paintBattle(); } else { resumeBattle(u); paintBattle(); tbResume(u); } tbPaint(); glbPaint(); if (!u && wbCodeCur) wbExit(); else if (u) wbResume(u); if (!u && waCodeCur) waExit(); else if (u) waResume(u); wbPaint(); bbOnUser(u); renderPush(); if (window.ZabbaMembers) window.ZabbaMembers.onUser(u, { watch: (uid, cb) => onSnapshot(doc(db, "members", uid), (d) => cb(d.exists() ? d.data() : null), () => cb(null)) }); });
+onAuthStateChanged(auth, (u) => { showUser(u); zabOnUser(u); if (dailySyncOff) { dailySyncOff(); dailySyncOff = null; } if (liveWalkOff) { liveWalkOff(); liveWalkOff = null; } liveRemote = null; paintLiveRemote(); if (u && LW && WS) { liveWalkOff = onSnapshot(doc(db, "liveWalk", u.uid), (d) => { const x = d.exists() ? d.data() : null; liveRemote = x ? { d: x, u: x.updatedAt && x.updatedAt.toMillis ? x.updatedAt.toMillis() : 0, rx: Date.now() } : null; paintLiveRemote(); }, () => {}); } if (u && daily && DS) { daily.checkDay(); dailyDocSub(u); } if (!u && tbCodeCur) tbExit(); if (!u) { if (battleOff) battleOff(); battleOff = null; battleRoom = null; battleCode = null; paintBattle(); } else { resumeBattle(u); paintBattle(); tbResume(u); } tbPaint(); glbPaint(); if (typeof loadGlbRecord === "function") loadGlbRecord(); if (typeof loadBattleRecord === "function") loadBattleRecord(); if (typeof paintPushTutRecord === "function") paintPushTutRecord(); if (!u && wbCodeCur) wbExit(); else if (u) wbResume(u); if (!u && waCodeCur) waExit(); else if (u) waResume(u); wbPaint(); bbOnUser(u); renderPush(); if (window.ZabbaMembers) window.ZabbaMembers.onUser(u, { watch: (uid, cb) => onSnapshot(doc(db, "members", uid), (d) => cb(d.exists() ? d.data() : null), () => cb(null)) }); });
 /* ---- Zabba Washers Live Match (zabba-match.js): remote 1v1, real washers on camera, each player scores their own pack of 3,
    turns alternate with a 45 s clock, first to 21. Shared doc matches/{code}; both phones follow it with onSnapshot. ---- */
 const ZM = window.ZabbaMatch;

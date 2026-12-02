@@ -68,7 +68,46 @@
     return fs.tx(code, (t) => { const r = t.get(); if (!canWrite(r, uid)) return false;
       t.update({ ["players." + uid + ".result"]: { forfeit: true, at: fs.ts() } }); return true; });
   }
-  const api = { MAX_MS, DRAW_MS, staked, outBy, claimGone, stale, heartbeat: PR && PR.heartbeat, holdMs, makeResult, validResult, decide, resultText, canWrite, submitDrop, forfeit, dropped, out, ended };
+  // Record to beat: longest verified hold from completed Plank Battles (battles, status "done", result.holdMs + verified).
+  const NO_RECORD = "No record yet — be the first.";
+  const NEW_RECORD = "New record!";
+  function fmtTenths(ms) {
+    const tenths = Math.round(Math.max(0, Number(ms) || 0) / 100);
+    const m = Math.floor(tenths / 600), s = Math.floor((tenths % 600) / 10), t = tenths % 10;
+    return m + ":" + String(s).padStart(2, "0") + "." + t;
+  }
+  function playerHoldMs(p) {
+    if (!p || !p.result || p.result.forfeit) return 0;
+    if (p.result.verified !== true) return 0;
+    const h = Number(p.result.holdMs);
+    return isInt(h) && h > 0 && h <= MAX_MS ? h : 0;
+  }
+  function playerName(p) {
+    if (!p || typeof p !== "object") return "";
+    const n = (typeof p.pubName === "string" && p.pubName.trim()) || (typeof p.name === "string" && p.name.trim()) || "";
+    return n.slice(0, 40);
+  }
+  function bestHold(rooms) {
+    let best = null;
+    for (const r of rooms || []) {
+      if (!r || r.status !== "done" || !r.players) continue;
+      for (const uid of Object.keys(r.players)) {
+        const p = r.players[uid], holdMs = playerHoldMs(p);
+        if (!(holdMs > 0)) continue;
+        if (!best || holdMs > best.holdMs) best = { holdMs: holdMs, name: playerName(p), uid: uid };
+      }
+    }
+    return best;
+  }
+  function recordText(best) {
+    if (!best || !(best.holdMs > 0)) return NO_RECORD;
+    const t = fmtTenths(best.holdMs);
+    return best.name ? t + " " + best.name : t;
+  }
+  // battles docs have no top-level bestHoldMs. Page query: where status=="done", limit 200, pick max verified hold. Signed-in reads already allowed. No composite index.
+  const RECORD_QUERY = { collection: "battles", status: "done", orderBy: null, limit: 200 };
+
+  const api = { MAX_MS, DRAW_MS, staked, outBy, claimGone, stale, heartbeat: PR && PR.heartbeat, holdMs, makeResult, validResult, decide, resultText, canWrite, submitDrop, forfeit, dropped, out, ended, NO_RECORD, NEW_RECORD, fmtTenths, playerHoldMs, bestHold, recordText, RECORD_QUERY };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.ZabbaPlankBattle = api;
 })(typeof window !== "undefined" ? window : null);
