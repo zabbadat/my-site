@@ -442,6 +442,21 @@
     #push > .push-tagline + .tut-theme { margin-top: .45rem; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.15rem; }
     #approach .grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    #approach .grid > #practiceCompound {
+      grid-column: 1 / -1;
+      margin: 0;
+      color: var(--muted);
+      font-size: .95rem;
+      line-height: 1.5;
+      max-width: 36rem;
+    }
+    @media (min-width: 1100px) {
+      #approach .grid > #practiceCompound {
+        grid-column: 1;
+        grid-row: 2;
+        max-width: none;
+      }
+    }
     .card { background: var(--card); padding: 1.5rem; border-radius: 16px; border: 1px solid rgba(143,191,168,.1); }
     .card h3 { font-size: 1.4rem; margin-bottom: .45rem; }
     .card p, .note { color: var(--muted); }
@@ -1853,13 +1868,14 @@ try{
   </section>
   <section id="approach">
     <h2>The practice</h2>
-    <p class="lead">Learned coordination, breath, and attention, a game that makes being active the point. Health equity starts here.</p>
+    <p class="lead">Learned coordination, breath, attention, and time under tension, a game that makes being active the point. Health equity starts here.</p>
     <div class="grid">
       <div class="card"><h3>Time Under Tension - <a class="tut-link" href="#tut-board">TUT</a></h3>
         <p>Time under tension is how long squats, the plank, and push-ups keep your muscles loaded.</p>
         <p>Your time under tension adds up rep by rep.</p>
         <p>You can rank it on the tuts board.</p>
       </div>
+      <p id="practiceCompound">Think of it like dollar-cost averaging in investing, or the daily compounding in Atomic Habits. Small, consistent actions add up, and over time they compound into healthier health equity. That's very rewarding.</p>
       <div class="card"><h3>Coordination &amp; strength</h3><p>Patterns that organize the body so movement costs less effort.</p></div>
       <div class="card"><h3>Breath & meditation</h3><p>Settle the nervous system before you activate the mechanism. Proof of daily Zabstick for rank &amp; reward.</p></div>
       <div class="card"><h3>10k steps</h3><p>Washers is built so chasing 21 also gets you moving. Hit your daily 10K, win rank &amp; reward.</p></div>
