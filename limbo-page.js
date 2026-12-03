@@ -34,7 +34,7 @@
   // SAY_GAP_MS, the same prompt at most once per COACH_EVERY_MS ("Get under the line" at most once per OVER_EVERY_MS).
   var RECORD_NOTE = " New record: +1 ZAB bonus."; // beat-your-record bonus (server-paid, zab-earn.js limboPr)
   var COACH_EVERY_MS = 6000, OVER_EVERY_MS = 2500, SAY_GAP_MS = 1800;
-  var st = { starting: false, running: false, active: false, seq: 0, loopId: 0, stream: null, set: null, variant: "hold", calibrating: false, countdown: null, startedAt: 0, coachAt: {}, lastSayAt: -1e9, wasCounting: false };
+  var st = { starting: false, running: false, active: false, seq: 0, loopId: 0, stream: null, set: null, variant: "hold", calibrating: false, countdown: null, startedAt: 0, coachAt: {}, lastSayAt: -1e9, wasCounting: false, mileAnnounced: false };
   var host = function () { return window.ZabSquatHost || null; };
   var now = function () { return performance.now(); };
   // Short description of the mode, shown on the camera (one or two lines) during setup.
@@ -163,6 +163,7 @@
         var r = st.set.update(kps, t, vh, extra);
         setLine(vid, r.lineY != null ? r.lineY : (r.line ? r.line.y : null), !!r.line, !!r.counting);
         if (r.ended) { endSet(r); } else {
+          if (r.mile && !st.mileAnnounced) announceMile(r);
           paint(r); msg(hintText(r));
           var left = (r.goalMs || LB.LIMBO.holdMs) - r.underMs;
           if (r.call) { callTime(r.call); } // count-up words 15 / 30 / 45 s (marks are 45 / 30 / 15 s left), then Five .. One (LIMBO.timeCalls), plank voice
@@ -213,6 +214,19 @@
         return { signedIn: true, paid: !!(res && res.credited > 0), bonus: !!(res && res.credited > 0 && res.bonus && res.bonus.credited > 0), res: res };
       }, function () { return { signedIn: true, paid: false }; });
   }
+  // One-minute milestone: announce the completion line, claim 1 ZAB if the server credits it, and keep the set running.
+  function announceMile(r) {
+    st.mileAnnounced = true;
+    var claimMs = Math.round(r.underMs);
+    if (claimMs < 60000) claimMs = 60000;
+    if (claimMs > 61000) claimMs = 61000;
+    var claim = claimSet({ underMs: claimMs });
+    claim.then(function (c) {
+      if (!st.running) return;
+      speak(c.paid ? SAY.earned : SAY.complete);
+      if (c.paid && c.bonus) speak(SAY.record);
+    });
+  }
   function speakDone(claim) {
     var after = function () { return claim.then(function (c) {
       if (c.paid && c.bonus && GS && GS.sayAndWait) return GS.sayAndWait(SAY.earned, { minMs: 700, maxMs: 4000, now: now }).then(function () { speak(SAY.record); return c; });
@@ -223,7 +237,7 @@
   function endSet(r) {
     if (!st.running) return;
     st.running = false; st.calibrating = false;
-    var done = r.reason === "goal";
+    var done = r.reason === "goal"; // the session no longer ends at one minute; kept for an explicit goal end
     var claim = done ? claimSet(r) : null;
     if (done) speakDone(claim); else if (SAY.end[r.reason]) speak(SAY.end[r.reason]);
     closeCam(); buttons(false);
@@ -298,7 +312,7 @@
       if (!go || !live()) return;
       if (H.sessionCommit) H.sessionCommit("squats");
       st.calibrating = false; st.starting = false;
-      st.set.start(now()); st.running = true; st.startedAt = Date.now(); st.coachAt = { squat: now() }; st.lastSayAt = now(); st.wasCounting = false;
+      st.set.start(now()); st.running = true; st.startedAt = Date.now(); st.coachAt = { squat: now() }; st.lastSayAt = now(); st.wasCounting = false; st.mileAnnounced = false;
       status(P.squat); speak(SAY.go);
       buttons(true);
     } catch (e) { if (live()) cancelStart(H.camErrorText ? H.camErrorText(e) : "Camera or pose blocked."); }

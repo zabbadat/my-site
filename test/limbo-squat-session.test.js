@@ -118,9 +118,9 @@ function run(s, t0, ms, dAt, o) { let r, t = t0; for (let dt = 0; dt < ms; dt +=
   const s2 = calibrated("hold"); run(s2, 1700, 2000, () => 0.8); ({ r } = run(s2, 3700, 120000, () => 0));
   check("standing tall (over the line) for 2 minutes never ends the set: pause only", !r.ended && r.hint === "over", JSON.stringify([r.reason, r.hint]));
   const s3 = calibrated("hold"); ({ r } = run(s3, 1700, 90000, (dt) => dt < 1000 ? 0.8 : 0.6 + 0.25 * Math.sin(2 * Math.PI * dt / 700)));
-  check("60 s under the line completes the set ('goal' = Done; LIMBO.holdMs 60000, owner decision Nov 30)", r.ended && r.reason === "goal" && r.why === "done" && r.underMs >= 60000 && r.underMs < 60300 && L.LIMBO.holdMs === 60000 && r.pulses > 70, JSON.stringify([r.reason, r.underMs, r.pulses]));
+  check("60 s under the line is a milestone, and the set keeps counting (LIMBO.holdMs 60000)", !r.ended && r.mile && r.underMs >= 60000 && L.LIMBO.holdMs === 60000, JSON.stringify([r.reason, r.mile, r.underMs, r.pulses]));
   const s5 = calibrated("hold", undefined); const s6 = L.createLimboSet({ options: { holdMs: 30000 } }); for (let t = 0; t <= 1500; t += DT) s6.calibrate(pose(0), t, H); s6.start(1600); ({ r } = run(s6, 1700, 40000, () => 0.8));
-  check("hold time is a named constant (holdMs 30000 -> done at 30 s)", r.ended && r.reason === "goal" && r.underMs >= 30000 && r.underMs < 30300, r.underMs);
+  check("hold time is a named constant (holdMs 30000 -> milestone at 30 s, set still running)", !r.ended && r.mile && r.underMs >= 30000, r.underMs);
   check("ends are only Done, End set, or leaving the frame", JSON.stringify(Object.keys(L.REASON).sort()) === JSON.stringify(["frame", "goal", "stopped"]));
   check("setup prompts first: 'Lean the phone up in front of you, camera facing you', 'Step back until your head, hips and knees fit'", L.PROMPT.lean === "Lean the phone up in front of you, camera facing you" && L.PROMPT.fit === "Step back until your head, hips and knees fit");
   check("prompt list (owner): Stand tall, Squat under the line, Hold, Get under the line, Step back, show your hips, Done, Can't see your hips", ["Stand tall", "Squat under the line", "Hold", "Get under the line", "Step back, show your hips", "Done", "Can't see your hips"].every((x) => Object.values(L.PROMPT).includes(x)) && L.PROMPT.calibrate === "Stand tall, face the camera");
@@ -147,15 +147,15 @@ function run(s, t0, ms, dAt, o) { let r, t = t0; for (let dt = 0; dt < ms; dt +=
   check("15 / 30 / 45 use the plank's elapsed time-call wording (get-set plankTimeCallout)", ["15 seconds", "30 seconds", "45 seconds"].every((w, i) => w === require("../get-set.js").plankTimeCallout([15, 30, 45][i])));
   const calls = (s, prof, ms) => { const out = []; let r; for (let t = 1700; t < 1700 + ms; t += DT) { r = s.update(pose(prof(t - 1700)), t, H); if (r.call) out.push([r.call, Math.round(r.underMs)]); if (r.ended) break; } return { out, r }; };
   const s = calibrated("hold"); const { out, r } = calls(s, () => 0.8, 80000);
-  check("straight 60 s hold: exactly 15 seconds, 30 seconds, 45 seconds elapsed, Five, Four, Three, Two, One, then the set ends 'Done' (no other time calls)", JSON.stringify(out.map((x) => x[0])) === JSON.stringify(["15 seconds", "30 seconds", "45 seconds", "Five", "Four", "Three", "Two", "One"]) && r.ended && r.reason === "goal" && L.PROMPT.done === "Done", JSON.stringify(out));
+  check("straight hold past 60 s: exactly 15 seconds, 30 seconds, 45 seconds elapsed, Five, Four, Three, Two, One, and the set is still running", JSON.stringify(out.map((x) => x[0])) === JSON.stringify(["15 seconds", "30 seconds", "45 seconds", "Five", "Four", "Three", "Two", "One"]) && !r.ended && r.mile && r.underMs > 60000, JSON.stringify([out, r.ended, r.mile, r.underMs]));
   check("each call fires on time under the line (15 s, 30 s, 45 s, 55..59 s)", [15000, 30000, 45000, 55000, 56000, 57000, 58000, 59000].every((ms, i) => out[i] && out[i][1] >= ms && out[i][1] < ms + 300), JSON.stringify(out.map((x) => x[1])));
   // pause across the 30 s-left mark: under for ~29 s, over the line for 10 s, back under
   const s2 = calibrated("hold"); const o2 = calls(s2, (dt) => dt > 29000 && dt < 39000 ? 0 : 0.8, 90000);
   const at30 = o2.out.find((x) => x[0] === "30 seconds");
-  check("pause across a mark: the 30 s call waits for the clock to run again, fires once at 30 s under the line; nothing repeats", at30 && at30[1] >= 30000 && at30[1] < 30300 && new Set(o2.out.map((x) => x[0])).size === o2.out.length && o2.out.length === 8 && o2.r.ended && o2.r.reason === "goal", JSON.stringify(o2.out));
+  check("pause across a mark: the 30 s call waits for the clock to run again, fires once at 30 s under the line; nothing repeats", at30 && at30[1] >= 30000 && at30[1] < 30300 && new Set(o2.out.map((x) => x[0])).size === o2.out.length && o2.out.length === 8 && !o2.r.ended, JSON.stringify(o2.out));
   // pause inside the final count (between Three and Two)
   const s3 = calibrated("hold"); const o3 = calls(s3, (dt) => dt > 58300 && dt < 62000 ? 0 : 0.8, 90000);
-  check("pause inside the 5-to-done count: Two and One wait, then finish in order; no repeats", JSON.stringify(o3.out.map((x) => x[0]).slice(-5)) === JSON.stringify(["Five", "Four", "Three", "Two", "One"]) && o3.out.length === 8 && o3.r.ended, JSON.stringify(o3.out));
+  check("pause inside the 5-to-done count: Two and One wait, then finish in order; no repeats", JSON.stringify(o3.out.map((x) => x[0]).slice(-5)) === JSON.stringify(["Five", "Four", "Three", "Two", "One"]) && o3.out.length === 8 && !o3.r.ended, JSON.stringify(o3.out));
   const tc = L.createTimeCalls(); const j = tc.update(50000);
   check("a frame that jumps past several marks says only the latest (no pile-up)", j === "45 seconds" && tc.update(50100) === null, j);
 }

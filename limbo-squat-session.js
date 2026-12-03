@@ -205,13 +205,13 @@
     var cal = createCalibrator(o), pulses = createPulseCounter(o), calls = createTimeCalls(o), base = null, line = null, s, ank = {};
     var counter = SC && SC.createCounter ? SC.createCounter() : null; // Gyatt Squats depth (unchanged), fed every frame
     var giveUp = ZSS && ZSS.createGiveUpWatch ? ZSS.createGiveUpWatch({ leaveMs: o.leaveMs, neverSeenMs: o.neverSeenMs, leaveReason: "frame" }) : null;
-    function reset() { s = { started: false, t0: null, lastT: null, underMs: 0, underN: 0, side: "unknown", counting: false, okSince: null, deepLatch: false, resetting: false, overSince: null, standSince: null, swOffSince: null, ended: null, best: 0, lastFrameH: null }; pulses.clear(); calls.reset(); if (giveUp) giveUp.reset(null); }
+    function reset() { s = { started: false, t0: null, lastT: null, underMs: 0, underN: 0, side: "unknown", counting: false, okSince: null, deepLatch: false, resetting: false, overSince: null, standSince: null, swOffSince: null, ended: null, mile: false, best: 0, lastFrameH: null }; pulses.clear(); calls.reset(); if (giveUp) giveUp.reset(null); }
     reset();
     function setBase(b, frameH) { base = b; line = lineFrom(b, frameH, o); }
     function calibrate(kps, t, frameH) { if (counter) counter.calibrate(withAnkles(kps, ank, o), t); var b = cal.add(kps, t); if (b) { if (!(b.ankY > 0) && b.kneeY > 0 && b.hipY > 0) b.ankY = b.kneeY + (b.kneeY - b.hipY); setBase(b, frameH); } return line; }
     function start(t) { s.started = true; s.t0 = t; s.lastT = t; if (giveUp) giveUp.reset(t); }
     function result(extra) {
-      return Object.assign({ variant: variant, ended: !!s.ended, reason: s.ended, why: s.ended ? REASON[s.ended] : null, underMs: s.underMs, pulses: pulses.count(), ms: s.t0 != null && s.lastT != null ? s.lastT - s.t0 : 0, line: line, side: s.side, counting: s.counting, goalMs: o.holdMs }, extra || {});
+      return Object.assign({ variant: variant, ended: !!s.ended, reason: s.ended, why: s.ended ? REASON[s.ended] : null, underMs: s.underMs, pulses: pulses.count(), ms: s.t0 != null && s.lastT != null ? s.lastT - s.t0 : 0, line: line, side: s.side, counting: s.counting, goalMs: o.holdMs, mile: !!s.mile }, extra || {});
     }
     function end(reason, t) { if (!s.ended) { s.ended = reason; if (t != null) s.lastT = t; } return result(); }
     function stop(t) { return end("stopped", t); }
@@ -262,7 +262,8 @@
         if (line && under && side !== "over" && bodyOk) pulses.update(drop, t); else pulses.reset(); // pulses: head strictly under (no grace)
         // Head over the line: o.overLine "pause" (the only shipped behaviour) just stops the clock above.
         if (o.overLine === "fail" && line && s.side === "over" && s.underMs > 0) return end("over", t);
-        if (s.underMs >= o.holdMs) return end("goal", t);
+        // One minute under the line is a milestone, not the end. The clock keeps counting until End set or leaving the frame.
+        if (s.underMs >= o.holdMs) s.mile = true;
       }
       return result({ hint: hint, arming: arming, call: call, head: f.head, deep: deep, kneel: kneel, drop: rc ? rc.drop : null, squatPhase: rc ? rc.phase : null, guard: rc ? rc.guard : null, frameH: frameH, lineY: lineYFor(line, frameH) });
     }
