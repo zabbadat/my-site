@@ -162,7 +162,7 @@
   var APP = isNativeApp();
   var LABEL = { pushups: "Push-ups", squats: "Gyatt Squats", plank: "Plank", plankTut: "Plank TUT", walk: "Walking", tut: "TUT", washers: "Won Zabba Washers", hold: APP ? "30-second plank push presses" : "30-second holds", steps10k: "10K steps bonus", breath: "Breath Equity", limboPr: "Gyatt limbo squat record bonus", limbo: "Gyatt limbo squat", pr: "Personal record", challenge: "Two-minute challenge" };
   var WAGER_TYPE = { stake: "Battle stake", payout: "Battle win", refund: "Battle refund" };
-  var WAGER_GAME = { washers: "Zabba Washer Battle", tut: "TUT Battle", plank: "Plank Battle" };
+  var WAGER_GAME = { washers: "Zabba Washer Battle", tut: "Push Press TUT Battle", plank: "Plank Battle" };
   function mins(m) { m = Math.floor(m); return m + " minute" + (m === 1 ? "" : "s"); }
   var UNIT = { pushups: function (n) { return n + " push-up" + (n === 1 ? "" : "s"); }, squats: function (n) { return n + " squat" + (n === 1 ? "" : "s"); }, plank: function (n) { return mins(n / 60); }, plankTut: function (n) { return mins(n / 60); },
     tut: function (n) { return mins(n / 60); }, walk: function (n) { return mins(n); },

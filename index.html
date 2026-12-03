@@ -1429,7 +1429,7 @@ body.arcade-live #playEarn10k{display:none}
     <a href="#corporate">Companies</a>
     <a href="#membership">Membership</a>
     </div>
-    <label class="pfp-row" id="pfpRow" for="pfpToggle" title="When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, TUT Battle and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone." hidden><input type="checkbox" id="pfpToggle" role="switch" aria-checked="true" checked><span class="pfp-sw" aria-hidden="true"></span><span class="pfp-lbl">Enable profile - PFP</span><span class="pfp-hint" id="pfpHint">Logo covers your face on camera</span><span class="sr-only-pfp">When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, TUT Battle and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone.</span></label>
+    <label class="pfp-row" id="pfpRow" for="pfpToggle" title="When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, Push Press TUT Battles and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone." hidden><input type="checkbox" id="pfpToggle" role="switch" aria-checked="true" checked><span class="pfp-sw" aria-hidden="true"></span><span class="pfp-lbl">Enable profile - PFP</span><span class="pfp-hint" id="pfpHint">Logo covers your face on camera</span><span class="sr-only-pfp">When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, Push Press TUT Battles and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone.</span></label>
   </nav>
 <div id="sessionStrip" class="arcade-strip" hidden>
   <div class="arcade-cell session-strip-cell"><span class="arcade-num" id="sessionStripReps">0</span><span class="arcade-lbl">Reps</span></div>
@@ -2941,7 +2941,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
     <h2>Push Press TUT Battle</h2>
     <p class="tut-theme" id="tbTutLine"><strong>Keep the tension going.</strong> The clock is counting it.</p>
     <p class="lead" data-app-copy='[["each top hold counts for at most 10 seconds", "each plank push press counts for at most 10 seconds"]]'>Three minutes, head to head. Both tap ready. A shared countdown ("Set up, go on three. One, two, three, Go.") starts the clock. Then a 3:00 clock runs on both phones, and each phone counts its own reps. Stay in plank: push-ups or resting at the top are fine, but each top hold counts for at most 10 seconds of time under tension. Drop a knee, stand up, or leave the frame and you lose on the spot. If nobody breaks, more time under tension at 3:00 wins, then more reps; still tied is a draw. Video never uploads. Optional ZAB wager: set a stake when you create the room, both lock it in before the countdown, and the winner takes the pot. A tie refunds both stakes. Leaving or 30 seconds of silence is a forfeit.</p>
-    <p class="note" id="tbSignIn"><a href="#play">Sign in</a> to create or join a TUT battle.</p>
+    <p class="note" id="tbSignIn"><a href="#play">Sign in</a> to create or join a Push Press TUT Battle.</p>
     <div id="tbStart" hidden>
       <div class="row"><button class="btn" id="tbCreate" type="button">Create arena</button></div>
       <label for="tbCode">Or join with a code</label>
@@ -2954,14 +2954,14 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
         <div class="stat"><b id="tbP1">…</b><span id="tbP1s">Player 1</span></div>
         <div class="stat"><b id="tbP2">Waiting…</b><span id="tbP2s">Player 2</span></div>
       </div>
-      <div id="tbBoard" class="card wb-board" hidden aria-live="off"><div class="arc-head"><strong>TUT Battle live board</strong></div><div id="tbBoardBody" class="arc"><div class="arc-fx"></div><div class="arc-main"></div></div></div>
+      <div id="tbBoard" class="card wb-board" hidden aria-live="off"><div class="arc-head"><strong>Push Press TUT Battle live board</strong></div><div id="tbBoardBody" class="arc"><div class="arc-fx"></div><div class="arc-main"></div></div></div>
       <div class="battle-count" id="tbCount" hidden></div>
       <div id="tbCamWrap" hidden style="margin:.6rem auto;max-width:16rem"><video id="tbVid" autoplay playsinline muted style="width:100%;border-radius:14px;background:#101816;transform:scaleX(-1)"></video><button class="btn cam-end-btn" id="tbEndBtn" type="button" aria-label="End set and turn the camera off">End set</button></div>
       <p class="note" id="tbCamNote" style="text-align:center"></p>
       <div class="row"><button class="btn ghost rec-btn" type="button" data-rec="tbCamWrap" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button><button class="btn ghost" id="tbCam" type="button" hidden>Turn on camera</button><button class="btn" id="tbReady" type="button" hidden>I'm ready</button><button class="btn" id="tbRematch" type="button" hidden>Rematch</button><button class="btn ghost" id="tbLeave" type="button">Leave</button></div>
     </div>
     <p class="note" id="tbStatus" aria-live="polite"></p>
-    <h3 style="margin-top:1.6rem">TUT battle ranking</h3>
+    <h3 style="margin-top:1.6rem">Push Press TUT Battle ranking</h3>
     <table>
       <thead><tr><th>#</th><th>Player</th><th>W</th><th>L</th><th>Best TUT</th><th>Best reps</th></tr></thead>
       <tbody id="tbRankBody"><tr><td colspan="6">Waiting for battles…</td></tr></tbody>
@@ -6661,7 +6661,7 @@ function tbNextSetCue(r, st) {
 const tbNow = () => BR.serverNow(Date.now(), tb.offset);
 const tbPres = mkPresence({ fs: tbFs, room: () => tbRoom, code: () => tbCodeCur, done: (r) => TBm.isDone(r), canBeat: () => true,
   now: tbNow, stale: (r, u, n, t) => TBm.stale(r, u, n, t), claim: (fs, c, u, n) => TBm.claimGone(fs, c, u, n) });
-const tbArc = mkArcBoard({ prefix: "tb", game: "tut", fs: tbFs, room: () => tbRoom, code: () => tbCodeCur, title: "TUT Battle live board", pot: () => (wgTut ? wgTut.potText() : ""),
+const tbArc = mkArcBoard({ prefix: "tb", game: "tut", fs: tbFs, room: () => tbRoom, code: () => tbCodeCur, title: "Push Press TUT Battle live board", pot: () => (wgTut ? wgTut.potText() : ""),
   ctx: (r) => ({ nowMs: tbNow(), cd: tb.state(r.startAt), reps: repMap, draw: tbDraw === tbCodeCur, timeLeft: r.startAt != null ? TBm.timeLeft(r, tbNow()) : null,
     mine: currentUser ? { uid: currentUser.uid, reps: tbMine.reps, tutMs: tbMine.tutMs } : null }) });
 repPaints.push(() => tbArc.paint());

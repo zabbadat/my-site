@@ -20,7 +20,7 @@
   const MIN_STAKE = 0.1;               // stakes are ZAB in tenths, like balances and sends
   const MAX_STAKE = null;
   const COL = { washers: "washersBattles", tut: "tutBattles", plank: "battles" };
-  const LABEL = { washers: "Zabba Washer Battle", tut: "TUT Battle", plank: "Plank Battle" };
+  const LABEL = { washers: "Zabba Washer Battle", tut: "Push Press TUT Battle", plank: "Plank Battle" };
   const GRACE_MS = 60000;              // after a timed battle should have ended
   const SILENT_MS = 15 * 60000;        // legacy constant (unused by washers since the Bariboshi match)
   const MAX_GAME_MS = 4 * 3600000;     // nobody finished after this -> both disconnected -> refund
