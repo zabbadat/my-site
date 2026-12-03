@@ -2444,8 +2444,8 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
 }
 @media (orientation: landscape) and (max-height: 559px) {
   #todays-hide.th-fs:not(.th-fs-intro) .th-ring-phase {
-    top: 71%;
-    font-size: clamp(.42rem, 1.7vh, .52rem);
+    top: 62%;
+    font-size: clamp(.5rem, 2.2vh, .64rem);
     padding: .04em .22em;
     border-radius: 999px;
     background: rgba(6, 10, 8, .72);
@@ -2544,6 +2544,30 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
 }
 @media (prefers-reduced-motion: reduce) {
   #todays-hide.th-fs, #todays-hide.th-fs .th-stage, #todays-hide.th-fs .th-row { animation: none; transition: none; }
+}
+
+/* Short landscape docked hide: breath clock sits to the right of the ring, clear of the phase word. */
+@media (orientation: landscape) and (max-height: 559px) {
+  #todays-hide.th-fs:not(.th-fs-intro) #todaysHideBreath.cooling-cam-cue {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: auto;
+    align-items: center;
+    justify-items: center;
+    column-gap: .4rem;
+  }
+  #todays-hide.th-fs:not(.th-fs-intro) #todaysHideBreath.cooling-cam-cue > #todaysHideRing {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  #todays-hide.th-fs:not(.th-fs-intro) #todaysHideBreath.cooling-cam-cue > .th-breath-clock {
+    position: static;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    grid-column: 2;
+    grid-row: 1;
+  }
 }
 </style>
   <section id="todays-hide" class="th-locked">
