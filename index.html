@@ -133,8 +133,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@300;400;500;600&family=Press+Start+2P&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@300;400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet"></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@300;400;500;600;700;800&family=Press+Start+2P&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@300;400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet"></noscript>
   <style>
     /* base links: low specificity so classed links keep their look */
     :where(a):link, :where(a):visited { color: var(--accent); text-decoration: none; }
@@ -202,10 +202,10 @@
       letter-spacing: -.02em;
     }
     nav a:not(.logo):not(.zt-badge) {
-      color: #f5f7f6;
+      color: #ffffff;
       text-decoration: none;
       margin-left: 0;
-      font-size: .88rem;
+      font-size: 1rem;
     }
     .hero-top {
       display: flex;
@@ -772,36 +772,37 @@
       nav > div a:not(.logo):first-child { margin-left:0; }
     }
 
-    /* Premium nav: frosted near-black glass, white pill links, solid pink current section. No link underlines, no glow. */
+    /* Premium nav: frosted near-black glass, white pill links, solid pink current section with an inset gold ring and no outer glow. No link underlines. */
     nav > div { position: relative; display: flex; flex-wrap: nowrap; align-items: center; gap: .12rem .18rem; }
     nav > div a:not(.logo) {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       box-sizing: border-box;
-      min-height: 40px;
-      padding: .45rem .7rem;
+      min-height: 44px;
+      padding: .5rem .9rem;
       margin-left: 0;
-      border: 0;
+      border: 1px solid rgba(255,255,255,.22);
       border-radius: 999px;
-      background: transparent;
-      color: #f5f7f6;
-      font-weight: 600;
-      font-size: .88rem;
+      background: rgba(255,255,255,.06);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1rem;
       letter-spacing: -.015em;
       line-height: 1.2;
       text-decoration: none;
       text-shadow: none;
-      transition: background-color .15s ease, color .15s ease;
+      transition: background-color .15s ease, color .15s ease, border-color .15s ease;
       -webkit-tap-highlight-color: transparent;
     }
     nav > div a:not(.logo):hover,
     nav > div a:not(.logo):focus-visible {
-      background: rgba(255,255,255,.10);
-      color: #f5f7f6;
+      background: rgba(255,255,255,.12);
+      border-color: rgba(255,255,255,.4);
+      color: #ffffff;
       text-decoration: none;
     }
-    nav > div a:not(.logo):active { background: rgba(255,255,255,.14); }
+    nav > div a:not(.logo):active { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.4); }
     nav > div a:not(.logo).is-current,
     nav > div a:not(.logo).is-current:link,
     nav > div a:not(.logo).is-current:visited,
@@ -813,6 +814,8 @@
       background-image: none;
       color: #fff;
       font-weight: 800;
+      border-color: #ff2d95;
+      box-shadow: inset 0 0 0 1.5px #ffe566;
     }
     @media (prefers-reduced-motion: reduce) {
       nav, nav.is-scrolled, nav > div a:not(.logo), .zt-badge { transition: none; }
@@ -1132,8 +1135,10 @@ nav > .pfp-row[hidden]{display:none}
 .pfp-row .sr-only-pfp{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .zt-badge{flex:0 0 auto;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:.85rem!important;padding:.45rem .95rem;border-radius:999px;font-size:.8rem!important;font-weight:700;letter-spacing:.02em;color:#0e1412!important;background:#f5f7f6;text-decoration:none;text-shadow:none;box-shadow:none;transition:background-color .15s ease}.zt-badge:hover,.zt-badge:focus-visible{background:#fff;color:#0e1412!important;text-decoration:none}
 @media (min-width: 701px) {
-  nav > div { order: 2; margin-left: auto; flex-wrap: wrap; }
+  /* Poppy pills stay fully visible on desktop: wrap like live (one row at 1440, two at 820/1024) instead of scrolling. Slightly tighter padding and gap than phone so 1440 still fits one row. */
+  nav > div { order: 2; margin-left: auto; flex-wrap: wrap; gap: .08rem .1rem; }
   nav > .zt-badge { order: 3; }
+  nav > div a:not(.logo) { padding: .45rem .35rem; }
 }
 #zab .zt-rates{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
 @media (min-width:760px){#zab .zt-rates{grid-template-columns:repeat(4,minmax(0,1fr))}}
