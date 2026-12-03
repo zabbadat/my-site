@@ -31,11 +31,11 @@ check("page-top 10K sits just after the nav, then logo strip, then Powered by + 
   && /class="home-line">Breathe\. Activate\. Score\. Win\. Rank\. Reward\.<\/p>\s*<p class="zh-powered">[\s\S]*?<\/p>\s*<div class="zh-hero"/.test(html.slice(line, zh + 40))
   && !(ten < nut && nut < zh));
 
-check("Powered by nutrition from Za Honey (no colon, no ZD mark) sits directly above .zh-hero", (() => {
+check("Powered by: sits directly above .zh-hero", (() => {
   const tag = (html.match(/<p class="zh-powered">[\s\S]*?<\/p>/) || [""])[0];
-  return /<p class="zh-powered"><span>Powered by nutrition from Za Honey<\/span><\/p>\s*<div class="zh-hero">/.test(html)
-    && tag === '<p class="zh-powered"><span>Powered by nutrition from Za Honey</span></p>'
-    && !tag.includes("Powered by:") && !tag.includes("zd-v2-mark") && !tag.includes("<img");
+  return /<p class="zh-powered"><span>Powered by:<\/span><\/p>\s*<div class="zh-hero">/.test(html)
+    && tag === '<p class="zh-powered"><span>Powered by:</span></p>'
+    && tag.includes("Powered by:") && !tag.includes("zd-v2-mark") && !tag.includes("<img");
 })());
 
 check("dictionary entry sits directly under .zh-hero and above #promoBanner; wording updated, term is strong, (noun) is italic",

@@ -1259,7 +1259,7 @@ body.arcade-live #playEarn10k{display:none}
 /* Powered by + ZD mark, directly above the Za Honey (zh-hero) logo */
 .zh-powered{display:flex;align-items:center;justify-content:center;gap:.5rem;margin:.85rem 0 0;color:var(--muted);font-family:Outfit,sans-serif;font-size:.9rem;font-weight:600;letter-spacing:.04em}
 .zh-powered img{display:block;width:36px;height:36px}
-.zh-powered + .zh-hero{padding-top:1rem}
+.zh-powered + .zh-hero{padding-top:0}
 /* Relocated mission: right of the Zabbadat lockup logo, above the claim heading */
 .hero-aside{align-items:center;justify-content:center;gap:1.1rem;min-width:0}
 .hero-aside .hero-side{flex:0 0 auto;margin:0}
@@ -1380,12 +1380,12 @@ body.arcade-live #playEarn10k{display:none}
 
 /* Za Honey: hero tile under the header band and the #za-honey section (owner Nov 29) */
 .zh-hero{display:flex;justify-content:center;padding:1.6rem 1rem 1.4rem;background:#0b0f0e}
-.zh-powered + .zh-hero{padding:.4rem 1rem .35rem}
-.zh-hero + .home-dict{margin-top:0;padding-top:.45rem;padding-bottom:1.15rem;background:#0b0f0e}
+.zh-powered + .zh-hero{padding:0 1rem .35rem}
+.zh-hero + .home-dict{margin-top:0;padding-top:.25rem;padding-bottom:1.15rem;background:#0b0f0e}
 .zh-hero + .promo-banner{margin-top:0}
-.zh-hero-link{display:block;width:min(440px,84vw);border-radius:22px;cursor:pointer;line-height:0;transition:transform .15s,filter .15s}
+.zh-hero-link{display:block;position:relative;width:min(440px,84vw);border-radius:22px;cursor:pointer;line-height:0;transition:transform .15s,filter .15s;margin-top:calc(min(440px, 84vw) * -0.1375 + 10px);margin-bottom:calc(min(440px, 84vw) * -0.1375 + 6px)}
 .zh-hero-link:hover{transform:translateY(-2px);filter:brightness(1.05);text-decoration:none}
-.zh-hero-link:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:22px}
+.zh-hero-link:focus-visible{outline:none!important}.zh-hero-link:focus-visible::after{content:"";position:absolute;inset:13.75% 18.75%;border-radius:18px;outline:3px solid var(--accent);outline-offset:4px;pointer-events:none}
 .zh-hero-link img,.zh-tile img{display:block;width:100%;height:auto;aspect-ratio:1/1;border-radius:18px}
 #za-honey .zh-wrap{display:flex;gap:2.2rem;align-items:flex-start}
 #za-honey .zh-tile{flex:0 0 320px;width:320px}
@@ -1590,7 +1590,7 @@ try{
   </div>
   <p class="home-line">Breathe. Activate. Score. Win. Rank. Reward.</p>
 
-  <p class="zh-powered"><span>Powered by nutrition from Za Honey</span></p>
+  <p class="zh-powered"><span>Powered by:</span></p>
   <div class="zh-hero">
     <a class="zh-hero-link" href="#za-honey" aria-label="Za Honey: jump to the Za Honey section"><picture><source srcset="/za-honey-tile.webp" type="image/webp"><img src="/za-honey-tile.png" width="800" height="800" alt="Za Honey shirt: gold Za periodic tile with the ZD mark, all natural, local." fetchpriority="high" decoding="async"></picture></a>
   </div>
