@@ -13,12 +13,13 @@ check("push-up set updates pushups (reps) and tut (TUT ms) records", /prUpdate\(
 check("two-minute challenge, live walk, breath update their records", /prUpdate\("challenge", r\.heldMs\)/.test(html) && /prUpdate\("walk", r\.steps\)/.test(html) && /prUpdate\("breath", rec\.minutes\)/.test(html));
 check("Gyatt squats update through the host (H.pr)", /if \(H && H\.pr && r\.reps > 0\) H\.pr\("squats", r\.reps\)/.test(sq) && /pr: \(move, value\) => prUpdate\(move, value\)/.test(html));
 check("limbo record kept on every set end (zabLimboBestMs.<uid>)", /PR\.update\(localStorage, "limbo", u, ms\)/.test(pg));
-const htmlNoAllowed = html.replace(/id="(glbRecordCard|glbRecordVal|glbRecordLabel|glbRecordNew|battleRecordCard|battleRecordVal|battleRecordLabel|battleRecordNew|pushTutRecordLine)"/g, "id=\"ok\"");
-check("no on-screen PR element or PR board added beyond the limbo/plank battle and Push Press TUT Set record lines", !/id="[^"]*(Pr[A-Z]|PR|Record)[^"]*"/.test(htmlNoAllowed));
+const htmlNoAllowed = html.replace(/id="(glbRecordCard|glbRecordVal|glbRecordLabel|glbRecordNew|battleRecordCard|battleRecordVal|battleRecordLabel|battleRecordNew|pushTutRecordLine|lbRecordLine)"/g, "id=\"ok\"");
+check("no on-screen PR element or PR board added beyond the limbo/plank battle, Push Press TUT Set, and solo Gyatt Limbo Squat record lines", !/id="[^"]*(Pr[A-Z]|PR|Record)[^"]*"/.test(htmlNoAllowed));
 check("Push Press TUT Set record line uses zab-pr tut store and the shared placeholder",
   /id="pushTutRecordLine"/.test(html) && /Your record: /.test(PR.yourRecordLine(83000)) && PR.yourRecordLine(83000) === "Your record: 1:23"
   && PR.yourRecordLine(0) === "No record yet — be the first." && PR.NO_RECORD_YET === "No record yet — be the first." && PR.NEW_RECORD === "New record!"
   && /prGet\("tut"\)/.test(html) && /pushTutJustBeat/.test(html) && /el\.hidden = !long \|\| running/.test(html));
+check("solo Gyatt Limbo Squat shows the signed-in device record", /id="lbRecordLine"/.test(html) && /function paintRecord\(\)/.test(pg) && /PR\.yourRecordLine/.test(pg) && /paintRecord\(\);/.test(pg));
 check("index comment documents the on-screen record override for these displays only", /Override \(Dec 2\): Push Press TUT Set shows the signed-in device record/.test(html));
 
 check("zab-pr.js has no Firestore / network calls", !/fetch\(|firestore|collection\(/i.test(read("zab-pr.js").replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "")));

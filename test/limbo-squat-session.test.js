@@ -143,11 +143,11 @@ function run(s, t0, ms, dAt, o) { let r, t = t0; for (let dt = 0; dt < ms; dt +=
   check("the chest-down / torso-shortening guard still applies (bending over never counts)", !rc.counting && rc.underMs === 0, JSON.stringify([rc.guard, rc.hint]));
 }
 // ---- spoken time schedule (LIMBO.timeCalls) ----
-{ check("schedule constant: calls at 45 / 30 / 15 s left, then Five..One over the last 5 s (Done at the end)", JSON.stringify(L.LIMBO.timeCalls) === "[45,30,15]" && L.LIMBO.countdownFrom === 5 && JSON.stringify(L.timeMarks().map((m) => m.word)) === JSON.stringify(["45 seconds", "30 seconds", "15 seconds", "Five", "Four", "Three", "Two", "One"]));
-  check("45 / 30 / 15 use the plank's time-call wording (get-set plankTimeCallout)", ["45 seconds", "30 seconds", "15 seconds"].every((w, i) => w === require("../get-set.js").plankTimeCallout([45, 30, 15][i])));
+{ check("schedule constant: elapsed words at 15 / 30 / 45 s under the line (marks 45 / 30 / 15 s left), then Five..One over the last 5 s (Done at the end)", JSON.stringify(L.LIMBO.timeCalls) === "[45,30,15]" && L.LIMBO.countdownFrom === 5 && JSON.stringify(L.timeMarks().map((m) => m.word)) === JSON.stringify(["15 seconds", "30 seconds", "45 seconds", "Five", "Four", "Three", "Two", "One"]));
+  check("15 / 30 / 45 use the plank's elapsed time-call wording (get-set plankTimeCallout)", ["15 seconds", "30 seconds", "45 seconds"].every((w, i) => w === require("../get-set.js").plankTimeCallout([15, 30, 45][i])));
   const calls = (s, prof, ms) => { const out = []; let r; for (let t = 1700; t < 1700 + ms; t += DT) { r = s.update(pose(prof(t - 1700)), t, H); if (r.call) out.push([r.call, Math.round(r.underMs)]); if (r.ended) break; } return { out, r }; };
   const s = calibrated("hold"); const { out, r } = calls(s, () => 0.8, 80000);
-  check("straight 60 s hold: exactly 45 s, 30 s, 15 s, Five, Four, Three, Two, One, then the set ends 'Done' (no other time calls)", JSON.stringify(out.map((x) => x[0])) === JSON.stringify(["45 seconds", "30 seconds", "15 seconds", "Five", "Four", "Three", "Two", "One"]) && r.ended && r.reason === "goal" && L.PROMPT.done === "Done", JSON.stringify(out));
+  check("straight 60 s hold: exactly 15 seconds, 30 seconds, 45 seconds elapsed, Five, Four, Three, Two, One, then the set ends 'Done' (no other time calls)", JSON.stringify(out.map((x) => x[0])) === JSON.stringify(["15 seconds", "30 seconds", "45 seconds", "Five", "Four", "Three", "Two", "One"]) && r.ended && r.reason === "goal" && L.PROMPT.done === "Done", JSON.stringify(out));
   check("each call fires on time under the line (15 s, 30 s, 45 s, 55..59 s)", [15000, 30000, 45000, 55000, 56000, 57000, 58000, 59000].every((ms, i) => out[i] && out[i][1] >= ms && out[i][1] < ms + 300), JSON.stringify(out.map((x) => x[1])));
   // pause across the 30 s-left mark: under for ~29 s, over the line for 10 s, back under
   const s2 = calibrated("hold"); const o2 = calls(s2, (dt) => dt > 29000 && dt < 39000 ? 0 : 0.8, 90000);
@@ -157,7 +157,7 @@ function run(s, t0, ms, dAt, o) { let r, t = t0; for (let dt = 0; dt < ms; dt +=
   const s3 = calibrated("hold"); const o3 = calls(s3, (dt) => dt > 58300 && dt < 62000 ? 0 : 0.8, 90000);
   check("pause inside the 5-to-done count: Two and One wait, then finish in order; no repeats", JSON.stringify(o3.out.map((x) => x[0]).slice(-5)) === JSON.stringify(["Five", "Four", "Three", "Two", "One"]) && o3.out.length === 8 && o3.r.ended, JSON.stringify(o3.out));
   const tc = L.createTimeCalls(); const j = tc.update(50000);
-  check("a frame that jumps past several marks says only the latest (no pile-up)", j === "15 seconds" && tc.update(50100) === null, j);
+  check("a frame that jumps past several marks says only the latest (no pile-up)", j === "45 seconds" && tc.update(50100) === null, j);
 }
 // ---- front and back camera ----
 { const a = L.createLimboSet(), b = L.createLimboSet(); let la, lb;

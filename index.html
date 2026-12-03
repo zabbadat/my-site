@@ -2423,12 +2423,26 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
    between the outer ring and the contracted inner circle, and put the phase word
    in the lower gap, with a quiet dark backing so a crossing stroke stays readable. */
 @media (min-width: 760px) and (min-height: 560px) {
+  /* Desktop dock: the phase word and the clock sit together in a quiet column to the
+     right of the ring (the dock reserves the room), so neither crosses the ring stroke
+     or each other. The count stays in the top gap of the ring. */
+  #todays-hide.th-fs:not(.th-fs-intro) #todaysHideBreath.cooling-cam-cue { padding-right: 62px; }
   #todays-hide.th-fs:not(.th-fs-intro) .th-ring-phase {
-    top: 71%;
-    font-size: clamp(.48rem, 1.5vh, .62rem);
-    padding: .05em .28em;
-    border-radius: 999px;
-    background: rgba(6, 10, 8, .72);
+    left: calc(100% - 6px);
+    top: 50%;
+    transform: translateY(-105%);
+    max-width: none;
+    font-size: clamp(.56rem, 1.5vh, .68rem);
+    padding: 0;
+    background: none;
+    text-align: left;
+  }
+  #todays-hide.th-fs:not(.th-fs-intro) .th-breath-clock {
+    left: calc(var(--th-ring-dock) - 6px);
+    top: 50%;
+    bottom: auto;
+    transform: translateY(8%);
+    white-space: nowrap;
   }
   #todays-hide.th-fs:not(.th-fs-intro) #todaysHideCamNum {
     padding-top: 13%;
@@ -2750,6 +2764,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
       <p class="reps-display" id="lbMsg" style="font-size:clamp(1.4rem,6vw,2rem)">Ready</p>
       <div class="row"><button class="btn" id="lbHoldBtn" type="button">Gyatt limbo squat</button></div>
       <p class="note" id="lbStatus" aria-live="polite">Feet a bit wider than your shoulders, then 60 seconds under the line.</p>
+      <p class="note" id="lbRecordLine" aria-live="polite">No record yet — be the first.</p>
       <p class="fine">Sign in to earn 1 ZAB per set. Day totals stay on this device. Video never uploads.</p>
     </div>
   </section>
@@ -3599,7 +3614,7 @@ if (window.ZabCurrency && $("ztBagLabel")) window.ZabCurrency.ring($("ztBagLabel
 if (ZT && $("ztRates")) $("ztRates").innerHTML = ZT.rateLines().map((l) => "<li>" + window.ZabCurrency.html(l) + "</li>").join("");
 let awardZab = async () => ({ credited: 0 });
 function zabRing(el) { if (window.ZabCurrency) window.ZabCurrency.ring(el); }
-// Personal records (zab-pr.js): per signed-in user, this device only. Most records stay silent (no on-screen PR, no scoreboard). Signed out: nothing stored. Override (Dec 2): Push Press TUT Set shows the signed-in device record on #pushTutRecordLine before the set ("Your record: m:ss"); Gyatt Limbo Squat Battles and Plank Battles show a "Record to beat" line from completed match results.
+// Personal records (zab-pr.js): per signed-in user, this device only. Most records stay silent (no on-screen PR, no scoreboard). Signed out: nothing stored. Override (Dec 2): Push Press TUT Set shows the signed-in device record on #pushTutRecordLine before the set ("Your record: m:ss"); Gyatt Limbo Squat Battles and Plank Battles show a "Record to beat" line from completed match results. Override (Dec 3): the solo Gyatt Limbo Squat shows the signed-in device record on #lbRecordLine ("Your record: m:ss").
 var pushTutJustBeat = false;
 var glbRecordBest = null, glbRecordNew = false, glbRecordNewFor = null, glbRecordReason = "empty";
 var battleRecordBest = null, battleRecordNew = false, battleRecordNewFor = null, battleRecordReason = "empty";
@@ -7925,7 +7940,7 @@ function dailyDocSub(u) {
     postDaily(true);
   }, () => {});
 }
-onAuthStateChanged(auth, (u) => { showUser(u); zabOnUser(u); if (dailySyncOff) { dailySyncOff(); dailySyncOff = null; } if (liveWalkOff) { liveWalkOff(); liveWalkOff = null; } liveRemote = null; paintLiveRemote(); if (u && LW && WS) { liveWalkOff = onSnapshot(doc(db, "liveWalk", u.uid), (d) => { const x = d.exists() ? d.data() : null; liveRemote = x ? { d: x, u: x.updatedAt && x.updatedAt.toMillis ? x.updatedAt.toMillis() : 0, rx: Date.now() } : null; paintLiveRemote(); }, () => {}); } if (u && daily && DS) { daily.checkDay(); dailyDocSub(u); } if (!u && tbCodeCur) tbExit(); if (!u) { if (battleOff) battleOff(); battleOff = null; battleRoom = null; battleCode = null; paintBattle(); } else { resumeBattle(u); paintBattle(); tbResume(u); } tbPaint(); if (!u && glbCodeCur) glbExit(); else if (u) glbResume(u); glbPaint(); if (typeof loadGlbRecord === "function") loadGlbRecord(); if (typeof loadBattleRecord === "function") loadBattleRecord(); if (typeof paintPushTutRecord === "function") paintPushTutRecord(); if (!u && wbCodeCur) wbExit(); else if (u) wbResume(u); if (!u && waCodeCur) waExit(); else if (u) waResume(u); wbPaint(); bbOnUser(u); renderPush(); if (window.ZabbaMembers) window.ZabbaMembers.onUser(u, { watch: (uid, cb) => onSnapshot(doc(db, "members", uid), (d) => cb(d.exists() ? d.data() : null), () => cb(null)) }); });
+onAuthStateChanged(auth, (u) => { showUser(u); zabOnUser(u); if (dailySyncOff) { dailySyncOff(); dailySyncOff = null; } if (liveWalkOff) { liveWalkOff(); liveWalkOff = null; } liveRemote = null; paintLiveRemote(); if (u && LW && WS) { liveWalkOff = onSnapshot(doc(db, "liveWalk", u.uid), (d) => { const x = d.exists() ? d.data() : null; liveRemote = x ? { d: x, u: x.updatedAt && x.updatedAt.toMillis ? x.updatedAt.toMillis() : 0, rx: Date.now() } : null; paintLiveRemote(); }, () => {}); } if (u && daily && DS) { daily.checkDay(); dailyDocSub(u); } if (!u && tbCodeCur) tbExit(); if (!u) { if (battleOff) battleOff(); battleOff = null; battleRoom = null; battleCode = null; paintBattle(); } else { resumeBattle(u); paintBattle(); tbResume(u); } tbPaint(); if (!u && glbCodeCur) glbExit(); else if (u) glbResume(u); glbPaint(); if (typeof loadGlbRecord === "function") loadGlbRecord(); if (typeof loadBattleRecord === "function") loadBattleRecord(); if (typeof paintPushTutRecord === "function") paintPushTutRecord(); if (window.ZabLimboPage && window.ZabLimboPage.paintRecord) window.ZabLimboPage.paintRecord(); if (!u && wbCodeCur) wbExit(); else if (u) wbResume(u); if (!u && waCodeCur) waExit(); else if (u) waResume(u); wbPaint(); bbOnUser(u); renderPush(); if (window.ZabbaMembers) window.ZabbaMembers.onUser(u, { watch: (uid, cb) => onSnapshot(doc(db, "members", uid), (d) => cb(d.exists() ? d.data() : null), () => cb(null)) }); });
 /* ---- Zabba Washers Live Match (zabba-match.js): remote 1v1, real washers on camera, each player scores their own pack of 3,
    turns alternate with a 45 s clock, first to 21. Shared doc matches/{code}; both phones follow it with onSnapshot. ---- */
 const ZM = window.ZabbaMatch;

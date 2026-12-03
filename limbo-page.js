@@ -59,6 +59,13 @@
     var chip = $("lbChip"); if (chip) { if (!chip.textContent) chip.textContent = "paused"; chip.hidden = !(st.running && !r.ended && !r.counting); } // small chip, never a fail
   }
   function paintDay() { if (!LB) return; var d = LB.getDay(localStorage); if ($("lbTimeToday")) $("lbTimeToday").textContent = fmt(d.underMs); if ($("lbSetsToday")) $("lbSetsToday").textContent = String(d.sets); }
+  // On-screen personal record for the solo Gyatt Limbo Squat (owner, Dec 3): longest time under the line, signed in, this device.
+  // Same wording as the Push Press TUT Set line. Signed out: the placeholder, because nothing is stored signed out.
+  function paintRecord() {
+    var el = $("lbRecordLine"); if (!el) return;
+    var ms = bestMs();
+    el.textContent = (PR && PR.yourRecordLine) ? PR.yourRecordLine(ms) : (ms > 0 ? "Your record: " + fmt(ms) : "No record yet — be the first.");
+  }
   function hud(on) { if ($("lbHud")) $("lbHud").hidden = !on; if ($("lbCap")) { $("lbCap").hidden = !on; if (!on) $("lbCap").textContent = ""; } if ($("sqHud")) $("sqHud").hidden = !!on; if ($("lbChip") && !on) $("lbChip").hidden = true; var c = $("lbLine"); if (c) { c.hidden = !on; if (!on) { var x = c.getContext && c.getContext("2d"); if (x) x.clearRect(0, 0, c.width, c.height); } } }
 
   // ---- the limbo line overlay (its own canvas, never the model's input) ----
@@ -158,7 +165,7 @@
         if (r.ended) { endSet(r); } else {
           paint(r); msg(hintText(r));
           var left = (r.goalMs || LB.LIMBO.holdMs) - r.underMs;
-          if (r.call) { callTime(r.call); } // 45 / 30 / 15 s left, then Five .. One (LIMBO.timeCalls), plank voice
+          if (r.call) { callTime(r.call); } // count-up words 15 / 30 / 45 s (marks are 45 / 30 / 15 s left), then Five .. One (LIMBO.timeCalls), plank voice
           else if (left <= LB.LIMBO.countdownFrom * 1000 + 1000) { /* final count: no coaching over it */ }
           else if (r.hint && SAY[r.hint]) coach(r.hint);
           else if (r.counting && !st.wasCounting) coach("hold"); // "Hold." when the clock starts (rate-limited)
@@ -202,7 +209,7 @@
     // not this user's current set, claims it twice, or arrives under 60 s of server time after the start.
     return Promise.resolve(st.zabStart).then(function (id) { return id ? H.awardLimbo(id, { ms: Math.round(r.underMs) }) : null; })
       .then(function (res) {
-        if (res && res.bestMs > 0 && PR && uid()) PR.sync(localStorage, "limbo", uid(), res.bestMs);
+        if (res && res.bestMs > 0 && PR && uid()) { PR.sync(localStorage, "limbo", uid(), res.bestMs); paintRecord(); }
         return { signedIn: true, paid: !!(res && res.credited > 0), bonus: !!(res && res.credited > 0 && res.bonus && res.bonus.credited > 0), res: res };
       }, function () { return { signedIn: true, paid: false }; });
   }
@@ -224,8 +231,9 @@
     paint(r);
     var day = LB.recordSet(localStorage, r.underMs); paintDay();
     keepBest(r.underMs); // PR updates at once (signed in only)
+    paintRecord();
     if (!done && H && H.endLimbo && st.zabStart) { // unpaid attempt: let the server-kept record see it (capped by the server clock)
-      Promise.resolve(st.zabStart).then(function (id) { return id && r.underMs > 0 ? H.endLimbo(id, Math.round(r.underMs)) : null; }).catch(function () {});
+      Promise.resolve(st.zabStart).then(function (id) { return id && r.underMs > 0 ? H.endLimbo(id, Math.round(r.underMs)) : null; }).then(function () { paintRecord(); }).catch(function () {});
     }
     var seq = st.seq;
     msg(done ? P.complete + "." : fmt(r.underMs) + " under the line");
@@ -299,5 +307,6 @@
   if ($("sqEndBtn")) $("sqEndBtn").addEventListener("click", function () { if (st.active) stop(); });
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") paintDay(); });
   paintDay();
-  window.ZabLimboPage = { SAY: SAY, start: start, stop: stop, drawLine: drawLine, state: function () { return { starting: st.starting, running: st.running, active: st.active, variant: st.variant, line: st.set ? st.set.line() : null, last: st.set ? st.set.state() : null }; } };
+  paintRecord();
+  window.ZabLimboPage = { SAY: SAY, start: start, stop: stop, drawLine: drawLine, paintRecord: paintRecord, state: function () { return { starting: st.starting, running: st.running, active: st.active, variant: st.variant, line: st.set ? st.set.line() : null, last: st.set ? st.set.state() : null }; } };
 })();

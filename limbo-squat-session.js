@@ -48,9 +48,9 @@
     pulseMinMs: 250,
     holdMs: 60000,        // HOLD TIME (named constant): time under the line that completes a set, both versions.
                           // Owner decision Nov 30 (6:56 PM ET): 60 s.
-    // SPOKEN TIME SCHEDULE (named constant, owner 7:00 PM ET): on the hold countdown, by time UNDER the line (a pause
-    // holds a call until the clock runs again; no call repeats). Plank wording for 45 / 30 / 15 s left, then
-    // "Five, four, three, two, one" over the last 5 s, then "Done" when the hold ends. No other time calls.
+    // SPOKEN TIME SCHEDULE: the 45 / 30 / 15 marks are still seconds LEFT (so they fire at 15, 30 and 45 s under the
+    // line), but the spoken word is elapsed time, the plank's elapsed-time vernacular: "15 seconds", "30 seconds",
+    // "45 seconds". The last 5 s still count down "Five, four, three, two, one", then "Done" when the hold ends.
     timeCalls: [45, 30, 15], countdownFrom: 5,
     overLine: "pause",    // PAUSE VS FAIL (named constant): head over the line pauses the clock and pulses. Never "fail".
     leaveMs: 3000, neverSeenMs: 10000, maxDtMs: 250
@@ -165,7 +165,7 @@
   function timeWord(sec) { return GS && GS.plankTimeCallout ? GS.plankTimeCallout(sec) : sec + " seconds"; }
   function timeMarks(o) {
     o = o || LIMBO; var hold = o.holdMs / 1000, m = [];
-    (o.timeCalls || []).forEach(function (sec) { if (sec < hold && sec > o.countdownFrom) m.push({ sec: sec, word: timeWord(sec) }); });
+    (o.timeCalls || []).forEach(function (sec) { if (sec < hold && sec > o.countdownFrom) m.push({ sec: sec, word: timeWord(hold - sec) }); });
     for (var k = Math.min(o.countdownFrom, COUNT_WORDS.length - 1); k >= 1; k--) if (k < hold) m.push({ sec: k, word: COUNT_WORDS[k] });
     return m.sort(function (a, b) { return b.sec - a.sec; });
   }
