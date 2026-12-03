@@ -827,6 +827,8 @@
   @media (max-width: 700px) {
     /* clear the taller wrapped mobile header so the hero mark is fully visible */
     .hero { padding-top: 11rem; justify-content: flex-start; }
+    /* Tighter horizontal padding so TUTS stays fully visible, left of the 2.2rem right fade, at 390. Font, weight, height, fill, and border stay the same. */
+    nav > div a:not(.logo) { padding: .5rem .4rem; }
   }
       body:not(.is-member) [data-premium]:not([data-premium="lock"]) { display: none !important; }
     body:not(.is-member) [data-premium="lock"] { position: relative; opacity: .55; filter: grayscale(1); pointer-events: none; user-select: none; }
