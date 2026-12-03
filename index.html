@@ -2427,13 +2427,32 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
   align-items: flex-start;
   padding-top: 18%;
 }
-@media (orientation: landscape) and (max-height: 559px) {
+/* Desktop dock and short landscape: smaller rings. Keep the count in the top gap
+   between the outer ring and the contracted inner circle, and put the phase word
+   in the lower gap, with a quiet dark backing so a crossing stroke stays readable. */
+@media (min-width: 760px) and (min-height: 560px) {
   #todays-hide.th-fs:not(.th-fs-intro) .th-ring-phase {
-    top: 52%;
-    font-size: clamp(.5rem, 2.4vh, .66rem);
+    top: 71%;
+    font-size: clamp(.48rem, 1.5vh, .62rem);
+    padding: .05em .28em;
+    border-radius: 999px;
+    background: rgba(6, 10, 8, .72);
   }
   #todays-hide.th-fs:not(.th-fs-intro) #todaysHideCamNum {
-    padding-top: 14%;
+    padding-top: 13%;
+  }
+}
+@media (orientation: landscape) and (max-height: 559px) {
+  #todays-hide.th-fs:not(.th-fs-intro) .th-ring-phase {
+    top: 71%;
+    font-size: clamp(.42rem, 1.7vh, .52rem);
+    padding: .04em .22em;
+    border-radius: 999px;
+    background: rgba(6, 10, 8, .72);
+  }
+  #todays-hide.th-fs:not(.th-fs-intro) #todaysHideCamNum {
+    padding-top: 15%;
+    font-size: clamp(.72rem, 3.4vh, .95rem);
   }
 }
 /* Breath first: ring large and central over the dimmed picture, controls waiting */
