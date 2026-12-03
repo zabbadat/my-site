@@ -13,7 +13,7 @@ check("client: limbo is a claim source, rate 1 ZAB per set, ledger label", Z.CLA
 check("hold length is 60 s (the payout threshold)", L.LIMBO.holdMs === 60000);
 check("firestore.rules not needed: no limbos collection, server-only writes", !/limbos|limbo/i.test(rules));
 check("host: awardLimbo -> awardZab('limbo', new set id, { ms, elapsed }); page claims only when signed in (H.user())", /awardLimbo: async \(id, extra\) => \{ const r = await awardZab\("limbo", id, extra\)/.test(html) && /startLimbo: async \(\) => \{ if \(!ZT \|\| !auth\.currentUser\) return null; const r = await zabPost\(\{ action: "limbo-start" \}\)/.test(html) && /!H\.user \|\| !H\.user\(\) \|\| !H\.awardLimbo/.test(pg) && /H\.awardLimbo\(id, \{ ms: Math\.round\(r\.underMs\) \}\)/.test(pg) && !/elapsed/.test(pg));
-check("cue text: 'Gyatt limbo squat set complete.' and, only when paid, 'Gyatt limbo squat set complete. One ZAB earned.'", L.PROMPT.complete + "." === "Gyatt limbo squat set complete." && L.PROMPT.earned + "." === "Gyatt limbo squat set complete. One ZAB earned." && /speak\(c\.paid \? SAY\.earned : SAY\.complete\)/.test(pg) && /if \(c\.paid\) \{ msg\(P\.earned \+ "\."\)/.test(pg));
+check("cue text: 'Gyatt limbo squat complete.' and, only when paid, 'Gyatt limbo squat complete. 1 ZAB earned.'", L.PROMPT.complete + "." === "Gyatt limbo squat complete." && L.PROMPT.earned + "." === "Gyatt limbo squat complete. 1 ZAB earned." && /speak\(c\.paid \? SAY\.earned : SAY\.complete\)/.test(pg) && /if \(c\.paid\) \{ msg\(P\.earned \+ "\."\)/.test(pg));
 check("signed out: no award, note says to sign in", /Sign in to earn 1 ZAB per set\./.test(pg) && /Sign in to earn 1 ZAB per set\./.test(html) && !/no ZAB yet/.test(html));
 check("claim only for a finished 60 s set (reason goal), never End set / left the frame", /var claim = done \? claimSet\(r\) : null/.test(pg) && /var done = r\.reason === "goal"/.test(pg));
 (async () => {
@@ -76,14 +76,14 @@ check("claim only for a finished 60 s set (reason goal), never End set / left th
   }
   const calls = [];
   const paid = await flow({ uid: "u" }, "srvA", async (id, extra) => { calls.push([id, extra]); return { credited: 1, balance: 3 }; });
-  check("page: signed in, server id, credited -> 'Done.' then 'Gyatt limbo squat set complete. One ZAB earned.'; claims the SERVER id with ms only", JSON.stringify(paid.spoken) === JSON.stringify(["Done.", "Gyatt limbo squat set complete. One ZAB earned."]) && paid.msg === "Gyatt limbo squat set complete. One ZAB earned." && /\+1 ZAB\./.test(paid.status) && JSON.stringify(calls) === JSON.stringify([["srvA", { ms: 60100 }]]), JSON.stringify([paid, calls]));
+  check("page: signed in, server id, credited -> 'Done.' then 'Gyatt limbo squat complete. 1 ZAB earned.'; claims the SERVER id with ms only", JSON.stringify(paid.spoken) === JSON.stringify(["Done.", "Gyatt limbo squat complete. 1 ZAB earned."]) && paid.msg === "Gyatt limbo squat complete. 1 ZAB earned." && /\+1 ZAB\./.test(paid.status) && JSON.stringify(calls) === JSON.stringify([["srvA", { ms: 60100 }]]), JSON.stringify([paid, calls]));
   const none = await flow({ uid: "u" }, "srvA", async () => ({ credited: 0, capped: true }));
-  check("page: capped / credited 0 -> 'complete' only", JSON.stringify(none.spoken) === JSON.stringify(["Done.", "Gyatt limbo squat set complete."]) && !/ZAB earned/.test(none.msg), JSON.stringify(none));
+  check("page: capped / credited 0 -> 'complete' only", JSON.stringify(none.spoken) === JSON.stringify(["Done.", "Gyatt limbo squat complete."]) && !/ZAB earned/.test(none.msg), JSON.stringify(none));
   const err = await flow({ uid: "u" }, "srvA", async () => { throw new Error("x"); });
-  check("page: claim refused / error -> 'complete' only", JSON.stringify(err.spoken) === JSON.stringify(["Done.", "Gyatt limbo squat set complete."]), JSON.stringify(err));
+  check("page: claim refused / error -> 'complete' only", JSON.stringify(err.spoken) === JSON.stringify(["Done.", "Gyatt limbo squat complete."]), JSON.stringify(err));
   let called = 0; const noStart = await flow({ uid: "u" }, null, async () => { called++; return { credited: 1 }; });
-  check("page: signed in but the server start failed (no id) -> no claim, 'complete' only", called === 0 && JSON.stringify(noStart.spoken) === JSON.stringify(["Done.", "Gyatt limbo squat set complete."]) && !/ZAB earned/.test(noStart.msg), JSON.stringify(noStart));
+  check("page: signed in but the server start failed (no id) -> no claim, 'complete' only", called === 0 && JSON.stringify(noStart.spoken) === JSON.stringify(["Done.", "Gyatt limbo squat complete."]) && !/ZAB earned/.test(noStart.msg), JSON.stringify(noStart));
   const out = await flow(null, null, async () => { called++; return { credited: 1 }; });
-  check("page: signed out -> no start, no claim, 'complete' only, sign-in note", called === 0 && JSON.stringify(out.spoken) === JSON.stringify(["Done.", "Gyatt limbo squat set complete."]) && /Sign in to earn 1 ZAB per set\./.test(out.status), JSON.stringify(out));
+  check("page: signed out -> no start, no claim, 'complete' only, sign-in note", called === 0 && JSON.stringify(out.spoken) === JSON.stringify(["Done.", "Gyatt limbo squat complete."]) && /Sign in to earn 1 ZAB per set\./.test(out.status), JSON.stringify(out));
   const f9 = R.filter((x) => !x).length; console.log(`${R.length - f9} passed, ${f9} failed`); process.exit(f9 ? 1 : 0);
 })();

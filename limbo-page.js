@@ -199,7 +199,7 @@
   }
   // Set complete (60 s under the line): "Done." then the set-complete cue, spoken in order (the second waits for the first), same plank
   // voice as every other limbo cue. Signed in: the set is claimed for 1 ZAB (server-checked, once per set id) and the cue is
-  // "Gyatt limbo squat set complete. One ZAB earned." only if the server credited it; otherwise "Gyatt limbo squat set complete."
+  // "Gyatt limbo squat complete. 1 ZAB earned." only if the server credited it; otherwise "Gyatt limbo squat complete."
   // Signed out: no award, the status line says to sign in. Returns the promise of the paid flag.
   function claimSet(r) {
     var H = host();

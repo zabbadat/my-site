@@ -275,7 +275,7 @@
     stepback: "Step back, show your hips", hipslow: "Can't see your hips", done: "Done",
     // Set-complete cues (owner Dec 1): spoken and shown after "Done" when 60 s under the line is reached. "earned" only when the
     // 1 ZAB payout was made (signed in, server accepted); signed out / not paid: "complete" alone.
-    complete: "Gyatt limbo squat set complete", earned: "Gyatt limbo squat set complete. One ZAB earned",
+    complete: "Gyatt limbo squat complete", earned: "Gyatt limbo squat complete. 1 ZAB earned",
     // Beat-your-record bonus (Dec 2): spoken after "earned" only when the server also paid the +1 ZAB record bonus.
     record: "New record. Plus one ZAB" };
   var HINT_TEXT = { setline: PROMPT.stand, reset: PROMPT.reset, stepback: PROMPT.stepback, hipslow: PROMPT.hipslow, over: PROMPT.over, squat: PROMPT.squat, depth: PROMPT.squat };
