@@ -7,8 +7,8 @@ const R = []; const check = (n, ok) => { console.log(`${ok ? "PASS" : "FAIL"}  $
 const row = (html.match(/<div class="home-games"[\s\S]*?<\/div>/) || [""])[0];
 const tiles = [...row.matchAll(/<a\b([^>]*)>[\s\S]*?<span>([^<]+)<\/span><\/a>/g)].map((m) => ({ attrs: m[1], label: m[2] }));
 check("home-games has 8 tiles (even 2x4 grid)", tiles.length === 8 && tiles.length % 2 === 0);
-check("tile order: Zabba Washers, TUTS, Sets, Plank Push Press, Plank House, Step Equity, Gyatt Squats, Battles",
-  JSON.stringify(tiles.map((t) => t.label)) === JSON.stringify(["Zabba Washers", "TUTS", "Sets", "Plank Push Press", "Plank House", "Step Equity", "Gyatt Squats", "Battles"]));
+check("tile order: Zabba Washers, TUTS, OG push-ups, Plank Push Press, Plank House, Step Equity, Gyatt Squats, Battles",
+  JSON.stringify(tiles.map((t) => t.label)) === JSON.stringify(["Zabba Washers", "TUTS", "OG push-ups", "Plank Push Press", "Plank House", "Step Equity", "Gyatt Squats", "Battles"]));
 const sq = tiles.find((t) => t.label === "Gyatt Squats") || { attrs: "" };
 check("Gyatt Squats tile links to #squats", /href="#squats"/.test(sq.attrs) && /id="tileSquats"/.test(sq.attrs));
 const bt = tiles.find((t) => t.label === "Battles") || { attrs: "x" };
