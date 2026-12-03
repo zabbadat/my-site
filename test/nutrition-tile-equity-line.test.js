@@ -63,6 +63,12 @@ check("mission three-line block is unique, relocated into .hero-aside to the rig
   && !/A movement of excellence towards health equity\./.test(html)
   && !/class="zh-hero"[\s\S]{0,80}id="homeMission"/.test(html));
 
+check("zh-hero-link transparent padding does not steal clicks: pointer-events none, visible-art ::before is the hit target",
+  /\.zh-hero-link\{[^}]*pointer-events:none/.test(html)
+  && /\.zh-hero-link::before\{[^}]*inset:13\.75% 18\.75%[^}]*pointer-events:auto/.test(html)
+  && /\.zh-hero-link:focus-visible::after\{[^}]*inset:13\.75% 18\.75%[^}]*pointer-events:none/.test(html)
+  && /\.zh-hero-link img,\.zh-hero-link picture\{[^}]*pointer-events:none/.test(html));
+
 check("hero h1 is unchanged (ampersand wording stays)", /<h1>Zabbadat: health equity &amp; gamified wellness<\/h1>/.test(html));
 check("holiday banner untouched; home-paths row and For companies link removed, promo banner sits directly above the Za Honey lockup", (() => {
   return /<aside class="promo-banner" id="promoBanner"[\s\S]*?<strong>Get a free Zabba washer starter pack\.<\/strong>[\s\S]*?<\/aside>\s*<div class="home-lockup">/.test(html)
