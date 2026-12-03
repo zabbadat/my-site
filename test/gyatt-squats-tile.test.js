@@ -1,4 +1,4 @@
-// Home games: 8 tiles in a 2-column grid (4 even rows), Gyatt Squats tile after Step Equity and before Battles,
+// Home games: 7 tiles in a 2-column grid, Gyatt Squats tile after Step Equity and before Battles,
 // Battles no longer spans a full row, and #squats is the live Gyatt Squats section (front camera, Start set + End set only).
 const fs = require("fs"), path = require("path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
@@ -6,9 +6,9 @@ const R = []; const check = (n, ok) => { console.log(`${ok ? "PASS" : "FAIL"}  $
 
 const row = (html.match(/<div class="home-games"[\s\S]*?<\/div>/) || [""])[0];
 const tiles = [...row.matchAll(/<a\b([^>]*)>[\s\S]*?<span>([^<]+)<\/span><\/a>/g)].map((m) => ({ attrs: m[1], label: m[2] }));
-check("home-games has 8 tiles (even 2x4 grid)", tiles.length === 8 && tiles.length % 2 === 0);
-check("tile order: Zabba Washers, TUTS, OG push-ups, Plank Push Press, Plank House, Step Equity, Gyatt Squats, Battles",
-  JSON.stringify(tiles.map((t) => t.label)) === JSON.stringify(["Zabba Washers", "TUTS", "OG push-ups", "Plank Push Press", "Plank House", "Step Equity", "Gyatt Squats", "Battles"]));
+check("home-games has 7 tiles (2-column grid)", tiles.length === 7);
+check("tile order: Zabba Washers, TUTS, OG push-ups, Plank Push Press, Step Equity, Gyatt Squats, Battles",
+  JSON.stringify(tiles.map((t) => t.label)) === JSON.stringify(["Zabba Washers", "TUTS", "OG push-ups", "Plank Push Press", "Step Equity", "Gyatt Squats", "Battles"]));
 const sq = tiles.find((t) => t.label === "Gyatt Squats") || { attrs: "" };
 check("Gyatt Squats tile links to #squats", /href="#squats"/.test(sq.attrs) && /id="tileSquats"/.test(sq.attrs));
 const bt = tiles.find((t) => t.label === "Battles") || { attrs: "x" };

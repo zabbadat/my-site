@@ -25,8 +25,8 @@ check("one logo strip in the top hero (after #playEarn10k, before Powered by), e
   && html.split('class="home-line">Breathe. Activate. Score. Win. Rank. Reward.').length === 2
   && !/class="home-games"[\s\S]*?<\/div>\s*<div class="home-art"/.test(html));
 
-check("page-top 10K sits just after Plank House, then logo strip, then Powered by + .zh-hero (no nutrition in between)",
-  ten > 0 && html.indexOf('<section id="plank">') > 0 && html.indexOf('<section id="plank">') < ten && art > ten && line > art && powered > line && zh > powered
+check("page-top 10K sits just after the nav, then logo strip, then Powered by + .zh-hero (no nutrition in between)",
+  ten > 0 && ten > html.indexOf("</nav>") && art > ten && line > art && powered > line && zh > powered
   && /id="playEarn10k"[\s\S]*?<\/div>\s*<div class="home-art"/.test(html.slice(ten, art + 40))
   && /class="home-line">Breathe\. Activate\. Score\. Win\. Rank\. Reward\.<\/p>\s*<p class="zh-powered">[\s\S]*?<\/p>\s*<div class="zh-hero"/.test(html.slice(line, zh + 40))
   && !(ten < nut && nut < zh));

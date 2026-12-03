@@ -32,12 +32,14 @@ check("plank start cue is the exact owner line, once (no doubled count)",
   && !/one, two, three, hold/i.test(G.PLANK_SIDE_LINE));
 check("TUT theme line kept in COACH and on the prompt card, but no longer stacked into the spoken start (Dec 2: one short start sentence)", C.theme === "You're under tension the whole hold, so breathe through it." && !/COACH\.plank\.theme\)/.test(html));
 const plankLead = (html.match(/<section id="plank">[\s\S]*?<p class="lead">([\s\S]*?)<\/p>/) || ["",""])[1];
-check("homepage plank-prompt is gone; Plank House sits above the 10K strip; Battles go Limbo then Plank Battles, with a shortened lead and the clock sentence on the setup note",
+check("homepage plank-prompt is gone; Plank House sits after Plank Battles and before Za Honey; Battles go Limbo then Plank Battles; 10K sits just after the nav, with a shortened lead and the clock sentence on the setup note",
   !/<section id="plank-prompt">/.test(html) && !/id="plankPrompt"/.test(html) &&
-  html.indexOf('<section id="plank">') > html.indexOf("</nav>") &&
-  html.indexOf('<section id="plank">') < html.indexOf('id="playEarn10k"') &&
+  html.indexOf('id="playEarn10k"') > html.indexOf("</nav>") &&
+  html.indexOf('id="playEarn10k"') < html.indexOf('class="home-art"') &&
   html.indexOf('<section id="battles-hub">') < html.indexOf('<section id="limbobattles"') &&
   html.indexOf('<section id="limbobattles"') < html.indexOf('<section id="battles">') &&
+  html.indexOf('<section id="battles">') < html.indexOf('<section id="plank">') &&
+  html.indexOf('<section id="plank">') < html.indexOf('<section id="za-honey"') &&
   html.indexOf('<section id="play-and-earn">') < html.indexOf('<section id="battles-hub">') &&
   ((html.slice(html.indexOf('<section id="push">')).match(/<h2[^>]*>([\s\S]*?)<\/h2>/) || ["",""])[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim() === "TUTS & PUSH up sets") &&
   plankLead === "Longest good plank in the House wins. The camera times your hold. Same login as washers and pushups." &&

@@ -1234,8 +1234,7 @@ a.card[data-battle="tutbattles"] .tuts-l{color:#ffe566;text-shadow:0 0 6px #fff6
 
 /* Home layout layer (Nov 10 2026): B&W art flush on Holiday Frenzy, lockup, game tiles. */
 /* 10K strip: first in-flow page content, directly under the fixed nav. Not fixed; scrolls away. --navh tracks signed-in PFP row height. */
-#plank{margin-top:calc(var(--navh,4.6rem) + .2rem)}
-#playEarn10k.pe-10k{margin:.55rem 8% .55rem;position:relative;z-index:1}
+#playEarn10k.pe-10k{margin:calc(var(--navh,4.6rem) + .2rem) 8% .55rem;position:relative;z-index:1}
 @media (max-width:700px){#playEarn10k.pe-10k{margin-left:6%;margin-right:6%}}
 body.arcade-live #playEarn10k{display:none}
 /* Nutrition tile lives only in #approach, matching .card practice tiles. */
@@ -1424,8 +1423,8 @@ body.arcade-live #playEarn10k{display:none}
     <a href="#zab"><span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></a>
     <a href="#steps">Step Equity</a>
     <a href="#cooling-box">Breath Equity</a>
-    <a href="#battles-hub">Battles</a>
     <a href="#plank">Plank House</a>
+    <a href="#battles-hub">Battles</a>
     <a href="#corporate">Companies</a>
     <a href="#membership">Membership</a>
     </div>
@@ -1551,60 +1550,6 @@ try{
 }catch(e){}
 })();
 </script>
-  <section id="plank">
-    <h2>Plank House</h2>
-    <p class="lead">Longest good plank in the House wins. The camera times your hold. Same login as washers and pushups.</p>
-    <p class="tut-theme" id="plankHouseTutLine"><strong>You're under tension the whole hold, so breathe through it.</strong></p>
-    <p class="note" id="plankSetup">Phone on the floor, on its side, off to your side. Step back until you're head to heels. The clock starts when you hold a proper plank.</p>
-    <div class="stats duo">
-      <div class="stat"><b id="plankCount" hidden aria-live="assertive" style="display:block;font-size:4rem;line-height:1"></b><b id="plankClock">0:00</b><span>This hold</span></div>
-      <div class="stat"><b id="plankBest">—</b><span>Your best</span></div>
-    </div>
-    <div class="stats">
-      <div class="stat"><b id="plankSetsToday">0</b><span>Sets today</span></div>
-      <div class="stat"><b id="plankTotalToday">0:00</b><span>Time today</span></div>
-      <div class="stat"><b id="plankBestToday">—</b><span>Best today</span></div>
-    </div>
-    <p class="reps-display" id="plankMsg" style="font-size:clamp(1.4rem,6vw,2rem)">Ready</p>
-    <div class="row">
-      <button class="btn ghost rec-btn" type="button" data-rec="plankWrap" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button>
-      <button class="btn" id="plankCamBtn" type="button">Start plank camera</button>
-      <button class="btn ghost" id="plankStopBtn" type="button" hidden>End hold</button>
-      <button class="btn ghost" id="plankAgainBtn" type="button" hidden>New hold</button>
-    </div>
-    <div id="plankWrap" hidden style="margin-top:1rem;max-width:22rem;position:relative">
-      <div class="arcade-strip" id="plankHud">
-        <div class="arcade-cell"><span class="arcade-num" id="plankHudClock">0:00</span><span class="arcade-lbl">TUT</span></div>
-        <div class="arcade-cell"><span class="arcade-num" id="plankHudCount" hidden></span><span class="arcade-lbl" id="plankHudCountLbl" hidden>Go</span></div>
-      </div>
-      <div id="plankStage" style="position:relative">
-        <video id="plankVid" autoplay playsinline muted style="width:100%;border-radius:0 0 14px 14px;background:#101816;transform:scaleX(-1);display:block"></video>
-        <div id="plankOutline" class="plank-outline" aria-hidden="true"><span>head to heels</span></div>
-        <p class="plank-side-prompt" id="plankSidePrompt" hidden aria-live="polite"></p>
-      </div>
-      <button class="btn cam-end-btn" id="plankEndBtn" type="button" aria-label="End set and turn the camera off">End set</button>
-    </div>
-    <p class="note" id="plankStatus" aria-live="polite">Clock starts on a proper plank.</p>
-    <p class="fine">Every camera hold of 10 seconds or more counts as one set. New hold starts the next set without stopping the camera. Signed-in holds post to the Plank House board and today's sets board. Unsigned stays on this phone. Video never uploads.</p>
-    <h3 style="margin-top:1.6rem">Plank House board</h3>
-    <p class="lead">Longest hold first.</p>
-    <table>
-      <thead><tr><th>#</th><th>Player</th><th>Hold</th><th>When</th></tr></thead>
-      <tbody id="plankBoardBody"><tr><td colspan="4">Waiting for holds…</td></tr></tbody>
-    </table>
-    <h3 style="margin-top:1.6rem">Your plank days</h3>
-    <p class="fine">Saved on this phone. Last 7 days.</p>
-    <table>
-      <thead><tr><th>Day</th><th>Sets</th><th>Total</th><th>Best hold</th></tr></thead>
-      <tbody id="plankDaysBody"><tr><td colspan="4">No sets yet.</td></tr></tbody>
-    </table>
-    <h3 style="margin-top:1.6rem">Sets today</h3>
-    <p class="lead">Today's live board: most sets, then most total time.</p>
-    <table>
-      <thead><tr><th>#</th><th>Player</th><th>Sets</th><th>Total</th><th>Best hold</th></tr></thead>
-      <tbody id="plankDailyBody"><tr><td colspan="5">Waiting for sets…</td></tr></tbody>
-    </table>
-  </section>
   <div class="pe-10k" id="playEarn10k">
     <a class="pe-10k-main" href="#steps">
       <span class="pe-10k-count"><b id="playEarnSteps">0</b><span>Steps today</span></span>
@@ -1838,7 +1783,6 @@ try{
     <a class="featured" href="#push" id="tileTut"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="9" r="3.5"/><path d="M24 12.5v17M24 29.5l-6 13M24 29.5l6 13M24 20H11v-9M24 20h13v-9M12 20c1-7 8-9 10.5-1M36 20c-1-7-8-9-10.5-1"/><circle cx="11" cy="9" r="2.2"/><circle cx="37" cy="9" r="2.2"/></svg><span>TUTS</span></a>
     <a href="#push" id="tileSets"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="38" cy="16" r="3.5"/><path d="M34 19 10 27M30 21v11M8 34h34M14 26l-2 8"/></svg><span>OG push-ups</span></a>
     <a href="#push" id="tilePpp"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="38" cy="22" r="3.5"/><path d="M34 25 10 31M32 26v10M8 36h34M14 30l-2 6M22 18V6M17 11l5-5 5 5"/></svg><span>Plank Push Press</span></a>
-    <a href="#plank"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20 24 8l16 12M12 18v4M36 18v4"/><circle cx="38" cy="30" r="3.5"/><path d="M34 32H10M30 32l-1 6M8 38h34"/></svg><span>Plank House</span></a>
     <a href="#steps"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 10c4 0 6 4 6 9s-2 8-5 8-5-3-5-8 0-9 4-9Z"/><path d="M11 31h7v3a3.5 3.5 0 0 1-7 0Z"/><path d="M34 6c4 0 4 4 4 9s-2 8-5 8-5-3-5-8 2-9 6-9Z"/><path d="M29 27h7v3a3.5 3.5 0 0 1-7 0Z"/></svg><span>Step Equity</span></a>
     <a href="#squats" id="tileSquats"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 42h38"/><circle cx="13" cy="8.4" r="3.5"/><path d="M14.3 12 22.8 22.2M23.6 28.2 9.6 29.4M9.6 29.4 10.4 42M15.4 15.6 5.6 22.4"/><path d="M22.8 22.2 A6.6 6.6 0 1 1 34 22.4 A7 7 0 1 1 25.6 31 C24.7 30.3 24.1 29.3 23.6 28.2"/></svg><span>Gyatt Squats</span></a>
     <a href="#battles-hub"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l22 22M8 8h6M8 8v6M26 34l8-8M31 37l6-6M40 8 18 30M40 8h-6M40 8v6M22 34l-8-8M17 37l-6-6"/></svg><span>Battles</span></a>
@@ -3029,6 +2973,61 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
       <div class="row"><button class="btn" id="battleReady" type="button" hidden>I'm ready</button><button class="btn" id="battleDrop" type="button" hidden>I dropped</button><button class="btn danger" id="battleForfeit" type="button" hidden>Forfeit</button><button class="btn ghost" id="battleLeave" type="button">Leave</button></div>
     </div>
     <p class="note" id="battleStatus" aria-live="polite"></p>
+  </section>
+
+  <section id="plank">
+    <h2>Plank House</h2>
+    <p class="lead">Longest good plank in the House wins. The camera times your hold. Same login as washers and pushups.</p>
+    <p class="tut-theme" id="plankHouseTutLine"><strong>You're under tension the whole hold, so breathe through it.</strong></p>
+    <p class="note" id="plankSetup">Phone on the floor, on its side, off to your side. Step back until you're head to heels. The clock starts when you hold a proper plank.</p>
+    <div class="stats duo">
+      <div class="stat"><b id="plankCount" hidden aria-live="assertive" style="display:block;font-size:4rem;line-height:1"></b><b id="plankClock">0:00</b><span>This hold</span></div>
+      <div class="stat"><b id="plankBest">—</b><span>Your best</span></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="plankSetsToday">0</b><span>Sets today</span></div>
+      <div class="stat"><b id="plankTotalToday">0:00</b><span>Time today</span></div>
+      <div class="stat"><b id="plankBestToday">—</b><span>Best today</span></div>
+    </div>
+    <p class="reps-display" id="plankMsg" style="font-size:clamp(1.4rem,6vw,2rem)">Ready</p>
+    <div class="row">
+      <button class="btn ghost rec-btn" type="button" data-rec="plankWrap" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button>
+      <button class="btn" id="plankCamBtn" type="button">Start plank camera</button>
+      <button class="btn ghost" id="plankStopBtn" type="button" hidden>End hold</button>
+      <button class="btn ghost" id="plankAgainBtn" type="button" hidden>New hold</button>
+    </div>
+    <div id="plankWrap" hidden style="margin-top:1rem;max-width:22rem;position:relative">
+      <div class="arcade-strip" id="plankHud">
+        <div class="arcade-cell"><span class="arcade-num" id="plankHudClock">0:00</span><span class="arcade-lbl">TUT</span></div>
+        <div class="arcade-cell"><span class="arcade-num" id="plankHudCount" hidden></span><span class="arcade-lbl" id="plankHudCountLbl" hidden>Go</span></div>
+      </div>
+      <div id="plankStage" style="position:relative">
+        <video id="plankVid" autoplay playsinline muted style="width:100%;border-radius:0 0 14px 14px;background:#101816;transform:scaleX(-1);display:block"></video>
+        <div id="plankOutline" class="plank-outline" aria-hidden="true"><span>head to heels</span></div>
+        <p class="plank-side-prompt" id="plankSidePrompt" hidden aria-live="polite"></p>
+      </div>
+      <button class="btn cam-end-btn" id="plankEndBtn" type="button" aria-label="End set and turn the camera off">End set</button>
+    </div>
+    <p class="note" id="plankStatus" aria-live="polite">Clock starts on a proper plank.</p>
+    <p class="fine">Every camera hold of 10 seconds or more counts as one set. New hold starts the next set without stopping the camera. Signed-in holds post to the Plank House board and today's sets board. Unsigned stays on this phone. Video never uploads.</p>
+    <h3 style="margin-top:1.6rem">Plank House board</h3>
+    <p class="lead">Longest hold first.</p>
+    <table>
+      <thead><tr><th>#</th><th>Player</th><th>Hold</th><th>When</th></tr></thead>
+      <tbody id="plankBoardBody"><tr><td colspan="4">Waiting for holds…</td></tr></tbody>
+    </table>
+    <h3 style="margin-top:1.6rem">Your plank days</h3>
+    <p class="fine">Saved on this phone. Last 7 days.</p>
+    <table>
+      <thead><tr><th>Day</th><th>Sets</th><th>Total</th><th>Best hold</th></tr></thead>
+      <tbody id="plankDaysBody"><tr><td colspan="4">No sets yet.</td></tr></tbody>
+    </table>
+    <h3 style="margin-top:1.6rem">Sets today</h3>
+    <p class="lead">Today's live board: most sets, then most total time.</p>
+    <table>
+      <thead><tr><th>#</th><th>Player</th><th>Sets</th><th>Total</th><th>Best hold</th></tr></thead>
+      <tbody id="plankDailyBody"><tr><td colspan="5">Waiting for sets…</td></tr></tbody>
+    </table>
   </section>
 
   <section id="za-honey" aria-labelledby="zaHoneyTitle">

@@ -20,8 +20,8 @@ check("full dashboard stays inside the Steps tab, in its original lower position
   dash > 0 && daily > 0 && live > 0 && daily < dash && dash < live);
 check("exactly one #userDash in the page, and it is not moved up next to the hero or the 10K tile",
   html.split('id="userDash"').length === 2 && strip > 0 && dash > 0 && html.indexOf('id="userDash"') > home && html.indexOf('id="userDash"') > pe);
-check("mini dashboard sits in the 10K step tile, after Plank House and before the home-art ZD mark, not in the nav and not in Activate & Earn",
-  strip > navEnd && html.indexOf('<section id="plank">') > navEnd && html.indexOf('<section id="plank">') < strip && home > 0 && strip < home && strip < pe
+check("mini dashboard sits in the 10K step tile, just after the nav and before the home-art ZD mark, not in the nav and not in Activate & Earn",
+  strip > navEnd && home > 0 && strip < home && strip < pe
   && html.slice(navStart, navEnd).indexOf("miniDash") < 0
   && html.slice(navStart, navEnd).indexOf("goToDash") < 0
   && html.slice(pe, html.indexOf('<section id="league">')).indexOf('id="miniDash"') < 0
@@ -47,8 +47,7 @@ check("#signInBtn, #signInXBtn, and startPhoneGoogle are unchanged on the page",
 check("10K tile and mini are not fixed or sticky, so they cannot cover the traveling wordmark",
   !/#playEarn10k[^}]*position:\s*(fixed|sticky)/.test(html)
   && !/\.pe-mini[^{]*\{[^}]*position:\s*(fixed|sticky)/.test(html)
-  && /margin:\.55rem 8%/.test((html.match(/#playEarn10k\.pe-10k\{[^}]+\}/) || [""])[0])
-  && /#plank\{margin-top:calc\(var\(--navh,4\.6rem\) \+ \.2rem\)\}/.test(html)
+  && /margin:calc\(var\(--navh,4\.6rem\) \+ \.2rem\) 8%/.test((html.match(/#playEarn10k\.pe-10k\{[^}]+\}/) || [""])[0])
   && /var\(--navh/.test((html.match(/\.home-art\{position:relative;[^}]+\}/) || [""])[0]));
 check("full dashboard is a focus target with sticky-header scroll margin",
   /id="userDash"[^>]*tabindex="-1"/.test(html)
