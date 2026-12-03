@@ -35,4 +35,10 @@ check("landscape short viewports keep the live side-column dock (picture left, r
 check("item chips are at least 44px tall", /#todays-hide\.th-fs \.th-list button \{[^}]*min-height: 44px/.test(html));
 check("limbo title keeps the Squats bottom gap", /#squats #limboTitle \{[^}]*margin-bottom: \.7rem/.test(html));
 check("limbo TUT wording; desktop width is widened so it can stay one line", /Every Gyatt Limbo Squat rep is time under tension\.<\/strong> Breathe under tension\./.test(html) && /#limboTutLine \{ max-width: 48rem; \}/.test(html));
+
+const cooling = fs.readFileSync(path.join(root, "cooling-box.js"), "utf8");
+check("phase word lives inside the hide ring", /id="todaysHideRing"[\s\S]*id="todaysHidePhase"/.test(html));
+check("docked hide shows the in-ring phase word", /#todays-hide\.th-fs:not\(\.th-fs-intro\) \.th-ring-phase \{[\s\S]*display: block;/.test(html));
+check("outside hide pill stays hidden after the intro", /#todays-hide\.th-fs:not\(\.th-fs-intro\) \.cooling-cam-pill \{ display: none; \}/.test(html));
+check("in-ring phase uses the side word, not the counted status", /hidePhase\.textContent = \(state && state\.running && state\.side\) \? state\.side : ""/.test(cooling));
 if (R.some((x) => !x)) process.exit(1);

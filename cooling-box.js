@@ -734,6 +734,7 @@
     var hideRingScale = el(doc, "todaysHideRingScale");
     var hideNum = el(doc, "todaysHideCamNum");
     var hideLabel = el(doc, "todaysHideCamLabel");
+    var hidePhase = el(doc, "todaysHidePhase");
     var hideClock = el(doc, "todaysHideClock");
     var hideStop = el(doc, "todaysHideBreathStop");
     var hideStatus = el(doc, "todaysHideBreathStatus");
@@ -1230,6 +1231,9 @@
           if (hideNum) hideNum.textContent = "";
           if (hideLabel) hideLabel.textContent = "Breathe";
         }
+      }
+      if (hidePhase) {
+        hidePhase.textContent = (state && state.running && state.side) ? state.side : "";
       }
       if (hideStatus) {
         if (state && state.summary && state.summary.reason === "complete") {

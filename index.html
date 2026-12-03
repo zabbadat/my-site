@@ -2401,6 +2401,41 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
   #todays-hide.th-fs #todaysHideBreathStop { font-size: 0; padding: .4rem .8rem; }
   #todays-hide.th-fs #todaysHideBreathStop::after { content: "Stop"; font-size: .95rem; font-weight: 600; }
 }
+
+/* Phase word inside the hide ring after the intro (docked). The outside pill stays hidden so the one-row dock is unchanged. */
+.th-ring-phase { display: none; }
+#todays-hide.th-fs:not(.th-fs-intro) .th-ring-phase {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  transform: translate(-50%, 0);
+  max-width: 78%;
+  margin: 0;
+  padding: 0;
+  font-weight: 650;
+  font-size: clamp(.58rem, 2.4vmin, .78rem);
+  line-height: 1.05;
+  letter-spacing: .01em;
+  text-align: center;
+  color: rgba(239, 244, 241, .92);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .85), 0 0 8px rgba(0, 0, 0, .55);
+  pointer-events: none;
+  white-space: nowrap;
+}
+#todays-hide.th-fs:not(.th-fs-intro) #todaysHideCamNum {
+  align-items: flex-start;
+  padding-top: 18%;
+}
+@media (orientation: landscape) and (max-height: 559px) {
+  #todays-hide.th-fs:not(.th-fs-intro) .th-ring-phase {
+    top: 52%;
+    font-size: clamp(.5rem, 2.4vh, .66rem);
+  }
+  #todays-hide.th-fs:not(.th-fs-intro) #todaysHideCamNum {
+    padding-top: 14%;
+  }
+}
 /* Breath first: ring large and central over the dimmed picture, controls waiting */
 #todays-hide.th-fs.th-fs-intro .th-breath-slot { grid-area: stage; grid-column: 1 / -1; flex-direction: column; gap: .8rem; }
 #todays-hide.th-fs.th-fs-intro #todaysHideRing,
@@ -2523,6 +2558,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
             </g>
           </svg>
           <span class="cooling-cam-num" id="todaysHideCamNum"></span>
+          <span class="th-ring-phase" id="todaysHidePhase" aria-hidden="true"></span>
         </div>
         <span class="cooling-cam-pill" id="todaysHideCamLabel">Breathe</span>
         <span class="cooling-clock th-breath-clock" id="todaysHideClock" hidden>0:00</span>
