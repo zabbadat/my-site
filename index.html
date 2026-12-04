@@ -745,7 +745,7 @@
     .record-card.is-dim { opacity: .4; }
     .record-card .record-new { display: none; margin: .35rem 0 0; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; font-weight: 700; }
     .record-card.is-new:not(.is-dim) .record-new { display: block; }
-    #pushTutRecordLine { text-align: center; }
+    #pushTutRecordLine, #pushSetsRecordLine, #twoMinRecordLine { text-align: center; }
 
     .email-auth a { color: var(--accent); }
     .note.err { color: var(--warn); }
@@ -1982,6 +1982,7 @@ try{
     <p class="section-sub" id="coolingSub">Breathwork &amp; Meditation — Zabsticking</p>
     <p class="lead">Sitkari through the inhale, box counts on all four sides. Cool the mouth & mind, then close the cycle through the nose. Breath sits at the center of health equity.</p>
     <p class="tut-theme" id="coolingTutLine"><strong>Breathe through the tension,</strong> then move.</p>
+    <p class="note" id="breathRecordLine" aria-live="polite" hidden></p>
     <div class="card" id="sitkari-how" style="margin-bottom:1.15rem">
       <div class="tag">How to sitkari</div>
       <h3>The inhale - (utilize <strong class="zabstick-hl">Zabstick</strong>)<br>or soften the jaw</h3>
@@ -2639,8 +2640,10 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
     <div class="olt-banner" id="oltBanner"><span>TIME UNDER TENSION SET</span><span><a class="tut-link" href="#tut-board">TUT</a></span></div>
     <p class="note" id="longNote" hidden>Time under tension set. The clock runs non-stop. Do as many push-ups as you can, or hold a plank push press. A TUT set counts even with zero push-ups, as long as form isn't broken. Ends only on knees down or a failure motion. Time, reps and TUT sets will post.</p>
     <p class="note" id="pushTutRecordLine" aria-live="polite">No record yet — be the first.</p>
+    <p class="note" id="pushSetsRecordLine" aria-live="polite" hidden></p>
     <span class="vcount" id="pushViol" hidden>0</span>
     <p class="note" id="challengeNote" hidden>Two-minute challenge: hold a push-up plank, arms straight, while the clock runs from 2:00 to 0:00. The clock starts when a proper plank locks in, with no countdown. Those two minutes are time under tension. Bad form fails the plank. You see how long you held. End set on the camera screen stops it.<br><span id="twoMinToday">Today: no tries yet.</span></p>
+    <p class="note" id="twoMinRecordLine" aria-live="polite" hidden></p>
     <div class="twomin-intro" id="twoMinIntro" hidden role="dialog" aria-live="assertive" aria-label="Two-minute challenge"><div class="twomin-card"><h3 id="twoMinIntroTitle">Two-minute challenge</h3><p id="twoMinIntroBody"></p><p class="fine">Tap to skip</p></div></div>
 <div class="stats duo">
       <div class="stat"><b id="pushReps">0</b><span>Reps today</span></div>
@@ -2725,6 +2728,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
       <div class="stat"><b id="sqRepsToday">0</b><span>Squats today</span></div>
       <div class="stat"><b id="sqSetsToday">0</b><span>Sets today</span></div>
     </div>
+    <p class="note" id="sqRecordLine" aria-live="polite" hidden></p>
     <p class="reps-display" id="sqMsg" style="font-size:clamp(1.4rem,6vw,2rem)">Ready</p>
     <div class="row"><button class="btn" id="sqStartBtn" type="button">Start set</button></div>
     <div id="sqWrap" hidden style="margin-top:1rem;max-width:22rem;position:relative">
@@ -2878,6 +2882,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
       <div class="stat"><b id="walkClock">00:00</b><span>Session time</span></div>
       <div class="stat"><b id="walkSteps">0</b><span>Session steps</span></div>
     </div>
+    <p class="note" id="stepsRecordLine" aria-live="polite" hidden></p>
     <div class="row">
       <button class="btn" id="dailyWalkBtn" type="button">Start live walk</button>
       <button class="btn danger" id="dailyResetBtn" type="button">Reset</button>
@@ -2900,6 +2905,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
     <p class="note" id="stepsDebug" hidden></p>
     <h3 style="margin-top:1.6rem">Live walk sessions</h3>
     <p class="lead" id="walkLead">Start a live walk to run the session clock. Stop it to log the session: 10 minute minimum, 30+ steps a minute on average, no time cap. Hiding the page pauses the clock; hidden over 2 minutes ends the session.</p>
+    <p class="note" id="walkRecordLine" aria-live="polite" hidden></p>
     <div class="stats">
       <div class="stat"><b id="dailySource">—</b><span>Source</span></div>
     </div>
@@ -3619,7 +3625,7 @@ var pushTutJustBeat = false;
 var glbRecordBest = null, glbRecordNew = false, glbRecordNewFor = null, glbRecordReason = "empty";
 var battleRecordBest = null, battleRecordNew = false, battleRecordNewFor = null, battleRecordReason = "empty";
 function prGet(move) { const u = typeof currentUser !== "undefined" && currentUser; return u && window.ZabPr ? window.ZabPr.get(localStorage, move, u.uid) : 0; }
-function prUpdate(move, value) { const u = typeof currentUser !== "undefined" && currentUser; return u && window.ZabPr ? window.ZabPr.update(localStorage, move, u.uid, value) : null; }
+function prUpdate(move, value) { const u = typeof currentUser !== "undefined" && currentUser; const r = u && window.ZabPr ? window.ZabPr.update(localStorage, move, u.uid, value) : null; if (r && typeof paintSectionRecords === "function") paintSectionRecords(); return r; }
 function prSync(move, value) { return prUpdate(move, value); }
 function zabNote(r) {
   var add = 0;
@@ -4338,6 +4344,7 @@ function renderPush() {
   const best = localPush().reduce((m, r) => Math.max(m, Number(r.reps) || 0), 0);
   if ($("pushBest")) $("pushBest").textContent = best ? String(best) : "—";
   if (typeof paintPushTutRecord === "function") paintPushTutRecord();
+  if (typeof paintSectionRecords === "function") paintSectionRecords();
 }
 // Eastern midnight while the page stays open: today's push-up tallies (Reps / Sets / TUT today, keyed by ET day in pushTotalKey)
 // repaint so the panel shows 0 without a reload. Checked every minute and when the page comes back into view (like paintTutRows).
@@ -7248,9 +7255,32 @@ function paintPushTutRecord() {
   const ms = typeof prGet === "function" ? prGet("tut") : 0;
   el.textContent = (window.ZabPr && window.ZabPr.yourRecordLine) ? window.ZabPr.yourRecordLine(ms) : (ms > 0 && typeof formatTut === "function" ? "Your record: " + formatTut(ms) : RECORD_NONE);
 }
+// Written PR line inside each section (Dec 3), signed in only, from the zab-pr.js device store: OG push-ups, two-minute challenge (#push), Gyatt squats, live walks (#steps), Breath Equity.
+// Daily 10,000 steps (#stepsRecordLine) is painted by paintStepsRecord from the dashboard. No Washers record.
+function paintSectionRecords() {
+  try {
+    const signedIn = !!(typeof currentUser !== "undefined" && currentUser && window.ZabPr);
+    const running = !!(typeof pushState !== "undefined" && pushState.running && !pushState.finished);
+    const mode = typeof pushMode !== "undefined" ? pushMode : "";
+    const put = (id, move, show) => {
+      const el = $(id); if (!el) return;
+      const hide = !signedIn || !show;
+      if (el.hidden !== hide) el.hidden = hide;
+      if (hide) return;
+      const t = window.ZabPr.sectionRecordLine(move, prGet(move));
+      if (el.textContent !== t) el.textContent = t;
+    };
+    put("pushSetsRecordLine", "pushups", mode === "sets" && !running);
+    put("twoMinRecordLine", "challenge", mode === "challenge" && !running);
+    put("sqRecordLine", "squats", true);
+    put("walkRecordLine", "walk", true);
+    put("breathRecordLine", "breath", true);
+  } catch (e) {}
+}
 loadGlbRecord();
 loadBattleRecord();
 paintPushTutRecord();
+paintSectionRecords();
 
 /* ---- Zabba Washer Battle: Bariboshi match (rules.html v1.9). Rooms/ready/countdown from battle-rooms.js on washersBattles/{code}.
    No video: each player pitches at their own box and reports; the opponent confirms or disputes. Phones count steps (optional extra). ---- */
@@ -7800,7 +7830,7 @@ function signedOutRow(id) { const el = $(id); if (!el) return; const t = el.clos
 function boardSnap(bodyId, q, next, fail) { boardSubs.push({ bodyId, q, next, fail }); }
 let tutLifeOff = null;
 let dashOffs = [];
-const dashState = { signedIn: false, uid: "", today: "", ledger: [], daily: [], pushups: [], planks: [], games: [], matches: [], seasons: [] };
+const dashState = { signedIn: false, uid: "", today: "", dailyReady: false, ledger: [], daily: [], pushups: [], planks: [], games: [], matches: [], seasons: [] };
 function paintBreathCycles() {
   const el = $("miniDashBreath"), box = window.ZabbadatCoolingBox;
   const n = box && typeof box.getCycles === "function" ? box.getCycles() : 0;
@@ -7842,6 +7872,12 @@ if (typeof window !== "undefined" && window.ZabbadatCoolingBox && typeof window.
   window.ZabbadatCoolingBox.mount(document, typeof localStorage !== "undefined" ? localStorage : undefined);
 }
 if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("zabbadat-breath-cycles", function () { if (typeof paintBreathCycles === "function") paintBreathCycles(); });
+// Daily 10,000 steps (#steps): most steps in one day, from the signed-in user's own dailySteps docs (lifetime-dash.js bestDaySteps). null = signed out / not loaded yet: hidden.
+function paintStepsRecord(best) {
+  const el = $("stepsRecordLine"); if (!el) return;
+  if (best == null || !window.ZabPr) { el.hidden = true; return; }
+  el.textContent = window.ZabPr.sectionRecordLine("daySteps", best); el.hidden = false;
+}
 function paintUserDash() {
   const D = window.ZabbadatDash, root = $("userDash"), sign = $("userDashSignIn"), body = $("userDashBody");
   if (!D || !root) return;
@@ -7849,6 +7885,7 @@ function paintUserDash() {
   if (!dashState.signedIn) {
     if (sign) { sign.hidden = false; sign.textContent = "Sign in to track your 10K days"; }
     if (body) { body.hidden = true; body.innerHTML = ""; }
+    paintStepsRecord(null);
     paintMiniDash();
     return;
   }
@@ -7857,6 +7894,7 @@ function paintUserDash() {
     body.hidden = false;
     const sum = D.summarize(Object.assign({}, dashState, { today: today, session: window.ZabbadatSession, zabBalance: typeof zabBalNow !== "undefined" ? zabBalNow : null }));
     body.innerHTML = D.cardBodyHtml(sum, escapeHtml);
+    paintStepsRecord(dashState.dailyReady ? (sum.bests && sum.bests.steps ? sum.bests.steps.steps : 0) : null);
   }
   paintMiniDash();
 }
@@ -7868,12 +7906,12 @@ function dashOnUser(u) {
   dashState.signedIn = !!(u && u.uid);
   dashState.uid = u && u.uid ? u.uid : "";
   dashState.today = (window.ZabbadatEtDay && window.ZabbadatEtDay.key()) || "";
-  dashState.ledger = []; dashState.daily = []; dashState.planks = []; dashState.games = []; dashState.matches = []; dashState.seasons = [];
+  dashState.dailyReady = false; dashState.ledger = []; dashState.daily = []; dashState.planks = []; dashState.games = []; dashState.matches = []; dashState.seasons = [];
   if (!u) { paintUserDash(); return; }
   paintUserDash();
   // Equality / array-contains only, or a single orderBy: no new composite index. Filter source client-side.
   dashListen(query(collection(db, "users", u.uid, "zabLedger"), orderBy("createdAt", "desc"), limit(500)), (rows) => { dashState.ledger = rows; });
-  dashListen(query(collection(db, "dailySteps"), where("uid", "==", u.uid)), (rows) => { dashState.daily = rows; });
+  dashListen(query(collection(db, "dailySteps"), where("uid", "==", u.uid)), (rows) => { dashState.daily = rows; dashState.dailyReady = true; });
   dashListen(query(collection(db, "planks"), where("uid", "==", u.uid)), (rows) => { dashState.planks = rows; const pu = window.ZabbadatSession && window.ZabbadatSession.tutLifetime ? window.ZabbadatSession.tutLifetime(dashState.pushups, u.uid) : 0; const pl = window.ZabbadatSession && window.ZabbadatSession.plankTutLifetime ? window.ZabbadatSession.plankTutLifetime(rows, u.uid) : 0; if (dashState.signedIn) paintTutLifetime(pu + pl); });
   dashListen(query(collection(db, "games"), where("uid", "==", u.uid)), (rows) => { dashState.games = rows; });
   dashListen(query(collection(db, "washersBattleSeason"), where("uid", "==", u.uid)), (rows) => { dashState.seasons = rows; });
@@ -7941,6 +7979,7 @@ function dailyDocSub(u) {
   }, () => {});
 }
 onAuthStateChanged(auth, (u) => { showUser(u); zabOnUser(u); if (dailySyncOff) { dailySyncOff(); dailySyncOff = null; } if (liveWalkOff) { liveWalkOff(); liveWalkOff = null; } liveRemote = null; paintLiveRemote(); if (u && LW && WS) { liveWalkOff = onSnapshot(doc(db, "liveWalk", u.uid), (d) => { const x = d.exists() ? d.data() : null; liveRemote = x ? { d: x, u: x.updatedAt && x.updatedAt.toMillis ? x.updatedAt.toMillis() : 0, rx: Date.now() } : null; paintLiveRemote(); }, () => {}); } if (u && daily && DS) { daily.checkDay(); dailyDocSub(u); } if (!u && tbCodeCur) tbExit(); if (!u) { if (battleOff) battleOff(); battleOff = null; battleRoom = null; battleCode = null; paintBattle(); } else { resumeBattle(u); paintBattle(); tbResume(u); } tbPaint(); if (!u && glbCodeCur) glbExit(); else if (u) glbResume(u); glbPaint(); if (typeof loadGlbRecord === "function") loadGlbRecord(); if (typeof loadBattleRecord === "function") loadBattleRecord(); if (typeof paintPushTutRecord === "function") paintPushTutRecord(); if (window.ZabLimboPage && window.ZabLimboPage.paintRecord) window.ZabLimboPage.paintRecord(); if (!u && wbCodeCur) wbExit(); else if (u) wbResume(u); if (!u && waCodeCur) waExit(); else if (u) waResume(u); wbPaint(); bbOnUser(u); renderPush(); if (window.ZabbaMembers) window.ZabbaMembers.onUser(u, { watch: (uid, cb) => onSnapshot(doc(db, "members", uid), (d) => cb(d.exists() ? d.data() : null), () => cb(null)) }); });
+onAuthStateChanged(auth, () => { if (typeof paintSectionRecords === "function") paintSectionRecords(); }); // after showUser sets currentUser: sign in / out shows or hides the written PR lines
 /* ---- Zabba Washers Live Match (zabba-match.js): remote 1v1, real washers on camera, each player scores their own pack of 3,
    turns alternate with a 45 s clock, first to 21. Shared doc matches/{code}; both phones follow it with onSnapshot. ---- */
 const ZM = window.ZabbaMatch;

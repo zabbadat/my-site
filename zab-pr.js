@@ -52,7 +52,21 @@
   }
   // On-screen Push Press TUT Set line (page override of the silent-PR default): "Your record: m:ss" or the shared placeholder.
   function yourRecordLine(ms) { var v = Number(ms) || 0; return v > 0 ? "Your record: " + fmtClock(v) : NO_RECORD_YET; }
-  var api = { MOVES: MOVES, key: key, get: get, update: update, sync: sync, durationWords: durationWords, recordLine: recordLine, NO_RECORD_LINE: NO_RECORD_LINE, NO_RECORD_YET: NO_RECORD_YET, NEW_RECORD: NEW_RECORD, fmtClock: fmtClock, yourRecordLine: yourRecordLine };
+  // Written PR line for a section (Dec 3): "Your record: 42 push-ups" etc. Same "Your record: ..." style as yourRecordLine.
+  // daySteps is not a stored move: it is the most steps in one day from the signed-in user's own dailySteps docs (lifetime-dash.js bestDaySteps).
+  function num(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function unit(n, one, many) { n = Math.round(Number(n) || 0); return num(n) + " " + (n === 1 ? one : many); }
+  function sectionRecordLine(move, value) {
+    var v = Number(value) || 0; if (!(v > 0)) return NO_RECORD_YET;
+    if (move === "pushups") return "Your record: " + unit(v, "push-up", "push-ups");
+    if (move === "squats") return "Your record: " + unit(v, "Gyatt squat", "Gyatt squats");
+    if (move === "challenge") return "Your record: " + fmtClock(v);
+    if (move === "walk") return "Your record: " + unit(v, "step", "steps");
+    if (move === "breath") return "Your record: " + unit(v, "minute", "minutes");
+    if (move === "daySteps") return "Your record: " + unit(v, "step", "steps") + " in a day";
+    return "";
+  }
+  var api = { sectionRecordLine: sectionRecordLine, MOVES: MOVES, key: key, get: get, update: update, sync: sync, durationWords: durationWords, recordLine: recordLine, NO_RECORD_LINE: NO_RECORD_LINE, NO_RECORD_YET: NO_RECORD_YET, NEW_RECORD: NEW_RECORD, fmtClock: fmtClock, yourRecordLine: yourRecordLine };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.ZabPr = api;
 })(this);
