@@ -850,6 +850,15 @@ body.zabba-snapshot #dailyCount, body.zabba-snapshot #walkSteps, body.zabba-snap
 .arcade-strip .arcade-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:6.5rem}
 .arcade-strip .arcade-num{display:block;font-size:24px;line-height:1.25;letter-spacing:1px;color:#7dff7d;text-shadow:none;filter:none;opacity:1;font-variant-numeric:tabular-nums;-webkit-font-smoothing:none;transform:none}
 .arcade-strip .arcade-lbl{display:block;margin-top:.25rem;font-size:clamp(.38rem,1.5vw,.52rem);letter-spacing:.14em;text-transform:uppercase;color:#ffe14d;text-shadow:0 0 8px rgba(255,225,77,.7)}
+/* Your record on each running clock face (Dec 3): a small line under the clock cells, inside the strip; the cells keep their layout. Signed in only. */
+#camHud,#sqHud,#lbHud,#plankHud,#coolingHoldStrip{flex-direction:column;align-items:center;gap:.25rem}
+.arcade-strip .arcade-cells{display:flex;align-items:stretch;justify-content:center;gap:1.2rem;width:100%}
+.arcade-strip .arcade-pr{display:flex;align-items:baseline;justify-content:center;gap:.5rem;line-height:1.2}
+.arcade-strip .arcade-pr[hidden],.cooling-record[hidden]{display:none}
+.arcade-pr-lbl{font-size:clamp(.38rem,1.5vw,.52rem);letter-spacing:.14em;text-transform:uppercase;color:#ffe14d;font-family:"Press Start 2P",ui-monospace,"Courier New",monospace}
+.arcade-pr-val{font-size:.6rem;letter-spacing:1px;color:#7dff7d;font-family:"Press Start 2P",ui-monospace,"Courier New",monospace;font-variant-numeric:tabular-nums}
+.cooling-record{margin:0 0 .3rem;text-align:center}
+@media (orientation:landscape) and (max-height:500px){ .arcade-strip .arcade-cells{gap:.8rem} }
 #sessionStrip{position:fixed;top:0;left:0;right:0;z-index:10000;padding-top:calc(.45rem + env(safe-area-inset-top,0px));padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 body.arcade-live{padding-top:calc(env(safe-area-inset-top,0px) + 5.6rem)}
 #camWrap .arcade-strip{border-radius:14px 14px 0 0;border-bottom-width:2px}
@@ -2097,6 +2106,7 @@ html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .p
       <p class="cooling-nudge" id="coolingNudge" hidden></p>
       <div class="cooling-stage">
         <p class="cooling-clock" id="coolingClock" hidden>0:00</p>
+        <p class="cooling-record" id="coolingClockRecord" hidden><span class="arcade-pr-lbl">Your record</span> <span class="arcade-pr-val"></span></p>
         <div class="cooling-ring-wrap" id="coolingRing">
           <svg viewBox="0 0 120 120" width="168" height="168" aria-hidden="true" focusable="false">
             <circle class="cooling-ring-track" cx="60" cy="60" r="44" fill="none" stroke-width="2.2"/>
@@ -2116,10 +2126,13 @@ html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .p
         <div class="cooling-cue-slot" id="coolingCueSlot">
           <p class="lead" id="coolingStatus">Start a 16-second 4-count cycle.</p>
           <div class="arcade-strip" id="coolingHoldStrip" hidden>
+            <div class="arcade-cells">
             <div class="arcade-cell">
               <span class="arcade-num" id="coolingHoldCount"></span>
               <span class="arcade-lbl" id="coolingHoldLbl">Hold</span>
             </div>
+            </div>
+            <div class="arcade-pr" id="coolingHoldRecord" hidden><span class="arcade-pr-lbl">Your record</span><span class="arcade-pr-val"></span></div>
           </div>
         </div>
         <div id="coolingWrap" hidden>
@@ -2664,8 +2677,11 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
     </div>
     <div id="camWrap" hidden style="margin-top:1rem;max-width:22rem;position:relative">
       <div class="arcade-strip" id="camHud">
+        <div class="arcade-cells">
         <div class="arcade-cell"><span class="arcade-num" id="camHudReps">0</span><span class="arcade-lbl">Reps</span></div>
         <div class="arcade-cell"><span class="arcade-num" id="camHudClock">00:00</span><span class="arcade-lbl">Time</span></div>
+        </div>
+        <div class="arcade-pr" id="camHudRecord" hidden><span class="arcade-pr-lbl">Your record</span><span class="arcade-pr-val"></span></div>
       </div>
       <div class="violation" id="pushViolFlag" hidden></div>
       <button class="btn ghost" id="camFsBtn" type="button">Full screen</button>
@@ -2733,14 +2749,20 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
     <div class="row"><button class="btn" id="sqStartBtn" type="button">Start set</button></div>
     <div id="sqWrap" hidden style="margin-top:1rem;max-width:22rem;position:relative">
       <div class="arcade-strip" id="sqHud">
+        <div class="arcade-cells">
         <div class="arcade-cell"><span class="arcade-num" id="sqHudReps">0</span><span class="arcade-lbl">Squats</span></div>
         <div class="arcade-cell"><span class="arcade-num" id="sqHudTut">0:00</span><span class="arcade-lbl">TUT</span></div>
         <div class="arcade-cell"><span class="arcade-num" id="sqHudCount">–</span><span class="arcade-lbl" id="sqHudPhase">Ready</span></div>
+        </div>
+        <div class="arcade-pr" id="sqHudRecord" hidden><span class="arcade-pr-lbl">Your record</span><span class="arcade-pr-val"></span></div>
       </div>
       <div class="arcade-strip" id="lbHud" hidden>
+        <div class="arcade-cells">
         <div class="arcade-cell"><span class="arcade-num" id="lbHudTime">0:00</span><span class="arcade-lbl">Under</span></div>
         <div class="arcade-cell"><span class="arcade-num" id="lbHudPulses">0</span><span class="arcade-lbl">Pulses</span></div>
         <div class="arcade-cell"><span class="arcade-num" id="lbHudGoal">0:00</span><span class="arcade-lbl" id="lbHudPhase">Time held</span></div>
+        </div>
+        <div class="arcade-pr" id="lbHudRecord" hidden><span class="arcade-pr-lbl">Your record</span><span class="arcade-pr-val"></span></div>
       </div>
       <div id="sqStage" style="position:relative">
         <video id="sqVid" autoplay playsinline muted style="width:100%;border-radius:0 0 14px 14px;background:#101816;transform:scaleX(-1);display:block"></video>
@@ -3113,8 +3135,11 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
     </div>
     <div id="plankWrap" hidden style="margin-top:1rem;max-width:22rem;position:relative">
       <div class="arcade-strip" id="plankHud">
+        <div class="arcade-cells">
         <div class="arcade-cell"><span class="arcade-num" id="plankHudClock">0:00</span><span class="arcade-lbl">TUT</span></div>
         <div class="arcade-cell"><span class="arcade-num" id="plankHudCount" hidden></span><span class="arcade-lbl" id="plankHudCountLbl" hidden>Go</span></div>
+        </div>
+        <div class="arcade-pr" id="plankHudRecord" hidden><span class="arcade-pr-lbl">Your record</span><span class="arcade-pr-val"></span></div>
       </div>
       <div id="plankStage" style="position:relative">
         <video id="plankVid" autoplay playsinline muted style="width:100%;border-radius:0 0 14px 14px;background:#101816;transform:scaleX(-1);display:block"></video>
@@ -3637,11 +3662,12 @@ function zabNote(r) {
 }
 // PR-ZAB cue: spoken + toast ONLY after zab-earn confirms r.pr.credited (server-kept zabPrBest). Never from zab-pr.js / localStorage.
 // Queued on plankSpeak (same non-interrupting queue as "One minute plank. Plus one ZAB.") so Set complete / earn lines are never cut.
+// Spoken PR-beat line (Dec 3): exactly "New PR hit", one universal line, no movement name. (The limbo bonus line "New record. Plus one ZAB" is a separate limbo-session line and is unchanged.)
 function speakPrHit() {
   try {
     var G = window.ZabbadatGetSet;
     if (!G || typeof G.plankSpeak !== "function") return;
-    G.plankSpeak("PR hit, one ZAB earned.");
+    G.plankSpeak("New PR hit");
   } catch (e) {}
 }
 function showPrHitToast() {
@@ -7276,7 +7302,34 @@ function paintSectionRecords() {
     put("walkRecordLine", "walk", true);
     put("breathRecordLine", "breath", true);
   } catch (e) {}
+  paintHudRecords();
 }
+// "Your record" on each running clock face (Dec 3), from the clock start through the run: the goal to beat. Signed in only; hidden when there is no record yet.
+// Push camera clock: Push Press TUT mode shows the TUT record, OG push-ups mode the push-up record, the two-minute countdown shows none. Gyatt squats, Gyatt limbo, plank, breath each their own.
+// No Washers record. A record only changes when its set ends, so the value on the clock stays the number to beat during the run.
+function paintHudRecords() {
+  try {
+    const signedIn = !!(typeof currentUser !== "undefined" && currentUser && window.ZabPr);
+    const mode = typeof pushMode !== "undefined" ? pushMode : "";
+    const put = (id, move, show) => {
+      const el = $(id); if (!el) return;
+      const v = signedIn && show && move ? window.ZabPr.hudRecordValue(move, prGet(move)) : "";
+      const hide = !v;
+      if (el.hidden !== hide) el.hidden = hide;
+      if (hide) return;
+      const val = el.querySelector(".arcade-pr-val");
+      if (val && val.textContent !== v) val.textContent = v;
+    };
+    put("camHudRecord", mode === "long" ? "tut" : mode === "sets" ? "pushups" : "", true);
+    put("sqHudRecord", "squats", true);
+    put("lbHudRecord", "limbo", true);
+    put("plankHudRecord", "plank", true);
+    put("coolingHoldRecord", "breath", true);
+    const cc = $("coolingClock");
+    put("coolingClockRecord", "breath", !!(cc && !cc.hidden));
+  } catch (e) {}
+}
+if (typeof setInterval === "function") setInterval(paintHudRecords, 1000); // follows the clock showing / hiding, sign-in, and the limbo set end
 loadGlbRecord();
 loadBattleRecord();
 paintPushTutRecord();

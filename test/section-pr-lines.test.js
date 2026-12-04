@@ -28,13 +28,13 @@ check("breath line is in #cooling-box", within("cooling-box", "breathRecordLine"
 check("new lines start hidden", ["pushSetsRecordLine", "twoMinRecordLine", "sqRecordLine", "walkRecordLine", "breathRecordLine", "stepsRecordLine"].every((id) => new RegExp('id="' + id + '"[^>]*hidden').test(html)));
 
 // Behaviour: run paintSectionRecords against a fake DOM + store
-const m = /function paintSectionRecords\(\) \{[\s\S]*?\n\}\n(?=loadGlbRecord)/.exec(html); check("paintSectionRecords found", !!m);
+const m = /function paintSectionRecords\(\) \{[\s\S]*?\n\}\n(?=\/\/ "Your record" on each running clock face)/.exec(html); check("paintSectionRecords found", !!m);
 function run(state) {
   const els = {}; ["pushSetsRecordLine", "twoMinRecordLine", "sqRecordLine", "walkRecordLine", "breathRecordLine"].forEach((id) => { els[id] = { hidden: true, textContent: "" }; });
   const store = { m: state.store || {}, getItem(k) { return k in this.m ? this.m[k] : null; }, setItem(k, v) { this.m[k] = String(v); } };
-  const f = new Function("$", "window", "currentUser", "pushState", "pushMode", "prGet", m[0] + "; return paintSectionRecords;");
+  const f = new Function("$", "window", "currentUser", "pushState", "pushMode", "prGet", "paintHudRecords", m[0] + "; return paintSectionRecords;");
   const u = state.uid ? { uid: state.uid } : null;
-  f((id) => els[id], { ZabPr: PR }, u, state.pushState || { running: false, finished: false }, state.mode || "long", (mv) => PR.get(store, mv, state.uid))();
+  f((id) => els[id], { ZabPr: PR }, u, state.pushState || { running: false, finished: false }, state.mode || "long", (mv) => PR.get(store, mv, state.uid), () => {})();
   return els;
 }
 const st = { "zabPushupsBestReps.u1": "42", "zabSquatsBestReps.u1": "30", "zabTwoMinBestMs.u1": "102000", "zabWalkBestSteps.u1": "3456", "zabBreathBestMin.u1": "5" };
@@ -66,11 +66,58 @@ check("daily steps painted from the dashboard, only once loaded and signed in",
   && /window\.ZabPr\.sectionRecordLine\("daySteps", best\)/.test(html));
 check("daily steps uses dailySteps where uid == signed-in uid", /query\(collection\(db, "dailySteps"\), where\("uid", "==", u\.uid\)\)/.test(html));
 
+// ---- Your record on each running clock face ----
+check("hud values: clocks as m:ss, counts with a unit, none when no record", PR.hudRecordValue("tut", 95000) === "1:35" && PR.hudRecordValue("tut", 125000) === "2:05" && PR.hudRecordValue("plank", 61000) === "1:01" && PR.hudRecordValue("limbo", 47000) === "0:47" && PR.hudRecordValue("pushups", 42) === "42 push-ups" && PR.hudRecordValue("squats", 30) === "30 squats" && PR.hudRecordValue("breath", 5) === "5 min" && PR.hudRecordValue("tut", 0) === "");
+check("TUT record is not capped at 1:20 (full session time)", PR.hudRecordValue("tut", 200000) === "3:20");
+check("no clock-face value for the two-minute challenge or Washers", PR.hudRecordValue("challenge", 90000) === "" && PR.hudRecordValue("washers", 5) === "");
+const inStrip = (stripId, recId) => { const i = html.indexOf('class="arcade-strip" id="' + stripId + '"'); const e = html.indexOf('id="' + recId + '"', i); return i > 0 && e > i && e - i < 1500 && !/<canvas|<video/.test(html.slice(i, e)); };
+check("each clock strip carries its own Your record row (push camera, squats, limbo, plank, breath hold)", inStrip("camHud", "camHudRecord") && inStrip("sqHud", "sqHudRecord") && inStrip("lbHud", "lbHudRecord") && inStrip("plankHud", "plankHudRecord") && inStrip("coolingHoldStrip", "coolingHoldRecord"));
+check("breath also shows it under the running #coolingClock", /id="coolingClock" hidden>0:00<\/p>\s*<p class="cooling-record" id="coolingClockRecord" hidden>/.test(html));
+check("label reads 'Your record'", (html.match(/<span class="arcade-pr-lbl">Your record<\/span>/g) || []).length === 6);
+check("record row is hidden until painted; existing clock cells are kept inside .arcade-cells", ["camHudRecord", "sqHudRecord", "lbHudRecord", "plankHudRecord", "coolingHoldRecord", "coolingClockRecord"].every((id) => new RegExp('id="' + id + '" hidden').test(html)) && /<div class="arcade-cells">\s*<div class="arcade-cell"><span class="arcade-num" id="camHudReps">0<\/span>/.test(html));
+check("no two-minute record on the countdown: push clock maps only long->tut, sets->pushups", /put\("camHudRecord", mode === "long" \? "tut" : mode === "sets" \? "pushups" : "", true\)/.test(html));
+check("no Washers clock record", !/washers\w*HudRecord|washersStrip\w*Record/i.test(html) && !/put\("[a-z]*[Ww]asher/.test(html));
+check("no wrap number added", !/wrap/i.test(html.slice(html.indexOf("function paintHudRecords"), html.indexOf("function paintHudRecords") + 1600)));
+check("no new font-size on clock numbers; record text is its own small class", !/\.arcade-num\{[^}]*font-size:(2[5-9]|[3-9]\d)px/.test(html) && /\.arcade-pr-val\{font-size:\.6rem/.test(html));
+check("repaints with the clock showing/hiding, sign-in and each PR update", /setInterval\(paintHudRecords, 1000\)/.test(html) && /\n  paintHudRecords\(\);\n\}/.test(html));
+
+// behaviour of paintHudRecords on a fake DOM
+const hm = /function paintHudRecords\(\) \{[\s\S]*?\n\}\n(?=if \(typeof setInterval)/.exec(html); check("paintHudRecords found", !!hm);
+function runHud(o) {
+  const ids = ["camHudRecord", "sqHudRecord", "lbHudRecord", "plankHudRecord", "coolingHoldRecord", "coolingClockRecord"], els = {};
+  ids.forEach((id) => { const v = { textContent: "" }; els[id] = { hidden: true, v, querySelector: () => v }; });
+  els.coolingClock = { hidden: o.clockHidden !== false };
+  const store = { m: o.store || {}, getItem(k) { return k in this.m ? this.m[k] : null } };
+  new Function("$", "window", "currentUser", "pushMode", "prGet", hm[0] + "; paintHudRecords();")((id) => els[id], { ZabPr: PR }, o.uid ? { uid: o.uid } : null, o.mode || "long", (mv) => PR.get(store, mv, o.uid));
+  return els;
+}
+const big = { "zabTutBestMs.u1": "200000", "zabPushupsBestReps.u1": "42", "zabSquatsBestReps.u1": "30", "zabLimboBestMs.u1": "47000", "zabPlankBestMs.u1": "61000", "zabBreathBestMin.u1": "5", "zabTwoMinBestMs.u1": "90000" };
+let h = runHud({ uid: "u1", store: big, mode: "long", clockHidden: false });
+check("Push Press TUT mode: push clock shows the TUT record (3:20, past 1:20) and not the push-up record", !h.camHudRecord.hidden && h.camHudRecord.v.textContent === "3:20");
+check("squats / limbo / plank / breath clocks show their own record", h.sqHudRecord.v.textContent === "30 squats" && h.lbHudRecord.v.textContent === "0:47" && h.plankHudRecord.v.textContent === "1:01" && h.coolingHoldRecord.v.textContent === "5 min" && h.coolingClockRecord.v.textContent === "5 min" && !h.coolingClockRecord.hidden);
+h = runHud({ uid: "u1", store: big, mode: "sets" });
+check("OG push-ups mode: push clock shows the push-up record", h.camHudRecord.v.textContent === "42 push-ups" && !h.camHudRecord.hidden);
+h = runHud({ uid: "u1", store: big, mode: "challenge" });
+check("two-minute countdown: no record on the clock", h.camHudRecord.hidden === true && h.camHudRecord.v.textContent === "");
+h = runHud({ uid: "u1", store: big, mode: "long" });
+check("breath running-clock line follows #coolingClock (hidden when the clock is hidden)", h.coolingClockRecord.hidden === true);
+h = runHud({ uid: "", store: big, mode: "long", clockHidden: false });
+check("signed out: no record on any clock", Object.keys(h).filter((k) => /Record$/.test(k)).every((k) => h[k].hidden === true && h[k].v.textContent === ""));
+h = runHud({ uid: "u1", store: {}, mode: "long", clockHidden: false });
+check("no record yet: nothing to beat, rows stay hidden", Object.keys(h).filter((k) => /Record$/.test(k)).every((k) => h[k].hidden === true));
+
+// ---- spoken lines ----
+const gs = read("get-set.js"), G = require("../get-set.js");
+check("threshold line (Push Press TUT only): 'Push Press TUT set complete, one Zab earned.'", G.TUT_EXECUTED_LINE === "Push Press TUT set complete, one Zab earned." && /var TUT_EXECUTED_LINE = "Push Press TUT set complete, one Zab earned\.";/.test(gs));
+check("threshold line is not the PR line and the PR line is not the threshold line", G.TUT_EXECUTED_LINE !== "New PR hit" && /G\.plankSpeak\("New PR hit"\)/.test(html) && !/TUT_EXECUTED_LINE[^\n]*New PR hit/.test(gs));
+check("PR-beat spoken line is exactly 'New PR hit' (no movement name, no ZAB)", /G\.plankSpeak\("New PR hit"\);/.test(html) && !/plankSpeak\("PR hit/.test(html));
+check("the credit confirmation after the TUT credit is text only (not spoken), so nothing is said twice", /z \+= " Push TUT press complete, 1 ZAB earned\."/.test(html) && !/(plankSpeak|enqueueSpeak|speakAndWait|\.say)\([^)]*Push TUT press complete/.test(html));
+
 // Wiring and untouched pieces
 check("lines repaint on auth change, mode change/render, and every PR update", /showUser\(u\); zabOnUser\(u\);[^\n]*\n\s*onAuthStateChanged\(auth, \(\) => \{ if \(typeof paintSectionRecords === "function"\) paintSectionRecords\(\); \}\);/.test(html) && /paintPushTutRecord\(\);\s*if \(typeof paintSectionRecords === "function"\) paintSectionRecords\(\);\s*\}/.test(html) && /if \(r && typeof paintSectionRecords === "function"\) paintSectionRecords\(\); return r;/.test(html));
 check("existing displays still present", ["pushTutRecordLine", "lbRecordLine", "plankBest", "glbRecordVal", "battleRecordVal"].every((id) => html.includes('id="' + id + '"')));
 check("Push Press TUT line logic unchanged", /el\.hidden = !long \|\| running;/.test(html) && /window\.ZabPr\.yourRecordLine\(ms\)/.test(html));
-check("spoken lines unchanged", /PR hit, one ZAB earned/.test(html) && /New record. Plus one ZAB/.test(read("limbo-squat-session.js")));
+check("limbo bonus line unchanged (separate limbo-session line)", /New record\. Plus one ZAB/.test(read("limbo-squat-session.js")));
 check("plank cue not added here", !/Hold steady, plank initiated/.test(html + read("plank-session.js")));
 check("no font-size added for the new lines", !/#(pushSetsRecordLine|twoMinRecordLine|sqRecordLine|walkRecordLine|breathRecordLine|stepsRecordLine)[^{]*\{[^}]*font/.test(html));
 check("zab-pr.js still has no network / Firestore", !/fetch\(|firestore|collection\(/i.test(prSrc.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "")));

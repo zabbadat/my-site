@@ -576,9 +576,11 @@
   }
   // Spoken once when a One long set first reaches the TUT target (ZabbadatSession.TUT_DONE,
   // currently 1:20 / 80 s and 10 push-ups). Announcement only: the clock and set keep running.
+  // Dec 3: the line is "Push Press TUT set complete, one Zab earned." (owner's wording), spoken at this moment only; the later on-screen
+  // " Push TUT press complete, 1 ZAB earned." after the server credit is text, not spoken, so nothing is said twice.
   // "TUT" is left as written; existing cues never say the word, and PRONOUNCE has no TUT entry,
   // so the phone TTS pronounces it the same way it would any other unmapped word.
-  var TUT_EXECUTED_LINE = "TUT set, TUT set executed.";
+  var TUT_EXECUTED_LINE = "Push Press TUT set complete, one Zab earned.";
   var PLANK_TUT_EXECUTED_LINE = "plank TUT executed";
   function speakPlankTutExecuted() {
     try { plankSpeak(PLANK_TUT_EXECUTED_LINE); } catch (e) { /* on-screen only */ }

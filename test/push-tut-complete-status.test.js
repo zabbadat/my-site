@@ -71,7 +71,7 @@ const tick = () => new Promise((r) => setTimeout(r, 20));
     g.els.pushStatus.textContent);
   check("mid-set Keep going line and spoken TUT executed line are unchanged",
     /TUT set complete at 1:20 with " \+ pushState\.reps \+ " push-ups\. Keep going: every second and rep still counts\./.test(html)
-    && /TUT set, TUT set executed\./.test(fs.readFileSync(path.join(__dirname, "..", "get-set.js"), "utf8")));
+    && /Push Press TUT set complete, one Zab earned\./.test(fs.readFileSync(path.join(__dirname, "..", "get-set.js"), "utf8")));
   check("payout jobs unchanged: still awardZab pushups, tut, hold",
     /awardZab\("pushups", id\), record\.tutMs > 0 \? awardZab\("tut", id\) : null, record\.holds > 0 \? awardZab\("hold", id\) : null/.test(src));
   const n = R.filter((x) => !x).length; console.log(`\n${R.length - n}/${R.length} passed`); process.exit(n ? 1 : 0);

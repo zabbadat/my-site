@@ -1,4 +1,4 @@
-// Spoken "TUT set, TUT set executed." once when a One long set first reaches the TUT target
+// Spoken "Push Press TUT set complete, one Zab earned." once when a One long set first reaches the TUT target
 // (TUT_DONE: 1:20 / 80 s + 10 push-ups). Announcement only: the clock keeps running.
 // Run: node test/tut-executed-cue.test.js
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -8,7 +8,7 @@ const gsSrc = fs.readFileSync(path.join(__dirname, "../get-set.js"), "utf8");
 let pass = 0, fail = 0;
 const check = (n, ok) => { ok ? pass++ : fail++; console.log((ok ? "PASS " : "FAIL ") + n); };
 
-const LINE = "TUT set, TUT set executed.";
+const LINE = "Push Press TUT set complete, one Zab earned.";
 check("TUT_EXECUTED_LINE is the owner line and is exported", G.TUT_EXECUTED_LINE === LINE && typeof G.speakTutExecuted === "function");
 check("cue is tied to the existing TUT target constant (TUT_DONE.minMs is 80 s / 1:20, not 2 minutes)", S.TUT_DONE.minMs === 80000 && S.TUT_DONE.minReps === 10);
 check("say() leaves TUT as written (no PRONOUNCE entry; matches existing cues, which never rewrite TUT)", G.say(LINE) === LINE && !G.PRONOUNCE.some((p) => p[0].test("TUT") || p[0].test(LINE)));

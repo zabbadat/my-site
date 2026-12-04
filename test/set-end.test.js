@@ -86,7 +86,7 @@ const rep = (t0, per, n) => (t) => { if (t < t0) return { d: 0 }; const k = Math
   check("TUT: a 40 s top hold after the reps keeps the set going (minimums not caps)", !ctx.api.log.some((x) => /^(finish|void):/.test(x)) && r.running === true);
 
   // ---- 3. End set button on every exercise camera screen ----
-  const btn = (id, wrap) => new RegExp('<div id="' + wrap + '"[\\s\\S]{0,900}<button class="btn cam-end-btn" id="' + id + '" type="button"[^>]*>End set</button>').test(html);
+  const btn = (id, wrap) => new RegExp('<div id="' + wrap + '"[\\s\\S]{0,1400}<button class="btn cam-end-btn" id="' + id + '" type="button"[^>]*>End set</button>').test(html);
   check("push-ups / TUT / Two-minute challenge camera (#camWrap) has End set", btn("camEndBtn", "camWrap"));
   check("TUT Battle camera (#tbCamWrap) has End set", btn("tbEndBtn", "tbCamWrap"));
   check("plank / plank push press camera (#plankWrap) has End set", btn("plankEndBtn", "plankWrap"));

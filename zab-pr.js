@@ -66,7 +66,16 @@
     if (move === "daySteps") return "Your record: " + unit(v, "step", "steps") + " in a day";
     return "";
   }
-  var api = { sectionRecordLine: sectionRecordLine, MOVES: MOVES, key: key, get: get, update: update, sync: sync, durationWords: durationWords, recordLine: recordLine, NO_RECORD_LINE: NO_RECORD_LINE, NO_RECORD_YET: NO_RECORD_YET, NEW_RECORD: NEW_RECORD, fmtClock: fmtClock, yourRecordLine: yourRecordLine };
+  // Value for the "Your record" label on a running clock face (not the two-minute countdown): clock moves as m:ss, counts with a short unit. "" = no record (nothing to beat, line hidden).
+  function hudRecordValue(move, value) {
+    var v = Number(value) || 0; if (!(v > 0)) return "";
+    if (move === "tut" || move === "plank" || move === "limbo") return fmtClock(v);
+    if (move === "pushups") return unit(v, "push-up", "push-ups");
+    if (move === "squats") return unit(v, "squat", "squats");
+    if (move === "breath") return unit(v, "min", "min");
+    return "";
+  }
+  var api = { hudRecordValue: hudRecordValue, sectionRecordLine: sectionRecordLine, MOVES: MOVES, key: key, get: get, update: update, sync: sync, durationWords: durationWords, recordLine: recordLine, NO_RECORD_LINE: NO_RECORD_LINE, NO_RECORD_YET: NO_RECORD_YET, NEW_RECORD: NEW_RECORD, fmtClock: fmtClock, yourRecordLine: yourRecordLine };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.ZabPr = api;
 })(this);

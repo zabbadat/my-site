@@ -217,7 +217,7 @@ const html = read("index.html"), rules = read("firestore.rules"), fn = read("net
   // page wiring
   check("page: speak + toast run only after awardZab sees r.pr.credited from the server",
     /if \(r && r\.pr && r\.pr\.credited >= 0\.1\) \{ speakPrHit\(\); showPrHitToast\(\); \}/.test(html)
-    && /G\.plankSpeak\("PR hit, one ZAB earned\."\)/.test(html)
+    && /G\.plankSpeak\("New PR hit"\)/.test(html)
     && !/interruptSpeak\("PR hit/.test(html)
     && !/G\.muted\(/.test(html)
     && /id="prHitToast"/.test(html)
