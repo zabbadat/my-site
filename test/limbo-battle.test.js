@@ -83,7 +83,8 @@ check("solo Gyatt Limbo Squat IDs in #squats are unchanged (no glb/lb clash on t
 
 check("hash routing scrolls #limbobattles / #plank / #battles / #tutbattles instead of treating them as A&E tabs; #plank-prompt remaps to #plank",
   /if \(name === "plank-prompt"\) name = "plank";/.test(html)
-  && /name === "tutbattles" \|\| name === "plank" \|\| name === "battles" \|\| name === "limbobattles"/.test(html)
+  && /document\.getElementById\(name\)\.tagName === "SECTION"/.test(html)
+  && ["tutbattles", "plank", "battles", "limbobattles"].every((id) => new RegExp('<section[^>]*\\bid="' + id + '"').test(html))
   && /PE_TABS = \["zab", "washerbattle", "steps"\]/.test(html)
   && !/id="pe-tab-plank"/.test(html) && !/id="pe-tab-battles"/.test(html) && !/id="pe-tab-tutbattles"/.test(html));
 
