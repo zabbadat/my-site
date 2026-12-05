@@ -39,11 +39,15 @@
     if (typeof v.seconds === "number") return v.seconds * 1000 + (v.nanoseconds || 0) / 1e6;
     return 0;
   }
+  // The day a steps10k ledger row belongs to. Server-written rows (zab-earn.js) carry setId "<uid>_<YYYY-MM-DD>" and id
+  // "steps10k-da<uid>_<YYYY-MM-DD>"; older rows carry setId "<YYYY-MM-DD>" and id "steps10k-<YYYY-MM-DD>". Take the trailing date of either.
+  var DAY_TAIL = /(?:^|[_-])(\d{4}-\d{2}-\d{2})$/;
   function dayKeyOf(tx) {
-    var sid = tx && tx.setId != null ? String(tx.setId) : "";
-    if (/^\d{4}-\d{2}-\d{2}$/.test(sid)) return sid;
-    var id = String((tx && tx.id) || "");
-    var m = /(?:^|steps10k-)(\d{4}-\d{2}-\d{2})$/.exec(id);
+    var sid = tx && tx.setId != null ? String(tx.setId) : "", m = DAY_TAIL.exec(sid);
+    if (m) return m[1];
+    m = DAY_TAIL.exec(String((tx && tx.id) || ""));
+    if (m) return m[1];
+    m = DAY_TAIL.exec(String((tx && tx.session) || ""));
     return m ? m[1] : "";
   }
   function formatDay(key) {
@@ -100,8 +104,20 @@
     if (d && set[d]) { n = d; while (set[n]) { current += 1; n = shiftDay(n, -1); } }
     return { current: current, best: best };
   }
-  function summarize10k(docs, todayKey) {
-    var list = fromLedger(docs), st = streaks(list, todayKey), zab = 0, i;
+  // 10K days = ledger awards (+4 ZAB each) plus any posted dailySteps day (this uid) with 10,000+ steps, so a hit day counts
+  // and feeds the streak even when its ZAB claim never landed (that day shows no ZAB). daily/uid are optional.
+  function summarize10k(docs, todayKey, daily, uid) {
+    var list = fromLedger(docs), by = {}, i, r, d, n;
+    list.forEach(function (m) { by[m.date] = m; });
+    (daily || []).forEach(function (x) {
+      if (!x || (uid && x.uid && x.uid !== uid)) return;
+      d = x.date; n = Math.floor(Number(x.steps) || 0);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d || "") || n < GOAL_STEPS) return;
+      if (!by[d]) by[d] = { date: d, steps: n, zab: 0 };
+      else if (n > by[d].steps) by[d].steps = n;
+    });
+    list = Object.keys(by).sort(function (a, b) { return a < b ? 1 : a > b ? -1 : 0; }).map(function (k) { return by[k]; });
+    var st = streaks(list, todayKey), zab = 0;
     for (i = 0; i < list.length; i++) zab += Number(list[i].zab) || 0;
     return { count: list.length, zab: zab, currentStreak: st.current, bestStreak: st.best, milestones: list };
   }
@@ -354,7 +370,7 @@
     s = s || {};
     var session = s.session || (typeof root !== "undefined" ? root.ZabbadatSession : null);
     var today = s.today || dayKeyAt(Date.now(), s);
-    var ten = summarize10k(s.ledger, today);
+    var ten = summarize10k(s.ledger, today, s.daily, s.uid);
     var pu = pushupStats(s.pushups, s.uid);
     var plank = plankStats(s.planks, s.ledger, s.uid, today, s);
     var wash = washerRecord(s);
@@ -402,7 +418,7 @@
       return '<p class="note dash-empty" id="dash10kEmpty">No 10K days yet. Hit 10,000 steps in a day to earn 4 ZAB and start your streak.</p>';
     }
     return '<ul class="dash-list dash-10k-list">' + milestones.map(function (m) {
-      return "<li><span>" + e(formatDay(m.date)) + " \u00b7 " + e(fmt(m.steps)) + " steps</span><span>+" + e(String(m.zab)) + " ZAB</span></li>";
+      return "<li><span>" + e(formatDay(m.date)) + " \u00b7 " + e(fmt(m.steps)) + " steps</span><span>" + (Number(m.zab) > 0 ? "+" + e(String(m.zab)) + " ZAB" : "10K day") + "</span></li>";
     }).join("") + "</ul>";
   }
   function tutRecentHtml(recent, escapeFn) {
@@ -472,6 +488,7 @@
       "<h3>10K Milestones</h3>" +
       '<p class="note" id="dash10kSummary">+' + e(String(t.zab)) + " ZAB from 10K bonuses \u00b7 Streak " + e(String(t.currentStreak)) +
         " \u00b7 Best " + e(String(t.bestStreak)) + "</p>" +
+      '<p class="fine" id="dash10kExplain">10K ZAB is the bonus of 4 ZAB you earn once for each day you reach 10,000 steps. Your 10K streak counts days in a row (Eastern time) with 10,000 or more steps.</p>' +
       list10kHtml(t.milestones, e) +
       "<h3>Push-ups</h3>" +
       '<div class="dash-stats">' +
