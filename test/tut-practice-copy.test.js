@@ -11,9 +11,8 @@ check("practice section still has four cards; TUT is first, movement/other entri
   && /<h3>Breath & meditation<\/h3>/.test(cards[2])
   && /<h3>10k steps<\/h3>/.test(cards[3]));
 check("TUT card heading is unchanged", /<h3>Time Under Tension - <a class="tut-link" href="#tut-board">TUT<\/a><\/h3>/.test(tut));
-check("exact owner wording, in order, as the only body copy on the TUT card",
-  /<p>Time under tension is how long squats, the plank, and push-ups keep your muscles loaded\.<\/p>\s*<p>Your time under tension adds up rep by rep\.<\/p>\s*<p>You can rank it on the tuts board\.<\/p>\s*<\/div>/.test(tut)
-  && (tut.match(/<p>/g) || []).length === 3);
+check("expanded TUT card (owner Dec 5, 2026): definition first, then the owner's three lines, then what tuts covers",
+  /<p class="tut-def">Time under tension is how long your muscles stay loaded during a set[^<]*<\/p>\s*<p>Time under tension is how long squats, the plank, and push-ups keep your muscles loaded\.<\/p>\s*<p>Your time under tension adds up rep by rep\.<\/p>\s*<p>You can rank it on the tuts board\.<\/p>\s*<p>Tuts is every second you hold the load:<\/p>(\s*<p>[^<]+<\/p>){5}\s*<\/div>/.test(tut));
 const deleted = [
   "Hold the pressed plank or keep pushing.",
   "Hold the pressed plank",
