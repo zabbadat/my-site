@@ -32,9 +32,10 @@ expect.forEach(([label, href, id], i) => {
 
 check("Plank Push Press tile still starts time-under-tension mode at #push",
   /if \(\$\("tilePpp"\)\) \$\("tilePpp"\)\.onclick = \(e\) => heroGo\("long", e\);/.test(html));
-check("TUTS tile keeps long mode but lands on the Time Under Tension Sets heading (#tut-board)",
-  /if \(\$\("tileTut"\)\) \$\("tileTut"\)\.onclick = \(e\) => heroGo\("long", e, "tut-board"\);/.test(html)
-  && /function heroGo\(mode, e, targetId\) \{[\s\S]*?peScrollToId\(targetId \|\| "push"/.test(html));
+check("TUTS tile carries data-go-tuts: it shares the one goToTuts path with the top-bar link (long mode, #tut-board heading)",
+  /<a class="featured" href="#push" id="tileTut" data-go-tuts>/.test(html)
+  && /if \(a\.hasAttribute\("data-go-tuts"\)\) \{ goToTuts\(e\); return; \}/.test(html)
+  && /function goToTuts\(e\) \{[\s\S]*?setPushMode\("long"\)[\s\S]*?replaceState\(null, "", "#tut-board"\)[\s\S]*?peScrollToId\("tut-board", \{ smooth: false \}\)/.test(html));
 check("OG push-ups tile still starts sets mode",
   /if \(\$\("tileSets"\)\) \$\("tileSets"\)\.onclick = \(e\) => heroGo\("sets", e\);/.test(html));
 check("heroGo still lands on the #push set starter",

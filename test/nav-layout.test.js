@@ -3,7 +3,7 @@ const fs = require("fs"), path = require("path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const R = []; const check = (n, ok) => { console.log(`${ok ? "PASS" : "FAIL"}  ${n}`); R.push(!!ok); };
 const nav = html.slice(html.indexOf("<nav>"), html.indexOf("</nav>"));
-const links = [...nav.matchAll(/<a href="(#[^"]+)">(.+?)<\/a>/g)].map((m) => m[1]);
+const links = [...nav.matchAll(/<a href="(#[^"]+)"[^>]*>(.+?)<\/a>/g)].map((m) => m[1]);
 const NAV = ["#approach", "#washers", "#push", "#zab", "#steps", "#cooling-box", "#plank", "#battles-hub", "#corporate", "#membership"];
 check("nav order: Breath Equity sits directly after Step Equity; others keep the original order and Zabba Washers label", JSON.stringify(links) === JSON.stringify(NAV));
 check("nav: Zabba Washers link immediately follows The Practice", /<a href="#approach">The Practice<\/a>\s*<a href="#washers">Zabba Washers<\/a>/.test(nav));
@@ -20,7 +20,7 @@ check("premium nav: peek and fade kept, no link underline or glow, pink current 
   const spy = html.slice(html.indexOf("var pinned="), html.indexOf("try{\n  if(!reduce()"));
   check("spy: no current at top; hash tap landing still marks the target current", /scrollY\|\|0\)<16\)return null/.test(spy) && /location\.hash/.test(spy) && /hashSlack/.test(spy) && /onscrollend/.test(spy) && /setTimeout\(spy,400\)/.test(spy));
   check("spy: a nav tap pins the pill until scroll ends; centering the pill does not use scrollIntoView", /function pin\(/.test(spy) && /pinTimer/.test(spy) && /function sectionFor\(/.test(spy) && spy.includes('role")==="tabpanel"') && /n\.scrollTo/.test(spy) && !/a\.scrollIntoView/.test(spy)); }
-check("nav TUTS uses the same heroGo path as the TUTS tile (long mode, lands on the #tut-board heading); href stays #push for the spy", /nav a\[href="#push"\]/.test(html) && /navTuts\.addEventListener\("click", \(e\) => \{[\s\S]*?heroGo\("long", e, "tut-board"\);/.test(html) && /history\.replaceState\(null, "", "#" \+ name\)/.test(html) && !/Do not preventDefault/.test(html));
+check("nav TUTS carries data-go-tuts and uses the same goToTuts path as the TUTS tile; href stays #push for the spy", /<a href="#push" data-go-tuts>TUTS<\/a>/.test(html) && /function goToTuts\(e\)/.test(html) && /goToTuts\(e\); return;/.test(html))
 
 check("nav: TUT Battles link absent", !/href="#tutbattles"/.test(nav) && !/TUT Battles<\/a>/.test(nav));
 check("TUT battles section still present with its buttons", /<section id="tutbattles"[^>]*>/.test(html) && /id="tbCreate"/.test(html) && /id="tbJoin"/.test(html) && /id="tbReady"/.test(html));
