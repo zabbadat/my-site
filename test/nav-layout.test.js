@@ -20,7 +20,7 @@ check("premium nav: peek and fade kept, no link underline or glow, pink current 
   const spy = html.slice(html.indexOf("var pinned="), html.indexOf("try{\n  if(!reduce()"));
   check("spy: no current at top; hash tap landing still marks the target current", /scrollY\|\|0\)<16\)return null/.test(spy) && /location\.hash/.test(spy) && /hashSlack/.test(spy) && /onscrollend/.test(spy) && /setTimeout\(spy,400\)/.test(spy));
   check("spy: a nav tap pins the pill until scroll ends; centering the pill does not use scrollIntoView", /function pin\(/.test(spy) && /pinTimer/.test(spy) && /function sectionFor\(/.test(spy) && spy.includes('role")==="tabpanel"') && /n\.scrollTo/.test(spy) && !/a\.scrollIntoView/.test(spy)); }
-check("nav TUTS uses the same heroGo long-mode path as the TUTS tile; capturing hash handler still sets #push", /nav a\[href="#push"\]/.test(html) && /navTuts\.addEventListener\("click", \(e\) => \{[\s\S]*?heroGo\("long", e\);/.test(html) && /history\.replaceState\(null, "", "#" \+ name\)/.test(html) && !/Do not preventDefault/.test(html));
+check("nav TUTS uses the same heroGo path as the TUTS tile (long mode, lands on the #tut-board heading); href stays #push for the spy", /nav a\[href="#push"\]/.test(html) && /navTuts\.addEventListener\("click", \(e\) => \{[\s\S]*?heroGo\("long", e, "tut-board"\);/.test(html) && /history\.replaceState\(null, "", "#" \+ name\)/.test(html) && !/Do not preventDefault/.test(html));
 
 check("nav: TUT Battles link absent", !/href="#tutbattles"/.test(nav) && !/TUT Battles<\/a>/.test(nav));
 check("TUT battles section still present with its buttons", /<section id="tutbattles"[^>]*>/.test(html) && /id="tbCreate"/.test(html) && /id="tbJoin"/.test(html) && /id="tbReady"/.test(html));

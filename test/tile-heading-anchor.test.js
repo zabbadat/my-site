@@ -30,16 +30,20 @@ expect.forEach(([label, href, id], i) => {
   check(label + " tile keeps href " + href, t && t.label === label && t.href === href && (!id || t.id === id));
 });
 
-check("TUTS and Plank Push Press tiles still start time-under-tension mode",
-  /\["tileTut","tilePpp"\]\.forEach\(\(id\) => \{ if \(\$\(id\)\) \$\(id\)\.onclick = \(e\) => heroGo\("long", e\); \}\);/.test(html));
+check("Plank Push Press tile still starts time-under-tension mode at #push",
+  /if \(\$\("tilePpp"\)\) \$\("tilePpp"\)\.onclick = \(e\) => heroGo\("long", e\);/.test(html));
+check("TUTS tile keeps long mode but lands on the Time Under Tension Sets heading (#tut-board)",
+  /if \(\$\("tileTut"\)\) \$\("tileTut"\)\.onclick = \(e\) => heroGo\("long", e, "tut-board"\);/.test(html)
+  && /function heroGo\(mode, e, targetId\) \{[\s\S]*?peScrollToId\(targetId \|\| "push"/.test(html));
 check("OG push-ups tile still starts sets mode",
   /if \(\$\("tileSets"\)\) \$\("tileSets"\)\.onclick = \(e\) => heroGo\("sets", e\);/.test(html));
 check("heroGo still lands on the #push set starter",
-  /function heroGo\(mode, e\) \{[\s\S]*?peScrollToId\("push"/.test(html));
+  /function heroGo\(mode, e, targetId\) \{[\s\S]*?peScrollToId\(targetId \|\| "push"/.test(html));
 
 const dest = {
   washers: "The Game of Zabba Washers",
   push: "TUTS",
+  "tut-board": "Time Under Tension",
   steps: "Step Equity",
   squats: "Gyatt Squats",
   plank: "Plank House",
@@ -64,5 +68,16 @@ check("peScrollToId re-aligns after layout shifts and cancels a prior in-flight 
   helpers.includes("1200") && helpers.includes("2000") && helpers.includes("ResizeObserver") && helpers.includes("if (typeof peScrollStop === \"function\") peScrollStop()"));
 check("section headings have scroll-margin-top so a native hash jump also clears the nav",
   /section\[id\]\s*>\s*h1\s*,\s*section\[id\]\s*>\s*h2/.test(html) && html.includes("section[id] > h1, section[id] > h2") && /scroll-margin-top:\s*calc\(var\(--navh, 4\.5rem\) \+ \.5rem\)/.test(html));
+
+// TUTS card: bold definition line, bold Movements heading, four linked movements; Practice intro lines.
+check("TUT card: bold line directly under the definition",
+  /<p class="tut-def">[^<]*<\/p>\s*<p><strong>TUT is every second you hold the load\.<\/strong><\/p>/.test(html));
+check("TUT card: bold Time Under Tension Movements heading over a four-item numbered list",
+  /<p><strong>Time Under Tension Movements<\/strong><\/p>\s*<ol class="tut-moves">\s*<li><a href="#push" id="tutMovePpp">Plank Push Press<\/a><\/li>\s*<li><a href="#plank">Plank House<\/a><\/li>\s*<li><a href="#squats">Gyatt Squats<\/a><\/li>\s*<li><a href="#limbo" id="tutMoveLimbo">Gyatt Limbo Squats<\/a><\/li>\s*<\/ol>/.test(html));
+check("list links reuse the tile paths (Plank Push Press = heroGo long; limbo = peScrollToId limbo)",
+  html.includes('$("tutMovePpp").onclick = (e) => heroGo("long", e)') && html.includes('peScrollToId("limbo", { smooth: false })'));
+check("Practice: two new p.lead lines sit in order above the Learned coordination line",
+  /<h2>The practice<\/h2>\s*<p class="lead">A movement hub for everyone: to move, breathe, and belong\.<\/p>\s*<p class="lead">Zabbadat turns everyday movement into a daily practice for the whole body\.<\/p>\s*<p class="lead">Learned coordination, breath, attention, and time under tension, a game that makes being active the point\. Health equity starts here\.<\/p>/.test(html));
+check("the dropped 'A game that makes being active the point.' line is not added", !html.includes('<p class="lead">A game that makes being active the point.</p>'));
 
 const ok = R.every(Boolean); console.log(ok ? "ALL PASS" : "SOME FAILED"); process.exit(ok ? 0 : 1);
