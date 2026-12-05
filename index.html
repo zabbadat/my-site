@@ -3726,12 +3726,12 @@ function zabNote(r) {
 }
 // PR-ZAB cue: spoken + toast ONLY after zab-earn confirms r.pr.credited (server-kept zabPrBest). Never from zab-pr.js / localStorage.
 // Queued on plankSpeak (same non-interrupting queue as "One minute plank. Plus one ZAB.") so Set complete / earn lines are never cut.
-// Spoken PR-beat line (Dec 3): exactly "New PR hit", one universal line, no movement name. (The limbo bonus line "New record. Plus one ZAB" is a separate limbo-session line and is unchanged.)
+// Spoken PR-beat line: exactly "New personal record hit, one ZAB earned" (owner, Dec 5). One plankSpeak utterance so both parts play; queued, never cancelled. Still fires only after zab-earn confirms r.pr.credited. Toast text is unchanged. (The limbo bonus line "New record. Plus one ZAB" is a separate limbo-session line and is unchanged.)
 function speakPrHit() {
   try {
     var G = window.ZabbadatGetSet;
     if (!G || typeof G.plankSpeak !== "function") return;
-    G.plankSpeak("New PR hit");
+    G.plankSpeak("New personal record hit, one ZAB earned");
   } catch (e) {}
 }
 function showPrHitToast() {
@@ -4737,12 +4737,10 @@ function heroGo(mode, e) {
 if ($("heroLongBtn")) $("heroLongBtn").onclick = (e) => heroGo("long", e);
 ["tileTut","tilePpp"].forEach((id) => { if ($(id)) $(id).onclick = (e) => heroGo("long", e); });
 { const navTuts = document.querySelector('nav a[href="#push"]');
-  if (navTuts) navTuts.addEventListener("click", () => {
-    // Do not preventDefault: the hash must become #push so the spy stays on TUTS.
-    if (pushMode !== "long") {
-      if (window.ZabbadatSession.canSwitchMode(pushState)) setPushMode("long");
-      else if ($("pushStatus")) $("pushStatus").textContent = "A session is running. Finish or end it to switch modes.";
-    }
+  if (navTuts) navTuts.addEventListener("click", (e) => {
+    // Same path as the TUTS tile: long mode, then peScrollToId("push").
+    // The capturing hash handler already replaceState's #push, so the spy stays on TUTS.
+    heroGo("long", e);
   });
 }
 if ($("tileSets")) $("tileSets").onclick = (e) => heroGo("sets", e);

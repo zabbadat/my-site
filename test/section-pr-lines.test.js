@@ -109,8 +109,8 @@ check("no record yet: nothing to beat, rows stay hidden", Object.keys(h).filter(
 // ---- spoken lines ----
 const gs = read("get-set.js"), G = require("../get-set.js");
 check("threshold line (Push Press TUT only): 'Push Press TUT set complete, one Zab earned.'", G.TUT_EXECUTED_LINE === "Push Press TUT set complete, one Zab earned." && /var TUT_EXECUTED_LINE = "Push Press TUT set complete, one Zab earned\.";/.test(gs));
-check("threshold line is not the PR line and the PR line is not the threshold line", G.TUT_EXECUTED_LINE !== "New PR hit" && /G\.plankSpeak\("New PR hit"\)/.test(html) && !/TUT_EXECUTED_LINE[^\n]*New PR hit/.test(gs));
-check("PR-beat spoken line is exactly 'New PR hit' (no movement name, no ZAB)", /G\.plankSpeak\("New PR hit"\);/.test(html) && !/plankSpeak\("PR hit/.test(html));
+check("threshold line is not the PR line and the PR line is not the threshold line", G.TUT_EXECUTED_LINE !== "New personal record hit, one ZAB earned" && /G\.plankSpeak\("New personal record hit, one ZAB earned"\)/.test(html) && !/TUT_EXECUTED_LINE[^\n]*New personal record hit/.test(gs));
+check("PR-beat spoken line is exactly 'New personal record hit, one ZAB earned' (PR line and ZAB line in one utterance)", /G\.plankSpeak\("New personal record hit, one ZAB earned"\);/.test(html) && !/plankSpeak\("New PR hit"\)/.test(html));
 check("the credit confirmation after the TUT credit is text only (not spoken), so nothing is said twice", /z \+= " Push TUT press complete, 1 ZAB earned\."/.test(html) && !/(plankSpeak|enqueueSpeak|speakAndWait|\.say)\([^)]*Push TUT press complete/.test(html));
 
 // Wiring and untouched pieces
