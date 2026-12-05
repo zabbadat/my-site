@@ -380,7 +380,7 @@
     /* --navh is the live nav height (set by JS; 120px on wrapped phone nav) */
     html { scroll-padding-top: calc(var(--navh, 4.5rem) + .5rem); }
     section[id] { scroll-margin-top: 4.5rem; } /* no-JS fallback; overridden below with the live nav height */
-    section[id], #push .stats, #plank .stats, #push .stat, #plank .stat { scroll-margin-top: calc(var(--navh, 4.5rem) + .5rem); }
+    section[id], section[id] > h1, section[id] > h2, #push .stats, #plank .stats, #push .stat, #plank .stat { scroll-margin-top: calc(var(--navh, 4.5rem) + .5rem); }
     h2 { font-size: clamp(2rem, 4vw, 2.7rem); margin-bottom: .7rem; }
 #cooling-box > h2{margin-bottom:.2rem}
 #cooling-box > .section-sub{margin:0 0 .65rem;font-family:Outfit,sans-serif;font-size:1.1rem;font-weight:600;line-height:1.3;letter-spacing:.01em;color:var(--muted)}
@@ -3524,27 +3524,65 @@ function peTabFor(name) {
   const panel = el.closest && el.closest(PE_TABS.map((id) => "#" + id).join(","));
   return panel ? panel.id : "";
 }
+function peHeadingEl(el) {
+  if (!el) return el;
+  return el.querySelector(":scope > h1, :scope > h2") || el.querySelector("h1, h2") || el;
+}
+function peCoverBottom(el, heading) {
+  const nav = document.querySelector("nav");
+  const navB = nav ? nav.getBoundingClientRect().bottom : (parseFloat((document.documentElement && getComputedStyle(document.documentElement).getPropertyValue("--navh")) || "72") || 72);
+  let cover = navB;
+  const chrome = document.querySelector("#play-and-earn .pe-chrome");
+  if (chrome && el && el.closest && el.closest("#play-and-earn") && heading && !chrome.contains(heading)) {
+    const cr = chrome.getBoundingClientRect();
+    if (cr.height > 0) cover = Math.max(cover, navB + cr.height);
+  }
+  return cover;
+}
+function peInstantScrollTo(y) {
+  y = Math.max(0, y);
+  const root = document.documentElement;
+  const style = root && root.style;
+  const prev = style ? style.scrollBehavior : "";
+  if (style) style.scrollBehavior = "auto";
+  try { window.scrollTo({ top: y, left: 0, behavior: "instant" }); }
+  catch (err) {
+    try { window.scrollTo({ top: y, left: 0, behavior: "auto" }); }
+    catch (err2) { window.scrollTo(0, y); }
+  }
+  if (style) style.scrollBehavior = prev;
+}
+let peScrollStop = null;
 function peScrollToId(id, opts) {
   const el = $(id);
   if (!el) return;
   opts = opts || {};
+  if (typeof peScrollStop === "function") peScrollStop();
+  const timers = [];
+  let ro = null;
+  const stop = () => {
+    timers.forEach((t) => clearTimeout(t));
+    timers.length = 0;
+    if (ro) { try { ro.disconnect(); } catch (e) {} ro = null; }
+    if (peScrollStop === stop) peScrollStop = null;
+  };
+  peScrollStop = stop;
   const go = () => {
-    const nav = document.querySelector("nav");
-    const navB = nav ? nav.getBoundingClientRect().bottom : (parseFloat((document.documentElement && getComputedStyle(document.documentElement).getPropertyValue("--navh")) || "72") || 72);
-    const heading = el.querySelector(":scope > h1, :scope > h2") || el;
-    let cover = navB;
-    const chrome = document.querySelector("#play-and-earn .pe-chrome");
-    if (chrome && el.closest && el.closest("#play-and-earn") && !chrome.contains(heading)) {
-      const cr = chrome.getBoundingClientRect();
-      if (cr.height > 0) cover = Math.max(cover, navB + cr.height);
-    }
+    const heading = peHeadingEl(el);
+    const cover = peCoverBottom(el, heading);
     const y = heading.getBoundingClientRect().top + (window.scrollY || 0) - cover - 8;
-    window.scrollTo({ top: Math.max(0, y), left: 0, behavior: "instant" });
+    peInstantScrollTo(y);
   };
   go();
-  setTimeout(go, 50);
-  setTimeout(go, 250);
-  setTimeout(go, 700);
+  [50, 250, 700, 1200, 2000].forEach((ms) => timers.push(setTimeout(go, ms)));
+  timers.push(setTimeout(stop, 2200));
+  try {
+    if (window.ResizeObserver) {
+      ro = new ResizeObserver(() => go());
+      ro.observe(el);
+      if (document.body) ro.observe(document.body);
+    }
+  } catch (e) {}
 }
 function peApplyHash(opts) {
   let name = peHashName(location.hash);
