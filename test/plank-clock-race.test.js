@@ -9,8 +9,8 @@ check("plankCue returns before assigning cueSeq when the loop is not running (or
 const startFn = html.slice(html.indexOf("async function startPlankCam()"), html.indexOf("let plankStarting = false"));
 check("startPlankCam turns the hold loop on right after newPlankHold, before the sideways wait",
   /newPlankHold\(\);\s*if \(!plankLoop\) plankLoop = true;/.test(startFn) && startFn.indexOf("if (!plankLoop) plankLoop = true;") < startFn.indexOf("promptPlankSideways("));
-check("begin paints the HUD clock at 0:00 and shows Holding inside the wrap (no new spoken line)",
-  /function showPlankClockStart\(/.test(src) && /plankHudClock/.test(src) && /textContent = "Holding"/.test(src) && /paintArcadeStrip/.test(src) && !/plankSpeak|Hold\."|Clock running/.test(src) && !/textContent = "Go"/.test(src));
+check("begin paints the HUD clock at 0:00, shows Holding inside the wrap, and speaks Clock started.",
+  /function showPlankClockStart\(/.test(src) && /plankHudClock/.test(src) && /textContent = "Holding"/.test(src) && /paintArcadeStrip/.test(src) && /speakPlankClockStarted\(\);/.test(src) && /PLANK_CLOCK_STARTED_LINE = "Clock started."/.test(src) && !/textContent = "Go"/.test(src));
 
 function page(loopOn) {
   const log = [];
@@ -27,7 +27,9 @@ function page(loopOn) {
     $, formatTut: (ms) => (ms ? "x" : "0:00"),
     paintArcadeStrip: (o) => { log.push(["strip", o && o.plankClock, o && o.live]); },
     plankSideClockStarted: () => log.push(["side"]),
-    plankCountShow: (t) => log.push(["countShow", t])
+    plankCountShow: (t) => log.push(["countShow", t]),
+    window: { ZabbadatGetSet: { plankSpeak: (s) => log.push(["speak", s]) } },
+    self: { ZabbadatGetSet: { plankSpeak: (s) => log.push(["speak", s]) } }
   });
   vm.runInContext(src, ctx);
   const cue = (n) => vm.runInContext(`plankCue({ phase: "cue", cueSeq: ${n} })`, ctx);

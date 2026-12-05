@@ -1450,6 +1450,10 @@ body.arcade-live #playEarn10k{display:none}
 .zh-shopify{display:inline-flex;align-items:center;padding:.18rem .6rem;border-radius:999px;background:#95BF47;color:#0b1410;font-size:.72rem;font-weight:700;letter-spacing:.02em;line-height:1.3;white-space:nowrap}
 .zh-credit,.footer-credit{flex-wrap:wrap}
 .zh-ship{margin:.7rem 0 0!important;color:var(--text);font-weight:600;font-size:.9rem}
+/* Brief landing highlight for the TUTS definition (#tut-def): lime-to-orange glow, no pink. */
+#tut-def{border-radius:10px;outline:2px solid transparent;outline-offset:6px;scroll-margin-top:calc(var(--navh, 4.5rem) + .5rem);transition:outline-color .9s ease, box-shadow .9s ease, background-color .9s ease}
+#tut-def.tut-def-flash{outline-color:var(--accent-2,#C6FF00);box-shadow:0 0 0 6px rgba(198,255,0,.18),0 0 28px rgba(255,138,0,.35);background:rgba(198,255,0,.08)}
+#tut-def.tut-def-flash.is-fade{outline-color:transparent;box-shadow:none;background:transparent}
 </style>
 
 </head>
@@ -1464,7 +1468,6 @@ body.arcade-live #playEarn10k{display:none}
     <a href="#approach">The Practice</a>
     <a href="#washers">Zabba Washers</a>
     <a href="#push" data-go-tuts>TUTS</a>
-    <a href="#zab"><span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></a>
     <a href="#steps">Step Equity</a>
     <a href="#cooling-box">Breath Equity</a>
     <a href="#plank">Plank House</a>
@@ -1907,7 +1910,7 @@ try{
     <p id="practiceCompound">Small, consistent daily actions build on each other over time. Each one adds to the next, until they grow into lasting health equity. That payoff is genuinely rewarding.</p>
     <div class="grid">
       <div class="card"><h3>Time Under Tension - <a class="tut-link" href="#tut-board">TUT</a></h3>
-        <p class="tut-def">Time under tension is how long your muscles stay loaded during a set: lowering, holding, and pressing back up. Keep them working longer, with control, and you build strength, muscle, and endurance. Slow it down. Breathe through it. Every second counts.</p>
+        <p class="tut-def" id="tut-def" tabindex="-1">Time under tension is how long your muscles stay loaded during a set: lowering, holding, and pressing back up. Keep them working longer, with control, and you build strength, muscle, and endurance. Slow it down. Breathe through it. Every second counts.</p>
         <p><strong>TUT is every second you hold the load.</strong></p>
         <p>Time under tension is how long squats, the plank, and push-ups keep your muscles loaded.</p>
         <p>Your time under tension adds up rep by rep.</p>
@@ -2831,6 +2834,63 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
     </div>
   </section>
 
+  <section id="plank">
+    <h2>Plank House</h2>
+    <p class="lead">Longest good plank in the House wins. The camera times your hold. Same login as washers and pushups.</p>
+    <p class="tut-theme" id="plankHouseTutLine"><strong>You're under tension the whole hold, so breathe through it.</strong></p>
+    <p class="note" id="plankSetup">Phone on the floor, on its side, off to your side. Step back until you're head to heels. The clock starts when you hold a proper plank.</p>
+    <div class="stats duo">
+      <div class="stat"><b id="plankCount" hidden aria-live="assertive" style="display:block;font-size:4rem;line-height:1"></b><b id="plankClock">0:00</b><span>This hold</span></div>
+      <div class="stat"><b id="plankBest">—</b><span>Your best</span></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="plankSetsToday">0</b><span>Sets today</span></div>
+      <div class="stat"><b id="plankTotalToday">0:00</b><span>Time today</span></div>
+      <div class="stat"><b id="plankBestToday">—</b><span>Best today</span></div>
+    </div>
+    <p class="reps-display" id="plankMsg" style="font-size:clamp(1.4rem,6vw,2rem)">Ready</p>
+    <div class="row">
+      <button class="btn ghost rec-btn" type="button" data-rec="plankWrap" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button>
+      <button class="btn" id="plankCamBtn" type="button">Start plank camera</button>
+      <button class="btn ghost" id="plankStopBtn" type="button" hidden>End hold</button>
+      <button class="btn ghost" id="plankAgainBtn" type="button" hidden>New hold</button>
+    </div>
+    <div id="plankWrap" hidden style="margin-top:1rem;max-width:22rem;position:relative">
+      <div class="arcade-strip" id="plankHud">
+        <div class="arcade-cells">
+        <div class="arcade-cell"><span class="arcade-num" id="plankHudClock">0:00</span><span class="arcade-lbl">TUT</span></div>
+        <div class="arcade-cell"><span class="arcade-num" id="plankHudCount" hidden></span><span class="arcade-lbl" id="plankHudCountLbl" hidden>Go</span></div>
+        </div>
+        <div class="arcade-pr" id="plankHudRecord" hidden><span class="arcade-pr-lbl">Your record</span><span class="arcade-pr-val"></span></div>
+      </div>
+      <div id="plankStage" style="position:relative">
+        <video id="plankVid" autoplay playsinline muted style="width:100%;border-radius:0 0 14px 14px;background:#101816;transform:scaleX(-1);display:block"></video>
+        <div id="plankOutline" class="plank-outline" aria-hidden="true"><span>head to heels</span></div>
+        <p class="plank-side-prompt" id="plankSidePrompt" hidden aria-live="polite"></p>
+      </div>
+      <button class="btn cam-end-btn" id="plankEndBtn" type="button" aria-label="End set and turn the camera off">End set</button>
+    </div>
+    <p class="note" id="plankStatus" aria-live="polite">Clock starts on a proper plank.</p>
+    <p class="fine">Every camera hold of 10 seconds or more counts as one set. New hold starts the next set without stopping the camera. Signed-in holds post to the Plank House board and today's sets board. Unsigned stays on this phone. Video never uploads.</p>
+    <h3 style="margin-top:1.6rem">Plank House board</h3>
+    <p class="lead">Longest hold first.</p>
+    <table>
+      <thead><tr><th>#</th><th>Player</th><th>Hold</th><th>When</th></tr></thead>
+      <tbody id="plankBoardBody"><tr><td colspan="4">Waiting for holds…</td></tr></tbody>
+    </table>
+    <h3 style="margin-top:1.6rem">Your plank days</h3>
+    <p class="fine">Saved on this phone. Last 7 days.</p>
+    <table>
+      <thead><tr><th>Day</th><th>Sets</th><th>Total</th><th>Best hold</th></tr></thead>
+      <tbody id="plankDaysBody"><tr><td colspan="4">No sets yet.</td></tr></tbody>
+    </table>
+    <h3 style="margin-top:1.6rem">Sets today</h3>
+    <p class="lead">Today's live board: most sets, then most total time.</p>
+    <table>
+      <thead><tr><th>#</th><th>Player</th><th>Sets</th><th>Total</th><th>Best hold</th></tr></thead>
+      <tbody id="plankDailyBody"><tr><td colspan="5">Waiting for sets…</td></tr></tbody>
+    </table>
+  </section>
 
   <section id="play-and-earn">
     <div class="pe-chrome">
@@ -3146,64 +3206,6 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
       <div class="row"><button class="btn" id="battleReady" type="button" hidden>I'm ready</button><button class="btn" id="battleDrop" type="button" hidden>I dropped</button><button class="btn danger" id="battleForfeit" type="button" hidden>Forfeit</button><button class="btn ghost" id="battleLeave" type="button">Leave</button></div>
     </div>
     <p class="note" id="battleStatus" aria-live="polite"></p>
-  </section>
-
-  <section id="plank">
-    <h2>Plank House</h2>
-    <p class="lead">Longest good plank in the House wins. The camera times your hold. Same login as washers and pushups.</p>
-    <p class="tut-theme" id="plankHouseTutLine"><strong>You're under tension the whole hold, so breathe through it.</strong></p>
-    <p class="note" id="plankSetup">Phone on the floor, on its side, off to your side. Step back until you're head to heels. The clock starts when you hold a proper plank.</p>
-    <div class="stats duo">
-      <div class="stat"><b id="plankCount" hidden aria-live="assertive" style="display:block;font-size:4rem;line-height:1"></b><b id="plankClock">0:00</b><span>This hold</span></div>
-      <div class="stat"><b id="plankBest">—</b><span>Your best</span></div>
-    </div>
-    <div class="stats">
-      <div class="stat"><b id="plankSetsToday">0</b><span>Sets today</span></div>
-      <div class="stat"><b id="plankTotalToday">0:00</b><span>Time today</span></div>
-      <div class="stat"><b id="plankBestToday">—</b><span>Best today</span></div>
-    </div>
-    <p class="reps-display" id="plankMsg" style="font-size:clamp(1.4rem,6vw,2rem)">Ready</p>
-    <div class="row">
-      <button class="btn ghost rec-btn" type="button" data-rec="plankWrap" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button>
-      <button class="btn" id="plankCamBtn" type="button">Start plank camera</button>
-      <button class="btn ghost" id="plankStopBtn" type="button" hidden>End hold</button>
-      <button class="btn ghost" id="plankAgainBtn" type="button" hidden>New hold</button>
-    </div>
-    <div id="plankWrap" hidden style="margin-top:1rem;max-width:22rem;position:relative">
-      <div class="arcade-strip" id="plankHud">
-        <div class="arcade-cells">
-        <div class="arcade-cell"><span class="arcade-num" id="plankHudClock">0:00</span><span class="arcade-lbl">TUT</span></div>
-        <div class="arcade-cell"><span class="arcade-num" id="plankHudCount" hidden></span><span class="arcade-lbl" id="plankHudCountLbl" hidden>Go</span></div>
-        </div>
-        <div class="arcade-pr" id="plankHudRecord" hidden><span class="arcade-pr-lbl">Your record</span><span class="arcade-pr-val"></span></div>
-      </div>
-      <div id="plankStage" style="position:relative">
-        <video id="plankVid" autoplay playsinline muted style="width:100%;border-radius:0 0 14px 14px;background:#101816;transform:scaleX(-1);display:block"></video>
-        <div id="plankOutline" class="plank-outline" aria-hidden="true"><span>head to heels</span></div>
-        <p class="plank-side-prompt" id="plankSidePrompt" hidden aria-live="polite"></p>
-      </div>
-      <button class="btn cam-end-btn" id="plankEndBtn" type="button" aria-label="End set and turn the camera off">End set</button>
-    </div>
-    <p class="note" id="plankStatus" aria-live="polite">Clock starts on a proper plank.</p>
-    <p class="fine">Every camera hold of 10 seconds or more counts as one set. New hold starts the next set without stopping the camera. Signed-in holds post to the Plank House board and today's sets board. Unsigned stays on this phone. Video never uploads.</p>
-    <h3 style="margin-top:1.6rem">Plank House board</h3>
-    <p class="lead">Longest hold first.</p>
-    <table>
-      <thead><tr><th>#</th><th>Player</th><th>Hold</th><th>When</th></tr></thead>
-      <tbody id="plankBoardBody"><tr><td colspan="4">Waiting for holds…</td></tr></tbody>
-    </table>
-    <h3 style="margin-top:1.6rem">Your plank days</h3>
-    <p class="fine">Saved on this phone. Last 7 days.</p>
-    <table>
-      <thead><tr><th>Day</th><th>Sets</th><th>Total</th><th>Best hold</th></tr></thead>
-      <tbody id="plankDaysBody"><tr><td colspan="4">No sets yet.</td></tr></tbody>
-    </table>
-    <h3 style="margin-top:1.6rem">Sets today</h3>
-    <p class="lead">Today's live board: most sets, then most total time.</p>
-    <table>
-      <thead><tr><th>#</th><th>Player</th><th>Sets</th><th>Total</th><th>Best hold</th></tr></thead>
-      <tbody id="plankDailyBody"><tr><td colspan="5">Waiting for sets…</td></tr></tbody>
-    </table>
   </section>
 
   <section id="za-honey" aria-labelledby="zaHoneyTitle">
@@ -3631,6 +3633,10 @@ function peScrollToId(id, opts) {
 function peApplyHash(opts) {
   let name = peHashName(location.hash);
   if (name === "plank-prompt") name = "plank";
+  if (name === "tut-def") {
+    if (!opts || opts.scroll !== false) { peScrollToId("tut-def", opts); flashTutDef(); }
+    return;
+  }
   if (name === "live" || name === "zabbaMatch" || name === "zabbaLive" || name === "live-cameras") return; // live cameras stay above the tabs
   if (name && document.getElementById(name) && document.getElementById(name).tagName === "SECTION") {
     const tab = peTabFor(name);
@@ -4781,18 +4787,27 @@ function heroGo(mode, e, targetId) {
 }
 if ($("heroLongBtn")) $("heroLongBtn").onclick = (e) => heroGo("long", e);
 if ($("tilePpp")) $("tilePpp").onclick = (e) => heroGo("long", e);
-// One shared path for every TUTS entry point (home tile, top-bar link; both carry data-go-tuts and are caught by the
-// document click handler, so it works for mouse, touch taps and keyboard, and when the hash is already #push or #tut-board):
-// long mode, then the "Time Under Tension Sets" heading about 8px below the sticky bar, held through late layout shifts.
-// The hrefs stay #push so the nav spy keeps TUTS lit across the whole push-up area.
+// One shared path for every TUTS entry point (home tile, top-bar link; both carry data-go-tuts).
+// Lands on the Time Under Tension definition in The practice (#tut-def), about 8px below the sticky bar,
+// held through late layout shifts, then programmatically focuses that element (tabindex=-1, preventScroll)
+// and flashes a brief lime-to-orange highlight. The hrefs stay #push so the nav spy keeps TUTS lit.
+// The Practice TUT movement buttons and the #tut-board scoreboard are unchanged.
+function flashTutDef() {
+  const el = $("tut-def"); if (!el) return;
+  try { el.focus({ preventScroll: true }); } catch (err) { try { el.focus(); } catch (err2) {} }
+  el.classList.remove("tut-def-flash", "is-fade");
+  void el.offsetWidth;
+  el.classList.add("tut-def-flash");
+  clearTimeout(flashTutDef._fade); clearTimeout(flashTutDef._off);
+  flashTutDef._fade = setTimeout(() => { if (el.classList.contains("tut-def-flash")) el.classList.add("is-fade"); }, 400);
+  flashTutDef._off = setTimeout(() => { el.classList.remove("tut-def-flash", "is-fade"); }, 3200);
+}
 function goToTuts(e) {
   if (e) e.preventDefault();
-  if (pushMode !== "long") {
-    if (window.ZabbadatSession.canSwitchMode(pushState)) setPushMode("long");
-    else $("pushStatus").textContent = "A session is running. Finish or end it to switch modes.";
-  }
-  if (history && history.replaceState) history.replaceState(null, "", "#tut-board");
-  peScrollToId("tut-board", { smooth: false });
+  if (history && history.replaceState) history.replaceState(null, "", "#tut-def");
+  else location.hash = "tut-def";
+  peScrollToId("tut-def", { smooth: false });
+  flashTutDef();
 }
 // Time Under Tension Movements list (practice card): each link reuses its home tile's path.
 // Plank Push Press = the tile's heroGo("long"); Plank House (#plank) and Gyatt Squats (#squats) are plain hashes the page's
@@ -5680,7 +5695,7 @@ function plankEnded(r) {
   if (plankSaved) return;
   if (!plankSessionStartedAt) return; // only a live camera session can end (and save) a hold
   plankSaved = true;
-  // Any FAILURE end (sag, pike, knees, standing, left frame, frozen/repeat) says the one shared line, once (plankSaved guards a second call).
+  // Any FAILURE end (sag, pike, knees, standing, left frame, collapse) says the one shared line, once (plankSaved guards a second call). Frozen/repeat never end a hold.
   // A Stop tap ends with reason "stopped" and stays silent (there is no fixed-time auto-end: a hold runs until alignment fails or Stop). Time held is still saved below.
   if (r.reason && r.reason !== "stopped") { const GS = window.ZabbadatGetSet; if (GS && GS.plankSpeak) GS.plankSpeak(GS.PLANK_SET_DONE_LINE); }
   const why = window.ZabbadatPlank.reasonText(r.reason);
@@ -5759,7 +5774,7 @@ function plankCue(r) {
   if (typeof plankSideClockStarted === "function") plankSideClockStarted();
   const started = hold.begin(performance.now()); // count-up starts on detected proper form (never bypasses the proper-plank rule)
   plankCountShow("");
-  if (started) showPlankClockStart(); // shown only, no new spoken cue: HUD clock 0:00 and "Holding" inside #plankWrap
+  if (started) showPlankClockStart(); // HUD clock 0:00, "Holding", and a spoken "Clock started." once
 }
 // Visible start cue at the exact moment the credited clock begins. #plankMsg / #plankStatus sit outside
 // #plankWrap; in cam-fs they are hoisted above the overlay. "Holding" is also written on the arcade strip inside the wrap.
@@ -5772,6 +5787,17 @@ function showPlankClockStart() {
   const h = $("plankHudCount"), l = $("plankHudCountLbl");
   if (h) { h.textContent = "Holding"; h.hidden = false; }
   if (l) l.hidden = true; // hide the leftover count label (it is not a start cue)
+  speakPlankClockStarted();
+}
+const PLANK_CLOCK_STARTED_LINE = "Clock started.";
+let plankClockStartedSaid = false;
+function speakPlankClockStarted() {
+  if (plankClockStartedSaid) return;
+  plankClockStartedSaid = true;
+  try {
+    const GS = (typeof window !== "undefined" && window.ZabbadatGetSet) || (typeof self !== "undefined" && self.ZabbadatGetSet);
+    if (GS && GS.plankSpeak) GS.plankSpeak(PLANK_CLOCK_STARTED_LINE);
+  } catch (e) { /* on-screen only */ }
 }
 // Plank pre-start voice (signed in): the old record ("Your record is 1 minute 20 seconds.") or, first time, "No record yet. Set one."
 function plankRecordLine() {
@@ -5804,12 +5830,14 @@ async function plankTick(id = plankLoopId) {
       const r = plankHold.update(poses && poses[0] ? poses[0].keypoints : [], tFrame, { w: vid.videoWidth || 0, h: vid.videoHeight || 0 });
       plankOutlineSet(r);
       plankCue(r);
-      if (r.ended) plankEnded(r);
+      // Frozen/repeat (pose stillness) never ends a hold; neither does crossing a personal record (prUpdate runs only in plankEnded).
+      if (r.ended && r.reason !== "frozen" && r.reason !== "repeat") plankEnded(r);
       else if (r.phase === "cue") { /* plankMsg shows the 3-2-1-Hold countdown */ }
       else if (r.phase === "ready") {
         // Framing messages (whole body in frame, side-on, level) show here and only delay the start.
         $("plankMsg").textContent = r.framing && r.framing.msg ? r.framing.msg : r.countdownMs != null ? "Hold still…" : (r.frame === "missing" ? "Step back until your whole body fits" : "Get into plank");
       } else {
+        if (!plankClockStartedSaid && r.phase === "holding") showPlankClockStart();
         $("plankClock").textContent = formatTut(r.ms);
         if (typeof paintArcadeStrip === "function") paintArcadeStrip({ reps: "—", clock: formatTut(r.ms), plankClock: formatTut(r.ms), live: true });
         if (typeof plankSideClockStarted === "function") plankSideClockStarted();
@@ -5824,7 +5852,7 @@ async function plankTick(id = plankLoopId) {
   if ((plankLoop || plankPreview) && id === plankLoopId) camNextFrame(vid, () => plankTick(id));
 }
 function newPlankHold() {
-  plankHold = window.ZabbadatPlank.createPlankHold({ cue: true, cueMaxMs: 20000 }); if (typeof plankCountShow === "function") plankCountShow(""); plankSaved = false; plankZabSpoken = false; plankTutSpoken = false; plankCueSeq = 0;
+  plankHold = window.ZabbadatPlank.createPlankHold({ cue: true, cueMaxMs: 20000 }); if (typeof plankCountShow === "function") plankCountShow(""); plankSaved = false; plankZabSpoken = false; plankTutSpoken = false; plankCueSeq = 0; plankClockStartedSaid = false;
   if (typeof plankTimeVoice !== "undefined" && plankTimeVoice) plankTimeVoice.reset();
   if (typeof plankSide !== "undefined" && plankSide) { plankSide.reset(); plankSide.start(); }
   $("plankClock").textContent = "0:00"; $("plankMsg").textContent = "Get into plank";
@@ -5932,7 +5960,7 @@ function stopPlankCam() {
 // The native screen only measures. Its result is saved by the same plankEnded() as the site camera, under the same one-shot session guard
 // (plankSessionStartedAt / plankSaved): sign-in gate, best, local rows, sets board, Plank House board and the server-checked ZAB award. No new save path.
 // If the native screen cannot run (no camera, camera denied, plugin error) the site plank starts instead.
-const NATIVE_PLANK_REASONS = ["sag", "pike", "knees", "standing", "left_frame", "frozen", "repeat", "stopped"];
+const NATIVE_PLANK_REASONS = ["sag", "pike", "knees", "standing", "left_frame", "collapse", "stopped"]; // frozen/repeat are stillness, not a form fail
 let nativePlankBusy = false;
 function nativePlank() { try { if (window.ZabPfp && window.ZabPfp.isOn && window.ZabPfp.isOn()) return null; // PFP on: the web plank camera (face always covered); the native plank screen draws no logo
   const C = window.Capacitor; const p = C && typeof C.isNativePlatform === "function" && C.isNativePlatform() && C.Plugins && C.Plugins.ZabbaPlank; return p && typeof p.start === "function" ? p : null; } catch (e) { return null; } }

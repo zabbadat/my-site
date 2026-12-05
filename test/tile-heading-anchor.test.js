@@ -32,10 +32,12 @@ expect.forEach(([label, href, id], i) => {
 
 check("Plank Push Press tile still starts time-under-tension mode at #push",
   /if \(\$\("tilePpp"\)\) \$\("tilePpp"\)\.onclick = \(e\) => heroGo\("long", e\);/.test(html));
-check("TUTS tile carries data-go-tuts: it shares the one goToTuts path with the top-bar link (long mode, #tut-board heading)",
+check("TUTS tile carries data-go-tuts: it shares the one goToTuts path with the top-bar link (Practice TUTS definition #tut-def)",
   /<a class="featured" href="#push" id="tileTut" data-go-tuts>/.test(html)
   && /if \(a\.hasAttribute\("data-go-tuts"\)\) \{ goToTuts\(e\); return; \}/.test(html)
-  && /function goToTuts\(e\) \{[\s\S]*?setPushMode\("long"\)[\s\S]*?replaceState\(null, "", "#tut-board"\)[\s\S]*?peScrollToId\("tut-board", \{ smooth: false \}\)/.test(html));
+  && /function goToTuts\(e\) \{[\s\S]*?replaceState\(null, "", "#tut-def"\)[\s\S]*?peScrollToId\("tut-def", \{ smooth: false \}\)[\s\S]*?flashTutDef\(\)/.test(html)
+  && /<p class="tut-def" id="tut-def" tabindex="-1">/.test(html)
+  && /el\.focus\(\{ preventScroll: true \}\)/.test(html));
 check("OG push-ups tile still starts sets mode",
   /if \(\$\("tileSets"\)\) \$\("tileSets"\)\.onclick = \(e\) => heroGo\("sets", e\);/.test(html));
 check("heroGo still lands on the #push set starter",
@@ -72,7 +74,7 @@ check("section headings have scroll-margin-top so a native hash jump also clears
 
 // TUTS card: bold definition line, bold Movements heading, four linked movements; Practice intro lines.
 check("TUT card: bold line directly under the definition",
-  /<p class="tut-def">[^<]*<\/p>\s*<p><strong>TUT is every second you hold the load\.<\/strong><\/p>/.test(html));
+  /<p class="tut-def"[^>]*>[^<]*<\/p>\s*<p><strong>TUT is every second you hold the load\.<\/strong><\/p>/.test(html));
 check("TUT card: bold Time Under Tension Movements heading over a four-item numbered list of session-style buttons",
   /<p><strong>Time Under Tension Movements<\/strong><\/p>\s*<ol class="tut-moves">\s*<li><a class="btn tut-move-btn" href="#push" id="tutMovePpp">Plank Push Press<\/a><\/li>\s*<li><a class="btn tut-move-btn" href="#plank">Plank House<\/a><\/li>\s*<li><a class="btn tut-move-btn" href="#squats">Gyatt Squats<\/a><\/li>\s*<li><a class="btn tut-move-btn" href="#limbo" id="tutMoveLimbo">Gyatt Limbo Squats<\/a><\/li>\s*<\/ol>/.test(html));
 check("TUT movement buttons use a yellow-orange-coral gradient (no pink) at 0.9x session-button size",

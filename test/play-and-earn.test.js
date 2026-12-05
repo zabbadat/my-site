@@ -8,7 +8,7 @@ const start = html.indexOf('id="play-and-earn"');
 const live = html.indexOf('id="live-cameras"');
 const hub = html.indexOf('<section id="battles-hub">');
 check("Play and Earn section and live cameras block exist", start > 0 && live > 0 && html.includes("<h2>Activate &amp; Earn</h2>"));
-check("Play and Earn sits after #squats and before the Battles hub; live cameras stay after the hub and before Za Honey; Plank House sits after Plank Battles and before Za Honey", (() => {
+check("Play and Earn sits after Plank House and before the Battles hub; live cameras stay after the hub and before Za Honey; Plank House sits after #squats (Gyatt Limbo Squat) and before Activate & Earn / Step Equity", (() => {
   const squats = html.indexOf('<section id="squats"');
   const honey = html.indexOf('<section id="za-honey"');
   const limbo = html.indexOf('<section id="limbobattles">');
@@ -17,7 +17,7 @@ check("Play and Earn sits after #squats and before the Battles hub; live cameras
   const battles = html.indexOf('<section id="battles">');
   const navEnd = html.indexOf("</nav>");
   return squats > 0 && start > squats && start < hub && hub > 0 && live > hub && honey > live && start < live
-    && limbo > live && battles > limbo && battles < plank && plank < honey
+    && limbo > live && battles > limbo && squats < plank && plank < start && start < hub && battles < honey && plank < honey
     && ten > navEnd && ten < hub
     && !/<section id="plank-prompt">/.test(html);
 })());

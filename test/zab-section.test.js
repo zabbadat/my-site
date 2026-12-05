@@ -5,7 +5,7 @@ let n=0;const ok=(c,m)=>{assert(c,m);n++;};
 const s=html.search(/<section id="zab"[^>]*>/),sec=html.slice(s,html.indexOf('</section>',s));
 ok(s>0,'ZAB section present');
 ok(/<h2><span class="zab">ZAB<svg class="zab-ring"[^>]*aria-hidden="true"[\s\S]*?<\/svg><\/span><\/h2>/.test(sec),'heading is ZAB + ring');
-ok(/<nav>[\s\S]*<a href="#zab"><span class="zab">ZAB<svg class="zab-ring"[\s\S]*?<\/a>[\s\S]*<\/nav>/.test(html),'nav link is ZAB + ring');
+ok(!/<nav>[\s\S]*<a href="#zab">[\s\S]*?<\/nav>/.test(html),'ZAB / Activate & Earn top-bar nav link is removed');
 ok(/<nav>[\s\S]*id="ztBadge" href="#play"[^>]*>Sign in<\/a>/.test(html),'header badge, signed-out text, links to the sign-in box (signed in: #zab, set in paintZabSection)');
 ok(sec.includes('Sign in to start earning.')&&sec.includes('href="#play"'),'signed-out text with sign-in link');
 ok(sec.includes('id="ztBalance"')&&sec.includes('id="ztRates"')&&sec.includes('id="ztTxBody"'),'balance/rates/tx targets');

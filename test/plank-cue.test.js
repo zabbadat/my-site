@@ -43,27 +43,31 @@ const $stub = "const __els = {}; function $(id) { return __els[id] || (__els[id]
 function page(busyMs) {
   const log = [], t0 = Date.now(), now = () => Date.now() - t0;
   const speechSynthesis = { get speaking() { return now() < busyMs; }, pending: false, cancel() { log.push(["cancel", now()]); }, speak(u) { log.push(["speak", u.text, now()]); setTimeout(() => u.onend && u.onend(), 300); } };
-  let phase = "cue"; const hold = { begin() { log.push(["begin", now()]); phase = "holding"; }, state() { return { phase, cueSeq: 1 }; } };
+  let phase = "cue"; const hold = { begin() { log.push(["begin", now()]); phase = "holding"; return true; }, state() { return { phase, cueSeq: 1 }; } };
   const win = { speechSynthesis, ZabbadatGetSet: G, SpeechSynthesisUtterance: function (t) { this.text = t; } };
   const ctx = vm.createContext({ window: win, plankHold: hold, plankLoop: true, plankSaved: false, performance: { now }, setTimeout, Promise });
   vm.runInContext($stub + src, ctx);
   return { log, win, msg: () => vm.runInContext("$('plankMsg').textContent", ctx), drop: () => { phase = "ready"; }, cue: (n) => vm.runInContext(`plankCue({ phase: "cue", cueSeq: ${n} })`, ctx), stop: () => vm.runInContext("plankLoop = false", ctx) };
 }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-check("page source (Dec 2): no plank count; the cue (proper-plank lock-in) starts the clock at once via hold.begin; once per cueSeq; new hold uses cue mode", !/PLANK_STEPS/.test(src) && !/plankCount\.run/.test(src) && /hold\.begin\(performance\.now\(\)\)/.test(src) && /r\.cueSeq === plankCueSeq\) return/.test(src) && /createPlankHold\(\{ cue: true, cueMaxMs: 20000 \}\)/.test(html));
+check("page source: no plank count; lock-in starts the clock at once via hold.begin and speaks Clock started. once; new hold uses cue mode", !/PLANK_STEPS/.test(src) && !/plankCount\.run/.test(src) && /hold\.begin\(performance\.now\(\)\)/.test(src) && /r\.cueSeq === plankCueSeq\) return/.test(src) && /createPlankHold\(\{ cue: true, cueMaxMs: 20000 \}\)/.test(html));
+check("Clock started. is spoken only through showPlankClockStart / speakPlankClockStarted (plankSpeak queue), not from speakPlankStart", /const PLANK_CLOCK_STARTED_LINE = "Clock started.";/.test(html) && /function speakPlankClockStarted\(\)/.test(html) && /showPlankClockStart\(\)[\s\S]*speakPlankClockStarted\(\);/.test(html) && /function speakPlankStart\(\) \{[\s\S]*?PLANK_START_LINE/.test(html) && !/function speakPlankStart\(\) \{[\s\S]*?PLANK_CLOCK_STARTED_LINE/.test(html));
 check("page: no stray 'Hold it… 1.5s' digits and no second (pre-camera) plank countdown", !/Hold it… " \+ Math\.ceil/.test(html) && !/getSetCountdown\([^\n]*plankStatus/.test(html));
 check("get-set: PLANK_STEPS still exported for the two-minute challenge (One, two, three, hold at 1.2 s each)", JSON.stringify(G.PLANK_STEPS) === JSON.stringify([[0, "One", "1"], [1200, "two", "2"], [2400, "three", "3"], [3600, "hold", "hold"]]));
 (async () => {
   const useWin = (p) => { global.window = p.win; global.self = p.win; };
   { const p = page(0); useWin(p); p.cue(1); await wait(30);
     const bg = p.log.find((x) => x[0] === "begin");
-    check("lock-in: the clock starts at once (count-up on detected form), nothing spoken, no count shown", !!bg && bg[1] < 30 && !p.log.some((x) => x[0] === "speak") && p.msg() === "");
+    const said = p.log.filter((x) => x[0] === "speak");
+    check("lock-in: the clock starts at once and speaks Clock started. once, with Holding on screen", !!bg && bg[1] < 30 && said.length === 1 && said[0][1] === "Clock started." && p.msg() === "Holding");
     p.cue(1); await wait(30);
-    check("the same lock-in never begins twice", p.log.filter((x) => x[0] === "begin").length === 1); }
+    check("the same lock-in never begins or speaks twice", p.log.filter((x) => x[0] === "begin").length === 1 && p.log.filter((x) => x[0] === "speak").length === 1); }
   { const p = page(700); useWin(p); p.cue(1); await wait(30);
-    check("earlier line still speaking: the clock still starts on form, and speech is never cancelled", p.log.some((x) => x[0] === "begin") && !p.log.some((x) => x[0] === "cancel")); }
+    check("earlier line still speaking: the clock still starts on form, and speech is never cancelled", p.log.some((x) => x[0] === "begin") && !p.log.some((x) => x[0] === "cancel"));
+    await wait(2000);
+    check("Clock started. is queued behind the earlier line and spoken once it can play", p.log.some((x) => x[0] === "speak" && x[1] === "Clock started.") && p.log.filter((x) => x[0] === "speak" && x[1] === "Clock started.").length === 1); }
   { const p = page(0); useWin(p); p.drop(); p.cue(1); await wait(30);
-    check("form lost before lock-in completes (not in the cue phase): clock never starts", !p.log.some((x) => x[0] === "begin")); }
+    check("form lost before lock-in completes (not in the cue phase): clock never starts and Clock started. is not spoken", !p.log.some((x) => x[0] === "begin") && !p.log.some((x) => x[0] === "speak")); }
   { const p = page(0); useWin(p); p.stop(); p.cue(1); await wait(30);
     check("camera stopped before the cue: nothing spoken, no begin", p.log.length === 0); }
   delete global.window; delete global.self;

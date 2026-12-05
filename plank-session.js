@@ -337,7 +337,8 @@
           if (t - h.badSince >= o.badMs) { end(t, f, h.badSince); return out(f); }
         }
         // Liveness still runs on RAW points (for the detector / tests) but never ends the hold: a real still
-        // plank is nearly motionless, so after liveWindowMs (~8 s) it was ending as "frozen" or "repeat".
+        // plank is nearly motionless, so after liveWindowMs (~8 s) it used to end as "frozen" or "repeat".
+        // Crossing a stored personal record also never ends the hold. Only form failure or a manual Stop does.
         live.update(raw, t, bodyLen(raw));
       }
       h.ms = Math.round(t - h.startT);
