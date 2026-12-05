@@ -12,7 +12,7 @@ check("practice section still has four cards; TUT is first, movement/other entri
   && /<h3>10k steps<\/h3>/.test(cards[3]));
 check("TUT card heading is unchanged", /<h3>Time Under Tension - <a class="tut-link" href="#tut-board">TUT<\/a><\/h3>/.test(tut));
 check("expanded TUT card (owner Dec 5, 2026): definition first, then the bold TUT line, the owner's three lines, then the bold Movements heading over the four linked movements (owner Dec 5, 12:37 PM)",
-  /<p class="tut-def">Time under tension is how long your muscles stay loaded during a set[^<]*<\/p>\s*<p><strong>TUT is every second you hold the load\.<\/strong><\/p>\s*<p>Time under tension is how long squats, the plank, and push-ups keep your muscles loaded\.<\/p>\s*<p>Your time under tension adds up rep by rep\.<\/p>\s*<p>You can rank it on the tuts board\.<\/p>\s*<p><strong>Time Under Tension Movements<\/strong><\/p>\s*<ol class="tut-moves">(\s*<li><a href="#[a-z]+"[^>]*>[^<]+<\/a><\/li>){4}\s*<\/ol>\s*<\/div>/.test(tut));
+  /<p class="tut-def">Time under tension is how long your muscles stay loaded during a set[^<]*<\/p>\s*<p><strong>TUT is every second you hold the load\.<\/strong><\/p>\s*<p>Time under tension is how long squats, the plank, and push-ups keep your muscles loaded\.<\/p>\s*<p>Your time under tension adds up rep by rep\.<\/p>\s*<p>You can rank it on the tuts board\.<\/p>\s*<p><strong>Time Under Tension Movements<\/strong><\/p>\s*<ol class="tut-moves">(\s*<li><a class="btn tut-move-btn" href="#[a-z]+"[^>]*>[^<]+<\/a><\/li>){4}\s*<\/ol>\s*<\/div>/.test(tut));
 const deleted = [
   "Hold the pressed plank or keep pushing.",
   "Hold the pressed plank",
@@ -23,5 +23,17 @@ const deleted = [
 ];
 deleted.forEach((t) => check("deleted from the practice section: " + JSON.stringify(t), !sec.includes(t)));
 check("the data-app-copy swap for the deleted plank-press line is gone from the TUT card", !/data-app-copy/.test(tut));
+check("four TUT movements are session-style buttons (class btn tut-move-btn) with destinations unchanged",
+  /<li><a class="btn tut-move-btn" href="#push" id="tutMovePpp">Plank Push Press<\/a><\/li>/.test(tut)
+  && /<li><a class="btn tut-move-btn" href="#plank">Plank House<\/a><\/li>/.test(tut)
+  && /<li><a class="btn tut-move-btn" href="#squats">Gyatt Squats<\/a><\/li>/.test(tut)
+  && /<li><a class="btn tut-move-btn" href="#limbo" id="tutMoveLimbo">Gyatt Limbo Squats<\/a><\/li>/.test(tut));
+check("TUT movement button CSS is the 0.9x session pill with yellow-orange-coral (no pink); session --grad is unchanged",
+  html.includes("background:linear-gradient(135deg,#C6FF00,#FF8A00,#E2553D)!important")
+  && /--grad:linear-gradient\(135deg,#C6FF00,#FF8A00,#FF2E93\)/.test(html)
+  && html.includes("padding:.765rem 1.35rem")
+  && html.includes("font-size:.855rem")
+  && html.includes("min-height:40px")
+  && (html.match(/#E2553D/g) || []).length >= 1);
 check("hero h1 is unchanged", /<h1>Zabbadat: health equity &amp; gamified wellness<\/h1>/.test(html));
 const f = R.filter((x) => !x).length; console.log(`\n${R.length - f}/${R.length} passed`); process.exit(f ? 1 : 0);
