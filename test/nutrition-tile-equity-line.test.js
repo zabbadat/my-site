@@ -40,7 +40,7 @@ check("Powered by: sits directly above .zh-hero", (() => {
 
 check("dictionary entry sits directly under .zh-hero and above #promoBanner; wording updated, term is strong, (noun) is italic",
   zh > 0 && dict > zh && promo > dict && lockup > promo
-  && /<div class="zh-hero">[\s\S]*?<\/div>\s*<p class="home-dict" id="homeDict"><strong>Zabbadat<\/strong> <i>\(noun\)<\/i>: a movement of excellence in health equity and gamified wellness, in which activities such as the Gyatt limbo squat, Zabba Washers, the plank, and the push-up build time under tension, earn <span class="zab">ZAB[\s\S]*?<\/span> rewards, and rank on the TUT scoreboard, alongside 10,000 steps and Za Honey nutrition\.<\/p>\s*<aside class="promo-banner" id="promoBanner"/.test(html));
+  && /<div class="zh-hero">[\s\S]*?<\/div>\s*<p class="home-dict" id="homeDict"><strong>Zabbadat<\/strong> <i>\(noun\)<\/i>: a movement of action excellence in health equity and gamified wellness, in which activities include the plank push press, the Gyatt limbo squat, Zabba Washers, and the plank, alongside 10,000 steps and Za Honey nutrition\. All actions are time under tension\. Earn <span class="zab">ZAB[\s\S]*?<\/span> rewards and rank on the TUTS\.<\/p>\s*<aside class="promo-banner" id="promoBanner"/.test(html));
 
 check("dict typography is larger reference style (Georgia/Times, not merely bold)",
   /\.home-dict\{[^}]*font-family:Georgia,"Times New Roman",serif/.test(html)
