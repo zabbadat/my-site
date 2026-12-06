@@ -1153,14 +1153,14 @@ nav > .pfp-row[hidden]{display:none}
 body.has-bpp section.hero{padding-bottom:1rem}
 #bpp{margin:0 auto;max-width:720px;padding:1.85rem 1.5rem 1.5rem;transition:border-color .15s,box-shadow .15s,transform .15s}
 #bpp[hidden]{display:none}
-#bppTitle{font-size:clamp(2rem, 4vw, 2.7rem);font-weight:500;line-height:1.15;margin:0 0 .7rem;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .45rem;max-width:100%}
-#bppTitle .bpp-badge{margin-left:0;flex:none;transform:translateY(.08em)}
-#bpp.is-closed{cursor:pointer}
+#bppTitle{font-size:clamp(2rem, 4vw, 2.7rem);font-weight:500;line-height:1.15;margin:0 0 .7rem;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem;max-width:100%}
+#bppTitle .bpp-badge{margin-left:0;flex:none}
+#bpp.is-closed{cursor:pointer;border-color:rgba(198,255,0,.38);box-shadow:0 0 0 1px rgba(198,255,0,.2),0 8px 24px rgba(0,0,0,.25)}
 #bpp.is-closed:hover,#bpp.is-closed:focus-visible{border-color:rgba(198,255,0,.5);box-shadow:0 0 0 1px rgba(198,255,0,.28),0 10px 28px rgba(0,0,0,.28)}
 #bpp.is-closed:focus-visible{outline:2px solid var(--pink-2);outline-offset:3px}
 #bpp.is-closed:active{transform:translateY(1px);border-color:#c6ff00}
-.bpp-badge{display:inline-block;vertical-align:middle;margin-left:.35rem;padding:.08rem .45rem;border-radius:999px;font-size:.7rem;font-weight:800;letter-spacing:.08em;background:var(--grad);color:#0e1412}
-#bpp .bpp-open{min-height:48px;font-size:1.1rem;padding:.95rem 1.5rem}
+#bpp .bpp-badge{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;padding:0 1.05rem;min-height:48px;min-width:48px;box-sizing:border-box;border-radius:999px;font-size:1.15rem;font-weight:800;letter-spacing:.12em;line-height:1;background:var(--grad);color:#0e1412;box-shadow:0 0 0 2px rgba(198,255,0,.6),0 6px 22px rgba(255,46,147,.45)}
+#bpp .bpp-open{min-height:60px;font-size:1.3rem;font-weight:800;padding:1.05rem 1.85rem;letter-spacing:.02em;box-shadow:0 6px 24px rgba(255,46,147,.42),0 0 0 1px rgba(198,255,0,.28)}
 @media (max-width:700px){#bpp .bpp-open{width:100%}#bpp{padding:1.7rem 1.2rem 1.35rem}#bpp.is-closed .bpp-stage{width:min(78vw,280px)}}
 #bpp.is-closed .bpp-stage{width:min(70vw,280px)}
 #bpp.is-closed .bpp-arrow{display:none}
