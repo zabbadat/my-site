@@ -951,7 +951,7 @@ body:has(#plankWrap.cam-fs) #plankStatus,body:has(#plankWrap:fullscreen) #plankS
 #zmGame.cam-fs::before,#zmLiveSlot.cam-fs::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * env(safe-area-inset-top,0px) - 120px);height:calc(100% + env(safe-area-inset-top,0px) + 240px);background:#000;z-index:0;pointer-events:none}
 #zmGame:fullscreen,#zmLiveSlot:fullscreen,#zmGame:-webkit-full-screen,#zmLiveSlot:-webkit-full-screen{position:fixed!important;inset:0;z-index:2147483000;width:100%;height:100%;margin:0;padding:0;background:#000}
 html.zab-solo-cam-fs,html.zab-solo-cam-fs body{position:fixed!important;inset:0;overflow:hidden!important;overscroll-behavior:none!important;touch-action:none;-webkit-overflow-scrolling:auto;height:100vh;height:100dvh;height:100lvh;width:100%;max-width:100%;margin:0!important;padding:0!important;background:#000!important}
-html.zab-solo-cam-fs nav,html.zab-solo-cam-fs #sessionStrip,html.zab-solo-cam-fs .promo-banner,html.zab-solo-cam-fs #playEarn10k,html.zab-solo-cam-fs .pe-10k,html.zab-solo-cam-fs #playEarnNutrition,html.zab-solo-cam-fs .home-art,html.zab-solo-cam-fs .home-line,html.zab-solo-cam-fs .pe-chrome{display:none!important;visibility:hidden!important;pointer-events:none!important}
+html.zab-solo-cam-fs nav,html.zab-solo-cam-fs #sessionStrip,html.zab-solo-cam-fs .promo-banner,html.zab-solo-cam-fs #pfpProtectDef,html.zab-solo-cam-fs #playEarn10k,html.zab-solo-cam-fs .pe-10k,html.zab-solo-cam-fs #playEarnNutrition,html.zab-solo-cam-fs .home-art,html.zab-solo-cam-fs .home-line,html.zab-solo-cam-fs .pe-chrome{display:none!important;visibility:hidden!important;pointer-events:none!important}
 #zmGame.cam-fs .washers-fs-strip,#zmLiveSlot.cam-fs .washers-fs-strip{display:none!important}
 #zmCamBox.cam-fs .washers-fs-strip,#zlStage.cam-fs .washers-fs-strip{display:flex;flex:0 0 auto;border-radius:0;padding-top:calc(.45rem + env(safe-area-inset-top,0px));pointer-events:none}
 .washers-fs-strip[hidden]{display:none!important}
@@ -1147,20 +1147,20 @@ h2 em,h1 em,.tut-hero h2 em,.price{color:var(--pink-2)!important}
 nav{flex-wrap:wrap}
 nav > .pfp-row{order:4;flex:0 0 100%;display:flex;align-items:center;gap:.55rem;margin:.45rem 0 0;padding:.4rem env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);border-top:1px solid rgba(198,255,0,.16);font-size:.8rem;color:var(--text);cursor:pointer;user-select:none;-webkit-user-select:none;min-height:2rem}
 nav > .pfp-row[hidden]{display:none}
-/* Brand Profile Picker (BPP, member perk): its own band under the hero, above the free starter pack / Pitch washers section */
+/* Brand Profile Picture (BPP): its own band under the hero, above the free starter pack / Pitch washers section */
 .bpp-section{padding:.5rem 8% 1.15rem;margin:0}
 .bpp-section[hidden]{display:none}
 body.has-bpp section.hero{padding-bottom:1rem}
 #bpp{margin:0 auto;max-width:720px;padding:1.85rem 1.5rem 1.5rem;transition:border-color .15s,box-shadow .15s,transform .15s}
 #bpp[hidden]{display:none}
-#bppTitle{font-size:clamp(2rem, 4vw, 2.7rem);font-weight:500;line-height:1.15;margin:0 0 .7rem;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .45rem;max-width:100%}
-#bppTitle .bpp-badge{margin-left:0;flex:none;transform:translateY(.08em)}
-#bpp.is-closed{cursor:pointer}
+#bppTitle{font-size:clamp(2rem, 4vw, 2.7rem);font-weight:500;line-height:1.15;margin:0 0 .7rem;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem;max-width:100%}
+#bppTitle .bpp-badge{margin-left:0;flex:none}
+#bpp.is-closed{cursor:pointer;border-color:rgba(198,255,0,.38);box-shadow:0 0 0 1px rgba(198,255,0,.2),0 8px 24px rgba(0,0,0,.25)}
 #bpp.is-closed:hover,#bpp.is-closed:focus-visible{border-color:rgba(198,255,0,.5);box-shadow:0 0 0 1px rgba(198,255,0,.28),0 10px 28px rgba(0,0,0,.28)}
 #bpp.is-closed:focus-visible{outline:2px solid var(--pink-2);outline-offset:3px}
 #bpp.is-closed:active{transform:translateY(1px);border-color:#c6ff00}
-.bpp-badge{display:inline-block;vertical-align:middle;margin-left:.35rem;padding:.08rem .45rem;border-radius:999px;font-size:.7rem;font-weight:800;letter-spacing:.08em;background:var(--grad);color:#0e1412}
-#bpp .bpp-open{min-height:48px;font-size:1.1rem;padding:.95rem 1.5rem}
+#bpp .bpp-badge{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;padding:0 .85rem;min-height:44px;min-width:44px;box-sizing:border-box;border-radius:999px;font-size:1rem;font-weight:800;letter-spacing:.08em;line-height:1;background:var(--grad);color:#0e1412;box-shadow:0 0 0 1px rgba(198,255,0,.35),0 3px 10px rgba(255,46,147,.22)}
+#bpp .bpp-open{min-height:56px;font-size:1.15rem;font-weight:800;padding:.95rem 1.6rem;letter-spacing:.02em;box-shadow:0 5px 18px rgba(255,46,147,.32),0 0 0 1px rgba(198,255,0,.2)}
 @media (max-width:700px){#bpp .bpp-open{width:100%}#bpp{padding:1.7rem 1.2rem 1.35rem}#bpp.is-closed .bpp-stage{width:min(78vw,280px)}}
 #bpp.is-closed .bpp-stage{width:min(70vw,280px)}
 #bpp.is-closed .bpp-arrow{display:none}
@@ -1330,7 +1330,10 @@ a.card[data-battle="tutbattles"] .tuts-l{color:#ffe566;text-shadow:0 0 6px #fff6
 /* 10K strip: first in-flow page content, directly under the fixed nav. Not fixed; scrolls away. --navh tracks signed-in PFP row height. */
 #playEarn10k.pe-10k{margin:calc(var(--navh,4.6rem) + .2rem) 8% .55rem;position:relative;z-index:1}
 @media (max-width:700px){#playEarn10k.pe-10k{margin-left:6%;margin-right:6%}}
-body.arcade-live #playEarn10k{display:none}
+#pfpProtectDef{margin:calc(var(--navh,4.6rem) + .2rem) 8% .4rem;color:var(--muted);font-size:.82rem;line-height:1.45;font-weight:400;position:relative;z-index:1}
+@media (max-width:700px){#pfpProtectDef{margin-left:6%;margin-right:6%}}
+#pfpProtectDef + #playEarn10k.pe-10k{margin-top:0}
+body.arcade-live #playEarn10k,body.arcade-live #pfpProtectDef{display:none}
 /* Nutrition tile lives only in #approach, matching .card practice tiles. */
 #approach #playEarnNutrition{display:block;text-decoration:none;color:inherit;margin-top:1.15rem}
 #approach #playEarnNutrition .tile-ic{width:32px;height:32px;display:block;margin:0 0 .5rem;color:currentColor}
@@ -1648,6 +1651,7 @@ try{
 }catch(e){}
 })();
 </script>
+  <p class="pfp-protect-def" id="pfpProtectDef">Turn on profile protection and your chosen BPP covers your face on camera. BPP stands for Brand Profile Picture.</p>
   <div class="pe-10k" id="playEarn10k">
     <a class="pe-10k-main" href="#steps">
       <span class="pe-10k-count"><b id="playEarnSteps">0</b><span>Steps today</span></span>
@@ -1933,7 +1937,6 @@ try{
   </section>
   <section id="bppSection" class="bpp-section" hidden>
     <div class="card bpp" id="bpp" aria-labelledby="bppTitle" hidden>
-      <p class="premium-tag">Member perk</p>
       <h2 id="bppTitle"><span data-bpp-label></span> <span class="bpp-badge" data-bpp-acronym aria-hidden="true"></span></h2>
       <p class="bpp-lead"><span data-bpp-label></span>: pick the picture that covers your face on camera. Your pick shows on every camera, in your recorded clips and on your profile.</p>
       <p class="bpp-locked" id="bppLocked" hidden><span data-bpp-label></span> with your own pictures is a members-only perk right now. You can still pick a built-in one.</p>
@@ -2207,7 +2210,7 @@ try{
 #coolingAlignCount{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;font-weight:800;font-size:1.55rem;line-height:1;color:#C6FF00;pointer-events:none}
 /* Full-screen Sitkari camera (Fullscreen API + iOS Safari fixed-inset 100dvh fallback) */
 html.zab-cooling-fs,html.zab-cooling-fs body{overflow:hidden!important;overscroll-behavior:none!important}
-html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .promo-banner,html.zab-cooling-fs #playEarn10k,html.zab-cooling-fs #playEarnNutrition,html.zab-cooling-fs .home-art,html.zab-cooling-fs .home-line{display:none!important;visibility:hidden!important;pointer-events:none!important}
+html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .promo-banner,html.zab-cooling-fs #pfpProtectDef,html.zab-cooling-fs #playEarn10k,html.zab-cooling-fs #playEarnNutrition,html.zab-cooling-fs .home-art,html.zab-cooling-fs .home-line{display:none!important;visibility:hidden!important;pointer-events:none!important}
 #coolingWrap:fullscreen,#coolingWrap:-webkit-full-screen,#coolingWrap.cam-fs{position:fixed!important;inset:0;z-index:2147483000;max-width:none!important;width:100%;width:100vw;height:100vh;height:100dvh;height:100lvh;min-height:100vh;min-height:100dvh;margin:0!important;padding:0!important;background:#000;display:flex;flex-direction:column;align-items:stretch;justify-content:center;overflow:hidden}
 #coolingWrap:fullscreen #coolingStage,#coolingWrap:-webkit-full-screen #coolingStage,#coolingWrap.cam-fs #coolingStage{position:relative;flex:1 1 auto;min-height:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000}
 #coolingWrap:fullscreen #coolingVid,#coolingWrap:-webkit-full-screen #coolingVid,#coolingWrap.cam-fs #coolingVid{width:100%;height:100%;object-fit:contain;border-radius:0!important;background:#000}
