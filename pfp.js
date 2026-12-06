@@ -493,10 +493,34 @@
   // ---- browser side ----
   var doc = root && root.document;
   var user = null, img = null, imgUrl = "", imgOk = false, overlays = {}, logo = null, logoOk = false, mini = { cv: null, lastT: -1e9, timer: null };
+  // Picture on the cover (Dec 6, PFP picker): P.logo (the built-in Zabbadat mark) unless setPicture() chose another one
+  // (a built-in preset or the member's own conformed 512x512 PNG data URL from pfp-pic.js). The old picture keeps
+  // painting until the new one has decoded, so the cover never blinks; a picture that fails to load falls back to the
+  // built-in logo (never a bare face: the backing disc + gradient Z still paint if even that fails).
+  var picSrc = "", picSeq = 0, picFns = [];
+  function okPicSrc(u) { return typeof u === "string" && (/^\/[A-Za-z0-9._\/-]+\.(png|webp|jpe?g)$/.test(u) || /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(u)); }
+  function repaintAll() { for (var k in overlays) overlays[k].painted = false; for (var q in picFns) { try { picFns[q](picSrc || P.logo); } catch (e) {} } }
+  function loadLogo(src, isFallback) {
+    if (typeof Image === "undefined") return;
+    var seq = ++picSeq, im = new Image(); im.decoding = "async";
+    im.onload = function () { if (seq !== picSeq) return; logo = im; logoOk = true; repaintAll(); };
+    im.onerror = function () { if (seq !== picSeq) return; if (!isFallback && src !== P.logo) { picSrc = ""; loadLogo(P.logo, true); } else if (!logoOk) logoOk = false; };
+    if (!logo) logo = im; // first load: drawLogo shows the gradient Z until it decodes
+    im.src = src;
+  }
   function ensureLogo() {
     if (logo || typeof Image === "undefined") return;
-    logo = new Image(); logo.decoding = "async"; logo.onload = function () { logoOk = true; for (var k in overlays) overlays[k].painted = false; }; logo.onerror = function () { logoOk = false; }; logo.src = P.logo;
+    loadLogo(picSrc || P.logo, !picSrc);
   }
+  function setPicture(src) {
+    var want = okPicSrc(src) ? src : "";
+    if (want === picSrc && logo) return;
+    picSrc = want;
+    try { loadLogo(picSrc || P.logo, !picSrc); } catch (e) {}
+    try { paintBadge(); } catch (e) {}
+  }
+  function pictureSrc() { return picSrc || P.logo; }
+  function onPicture(fn) { if (typeof fn === "function") picFns.push(fn); }
   function drawLogo(x, m) { // round-clipped Zabbadat mark (or a gradient Z if the file failed) + thin ring
     x.save(); x.beginPath(); x.arc(m.x, m.y, m.r, 0, Math.PI * 2); x.closePath(); x.clip();
     x.fillStyle = P.coverBack; x.fillRect(m.x - m.r - 1, m.y - m.r - 1, 2 * m.r + 2, 2 * m.r + 2); // opaque backing: transparent bits of the mark never show what is under it
@@ -528,7 +552,7 @@
   }
   function avatarNode(cls) {
     var span = doc.createElement("span"); span.className = cls; span.setAttribute("aria-hidden", "true");
-    var url = photoUrl(user), ch = initialOf(user);
+    var url = picSrc || photoUrl(user), ch = initialOf(user); // a picked PFP (picker) shows on the profile badge too
     var fallback = function () { span.textContent = ch; span.classList.add("pfp-initial"); };
     if (url) {
       var i = doc.createElement("img"); i.alt = ""; i.referrerPolicy = "no-referrer"; i.decoding = "async"; i.width = 22; i.height = 22;
@@ -1007,6 +1031,7 @@
     } catch (e) { return Promise.resolve(); }
   }
   api.warmDetector = warmDetector;
+  api.setPicture = setPicture; api.pictureSrc = pictureSrc; api.onPicture = onPicture; api.okPicSrc = okPicSrc;
   api.setUser = setUser; api.frame = frame; api.isOn = isOn; api.setOn = setOn; api.onChange = onChange; api.paintBadge = paintBadge;
   if (root) root.ZabPfp = api;
   if (doc) {

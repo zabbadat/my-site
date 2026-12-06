@@ -1,0 +1,32 @@
+# Brand Profile Picker (BPP) — member perk (staged Dec 6, 2026)
+
+Where: `#bpp` card inside `#membership` on index.html (between the membership status line and the premium placeholder).
+Shown only when signed in. Nav link "BPP" and footer link "Open BPP" appear only when signed in.
+
+## Name (one spot)
+`bpp.js` → `BPP_NAME = { label: "Brand Profile", acronym: "BPP", full: "Brand Profile Picker" }`.
+Working label, not final. Alternatives: "Brand Profile Picker", "Brand Picker", "Brand Maker".
+Every heading, badge, nav/footer link text and aria label is filled from it at load (`[data-bpp-*]` hooks).
+
+## The gate (members-only switch)
+- Client default: `BPP_MEMBERS_ONLY = false` in `bpp.js` (used only while the config doc is missing/unread).
+- Live switch, no redeploy: Firestore doc `config/bpp` → `{ membersOnly: true }` (Firebase console). Delete it or set false to reopen.
+- Server-side: `firestore.rules` `bppAllowed(uid)` — with membersOnly on, only `members/{uid}` with `active == true` and status
+  active/trialing may save pictures or pick one of their own. Built-in picks stay open. Non-members' custom pick reverts to a built-in.
+- NOTE: rules ship with `firebase deploy --only firestore:rules`, not with Netlify. Until the rules are deployed, the
+  live site's catch-all rule denies the bpp writes (the picker still works on that device from its local cache).
+
+## Pictures
+- Built-ins: /zd-square.png (Zabbadat logo, default), /zd-v2-icon-512.png (v2 mark), /za-honey-tile.png (Za Honey).
+- Uploads / Take photo: conformed to the current face-cover PFP `/zd-square.png` = 512 x 512, PNG colour type 2 (RGB 8-bit,
+  no alpha), <= 31,377 bytes. Transparency flattened onto the cover backing #0b0d1a. Detail/colours step down silently
+  until it fits (flat colour last, so it always fits). HEIC: native decode, else heic2any (jsdelivr) loaded on demand.
+  GIF = first frame. EXIF rotation applied. SVG / empty / non-image refused with one line + "Try another file".
+- Storage: `bppPics/{uid}` {choice, updatedAt} and `bppPics/{uid}/pics/{id}` {data (PNG data URL), at}; owner only; max 6
+  (oldest unselected dropped). Cached per uid in localStorage `zabBpp:{uid}` for instant load.
+- Report hook: `ZabBpp.report(uid, picId, reason)` → `bppReports` (create-only). An admin can set `hidden: true` on a
+  picture doc; it then stops showing (built-in fallback) and can't be overwritten. No review workflow.
+- Account deletion: delete `bppPics/{uid}` and its `pics` subcollection with the rest of the user's data.
+
+## Tests
+`node test/bpp.test.js`; rules: `firebase emulators:exec --only firestore --project demo-zab "node test/rules-emulator/bpp.rules.mjs"`.

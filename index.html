@@ -1147,6 +1147,32 @@ h2 em,h1 em,.tut-hero h2 em,.price{color:var(--pink-2)!important}
 nav{flex-wrap:wrap}
 nav > .pfp-row{order:4;flex:0 0 100%;display:flex;align-items:center;gap:.55rem;margin:.45rem 0 0;padding:.4rem env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);border-top:1px solid rgba(198,255,0,.16);font-size:.8rem;color:var(--text);cursor:pointer;user-select:none;-webkit-user-select:none;min-height:2rem}
 nav > .pfp-row[hidden]{display:none}
+/* PFP picker (member perk, #membership) */
+#bpp{margin-top:1rem}
+#bpp[hidden]{display:none}
+.bpp-badge{display:inline-block;vertical-align:middle;margin-left:.35rem;padding:.08rem .45rem;border-radius:999px;font-size:.7rem;font-weight:800;letter-spacing:.08em;background:var(--grad);color:#0e1412}
+.bpp-lead{margin:.2rem 0 .6rem}
+.bpp-locked{font-size:.85rem;opacity:.85}
+.bpp-viewer{display:flex;align-items:center;justify-content:center;gap:.6rem;margin:.6rem 0}
+.bpp-arrow{flex:none;width:2.75rem;height:2.75rem;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);color:inherit;font-size:1.8rem;line-height:1;cursor:pointer}
+.bpp-arrow:focus-visible,.bpp-stage:focus-visible{outline:2px solid var(--pink-2);outline-offset:3px}
+.bpp-stage{position:relative;width:min(62vw,240px);aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#24302c,#0e1412);touch-action:pan-y;user-select:none;cursor:grab}
+.bpp-body{position:absolute;inset:0;width:100%;height:100%}
+.bpp-big{position:absolute;left:50%;top:40%;width:58%;height:58%;transform:translate(-50%,-50%);border-radius:50%;object-fit:cover;background:#0b0d1a;box-shadow:0 0 0 3px rgba(255,255,255,.85);pointer-events:none}
+.bpp-name{text-align:center;margin:.2rem 0 .5rem;font-weight:600}
+.bpp-small{padding:.3rem .7rem;font-size:.8rem;min-height:0}
+.bpp-adjust{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem;margin-bottom:.5rem}
+.bpp-adjust[hidden]{display:none}
+.bpp-hint{font-size:.75rem;opacity:.7}
+.bpp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:.6rem;margin:.4rem 0 .8rem}
+.bpp-cell{position:relative}
+.bpp-thumb{position:relative;display:block;width:100%;aspect-ratio:1/1;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.18);background:#0b0d1a;overflow:visible;cursor:pointer}
+.bpp-thumb img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.bpp-cell.is-sel .bpp-thumb{border-color:#c6ff00;box-shadow:0 0 0 2px #c6ff00}
+.bpp-check{position:absolute;left:50%;bottom:-.55rem;transform:translateX(-50%);white-space:nowrap;font-size:.62rem;font-weight:800;padding:.1rem .4rem;border-radius:999px;background:#c6ff00;color:#0e1412}
+.bpp-del{position:absolute;top:-.3rem;right:-.3rem;width:1.6rem;height:1.6rem;border-radius:50%;border:0;background:#ff2e93;color:#fff;font-size:1rem;line-height:1;cursor:pointer}
+.bpp-rep{display:block;margin:.75rem auto 0;padding:.1rem .45rem;font-size:.68rem;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:none;color:inherit;cursor:pointer}
+.bpp-status.is-err{color:#ff8fb8}
 @media (min-width: 701px){nav > div:not(.pfp-row){flex:1 1 0;min-width:0}nav > div:not(.pfp-row) a{white-space:nowrap}} /* links never pushed to their own line by the wrap */
 .pfp-row input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
 .pfp-row .pfp-sw{position:relative;flex:none;width:2.4rem;height:1.35rem;border-radius:999px;background:#2a3833;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);transition:background .15s}
@@ -1473,7 +1499,9 @@ body.arcade-live #playEarn10k{display:none}
     <a href="#plank">Plank House</a>
     <a href="#battles-hub">Battles</a>
     <a href="#corporate">Companies</a>
+    <a href="#bpp" id="bppNavLink" data-bpp-acronym data-bpp-aria-full=": open it" style="display:none"></a>
     <a href="#membership">Membership</a>
+    <a href="#bpp" id="bppFootLink" data-bpp-open style="display:none"></a>
     </div>
     <label class="pfp-row" id="pfpRow" for="pfpToggle" title="When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, Push Press TUT Battles and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone." hidden><input type="checkbox" id="pfpToggle" role="switch" aria-checked="true" checked><span class="pfp-sw" aria-hidden="true"></span><span class="pfp-lbl">Enable profile - PFP</span><span class="pfp-hint" id="pfpHint">Logo covers your face on camera</span><span class="sr-only-pfp">When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, Push Press TUT Battles and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone.</span></label>
   </nav>
@@ -3345,6 +3373,36 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
       <button class="btn ghost" id="memberManageBtn" type="button" hidden>Manage membership</button>
     </div>
     <p class="note" id="memberStatus" aria-live="polite">Checking membership…</p>
+    <div class="card bpp" id="bpp" aria-labelledby="bppTitle" hidden>
+      <p class="premium-tag">Member perk</p>
+      <h3 id="bppTitle"><span data-bpp-label></span> <span class="bpp-badge" data-bpp-acronym></span></h3>
+      <p class="bpp-lead"><span data-bpp-label></span>: pick the picture that covers your face on camera. Your pick shows on every camera, in your recorded clips and on your profile.</p>
+      <p class="bpp-locked" id="bppLocked" hidden><span data-bpp-label></span> with your own pictures is a members-only perk right now. You can still pick a built-in one.</p>
+      <div class="bpp-viewer">
+        <button class="bpp-arrow" id="bppPrev" type="button" aria-label="Previous picture">&#8249;</button>
+        <div class="bpp-stage" id="bppStage" tabindex="0" role="group" aria-roledescription="carousel" data-bpp-aria=" preview. Swipe or use the arrow keys to change it.">
+          <svg class="bpp-body" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><path d="M20 200c4-46 36-70 80-70s76 24 80 70z" fill="#2a3833"/></svg>
+          <img id="bppBigImg" class="bpp-big" src="/zd-square.png" width="512" height="512" alt="" data-bpp-alt=": selected picture" decoding="async">
+        </div>
+        <button class="bpp-arrow" id="bppNext" type="button" aria-label="Next picture">&#8250;</button>
+      </div>
+      <p class="bpp-name"><span id="bppName">Zabbadat logo</span> · <span id="bppCount">1 of 3</span> <button class="btn ghost bpp-small" id="bppAdjustBtn" type="button" hidden>Adjust crop</button></p>
+      <div class="bpp-adjust" id="bppAdjust" hidden>
+        <label for="bppZoom">Zoom</label> <input id="bppZoom" type="range" min="1" max="3" step="0.05" value="1">
+        <span class="bpp-hint">Drag the picture to move it.</span>
+        <button class="btn ghost bpp-small" id="bppAdjustDone" type="button">Done</button>
+      </div>
+      <div class="bpp-grid" id="bppGrid" role="list" data-bpp-aria=": all pictures"></div>
+      <div class="row bpp-actions">
+        <button class="btn" id="bppTake" type="button">Take photo</button>
+        <button class="btn ghost" id="bppUpload" type="button">Upload photo</button>
+        <input id="bppCam" type="file" accept="image/*" capture="user" hidden>
+        <input id="bppFile" type="file" accept="image/*,.heic,.heif" hidden>
+      </div>
+      <p class="note bpp-status" id="bppStatus" aria-live="polite"></p>
+      <button class="btn ghost bpp-small" id="bppAgain" type="button" hidden>Try another file</button>
+      <p class="fine">Only upload pictures you have the rights to. No one else's face without their consent. Pictures are resized to match the Zabbadat logo and saved to your account.</p>
+    </div>
     <div class="card premium-demo" data-premium="lock">
       <p class="premium-tag">Premium preview (placeholder)</p>
       <h3>Members-only block</h3>
@@ -3400,6 +3458,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
   <script src="/signin-gate.js"></script>
   <script src="/live-walk.js"></script>
   <script src="/members.js"></script>
+  <script src="/bpp.js"></script>
   <script src="/zab-currency.js"></script>
   <script src="/zab-balance.js"></script>
   <script src="/zab-pr.js"></script>
@@ -6328,13 +6387,25 @@ const {
       setPersistence, browserLocalPersistence
     } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js");
     const {
-      getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp, doc, setDoc, where, runTransaction, updateDoc, deleteField, getDocs, startAfter, getCountFromServer, documentId, arrayUnion, Timestamp
+      getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp, doc, setDoc, where, runTransaction, updateDoc, deleteField, getDocs, startAfter, getCountFromServer, documentId, arrayUnion, Timestamp, deleteDoc
     } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js");const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 // One shared session for every game on the site (and the app webview): persist in localStorage.
 await setPersistence(auth, browserLocalPersistence).catch(() => {});
 window.zabbaAuth = auth;
 const db = getFirestore(app);
+// PFP picker (bpp.js): the member's pick and own pictures live under bppPics/{uid} (rules: owner only, PNG data URLs
+// conformed to the built-in PFP, config/bpp.membersOnly gate). Visual only; nothing here touches counting or scores.
+const bppFs = {
+  watchConfig: (cb) => onSnapshot(doc(db, "config", "bpp"), (d) => cb(d.exists() ? d.data() : null), () => cb(null)),
+  watchMember: (uid, cb) => onSnapshot(doc(db, "members", uid), (d) => cb(d.exists() ? d.data() : null), () => cb(null)),
+  watchChoice: (uid, cb) => onSnapshot(doc(db, "bppPics", uid), (d) => cb(d.exists() ? d.data() : null), () => {}),
+  watchPics: (uid, cb) => onSnapshot(collection(db, "bppPics", uid, "pics"), (snap) => cb(snap.docs.map((d) => ({ id: d.id, data: d.data().data, hidden: d.data().hidden === true, at: d.data().at && d.data().at.toMillis ? d.data().at.toMillis() : 0 }))), () => {}),
+  setChoice: (uid, choice) => setDoc(doc(db, "bppPics", uid), { choice, updatedAt: serverTimestamp() }),
+  putPic: (uid, id, data) => setDoc(doc(db, "bppPics", uid, "pics", id), { data, at: serverTimestamp() }),
+  delPic: (uid, id) => deleteDoc(doc(db, "bppPics", uid, "pics", id)),
+  report: (targetUid, picId, reason) => addDoc(collection(db, "bppReports"), { by: auth.currentUser.uid, targetUid: String(targetUid), picId: String(picId), reason, at: serverTimestamp() })
+};
 writeLiveWalk = async (rec) => { if (!auth.currentUser) return; await setDoc(doc(db, "liveWalk", auth.currentUser.uid), { ...rec, updatedAt: serverTimestamp() }); };
 const provider = new GoogleAuthProvider();
 const xProvider = new TwitterAuthProvider();
@@ -6505,6 +6576,7 @@ function zabOnUser(u) {
 function showUser(user) {
   currentUser = user;
   try { if (window.ZabPfp) window.ZabPfp.setUser(user); } catch (e) {} // top-bar avatar + PFP row; visual only
+  try { if (window.ZabBpp) window.ZabBpp.onUser(user, bppFs); } catch (e) {} // Brand Profile Picker (BPP): the pick + own pictures; visual only
   const signedIn = !!(user && user.uid);
       if (signedIn) {
     $("whoName").textContent = displayNameOf(user);

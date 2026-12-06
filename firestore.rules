@@ -191,6 +191,48 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // PFP picker (member perk, Dec 6 2026). THE GATE: config/bpp {membersOnly: bool} (missing = open to every signed-in
+    // user). Flip in the Firebase console, no redeploy. With it on, only active members (members/{uid}, written by the
+    // Stripe webhook) may save their own pictures or pick one; built-in picks stay open. Pictures are PNG data URLs no
+    // bigger than the built-in PFP (/zd-square.png, 31,377 bytes -> 41,858 chars as base64 + prefix).
+    function bppMembersOnly() { return exists(/databases/$(database)/documents/config/bpp)
+      && get(/databases/$(database)/documents/config/bpp).data.get('membersOnly', false) == true; }
+    function bppMember(uid) { return exists(/databases/$(database)/documents/members/$(uid))
+      && get(/databases/$(database)/documents/members/$(uid)).data.get('active', false) == true
+      && get(/databases/$(database)/documents/members/$(uid)).data.get('status', '') in ['active', 'trialing']; }
+    function bppOwner(uid) { return request.auth != null && request.auth.uid == uid; }
+    function bppAllowed(uid) { return bppOwner(uid) && (!bppMembersOnly() || bppMember(uid)); }
+    function bppBuiltIn(c) { return c in ['zd', 'zd-v2', 'za-honey']; }
+    match /config/bpp {
+      allow get: if request.auth != null; // the BPP card only exists signed in
+      allow write: if false;
+    }
+    match /bppPics/{uid} {
+      allow read, delete: if bppOwner(uid);
+      allow create, update: if bppOwner(uid) && request.resource.data.keys().hasOnly(['choice', 'updatedAt'])
+        && request.resource.data.choice is string && request.resource.data.updatedAt == request.time
+        && (bppBuiltIn(request.resource.data.choice)
+          || (request.resource.data.choice.matches('^u[a-z0-9]{6,24}$') && bppAllowed(uid)));
+      match /pics/{picId} {
+        function picOk() { return bppAllowed(uid) && picId.matches('^u[a-z0-9]{6,24}$')
+          && request.resource.data.keys().hasOnly(['data', 'at']) && request.resource.data.keys().hasAll(['data', 'at'])
+          && request.resource.data.data is string && request.resource.data.data.size() <= 41858
+          && request.resource.data.data.matches('^data:image/png;base64,[A-Za-z0-9+/=]+$')
+          && request.resource.data.at == request.time; }
+        allow read, delete: if bppOwner(uid);
+        allow create: if picOk();
+        allow update: if picOk() && resource.data.get('hidden', false) != true; // a hidden (reported) picture can't be swapped back in
+      }
+    }
+    // Report hook only (review workflow not decided by the owner): write-once, nobody reads from the client.
+    match /bppReports/{id} {
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['by', 'targetUid', 'picId', 'reason', 'at'])
+        && request.resource.data.by == request.auth.uid && shortString(request.resource.data.targetUid, 128)
+        && shortString(request.resource.data.picId, 40) && shortString(request.resource.data.reason, 200)
+        && request.resource.data.at == request.time;
+      allow read, update, delete: if false;
+    }
+
     // Live walk mirror: one doc per user, the active session shown on their other devices.
     match /liveWalk/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
