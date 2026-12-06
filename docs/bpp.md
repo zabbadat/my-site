@@ -1,7 +1,8 @@
 # Brand Profile Picker (BPP) — member perk (staged Dec 6, 2026)
 
-Where: `#bpp` card inside `#membership` on index.html (between the membership status line and the premium placeholder).
-Shown only when signed in. Nav link "BPP" and footer link "Open BPP" appear only when signed in.
+Where: its own band (`#bppSection`, card `#bpp`) right under the whole hero block (title, "Move. Breathe. Play." mission lines) and directly above
+the free-starter-pack "Pitch washers, walk your steps" section (`#claim`). Membership section is unchanged.
+Shown only when signed in (signed out: the band is hidden, no gap). Nav link "BPP" and footer link "Open BPP" go to `#bpp`, signed in only.
 
 ## Name (one spot)
 `bpp.js` → `BPP_NAME = { label: "Brand Profile", acronym: "BPP", full: "Brand Profile Picker" }`.

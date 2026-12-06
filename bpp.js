@@ -270,6 +270,7 @@
   function paint() {
     var card = $("bpp"); if (!card) return;
     card.hidden = !S.user; // signed out: no picker, no upload
+    var wrap = $("bppSection"); if (wrap) wrap.hidden = !S.user; // signed out: the whole band is gone, no gap
     ["bppNavLink", "bppFootLink"].forEach(function (id) { var l = $(id); if (l) l.style.display = S.user ? "" : "none"; }); // BPP links only when it can open
     if (!S.user) return;
     var ok = allowed(), lock = $("bppLocked"); card.classList.toggle("is-locked", !ok); if (lock) lock.hidden = ok;
