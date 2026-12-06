@@ -1193,8 +1193,8 @@ body.has-bpp section.hero{padding-bottom:1rem}
 .bpp-thumb img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .bpp-cell.is-sel .bpp-thumb{border-color:#c6ff00;box-shadow:0 0 0 2px #c6ff00}
 .bpp-check{position:absolute;left:50%;bottom:-.55rem;transform:translateX(-50%);white-space:nowrap;font-size:.62rem;font-weight:800;padding:.1rem .4rem;border-radius:999px;background:#c6ff00;color:#0e1412}
-.bpp-del{position:absolute;top:calc(-22px + .5rem);right:calc(-22px + .5rem);width:44px;height:44px;padding:0;border:0;border-radius:0;background:transparent;color:#fff;font-size:1rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
-.bpp-del::after{content:"";position:absolute;left:50%;top:50%;width:1.6rem;height:1.6rem;transform:translate(-50%,-50%);border-radius:50%;background:#ff2e93;z-index:-1}
+.bpp-del{position:absolute;top:0;right:0;width:44px;height:44px;padding:0 0 calc(44px - 1.6rem) calc(44px - 1.6rem);box-sizing:border-box;border:0;border-radius:0;background:transparent;color:#fff;font-size:1rem;line-height:1.6rem;text-align:center;cursor:pointer;z-index:2}
+.bpp-del::after{content:"";position:absolute;top:0;right:0;width:1.6rem;height:1.6rem;border-radius:50%;background:#ff2e93;z-index:-1}
 .bpp-rep{position:relative;display:flex;align-items:center;justify-content:center;margin:.4rem auto 0;min-width:44px;min-height:44px;padding:0 .55rem;font-size:.68rem;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:none;color:inherit;cursor:pointer;box-sizing:border-box}
 .bpp-status.is-err{color:#ff8fb8}
 @media (min-width: 701px){nav > div:not(.pfp-row){flex:1 1 0;min-width:0}nav > div:not(.pfp-row) a{white-space:nowrap}} /* links never pushed to their own line by the wrap */
