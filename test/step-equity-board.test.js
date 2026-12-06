@@ -8,9 +8,9 @@ const check = (n, ok) => { ok ? pass++ : fail++; console.log((ok ? "PASS " : "FA
 
 const steps = (html.match(/<section id="steps"[^>]*>[\s\S]*?<\/section>/) || [""])[0];
 const tutCss = html.slice(html.indexOf("/* Drop your tuts:"), html.indexOf("#push #tut-board"));
-check("Daily Earn cabinet shares the Drop Your Tuts arcade selectors", /#tut-board, #dailyStepBoard \{/.test(html) && /#dailyStepBoard table/.test(html) && /#dailyStepBoard th/.test(html) && /#dailyStepBoard td/.test(html) && /#dailyStepBoard h3/.test(html));
-check("cabinet chrome (gold/cyan/pink pulse, Press Start 2P) applies to #dailyStepBoard", /#tut-board, #dailyStepBoard \{/.test(tutCss + html.slice(html.indexOf("#tut-board, #dailyStepBoard"), html.indexOf("#tut-board h2"))) && /Press Start 2P/.test(html) && /#steps #dailyStepBoard/.test(html));
-check("all-time board is a plain h3 + lead + table, not in the cabinet", /id="stepAllBoardTitle">Step Equity scoreboard<\/h3>/.test(steps) && /id="stepAllBoardSub">All-time steps/.test(steps) && /<th>#<\/th><th>Player<\/th><th>Total steps<\/th>/.test(steps) && !/#stepAllBoardBody/.test(tutCss) && steps.indexOf("id=\"stepAllBoardTitle\"") > steps.indexOf("id=\"walkBoardBody\""));
+check("Daily Earn cabinet CSS left with the removed #steps section", !/#dailyStepBoard/.test(html) && /#tut-board \{/.test(html));
+check("Drop Your Tuts cabinet keeps Press Start 2P chrome", /#tut-board \{/.test(html) && /Press Start 2P/.test(html) && !/#steps #dailyStepBoard/.test(html));
+check("all-time Step Equity board left with the removed #steps section", !/id="stepAllBoardTitle"/.test(html) && !/id="stepAllBoardSub"/.test(html) && !/id="stepAllBoardBody"/.test(html));
 
 // rankAllTime
 const day = (uid, name, date, steps) => ({ uid, name, date, steps });

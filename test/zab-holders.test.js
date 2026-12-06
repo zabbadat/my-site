@@ -40,20 +40,9 @@ for (const [st, re, key] of [["loading", /Loading the ZAB holders/, "loading"], 
 check("'ok' with no usable rows falls back to the empty state", /No ZAB holders on the board yet/.test(Z.holdersHtml("ok", [])) && /No ZAB holders/.test(Z.holdersHtml("ok", Z.holdersView([E("a", "A", 0)]))));
 check("no location text in the scoreboard copy", !/jersey|yardley|south nj/i.test(Z.holdersHtml("empty") + Z.holdersHtml("error") + Z.holdersHtml("signedout")));
 
-// ---- placement in the page (index.html #zab), above Recent earnings
-const s = html.search(/<section id="zab"[^>]*>/), sec = html.slice(s, html.indexOf("</section>", s));
-const at = (needle) => sec.indexOf(needle);
-check("scoreboard is inside the ZAB section, after the ZAB heading and balance", at('id="ztHolders"') > at("<h2>") && at('id="ztHolders"') > at('id="ztBalance"') && at('id="ztHolders"') > 0);
-check("scoreboard comes ABOVE the 'Recent earnings' heading and its table", at('id="ztHolders"') < at("<h3>Recent earnings</h3>") && at('id="ztHolders"') < at('id="ztTxBody"'));
-check("scoreboard comes above the earn rates too, and the top-line note stays above it", at('id="ztHolders"') < at('id="ztRates"') && at('id="ztTop"') < at('id="ztHolders"'));
-check("heading: 'The Bank of Zabba \u2014 top ' + the site's ZAB markup (span.zab with the ring svg, as in the table header) + ' holders'", (() => { const m = sec.match(/<h3 class="zt-board-title">([\s\S]*?)<\/h3>/); if (!m) return false; const h = m[1];
-  const zabSpan = /<span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false">[\s\S]*?<\/svg><\/span>/;
-  const same = sec.match(/<th><span class="zab">ZAB<svg[\s\S]*?<\/svg><\/span><\/th>/); // the existing table-header markup
-  const plain = h.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, "");
-  return h.startsWith("The Bank of Zabba \u2014 top ") && zabSpan.test(h) && h.endsWith("</span> holders") && plain === "The Bank of Zabba \u2014 top ZAB holders" && !/symbol/i.test(h) && !!same && h.match(zabSpan)[0] === same[0].replace(/^<th>|<\/th>$/g, ""); })());
-check("brand spelling: the heading says Zabba (two Bs), never one-b Zaba, and the whole page text has no one-b Zaba", (() => { const h = sec.match(/<h3 class="zt-board-title">([\s\S]*?)<\/h3>/)[1]; const page = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " "); return /The Bank of Zabba \u2014 top /.test(h) && !/\bZaba\b/.test(h) && !/\bZaba\b/.test(page); })());
-check("heading is the scoreboard's heading: it sits right before the aria-live body, and there is one 'Recent earnings' section only", /<h3 class="zt-board-title">[\s\S]*?<\/h3>\s*<div id="ztHoldersBody" aria-live="polite"/.test(sec) && (html.match(/Recent earnings/g) || []).length === 1);
-check("mobile styles present (row grid, ellipsis for long names, small-screen media query)", /#zab \.zt-h-name\{[^}]*text-overflow:ellipsis/.test(html) && /@media \(max-width:480px\)\{#zab \.zt-board/.test(html));
+// ---- placement: the homepage ZAB tab (and its scoreboard markup) was removed
+check("homepage ZAB section and holders scoreboard markup are gone", !/<section id="zab"/.test(html) && !/id="ztHolders"/.test(html) && !/id="ztHoldersBody"/.test(html) && !/The Bank of Zabba/.test(html) && !/Recent earnings/.test(html));
+check("brand spelling: the whole page text has no one-b Zaba", (() => { const page = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " "); return !/\bZaba\b/.test(page); })());
 check("the static /zab page has no 'Recent earnings' section (balances are loaded only on the main page)", !/Recent earnings/.test(fs.readFileSync(path.join(__dirname, "..", "zab.html"), "utf8")));
 
 // ---- wiring: existing zabBoard read only, states, no new data exposure

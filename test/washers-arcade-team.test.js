@@ -46,5 +46,5 @@ check("model is pure: same doc, same output", JSON.stringify(M(r)) === JSON.stri
 const html = fs.readFileSync(__dirname + "/../index.html", "utf8"), css = html.slice(html.indexOf("/* ARC-START"), html.indexOf("/* ARC-END */"));
 const teamCss = css.slice(css.indexOf(".arc-members {"), css.indexOf(".wa-teams {"));
 check("team scoreboard css: members list styled, no animation or transition in it", /\.arc-members li/.test(teamCss) && !/animation|transition|@keyframes/.test(teamCss));
-check("reduced motion still switches every wb-board animation off (team board lives in .wb-board)", /prefers-reduced-motion: reduce\) \{ \.wb-board \*, \.wb-board \{ animation:none !important; transition:none !important;/.test(css) && /id="waBoard" class="card wb-board"/.test(html));
+check("reduced motion still switches every wb-board animation off", /prefers-reduced-motion: reduce\) \{ \.wb-board \*, \.wb-board \{ animation:none !important; transition:none !important;/.test(css) && !/id="waBoard"/.test(html));
 const pass = R.filter(Boolean).length; console.log(`${pass}/${R.length} passed`); process.exit(pass === R.length ? 0 : 1);

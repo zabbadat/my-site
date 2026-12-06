@@ -11,14 +11,13 @@ const tiles = [...games.matchAll(/<a\b([^>]*)>[\s\S]*?<span>([^<]+)<\/span>/g)].
   id: (m[1].match(/\bid="([^"]+)"/) || [])[1] || ""
 }));
 
-check("home-games has 10 tiles", tiles.length === 10);
+check("home-games has 9 tiles", tiles.length === 9);
 
 const expect = [
   ["Zabba Washers", "#washers", ""],
   ["TUTS", "#push", "tileTut"],
   ["OG push-ups", "#push", "tileSets"],
   ["Plank Push Press", "#push", "tilePpp"],
-  ["Step Equity", "#steps", ""],
   ["Gyatt Squats", "#squats", "tileSquats"],
   ["Plank House", "#plank", ""],
   ["Breath Equity", "#cooling-box", "tileBreathEquity"],
@@ -48,7 +47,6 @@ const dest = {
   washers: "The Game of Zabba Washers",
   push: "TUTS",
   "tut-board": "Time Under Tension",
-  steps: "Step Equity",
   squats: "Gyatt Squats",
   plank: "Plank House",
   "cooling-box": "Breath Equity",
@@ -64,8 +62,8 @@ const fn = html.slice(html.indexOf("function peScrollToId("), html.indexOf("func
 const helpers = html.slice(html.indexOf("function peHeadingEl("), html.indexOf("function peApplyHash("));
 check("peScrollToId aims at the section heading",
   /function peHeadingEl\(el\)/.test(helpers) && helpers.includes(':scope > h1, :scope > h2') && /peHeadingEl\(el\)/.test(fn));
-check("peScrollToId accounts for the sticky nav (and Activate & Earn chrome in that section)",
-  /function peCoverBottom\(el, heading\)/.test(helpers) && helpers.includes("getBoundingClientRect().bottom") && helpers.includes("#play-and-earn .pe-chrome") && /peCoverBottom\(el, heading\)/.test(fn));
+check("peScrollToId accounts for the sticky nav",
+  /function peCoverBottom\(el, heading\)/.test(helpers) && helpers.includes("getBoundingClientRect().bottom") && !helpers.includes("#play-and-earn .pe-chrome") && /peCoverBottom\(el, heading\)/.test(fn));
 check("peScrollToId forces an instant jump so html { scroll-behavior: smooth } cannot leave the heading mid-page",
   helpers.includes('style.scrollBehavior = "auto"') && helpers.includes('behavior: "instant"') && helpers.includes("function peInstantScrollTo"));
 check("peScrollToId re-aligns after layout shifts and cancels a prior in-flight scroll",

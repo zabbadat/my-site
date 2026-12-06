@@ -23,8 +23,8 @@ check("forfeit row", rows[1].status === "Forfeit" && rows[1].state === "forfeit"
 check("reputation text passes through when supplied", W.boardRows(r, ord(r), "a", { a: "Steady 52" })[0].repText === "Steady 52" && W.boardRows(r, ord(r), "a")[0].repText === "");
 check("score and 21 target: no clamp surprises, 24 shows 24/21", W.boardRows(H.round(H.round(H.bariboshi(H.room(), 10, 30), 1, [5, 5, 5], [5, 5, 5]), 2, [3, 3, 3], [0, 0, 0]), ord(r), "a")[0].scoreText === "24/21");
 const html = fs.readFileSync(__dirname + "/../index.html", "utf8");
-check("board on both screens: lobby + game controls", html.includes('id="wbBoard"') && html.includes('id="wbPlayBoard"') && html.indexOf('id="wbPlayBoard"') > html.indexOf('<section id="play">') && html.indexOf('id="wbPlayBoard"') < html.indexOf('id="startBtn"'));
-check("board separate from result line (wbStatus)", html.indexOf('id="wbBoard"') !== html.indexOf('id="wbStatus"') && /function wbBoardPaint\(/.test(html));
+check("lobby wbBoard markup is gone; play-side board (if any) stays with solo play", !html.includes('id="wbBoard"') && html.includes('id="wbPlayBoard"') && html.indexOf('id="wbPlayBoard"') > html.indexOf('<section id="play">'));
+check("wbBoardPaint remains and the removed status line is gone", !html.includes('id="wbStatus"') && /function wbBoardPaint\(/.test(html));
 check("board writes nothing to Firestore", !/(update|submitResult|publishLive|report|claimGone|heartbeat)\(/.test(html.slice(html.indexOf("function wbBoardPaint("), html.indexOf("function wbStartGame("))));
 check("board is driven by the room snapshot, countdown tick and reputation snapshots", /wbc\.watch\(code, \(r\) => \{ wbRoom = r; wbPaint\(\)/.test(html) && /wbBoardPaint\(\);\n\}\nfunction wbUser/.test(html) && /doc\(db, "repBoard", u\)/.test(html));
 const pass = R.filter(Boolean).length; console.log(`${pass}/${R.length} passed`); process.exit(pass === R.length ? 0 : 1);

@@ -19,7 +19,7 @@ function env(user) {
 { const e = env({ displayName: "<b>x</b>" }); e.ctx.paintZabSection(1); check("name is escaped", !/<b>/.test(e.g.innerHTML)); }
 { const e = env(null); e.ctx.paintZabSection(null); check("signed out unchanged: 'Sign in'", e.g.textContent === "Sign in" && e.g.attrs["aria-label"] === "Sign in"); }
 { const e = env({ displayName: "Zab" }); e.ctx.paintZabSection(3); let pd = 0; e.ctx.ztBadgeClick({ preventDefault: () => pd++ });
-  check("signed in: badge links to #zab, title and name carry the same amount", e.g.attrs.href === "#zab" && e.g.title === "Zab · 3 ZAB" && e.g.attrs["aria-label"] === e.g.title && pd === 0 && !e.log.length); }
+  check("signed in: badge links to #play, title and name carry the same amount", e.g.attrs.href === "#play" && e.g.title === "Zab · 3 ZAB" && e.g.attrs["aria-label"] === e.g.title && pd === 0 && !e.log.length); }
 { const e = env({ displayName: "Zabbadat" }); e.ctx.paintZab(43);
   check("corner bubble amount matches the play-card balance and the ZAB bag", e.g.title === "Zabbadat · " + ZC.amountText(43) && e.g.attrs["aria-label"] === e.g.title && e.g.innerHTML.includes(">Zabbadat<") && e.g.innerHTML.includes(ZC.amountHtml(43)) && e.els.zabaBal.textContent === ZC.fmtZab(43) && e.els.ztBalance.innerHTML === ZC.amountHtml(43) && e.els.zabBalanceRow.hidden === false); }
 { const e = env({ displayName: "Zabbadat" }); e.ctx.paintZabSection(null);
@@ -27,7 +27,7 @@ function env(user) {
 { const e = env(null); e.ctx.paintZabSection(null); let pd = 0; e.ctx.ztBadgeClick({ preventDefault: () => pd++ });
   check("signed out: badge links to #play, scrolls to the sign-in box and focuses the Google button", e.g.attrs.href === "#play" && pd === 1 && e.log.join(",") === "scroll:start,focus"); }
 check("static: badge defaults to #play / Sign in; click handler wired", html.includes('<a class="zt-badge" id="ztBadge" href="#play" aria-label="Sign in">Sign in</a>') && html.includes('$("ztBadge").onclick = ztBadgeClick;'));
-check("the ZAB page label stays above #ztBalance, styled like the stat labels", html.includes('<div class="stat"><span class="zt-bag-label" id="ztBagLabel">ZAB bag</span><span class="zt-bal-row"><b id="ztBalance">') && /\.stat \.zt-bag-label \{ display:/.test(html));
+check("homepage ZAB bag label left with the removed section", !/id="ztBagLabel"/.test(html) && !/id="ztBalance"/.test(html));
 check("header badge no longer says 'Zabba Bag:' and the name has a CSS ellipsis", !/Zabba Bag:/.test(html) && /\.zt-badge \.zt-name\{[^}]*text-overflow:ellipsis/.test(html));
 check("desktop header keeps the status bubble at the right corner", /@media \(min-width: 701px\) \{[\s\S]*?nav > div \{ order: 2; margin-left: auto;[\s\S]*?nav > \.zt-badge \{ order: 3; \}/.test(html));
 const zabFn = html.slice(html.indexOf("function zabOnUser(u)"), html.indexOf("function showUser(user)"));

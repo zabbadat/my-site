@@ -525,7 +525,7 @@
           3px 3px 0 #3a1030;
       }
     }
-    #tut-board, #dailyStepBoard {
+    #tut-board {
       --arcade-pink: #ff2d95;
       --arcade-cyan: #2de2e6;
       --arcade-gold: #ffe566;
@@ -600,8 +600,7 @@
     #tut-board h2 > .tuts-hl:nth-of-type(3) { animation-delay: .3s; }
     #tut-board h2 .tuts-sets .tuts-hl { animation-delay: .45s; }
     #tut-board .eyebrow,
-    #tut-board h3,
-    #dailyStepBoard h3 {
+    #tut-board h3 {
       font-family: "Press Start 2P", ui-monospace, "Courier New", monospace;
       font-size: clamp(.48rem, 1.6vw, .62rem);
       line-height: 1.6;
@@ -622,36 +621,29 @@
       text-shadow: 0 0 12px rgba(255,45,149,.75), 0 0 28px rgba(255,45,149,.4);
     }
     #tut-board .lead,
-    #tut-board .fine,
-    #dailyStepBoard .lead,
-    #dailyStepBoard .fine {
+    #tut-board .fine {
       color: #d5cce8;
       text-align: center;
       max-width: 36rem;
       margin-left: auto;
       margin-right: auto;
     }
-    #tut-board table,
-    #dailyStepBoard table {
+    #tut-board table {
       background: rgba(6, 4, 14, .72);
       border: 3px solid var(--arcade-cyan);
       box-shadow: 0 0 0 3px #140c22, 0 0 36px rgba(45,226,230,.45), 0 0 64px rgba(255,45,149,.2), inset 0 0 40px rgba(255,45,149,.08);
       margin-top: 1.1rem;
     }
     #tut-board th,
-    #tut-board td,
-    #dailyStepBoard th,
-    #dailyStepBoard td { border-bottom: 1px solid rgba(45,226,230,.22); text-align: center; }
-    #tut-board th,
-    #dailyStepBoard th {
+    #tut-board td { border-bottom: 1px solid rgba(45,226,230,.22); text-align: center; }
+    #tut-board th {
       font-family: "Press Start 2P", ui-monospace, "Courier New", monospace;
       font-size: .55rem;
       letter-spacing: .12em;
       color: var(--arcade-gold);
       padding: .85rem .4rem .7rem;
     }
-    #tut-board td,
-    #dailyStepBoard td {
+    #tut-board td {
       font-family: "Press Start 2P", ui-monospace, "Courier New", monospace;
       font-size: clamp(.58rem, 2.2vw, .78rem);
       color: var(--arcade-lime);
@@ -678,14 +670,9 @@
       padding-bottom: 2.4rem;
       margin: 1.6rem 0;
     }
-    #steps #dailyStepBoard {
-      padding: 2.4rem 1.2rem;
-      margin: 1.6rem 0 1rem;
-    }
     @media (prefers-reduced-motion: reduce) {
       #tut-board, #tut-board .eyebrow { animation: none; }
       #tut-board h2 .tuts-hl { animation: none; transform: none; }
-      #dailyStepBoard { animation: none; }
     }
     .zt-bal-row { display: inline-flex; flex-direction: column; align-items: flex-end; gap: .3rem; } /* Send Zab tab sits directly under the ring */
     .stat .zt-bal-row { color: inherit; font-size: inherit; letter-spacing: normal; text-transform: none; }
@@ -845,7 +832,6 @@ body.zabba-snapshot #dailyCount, body.zabba-snapshot #walkSteps, body.zabba-snap
   background: rgba(125, 255, 125, 0.35); z-index: 0; transition: none;
 }
 #dailyWalkBtn > *, #startBtn > * { position: relative; z-index: 1; }
-#steps.zabba-holding, #steps.zabba-holding *,
 #play.zabba-holding, #play.zabba-holding *,
 #sessionStrip.zabba-holding, #sessionStrip.zabba-holding * {
   -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important;
@@ -1214,29 +1200,10 @@ body.has-bpp section.hero{padding-bottom:1rem}
   nav > .zt-badge { order: 3; }
   nav > div a:not(.logo) { padding: .45rem .35rem; }
 }
-#zab .zt-rates{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
-@media (min-width:760px){#zab .zt-rates{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .zab{display:inline-flex;align-items:center;gap:.15em;font-weight:700;letter-spacing:.06em;white-space:nowrap}.zab-ring{width:.95em;height:.95em;display:inline-block;flex:none}
 .tuts-l{font-weight:800;color:#7fe3ff;text-shadow:0 0 8px rgba(127,227,255,.55)}
 .zabstick-hl{color:#ffe566;font-weight:800;text-shadow:0 0 6px #fff6a8,0 0 12px #ffe566,0 0 20px rgba(255,45,149,.75)}
 a.card[data-battle="tutbattles"] .tuts-l{color:#ffe566;text-shadow:0 0 6px #fff6a8,0 0 12px #ffe566,0 0 20px rgba(255,45,149,.75)}
-#zab .zt-rates li{border:1px solid rgba(198,255,0,.35);border-radius:10px;padding:.5rem .7rem}
-#zab .zt-board{margin:1.2rem 0 1.6rem;padding:1rem 1rem 1.1rem;border:2px solid rgba(198,255,0,.45);border-radius:16px;background:rgba(14,20,18,.6);box-shadow:0 0 22px rgba(198,255,0,.12)}
-#zab .zt-board-title{margin:0 0 .7rem;font-size:clamp(1.5rem,5.5vw,2.1rem);line-height:1.15}
-#zab .zt-holders{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
-#zab .zt-h{display:grid;grid-template-columns:2.6rem minmax(0,1fr) auto;align-items:center;gap:.7rem;padding:.6rem .8rem;border:1px solid rgba(255,46,147,.28);border-radius:12px;font-size:1.05rem}
-#zab .zt-h-rank{display:inline-flex;align-items:center;justify-content:center;width:2.2rem;height:2.2rem;border-radius:50%;font-weight:800;background:rgba(255,255,255,.08)}
-#zab .zt-h-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-#zab .zt-h-bal{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-#zab .zt-top{font-size:1.2rem;padding:.8rem .9rem}
-#zab .zt-top .zt-h-rank{color:#0e1412;width:2.5rem;height:2.5rem;font-size:1.2rem}
-#zab .zt-r1{border-color:#ffd54a;background:rgba(255,213,74,.12);box-shadow:0 0 14px rgba(255,213,74,.3)}#zab .zt-r1 .zt-h-rank{background:#ffd54a}
-#zab .zt-r2{border-color:#cfd8dc;background:rgba(207,216,220,.1)}#zab .zt-r2 .zt-h-rank{background:#cfd8dc}
-#zab .zt-r3{border-color:#d9895b;background:rgba(217,137,91,.12)}#zab .zt-r3 .zt-h-rank{background:#d9895b}
-#zab .zt-me{outline:2px solid var(--accent-2,#c6ff00);outline-offset:1px}
-#zab .zt-h-you{font-style:normal;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin-left:.3rem;padding:.05rem .4rem;border-radius:999px;background:var(--grad);color:#0e1412}
-#zab .zt-h-note{margin:.3rem 0;color:var(--muted);font-size:1.05rem}
-@media (max-width:480px){#zab .zt-board{padding:.8rem .6rem 1rem}#zab .zt-h{grid-template-columns:2.2rem minmax(0,1fr) auto;gap:.5rem;padding:.55rem .55rem;font-size:.95rem}#zab .zt-top{font-size:1.05rem}#zab .zt-h-rank{width:2rem;height:2rem}#zab .zt-top .zt-h-rank{width:2.2rem;height:2.2rem}}
 /* ARC-START Zabba Washer Battle arcade scoreboard (washers-arcade.js). Every animation lives in the no-preference block. */
 @property --arc-n { syntax:'<integer>'; inherits:false; initial-value:0; }
 .wb-board { background:#0a0618; border:2px solid #3a2a7a; box-shadow:0 0 18px rgba(120,80,255,.35), inset 0 0 24px rgba(0,0,0,.6); color:#e8f0ff; font-family:ui-monospace,"SF Mono","Courier New",monospace; letter-spacing:.04em; position:relative; overflow:hidden; }
@@ -1413,49 +1380,10 @@ body.arcade-live #playEarn10k{display:none}
 .home-games .tile-ic{width:60px;height:60px;color:#fff;flex:0 0 auto}
 .home-games + .hero{padding-top:2.4rem}
 
-    /* Play and Earn: tabbed shell for ZAB, Washer Battle, Steps, TUT Battles, Plank House, Battles. */
+    /* Live Match / Watch Live cameras sit above Battles. */
     #live-cameras { padding: 0 8% 1.2rem; }
     @media (max-width: 700px) { #live-cameras { padding-left: 6%; padding-right: 6%; } }
     #live-cameras .card { margin-top: 1rem; }
-    #play-and-earn { padding-top: 2.4rem; }
-    #play-and-earn .pe-chrome {
-      position: sticky; top: var(--navh, 4.5rem); z-index: 6;
-      background: var(--bg, #0e1412);
-      padding: .2rem 0 .55rem;
-      margin: 0 0 .3rem;
-    }
-    #play-and-earn .pe-chrome h2 { margin: 0 0 .35rem; }
-    #play-and-earn .pe-motto {
-      margin: 0 0 .45rem; min-height: 1.5em; color: var(--lime, #C6FF00);
-      font-weight: 700; font-size: clamp(1.02rem, 2.4vw + .6rem, 1.15rem); line-height: 1.3; letter-spacing: .01em;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      opacity: 1; transition: opacity .35s ease;
-    }
-    @media (min-width: 701px) {
-      #play-and-earn .pe-motto { font-size: 1.3rem; }
-    }
-    #play-and-earn .pe-motto.is-fade { opacity: 0; }
-    #play-and-earn .pe-motto .zab { font-size: inherit; }
-    @media (prefers-reduced-motion: reduce) {
-      #play-and-earn .pe-motto { transition: none; }
-    }
-    #play-and-earn > section[role="tabpanel"] {
-      padding-left: 0; padding-right: 0; padding-top: 1.8rem; padding-bottom: 2.4rem;
-      background-image: none;
-    }
-    #play-and-earn > section[role="tabpanel"][hidden] { display: none !important; }
-    .pe-tabs {
-      display: flex; gap: .4rem; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
-      margin: 0 0 .4rem; padding: .15rem 0 .4rem; scrollbar-width: thin;
-    }
-    .pe-tabs [role="tab"] {
-      flex: 0 0 auto; font: inherit; font-weight: 600; font-size: .88rem; cursor: pointer;
-      padding: .55rem .9rem; border-radius: 999px; border: 1px solid rgba(239,244,241,.22);
-      background: transparent; color: var(--text); white-space: nowrap;
-    }
-    .pe-tabs [role="tab"][aria-selected="true"] {
-      background: var(--accent); color: #0e1412; border-color: transparent;
-    }
 
 /* Za Honey: hero tile under the header band and the #za-honey section (owner Nov 29) */
 .zh-hero{display:flex;justify-content:center;padding:1.6rem 1rem 1.4rem;background:#0b0f0e}
@@ -1518,7 +1446,6 @@ body.arcade-live #playEarn10k{display:none}
     <a href="#approach">The Practice</a>
     <a href="#washers">Zabba Washers</a>
     <a href="#push" data-go-tuts>TUTS</a>
-    <a href="#steps">Step Equity</a>
     <a href="#cooling-box">Breath Equity</a>
     <a href="#plank">Plank House</a>
     <a href="#battles-hub">Battles</a>
@@ -1567,11 +1494,6 @@ function sectionFor(href){
   if(!id)return null;
   var el=document.getElementById(id);
   if(usable(el))return el;
-  // Hidden or zero-height tab panels (#zab, #plank, #steps, …): use the Play and Earn shell.
-  if(el&&((el.getAttribute&&el.getAttribute("role")==="tabpanel")||(el.closest&&el.closest("#play-and-earn")))){
-    var shell=document.getElementById("play-and-earn");
-    if(usable(shell))return shell;
-  }
   return null;
 }
 function current(){
@@ -1649,13 +1571,13 @@ try{
 })();
 </script>
   <div class="pe-10k" id="playEarn10k">
-    <a class="pe-10k-main" href="#steps">
+    <div class="pe-10k-main">
       <span class="pe-10k-count"><b id="playEarnSteps">0</b><span>Steps today</span></span>
       <span class="pe-10k-goal">
         <span class="pe-10k-track" aria-hidden="true"><i id="playEarn10kFill"></i></span>
         <span class="pe-10k-label" id="playEarn10kLabel"><span id="playEarn10kText">0 / 10,000 · 4 </span><span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></span>
       </span>
-    </a>
+    </div>
     <div class="pe-mini" id="miniDash">
       <div class="pe-mini-stats">
         <span class="pe-mini-stat"><b id="miniDashZab">—</b><span>ZAB bag</span></span>
@@ -1663,7 +1585,6 @@ try{
         <span class="pe-mini-stat"><b id="miniDashBreath">0</b><span>Breath cycles <i id="miniDashStreak" class="pe-mini-streak" hidden></i></span></span>
       </div>
       <p class="pe-mini-nudge" id="miniDashNudge">Sign in to track your totals</p>
-      <a class="pe-mini-go" id="goToDash" href="#userDash">Go to dashboard</a>
     </div>
   </div>
   <div class="home-art" aria-hidden="true">
@@ -1873,7 +1794,6 @@ try{
     <p><span class="ff-name">Holiday Frenzy</span><strong>Get a free Zabba washer starter pack.</strong></p>
     <span class="claim-wrap"><a class="btn" href="#claim">Claim my free set</a><span class="promo-cloud" aria-hidden="false"><span class="promo-tag">While supplies last</span></span></span>
     <a class="btn promo-ghost" href="#play" onclick="var b=document.getElementById('ztBadge');if(b){b.click();}">Start game, challenge a friend</a>
-    <a class="walk-bubble" href="#steps"><span class="walk-dot" aria-hidden="true"></span>Pitch, push &amp; step - earn <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></a>
   </aside>
   <div class="home-lockup"><div class="lk"><img src="/zd-v2-mark.svg" width="220" height="220" alt="Zabbadat"></div><a class="zh-logo-link zh-lockup-link" href="#za-honey" aria-label="Za Honey: go to the Za Honey section"><picture><source srcset="/za-honey-logo-lg.webp" type="image/webp"><img src="/za-honey-logo-lg.png" width="400" height="464" alt="Za Honey logo" loading="lazy" decoding="async"></picture></a></div>
   <div class="home-games" role="navigation" aria-label="Games">
@@ -1881,7 +1801,7 @@ try{
     <a class="featured" href="#push" id="tileTut" data-go-tuts><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="9" r="3.5"/><path d="M24 12.5v17M24 29.5l-6 13M24 29.5l6 13M24 20H11v-9M24 20h13v-9M12 20c1-7 8-9 10.5-1M36 20c-1-7-8-9-10.5-1"/><circle cx="11" cy="9" r="2.2"/><circle cx="37" cy="9" r="2.2"/></svg><span>TUTS</span></a>
     <a href="#push" id="tileSets"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="38" cy="16" r="3.5"/><path d="M34 19 10 27M30 21v11M8 34h34M14 26l-2 8"/></svg><span>OG push-ups</span></a>
     <a href="#push" id="tilePpp"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="38" cy="22" r="3.5"/><path d="M34 25 10 31M32 26v10M8 36h34M14 30l-2 6M22 18V6M17 11l5-5 5 5"/></svg><span>Plank Push Press</span></a>
-    <a href="#steps"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 10c4 0 6 4 6 9s-2 8-5 8-5-3-5-8 0-9 4-9Z"/><path d="M11 31h7v3a3.5 3.5 0 0 1-7 0Z"/><path d="M34 6c4 0 4 4 4 9s-2 8-5 8-5-3-5-8 2-9 6-9Z"/><path d="M29 27h7v3a3.5 3.5 0 0 1-7 0Z"/></svg><span>Step Equity</span></a>
+    
     <a href="#squats" id="tileSquats"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 42h38"/><circle cx="13" cy="8.4" r="3.5"/><path d="M14.3 12 22.8 22.2M23.6 28.2 9.6 29.4M9.6 29.4 10.4 42M15.4 15.6 5.6 22.4"/><path d="M22.8 22.2 A6.6 6.6 0 1 1 34 22.4 A7 7 0 1 1 25.6 31 C24.7 30.3 24.1 29.3 23.6 28.2"/></svg><span>Gyatt Squats</span></a>
     <a href="#plank"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20 24 8l16 12M12 18v4M36 18v4"/><circle cx="38" cy="30" r="3.5"/><path d="M34 32H10M30 32l-1 6M8 38h34"/></svg><span>Plank House</span></a>
     <a href="#cooling-box" id="tileBreathEquity"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="7.2" r="3.2"/><path d="M24 10.4v10.6"/><path d="M24 14.2 16 18.2"/><path d="M16 18.2 12.2 24.6"/><path d="M24 14.2 32 18.2"/><path d="M32 18.2 35.8 24.6"/><path d="M12.2 24.6 9.6 21.2"/><path d="M12.2 24.6 14.8 21"/><path d="M35.8 24.6 38.4 21.2"/><path d="M35.8 24.6 33.2 21"/><path d="M24 21 7.5 27.8"/><path d="M24 21 40.5 27.8"/><path d="M7.5 27.8 18.5 34.6 31.5 29.4"/><path d="M40.5 27.8 29.5 34.6 16.5 29.4"/><path d="M31.5 29.4 34.2 28.2"/><path d="M16.5 29.4 13.8 28.2"/><path d="M29.6 3.8c2.1-.9 4.3-.1 5.1 1.5"/><path d="M30.4 7c2.4-.4 4.5.5 5.3 2"/><path d="M30 1.4c1.8-1.1 4.2-.8 5.2.5"/></svg><span>Breath Equity</span></a>
@@ -1992,7 +1912,7 @@ try{
       <input type="hidden" name="_subject" value="Zabbadat free starter pack claim">
       <button class="btn" type="submit">Claim my free set</button>
     </form>
-    <div class="actions"><a class="btn ghost" href="#play">Start pitching <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> &amp; stepping</a><a class="btn ghost" href="#steps">Step Equity</a></div>
+    <div class="actions"><a class="btn ghost" href="#play">Start pitching <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> &amp; stepping</a></div>
     <p class="fine">Sign-up and participation only. No purchase needed. We'll email you about next steps and shipping.</p>
     <p class="fine">Bringing a team? <a href="#corporate">Book a pilot</a> for your company, or <a href="#order">order boards &amp; packs</a>.</p>
   </section>
@@ -2096,11 +2016,6 @@ try{
 <p class="note" id="gameStepsDebug" hidden aria-live="polite"></p>
 <p class="note" id="status"></p>
 <p><a class="btn ghost" id="shareX" hidden target="_blank" rel="noopener">Share this game on X</a></p>
-<div class="card" id="pvpWasherEntry" style="margin-top:1.15rem">
-  <h3>Zabba Washer Battle PvP</h3>
-  <p>Challenge a friend one on one. First to 21, Bariboshi style, with an optional ZAB wager. Sign in to create or join a room.</p>
-  <div class="row"><a class="btn" id="pvpWasherEntryBtn" href="#washerbattle">Challenge a friend</a></div>
-</div>
 </section>
   <section id="board">
     <h2>Live board</h2>
@@ -2113,11 +2028,6 @@ try{
       <thead><tr><th>#</th><th>Player</th><th>Steps</th><th>Time</th><th>When</th><th>Season</th></tr></thead>
       <tbody id="boardBody"><tr><td colspan="6">Waiting for games…</td></tr></tbody>
     </table>
-    <div class="card" id="washerBattleEntry" style="margin-top:1.15rem">
-      <h3>Zabba Washer Battle</h3>
-      <p>Challenge a friend one on one. First to 21, Bariboshi style, with an optional ZAB wager. Sign in to create or join a room.</p>
-      <div class="row"><a class="btn" id="washerBattleEntryBtn" href="#washerbattle">Play a Zabba Washer Battle</a></div>
-    </div>
   </section>
   <section id="cooling-box">
     <h2>Breath Equity</h2>
@@ -2986,165 +2896,10 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
     </table>
   </section>
 
-  <section id="play-and-earn">
-    <div class="pe-chrome">
-    <h2>Activate &amp; Earn</h2>
-    <p class="pe-motto" id="peMotto" aria-hidden="true">Breathe. Activate. Score.</p>
-    <div class="pe-tabs" role="tablist" aria-label="Activate &amp; Earn">
-      <button type="button" role="tab" id="pe-tab-zab" aria-controls="zab" aria-selected="false" tabindex="-1">ZAB</button><button type="button" role="tab" id="pe-tab-washerbattle" aria-controls="washerbattle" aria-selected="false" tabindex="-1">Washer Battle</button><button type="button" role="tab" id="pe-tab-steps" aria-controls="steps" aria-selected="true" tabindex="0">Steps</button>
-    </div>
-    </div> <!-- pe-chrome -->
-<section id="zab" role="tabpanel" aria-labelledby="pe-tab-zab" hidden>
-    <h2><span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></h2>
-    <p class="lead">Earn <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> for the work you log.</p>
-    <div class="stats"><div class="stat"><span class="zt-bag-label" id="ztBagLabel">ZAB bag</span><span class="zt-bal-row"><b id="ztBalance">—</b><a class="zt-send-tab" id="ztSendTab" href="#play" aria-label="Send Zab">Send <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></a></span><span>Your balance</span></div></div>
-    <p class="note" id="ztTop" hidden></p>
-    <div class="zt-board" id="ztHolders">
-      <h3 class="zt-board-title">The Bank of Zabba — top <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> holders</h3>
-      <div id="ztHoldersBody" aria-live="polite"><p class="zt-h-note" data-state="signedout">Sign in to see the ZAB holders.</p></div>
-      <p class="fine">Top 10 by balance. Names only, never emails.</p>
-    </div>
-    <p class="note" id="ztSignedOut">Sign in to start earning. <a href="#play" id="ztSignInLink">Go to sign-in</a></p>
-    <h3>Earn rates</h3>
-    <ul class="zt-rates" id="ztRates"></ul>
-    <p class="fine">Each set or walk counts on its own. Leftovers from plank, TUT and walking don't carry over. A plank pays once per set, at 60 seconds. An 80-second plank TUT pays 1 more ZAB, once per set. The 10K steps bonus pays once per Eastern day. Gyatt Squats have no daily cap. Beat your existing record on a signed-in set and you earn 1 ZAB, once per movement per Eastern day. Your first record sets the mark and does not pay.</p>
-    <h3>Recent earnings</h3>
-    <table><thead><tr><th>Source</th><th><span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></th><th>Activity</th><th>When</th></tr></thead><tbody id="ztTxBody"><tr><td colspan="4">Sign in to see your earnings.</td></tr></tbody></table>
-  </section>
-<section id="washerbattle" role="tabpanel" aria-labelledby="pe-tab-washerbattle" hidden>
-    <h2>Zabba Washer Battle</h2>
-    <p class="lead">One on one, or two teams of two, phone to phone, Bariboshi style. No video: pitch at your own box, report each pitch, and your opponent confirms or disputes. First to 21 wins. Make an arena, share the code, everyone taps ready, and a shared countdown starts the match. In 2v2 the team score is the sum of both teammates' packs. Closest to the cup pitches first, then rounds of one pack of 3, scored Bank 5, Shoot 3, Box-bound 2, Out 0. Your phone can count steps as an extra. Forfeit, leave, or go silent for 30 seconds and your opponent wins. Optional ZAB wager: set the amount when you make the room, both put in the same amount, and the winner takes the pot. See the <a href="/rules">official regulations</a>.</p>
-    <p class="note" id="wbSignIn"><a href="#play">Sign in</a> to create or join a Zabba Washer Battle, with an optional ZAB wager.</p>
-    <div id="wbStart" hidden>
-      <label id="wbSizeLabel">Players</label>
-      <div class="row" id="wbSizeRow" role="group" aria-labelledby="wbSizeLabel"><button class="btn" id="wbSize2" type="button" aria-pressed="true">1v1</button><button class="btn ghost" id="wbSize4" type="button" aria-pressed="false">2v2</button></div>
-      <div id="wbTeamRow" hidden><label id="wbTeamLabel">Your team</label><div class="row" role="group" aria-labelledby="wbTeamLabel"><button class="btn" id="wbTeamA" type="button" aria-pressed="true">Team A</button><button class="btn ghost" id="wbTeamB" type="button" aria-pressed="false">Team B</button></div><p class="note" style="margin:.2rem 0 0">2v2: two teams of two. Players who join with the code fill the open seats so the teams stay even.</p></div>
-      <p class="note" id="wbWagerNote" style="margin:.2rem 0 0">Each player sets their own <span class="zab zab-wager">Zab<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> wager in the lobby: enter an amount, Submit, then Confirm. Your wager is final once confirmed, and 0 means no wager. When everyone has locked in, all players agree to one pot. The winner takes it (2v2: the winning team splits it equally). Ties and matches that never start are refunded.</p>
-      <div class="row"><button class="btn" id="wbCreate" type="button">Create arena</button></div>
-      <label for="wbCode">Or join with a code</label>
-      <div class="row"><input id="wbCode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="K7QX" style="max-width:9rem;text-transform:uppercase;letter-spacing:.2em"><button class="btn ghost" id="wbJoin" type="button">Join</button></div>
-    </div>
-    <div class="card" id="wbBattlers">
-      <h3 id="bbTitle">Zabba Washer Battlers, Season Q4 2026</h3>
-      <p class="note" id="bbLead" style="margin:0 0 .2rem">This season's wins and losses, and each player's <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span>. Most wins first. Scroll to find your rank. Names only.</p>
-      <p class="note" id="bbReset" style="margin:0 0 .3rem"></p>
-      <p class="note" id="bbYou" hidden style="margin:0 0 .3rem;font-weight:700;color:var(--accent-2)"></p>
-      <div class="row"><button class="btn ghost" id="bbJump" type="button" hidden>Jump to me</button></div>
-      <div class="bb-scroll" id="bbScroll" tabindex="0" role="region" aria-label="Zabba Washer Battlers ranking, scrolls">
-        <table><thead><tr><th>#</th><th>Player</th><th>Wins</th><th>Losses</th><th><span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></th></tr></thead>
-        <tbody id="bbBody"><tr><td colspan="5">Waiting for battles…</td></tr></tbody></table>
-      </div>
-    </div>
-    <div class="card" id="waLobby" hidden>
-      <p class="note" style="margin:0">Arena code. Share it with the other three players.</p>
-      <div class="battle-code" id="waRoomCode">----</div>
-      <div class="wa-teams">
-        <div class="wa-team" id="waTeamA"><h4 id="waTeamAName">Team A</h4><ul id="waTeamAList"></ul></div>
-        <div class="wa-team" id="waTeamB"><h4 id="waTeamBName">Team B</h4><ul id="waTeamBList"></ul></div>
-      </div>
-      <div id="waNameRow" hidden><label for="waTeamName">Name your team (optional, up to 20 characters)</label><div class="row"><input id="waTeamName" type="text" maxlength="20" autocomplete="off" placeholder="Team name" style="max-width:14rem"><button class="btn ghost" id="waTeamNameBtn" type="button">Set team name</button></div></div>
-      <div id="waPot" class="wg-pot" hidden>
-        <h4 class="wg-title">Wagers</h4>
-        <ul class="wg-seats" id="waPotSeats"></ul>
-        <p class="note" id="waPotTotal" hidden></p>
-        <div id="waPotEntry" hidden>
-          <p class="note">Your wager is final once confirmed: enter your own amount, tap Submit, then Confirm. 0 means no wager.</p>
-          <div class="row wg-entry"><label for="waPotAmt" class="wg-label"><span class="zab zab-wager">Zab<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></label><input id="waPotAmt" type="number" inputmode="decimal" min="0" step="0.1" autocomplete="off" placeholder="0 = no wager"><button class="btn" id="waPotSubmit" type="button">Submit</button></div>
-        </div>
-        <div id="waPotConfirm" hidden><p class="wg-ask" id="waPotAsk"></p><div class="row"><button class="btn" id="waPotYes" type="button">Confirm</button><button class="btn ghost" id="waPotBack" type="button">Back</button></div></div>
-        <div id="waPotAgree" hidden><p class="note" id="waPotAgreeText"></p><div class="row"><button class="btn" id="waPotAgreeBtn" type="button">Agree to the pot</button></div></div>
-        <p class="note" id="waPotMsg" hidden></p>
-      </div>
-      <div class="battle-count" id="waCount" hidden></div>
-      <div id="waBoard" class="card wb-board" hidden aria-live="off"><div class="arc-head"><strong>Zabba Washer Arena live board</strong><button type="button" class="arc-mute" data-arc-mute hidden>Sound: on</button></div><div id="waBoardBody" class="arc"><div class="arc-fx"></div><div class="arc-main"></div></div></div>
-      <div id="waMatch" hidden></div>
-      <div class="row"><button class="btn" id="waReady" type="button" hidden>I'm ready</button><a class="btn ghost" id="waToGame" href="#play" hidden>Game controls</a><button class="btn danger" id="waForfeit" type="button" hidden>Forfeit</button><button class="btn ghost" id="waLeave" type="button">Leave</button></div>
-    </div>
-    <div class="card" id="wbLobby" hidden>
-      <p class="note" style="margin:0">Room code. Share it with your opponent.</p>
-      <div class="battle-code" id="wbRoomCode">----</div>
-      <div class="stats duo">
-        <div class="stat"><b id="wbP1">…</b><span id="wbP1s">Player 1</span></div>
-        <div class="stat"><b id="wbP2">Waiting…</b><span id="wbP2s">Player 2</span></div>
-      </div>
-      <div id="wbPot" class="wg-pot" hidden>
-        <h4 class="wg-title">Wagers</h4>
-        <ul class="wg-seats" id="wbPotSeats"></ul>
-        <p class="note" id="wbPotTotal" hidden></p>
-        <div id="wbPotEntry" hidden>
-          <p class="note">Your wager is final once confirmed: enter your own amount, tap Submit, then Confirm. 0 means no wager.</p>
-          <div class="row wg-entry"><label for="wbPotAmt" class="wg-label"><span class="zab zab-wager">Zab<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></label><input id="wbPotAmt" type="number" inputmode="decimal" min="0" step="0.1" autocomplete="off" placeholder="0 = no wager"><button class="btn" id="wbPotSubmit" type="button">Submit</button></div>
-        </div>
-        <div id="wbPotConfirm" hidden><p class="wg-ask" id="wbPotAsk"></p><div class="row"><button class="btn" id="wbPotYes" type="button">Confirm</button><button class="btn ghost" id="wbPotBack" type="button">Back</button></div></div>
-        <div id="wbPotAgree" hidden><p class="note" id="wbPotAgreeText"></p><div class="row"><button class="btn" id="wbPotAgreeBtn" type="button">Agree to the pot</button></div></div>
-        <p class="note" id="wbPotMsg" hidden></p>
-      </div>
-      <div class="battle-count" id="wbCount" hidden></div>
-      <div id="wbBoard" class="card wb-board" hidden aria-live="off"><div class="arc-head"><strong>Zabba Washer Battle live board</strong><button type="button" class="arc-mute" data-arc-mute hidden>Sound: on</button></div><div id="wbBoardBody" class="arc"><div class="arc-fx"></div><div class="arc-main"></div></div></div>
-      <div id="wbMatch" hidden></div>
-      <div class="row"><button class="btn" id="wbReady" type="button" hidden>I'm ready</button><a class="btn ghost" id="wbToGame" href="#play" hidden>Game controls</a><button class="btn danger" id="wbForfeit" type="button" hidden>Forfeit</button><button class="btn ghost" id="wbLeave" type="button">Leave</button></div>
-    </div>
-    <p class="note" id="wbStatus" aria-live="polite"></p>
-  </section>
-<section id="steps" role="tabpanel" aria-labelledby="pe-tab-steps">
-    <h2>Step Equity</h2>
-    <p class="lead" id="stepsLead">Step Equity is health equity you can walk. Stop posts your steps to the daily board. Reset clears the session readout only; today's total never goes down. In the Zabbadat<sup style="font-size:0.5em">™</sup> app the phone's step counter keeps the all-day total. In a browser, start a live walk, put the phone in your pocket, and walk. The page keeps the screen awake and locked, and steps count from the pocket. Same login as washers.</p>
-    <div class="stats duo session-hud" id="stepsHud">
-      <div class="stat"><b id="dailyCount">0</b><span>Steps today</span></div>
-      <div class="stat"><b id="walkClock">00:00</b><span>Session time</span></div>
-      <div class="stat"><b id="walkSteps">0</b><span>Session steps</span></div>
-    </div>
-    <p class="note" id="stepsRecordLine" aria-live="polite" hidden></p>
-    <div class="row">
-      <button class="btn" id="dailyWalkBtn" type="button">Start live walk</button>
-      <button class="btn danger" id="dailyResetBtn" type="button">Reset</button>
-    </div>
-    <div class="card" id="tenKBonus" style="margin-top:1rem"><h3>Ten thousand steps. Breathe, stride, collect.</h3><p>Hit 10K in a day and stack a 4 <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> bonus on top of every step you've earned.</p></div>
-    <div class="washers" id="dailyStepBoard">
-      <h3>Daily Earn Steps Board</h3>
-      <p class="lead">Top steps today.</p>
-      <table>
-        <thead><tr><th>#</th><th>Player</th><th>Steps</th></tr></thead>
-        <tbody id="dailyBoardBody"><tr><td colspan="3">Waiting for walkers…</td></tr></tbody>
-      </table>
-    </div>
-    <div class="card" id="userDash" style="margin-top:1rem" tabindex="-1">
-      <h3>Your dashboard</h3>
-      <p class="note" id="userDashSignIn">Sign in to track your 10K days</p>
-      <div id="userDashBody" hidden></div>
-    </div>
-    <p class="note" id="dailyStatus" aria-live="polite">Signed-in totals post to the daily board. Unsigned stays on this phone.</p>
-    <p class="note" id="stepsDebug" hidden></p>
-    <h3 style="margin-top:1.6rem">Live walk sessions</h3>
-    <p class="lead" id="walkLead">Start a live walk to run the session clock. Stop it to log the session: 10 minute minimum, 30+ steps a minute on average, no time cap. Hiding the page pauses the clock; hidden over 2 minutes ends the session.</p>
-    <p class="note" id="walkRecordLine" aria-live="polite" hidden></p>
-    <div class="stats">
-      <div class="stat"><b id="dailySource">—</b><span>Source</span></div>
-    </div>
-    <p class="note" id="walkStatus" aria-live="polite">Signed-in sessions post to the board. Signed out, your session time stays on this phone.</p>
-    <div class="row">
-      <button class="btn ghost" id="walkAllBtn" type="button" aria-pressed="true">All-time top 20</button>
-      <button class="btn ghost" id="walkTodayBtn" type="button" aria-pressed="false">Today</button>
-    </div>
-    <table>
-      <thead><tr><th>#</th><th>Player</th><th>Time</th><th>Steps</th></tr></thead>
-      <tbody id="walkBoardBody"><tr><td colspan="4">Waiting for walkers…</td></tr></tbody>
-    </table>
-    <h3 style="margin-top:1.6rem" id="stepAllBoardTitle">Step Equity scoreboard</h3>
-    <p class="lead" id="stepAllBoardSub">All-time steps. Every player's total, most first. Steps walked signed out stay on that phone and aren't counted.</p>
-    <table>
-      <thead><tr><th>#</th><th>Player</th><th>Total steps</th></tr></thead>
-      <tbody id="stepAllBoardBody"><tr><td colspan="3">Waiting for walkers…</td></tr></tbody>
-    </table>
-  </section>
-  </section>
-
-  
   <section id="battles-hub">
     <h2>Battles</h2>
     <p class="lead">Every head-to-head on Zabbadat. Pick one and jump in.</p>
     <div class="grid">
-      <a class="card" href="#washerbattle" data-battle="washers"><h3>Zabba Washer Battles</h3><p>First to 21, Bariboshi style. Challenge a friend with a room code, with an optional ZAB wager.</p></a>
       <a class="card" href="#zabbaMatch" data-battle="match"><h3>Live Match</h3><p>Play a friend on camera: real washers, phone to phone, packs of 3, first to 21.</p></a>
       <a class="card" href="#zabbaLive" data-battle="live"><h3>Watch Live</h3><p>Watch a Live Match by its code: both players' cameras and the score, live. No sign-in needed.</p></a>
       <a class="card" href="#tutbattles" data-battle="tutbattles"><h3>Plank Push Press Tuts Battles</h3><p><span class="tuts-l">T</span>ime <span class="tuts-l">U</span>nder <span class="tuts-l">T</span>ension <span class="tuts-l">S</span>et, three minutes, head to head. Optional ZAB wager.</p></a>
@@ -3558,94 +3313,11 @@ function paintPlayEarn10k(steps) {
   const text = $("playEarn10kText");
   if (text) text.textContent = n >= 10000 ? "10K hit · 4 " : (n.toLocaleString() + " / 10,000 · 4 ");
 }
-// Play and Earn tabs: CSS-hide panels (never remove them). Default tab is Steps.
-const PE_TABS = ["zab", "washerbattle", "steps"];
-(function peMottoRotate() {
-  if (typeof window !== "undefined" && window.PE_SKIP) return;
-  const el = document.getElementById("peMotto");
-  if (!el) return;
-  const lines = [
-    "Breathe. Activate. Score.",
-    "Every rep stacks ZAB.",
-    "Hit your daily 10K, win rank & reward.",
-    "Hold the line. Earn the minute.",
-    "One more set. One more step."
-  ];
-  const html = (t) => (window.ZabCurrency && typeof window.ZabCurrency.html === "function") ? window.ZabCurrency.html(t) : String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  let i = 0, timer = null, fadeTimer = null;
-  const reduce = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const show = (n) => { el.innerHTML = html(lines[n]); };
-  const clearFade = () => { if (fadeTimer) { clearTimeout(fadeTimer); fadeTimer = null; } el.classList.remove("is-fade"); };
-  const tick = () => {
-    if (document.hidden) return;
-    i = (i + 1) % lines.length;
-    if (reduce()) { clearFade(); show(i); return; }
-    el.classList.add("is-fade");
-    fadeTimer = setTimeout(() => { fadeTimer = null; show(i); el.classList.remove("is-fade"); }, 350);
-  };
-  const start = () => { if (!timer) timer = setInterval(tick, 4000); };
-  const stop = () => { if (timer) { clearInterval(timer); timer = null; } clearFade(); };
-  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else start(); });
-  start();
-})();
-function peShowTab(id, opts) {
-  if (PE_TABS.indexOf(id) < 0) return false;
-  opts = opts || {};
-  PE_TABS.forEach((tid) => {
-    const panel = $(tid), tab = $("pe-tab-" + tid), on = tid === id;
-    if (panel) { panel.hidden = !on; if (on) panel.removeAttribute("hidden"); else panel.setAttribute("hidden", ""); }
-    if (tab) { tab.setAttribute("aria-selected", on ? "true" : "false"); tab.tabIndex = on ? 0 : -1; }
-  });
-  if (opts.focusTab) { const t = $("pe-tab-" + id); if (t) t.focus(); }
-  if (opts.scroll) {
-    const el = opts.scrollEl || $("play-and-earn") || $(id);
-    if (el) {
-      const go = () => {
-        const navh = parseFloat((document.documentElement && getComputedStyle(document.documentElement).getPropertyValue("--navh")) || "72") || 72;
-        const y = el.getBoundingClientRect().top + (window.scrollY || 0) - navh - 8;
-        window.scrollTo({ top: Math.max(0, y), behavior: opts.smooth ? "smooth" : "auto" });
-      };
-      go();
-      if (!opts.smooth) { setTimeout(go, 50); setTimeout(go, 200); }
-    }
-  }
-  return true;
-}
-function reduceMotionOn() {
-  return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-}
-function goToUserDash() {
-  const el = $("userDash");
-  peShowTab("steps", { scroll: false });
-  if (history && history.replaceState) history.replaceState(null, "", "#userDash");
-  else location.hash = "userDash";
-  if (!el) return;
-  if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
-  const navh = parseFloat((document.documentElement && getComputedStyle(document.documentElement).getPropertyValue("--navh")) || "72") || 72;
-  const y = el.getBoundingClientRect().top + (window.scrollY || 0) - navh - 8;
-  const focusDash = () => { try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} } };
-  window.scrollTo({ top: Math.max(0, y), behavior: reduceMotionOn() ? "auto" : "smooth" });
-  if (reduceMotionOn()) focusDash();
-  else {
-    let done = false;
-    const finish = () => { if (done) return; done = true; window.removeEventListener("scrollend", finish); focusDash(); };
-    window.addEventListener("scrollend", finish, { once: true });
-    setTimeout(finish, 900);
-  }
-}
+// In-page hash scrolling: land section headings below the sticky nav (TUTS card uses a 22px gap).
 function peHashName(hash) {
   const raw = String(hash || "").replace(/^#/, "");
   if (!raw) return "";
   return raw.split("&")[0].split("?")[0].split("=")[0];
-}
-function peTabFor(name) {
-  if (!name) return "";
-  if (PE_TABS.indexOf(name) >= 0) return name;
-  if (name === "play-and-earn" || name === "playEarn10k") return "steps";
-  const el = document.getElementById(name);
-  if (!el) return "";
-  const panel = el.closest && el.closest(PE_TABS.map((id) => "#" + id).join(","));
-  return panel ? panel.id : "";
 }
 function peHeadingEl(el) {
   if (!el) return el;
@@ -3654,13 +3326,7 @@ function peHeadingEl(el) {
 function peCoverBottom(el, heading) {
   const nav = document.querySelector("nav");
   const navB = nav ? nav.getBoundingClientRect().bottom : (parseFloat((document.documentElement && getComputedStyle(document.documentElement).getPropertyValue("--navh")) || "72") || 72);
-  let cover = navB;
-  const chrome = document.querySelector("#play-and-earn .pe-chrome");
-  if (chrome && el && el.closest && el.closest("#play-and-earn") && heading && !chrome.contains(heading)) {
-    const cr = chrome.getBoundingClientRect();
-    if (cr.height > 0) cover = Math.max(cover, navB + cr.height);
-  }
-  return cover;
+  return navB;
 }
 function peInstantScrollTo(y) {
   y = Math.max(0, y);
@@ -3734,81 +3400,35 @@ function peApplyHash(opts) {
     if (!opts || opts.scroll !== false) { peScrollToId("tut-card", Object.assign({}, opts || {}, { gap: 22 })); flashTutDef(); }
     return;
   }
-  if (name === "live" || name === "zabbaMatch" || name === "zabbaLive" || name === "live-cameras") return; // live cameras stay above the tabs
-  if (name && document.getElementById(name) && document.getElementById(name).tagName === "SECTION") {
-    const tab = peTabFor(name);
-    if (tab) peShowTab(tab, { scroll: false });
+  if (name === "live" || name === "zabbaMatch" || name === "zabbaLive" || name === "live-cameras") return; // live cameras stay in place
+  if (name && document.getElementById(name)) {
     if (!opts || opts.scroll !== false) peScrollToId(name, opts);
-    return;
   }
-  if (name === "userDash") {
-    if (opts && opts.scroll === false) peShowTab("steps", { scroll: false });
-    else goToUserDash();
-    return;
-  }
-  const tab = peTabFor(name);
-  if (tab) {
-    const deep = name && name !== tab && name !== "play-and-earn" && name !== "playEarn10k" && document.getElementById(name);
-    peShowTab(tab, Object.assign({ scrollEl: deep || $("play-and-earn") }, opts || {}));
-  } else if (!name) peShowTab("steps", { scroll: false });
 }
 document.addEventListener("click", (e) => {
-  const tabBtn = e.target.closest && e.target.closest("#play-and-earn [role='tab']");
-  if (tabBtn && tabBtn.id) {
-    const id = tabBtn.getAttribute("aria-controls");
-    if (id) {
-      e.preventDefault();
-      peShowTab(id, { focusTab: true, scroll: false });
-      if (history && history.replaceState) history.replaceState(null, "", "#" + id);
-      else location.hash = id;
-    }
-    return;
-  }
   const a = e.target.closest && e.target.closest("a[href^='#']");
   if (!a) return;
   if (a.hasAttribute("data-go-tuts")) { goToTuts(e); return; }
   const href = a.getAttribute("href") || "";
   let name = peHashName(href);
   if (name === "plank-prompt") name = "plank";
-  if (name === "userDash") {
+  if (name === "tut-def" || name === "tut-card") {
     e.preventDefault();
-    goToUserDash();
+    if (history && history.replaceState) history.replaceState(null, "", "#" + name);
+    else location.hash = name;
+    peScrollToId("tut-card", { smooth: false, gap: 22 });
+    flashTutDef();
     return;
   }
   const target = name && document.getElementById(name);
-  if (target && target.tagName === "SECTION") {
+  if (target && (target.tagName === "SECTION" || target.id === "tut-card" || target.id === "playEarn10k" || target.id === "za-honey")) {
     e.preventDefault();
-    const tab = peTabFor(name);
-    if (tab) peShowTab(tab, { scroll: false });
     if (history && history.replaceState) history.replaceState(null, "", "#" + name);
     else location.hash = name;
     peScrollToId(name, { smooth: false });
-    return;
   }
-  const tab = peTabFor(name);
-  if (!tab) return;
-  e.preventDefault();
-  const deep = name && name !== tab && name !== "play-and-earn" && name !== "playEarn10k" && document.getElementById(name);
-  peShowTab(tab, { scroll: true, smooth: false, scrollEl: deep || $("play-and-earn") });
-  if (history && history.replaceState) history.replaceState(null, "", "#" + name);
-  else location.hash = name;
 }, true);
-document.addEventListener("keydown", (e) => {
-  const t = e.target.closest && e.target.closest("#play-and-earn [role='tab']");
-  if (!t) return;
-  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft" && e.key !== "Home" && e.key !== "End") return;
-  const tabs = PE_TABS.map((id) => $("pe-tab-" + id)).filter(Boolean);
-  let i = tabs.indexOf(t);
-  if (i < 0) return;
-  e.preventDefault();
-  if (e.key === "Home") i = 0;
-  else if (e.key === "End") i = tabs.length - 1;
-  else i = (i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
-  const id = tabs[i].getAttribute("aria-controls");
-  peShowTab(id, { focusTab: true });
-  if (history && history.replaceState) history.replaceState(null, "", "#" + id);
-});
-window.peShowTab = peShowTab; window.peApplyHash = peApplyHash;
+window.peApplyHash = peApplyHash;
 window.addEventListener("hashchange", () => peApplyHash({ scroll: true, smooth: true }));
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => peApplyHash({ scroll: !!peHashName(location.hash) }));
 else peApplyHash({ scroll: !!peHashName(location.hash) });
@@ -6158,10 +5778,10 @@ function dailyNewDay() {
   try { if (currentUser) boardsOnUser(currentUser); } catch (e) {} // boards re-query with today's date key
 }
 const daily = DS ? DS.createController(window, { onDayChange: () => dailyNewDay(), onChange: (s) => {
-  $("dailyCount").textContent = s.steps.toLocaleString(); if (typeof paintPlayEarn10k === "function") paintPlayEarn10k(s.steps);
-  $("dailySource").textContent = s.kind === "native" ? "Phone" : s.kind === "web" ? "Live walk" : "None";
-  $("dailyWalkBtn").textContent = s.walking ? "Hold to stop" : (s.kind === "native" ? "Start walk" : "Start live walk");
-  if (s.msg) $("dailyStatus").textContent = s.msg;
+  const dailyCount = $("dailyCount"); if (dailyCount) dailyCount.textContent = s.steps.toLocaleString(); if (typeof paintPlayEarn10k === "function") paintPlayEarn10k(s.steps);
+  const dailySource = $("dailySource"); if (dailySource) dailySource.textContent = s.kind === "native" ? "Phone" : s.kind === "web" ? "Live walk" : "None";
+  const dailyWalkBtnOn = $("dailyWalkBtn"); if (dailyWalkBtnOn) dailyWalkBtnOn.textContent = s.walking ? "Hold to stop" : (s.kind === "native" ? "Start walk" : "Start live walk");
+  if (s.msg) { const _ds = $("dailyStatus"); if (_ds) _ds.textContent = s.msg; }
   const dbg = $("stepsDebug");
   if (dbg) { if (s.kind === "native" && s.debugLine) { dbg.hidden = false; dbg.textContent = s.debugLine; } else if (!s.debugLine) { dbg.hidden = true; } }
   if (s.walking && currentUser && s.steps > dailyPosted && !dailyLiveTimer) dailyLiveTimer = setTimeout(() => { dailyLiveTimer = null; postDaily(true); }, 3000);
@@ -6180,7 +5800,7 @@ function tenKBonus(s) {
   awardZab("steps10k", DS.docId(currentUser.uid, s.date)).then((r) => {
     if (r && (r.credited > 0 || r.skipped === "duplicate" || r.capped)) { try { localStorage.setItem(key, "1"); } catch (x) {} }
     if (r && r.credited > 0) {
-      $("dailyStatus").textContent = "Ten thousand steps. Breathe, stride, collect. +4 ZAB bonus.";
+      { const _ds = $("dailyStatus"); if (_ds) _ds.textContent = "Ten thousand steps. Breathe, stride, collect. +4 ZAB bonus."; }
       const G = window.ZabbadatGetSet; if (G && G.plankSpeak) G.plankSpeak(TEN_K_LINE); // shared phone voice, rate 0.88, queued
     }
   }).catch((err) => { if (err && err.status === 409) { try { localStorage.setItem(key, "1"); } catch (x) {} } }).finally(() => { tenKBusy = false; }); // 409 = already claimed today
@@ -6192,19 +5812,19 @@ function dailyName() {
 async function postDaily(quiet) {
   if (!daily) return;
   const s = daily.state();
-  if (!(s.steps > 0)) { if (!quiet) $("dailyStatus").textContent = "No steps yet today."; return; }
-  if (!currentUser) { if (!quiet) $("dailyStatus").textContent = s.steps.toLocaleString() + " steps saved on this phone. Sign in to post to the daily board."; return; }
+  if (!(s.steps > 0)) { if (!quiet) { const _ds = $("dailyStatus"); if (_ds) _ds.textContent = "No steps yet today."; } return; }
+  if (!currentUser) { if (!quiet) { const _ds = $("dailyStatus"); if (_ds) _ds.textContent = s.steps.toLocaleString() + " steps saved on this phone. Sign in to post to the daily board."; } return; }
   if (s.steps <= dailyPosted && quiet) return;
   try {
-    await saveRemoteDaily(s); dailyPosted = s.steps; dailyRetries = 0; $("dailyStatus").textContent = "Posted " + s.steps.toLocaleString() + " steps to today's board.";
+    await saveRemoteDaily(s); dailyPosted = s.steps; dailyRetries = 0; { const _ds = $("dailyStatus"); if (_ds) _ds.textContent = "Posted " + s.steps.toLocaleString() + " steps to today's board."; }
     if (s.steps >= 10000) tenKBonus(s); // claimed after today's doc holds 10,000+: the server checks that doc
   }
   catch (e) {
     // Post failed (offline): the steps stay on this phone and the same idempotent post is retried a few times on its own (status text only, no button).
     if (dailyRetries < 5) {
-      $("dailyStatus").textContent = "Saved on this phone. Board offline: retrying the post automatically.";
+      { const _ds = $("dailyStatus"); if (_ds) _ds.textContent = "Saved on this phone. Board offline: retrying the post automatically."; }
       if (!dailyRetryTimer) { dailyRetries += 1; dailyRetryTimer = setTimeout(() => { dailyRetryTimer = null; postDaily(true); }, 30000); }
-    } else $("dailyStatus").textContent = "Saved on this phone (board offline). It posts the next time you walk or open the app.";
+    } else { const _ds = $("dailyStatus"); if (_ds) _ds.textContent = "Saved on this phone (board offline). It posts the next time you walk or open the app."; }
   }
 }
 function paintDailyRows(rows) {
@@ -6229,15 +5849,17 @@ function paintStepAllRows(rows) {
 const dailyFg = daily ? DS.createForegroundRefresh(daily, { afterRefresh: () => postDaily(true) }) : null;
 if (daily) {
   if (daily.source.kind === "native") { // app: the phone counter owns the all-day total; Start walk only times a session on top of it (Reset stays hidden)
-    $("dailyWalkBtn").hidden = false; $("dailyResetBtn").hidden = true;
-    $("stepsLead").innerHTML = 'Step Equity is health equity you can walk. In the Zabbadat<sup style="font-size:0.5em">™</sup> app the phone\'s step counter keeps your all-day total automatically, even when the app is closed. Tap Start walk to time a session: lock your phone or use other apps, steps still count. Today\'s total never goes down. Same login as washers.';
-    $("walkLead").textContent = "Tap Start walk and the session clock runs on the phone's step counter. Lock your phone or use other apps; the session clock doesn't pause and steps still count. Hold to stop to log the session: 10 minute minimum, 30+ steps a minute on average, no time cap.";
+    const walkBtn0 = $("dailyWalkBtn"), resetBtn0 = $("dailyResetBtn"), stepsLead = $("stepsLead"), walkLead = $("walkLead");
+    if (walkBtn0) walkBtn0.hidden = false; if (resetBtn0) resetBtn0.hidden = true;
+    if (stepsLead) stepsLead.innerHTML = 'Step Equity is health equity you can walk. In the Zabbadat<sup style="font-size:0.5em">™</sup> app the phone\'s step counter keeps your all-day total automatically, even when the app is closed. Tap Start walk to time a session: lock your phone or use other apps, steps still count. Today\'s total never goes down. Same login as washers.';
+    if (walkLead) walkLead.textContent = "Tap Start walk and the session clock runs on the phone's step counter. Lock your phone or use other apps; the session clock doesn't pause and steps still count. Hold to stop to log the session: 10 minute minimum, 30+ steps a minute on average, no time cap.";
     if (typeof isNativeGameSteps === "function" && isNativeGameSteps()) {
       const n2 = $("gameLockNote"); if (n2) n2.textContent = "Pocket play: after Start game, the phone's step counter keeps counting if you lock the phone or switch apps. The screen locks when the game starts. Hold to score for 0.6 seconds to unlock and score a pack; it locks again after you score. While unlocked, hold 0.6 seconds to end the game.";
     }
     dailyFg.run();
   }
-  $("dailyWalkBtn").onclick = async () => {
+  const walkBtn = $("dailyWalkBtn");
+  if (walkBtn) walkBtn.onclick = async () => {
     if (daily.state().walking) { daily.stopWalk(); postDaily(true); } else { if (!requireSignIn("walk", () => $("dailyWalkBtn").onclick(), { practice: true })) return; await daily.startWalk(); }
   };
   setInterval(() => { if (daily.state().walking) postDaily(true); }, 120000);
@@ -6247,7 +5869,7 @@ if (daily) {
   ["visibilitychange", "focus", "pageshow"].forEach((ev) => (ev === "visibilitychange" ? document : window).addEventListener(ev, () => { if (!document.hidden) daily.checkDay(); }));
   // App: the native plugin paints dailyCount itself on resume, then calls this hook; route it through the same
   // day guard and repaint, so a total carried over from yesterday never sticks on screen.
-  window.__zabbaApplySteps = (r) => { try { daily.applyNativeReading(r || {}); $("dailyCount").textContent = daily.state().steps.toLocaleString(); if (typeof paintPlayEarn10k === "function") paintPlayEarn10k(daily.state().steps); } catch (e) {} };
+  window.__zabbaApplySteps = (r) => { try { daily.applyNativeReading(r || {}); const dc = $("dailyCount"); if (dc) dc.textContent = daily.state().steps.toLocaleString(); if (typeof paintPlayEarn10k === "function") paintPlayEarn10k(daily.state().steps); } catch (e) {} };
   // Foreground refresh (daily-steps.js): visible / focus / pageshow / Capacitor App resume re-read the phone total and post it via postDaily (native source only).
   DS.bindForegroundEvents(window, daily, dailyFg.run);
 }
@@ -6299,7 +5921,7 @@ function liveEnd(r) {
   if (LW && currentUser) writeLiveWalk(LW.record(currentUser.uid, walkStartedAt, r.ms, r.steps, false, false)).catch(() => {});
 }
 function paintLiveRemote() {
-  if (!LW || walkSession) return;
+  if (!LW || walkSession || !$("walkClock")) return;
   const v = liveRemote && LW.view(liveRemote.d, liveRemote.u, liveRemote.rx, Date.now());
   if (!v) {
     if (liveShown) { liveShown = false; clearInterval(liveTick); liveTick = null; $("walkClock").textContent = "00:00"; $("walkSteps").textContent = "0"; $("walkStatus").textContent = "Signed-in sessions post to the board. Signed out, your session time stays on this phone."; }
@@ -6311,7 +5933,7 @@ function paintLiveRemote() {
   $("walkStatus").textContent = "Live on another device.";
 }
 function paintWalk() {
-  if (!walkSession || !daily) return;
+  if (!walkSession || !daily || !$("walkClock")) return;
   const now = walkNow(), st = walkTotal();
   const capped = walkSession.tick(now, st);
   $("walkClock").textContent = WS.formatClock(walkSession.elapsed(now)) + (walkSession.isPaused() ? " ⏸" : "");
@@ -6319,7 +5941,7 @@ function paintWalk() {
   if (capped) { daily.stopWalk(); endWalk(capped); postDaily(true); } else liveSync(false);
 }
 function beginWalk() {
-  if (!WS || !daily) return;
+  if (!WS || !daily || !$("walkClock")) return;
   if (NATIVE_WALK) { walkCtr = WS.createNativeCounter(daily.state().steps); walkSession = WS.createSession(walkNow(), 0); }
   else { walkCtr = null; walkSession = WS.createSession(performance.now(), daily.state().steps); }
   walkStartedAt = Date.now(); liveLast = null;
@@ -6347,7 +5969,7 @@ async function endWalk(r) {
   catch (e) { $("walkStatus").textContent = "Session " + label + ". Board offline, not posted."; }
 }
 function paintWalkRows(rows) {
-  if (!WS) return;
+  if (!WS || !$("walkBoardBody")) return;
   if (rows) walkRows = rows;
   const d = new Date(); d.setHours(0, 0, 0, 0);
   const dayStart = window.ZabbadatEtDay ? window.ZabbadatEtDay.startMs() : d.getTime(); // "Today" = since Eastern midnight
@@ -6356,14 +5978,14 @@ function paintWalkRows(rows) {
     ? ranked.map((r, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(publicName(r.name))}${r.xHandle ? " " + escapeHtml(r.xHandle) : ""}</td><td>${WS.formatClock(r.ms)}</td><td>${Number(r.steps).toLocaleString()}</td></tr>`).join("")
     : `<tr><td colspan="4">${walkView === "today" ? "No sessions logged today yet." : "No sessions logged yet."}</td></tr>`;
 }
-function setWalkView(v) { walkView = v; $("walkAllBtn").setAttribute("aria-pressed", v === "all"); $("walkTodayBtn").setAttribute("aria-pressed", v === "today"); paintWalkRows(); }
-if (WS && daily) {
+function setWalkView(v) { walkView = v; const allB = $("walkAllBtn"), todayB = $("walkTodayBtn"); if (allB) allB.setAttribute("aria-pressed", v === "all"); if (todayB) todayB.setAttribute("aria-pressed", v === "today"); paintWalkRows(); }
+if (WS && daily && $("walkAllBtn") && $("dailyWalkBtn")) {
   $("walkAllBtn").onclick = () => setWalkView("all");
   $("walkTodayBtn").onclick = () => setWalkView("today");
   // Reset: restart the SESSION readout from zero. It never touches today's total (daily steps, the posted board total and mergeNative are unchanged:
   // totals only go up). Blocked while a walk runs (pocket/walk lock: hold to stop first) and while another device's live walk is mirrored here.
   $("dailyResetBtn").onclick = () => {
-    if (walkLockOn || walkSession || daily.state().walking) { $("dailyStatus").textContent = "Hold to stop first."; return; }
+    if (walkLockOn || walkSession || daily.state().walking) { { const _ds = $("dailyStatus"); if (_ds) _ds.textContent = "Hold to stop first."; } return; }
     if (liveShown) { $("walkStatus").textContent = "Live on another device. Stop it there to reset."; return; }
     $("walkClock").textContent = "00:00"; $("walkSteps").textContent = "0";
     $("walkStatus").textContent = "Session reset to 0. Today's total (" + daily.state().steps.toLocaleString() + " steps) is unchanged.";
@@ -6383,7 +6005,7 @@ if (WS && daily) {
   let walkHoldDone = false;
   $("dailyWalkBtn").onclick = async () => {
     if (walkHoldDone) { walkHoldDone = false; return; } // swallow the click that follows a completed hold
-    if (daily.state().walking) { $("dailyStatus").textContent = "Hold to stop the walk."; return; }
+    if (daily.state().walking) { { const _ds = $("dailyStatus"); if (_ds) _ds.textContent = "Hold to stop the walk."; } return; }
     if (!requireSignIn("walk", () => $("dailyWalkBtn").onclick(), { practice: true })) return;
     await toggleWalk();
   };
@@ -6588,8 +6210,8 @@ function mirrorBoard(u, total) {
 let zabBalNow = null;
 function cornerIdentity() { if (typeof auth === "undefined" || !auth.currentUser || !ZT || !ZT.badgeParts) return ""; return ZT.badgeParts(publicName(displayNameOf(auth.currentUser)), 0).name; }
 function paintZab(n) { zabBalNow = n == null ? null : Number(n); const row = $("zabBalanceRow"); if (row) { row.hidden = n == null; if (n != null) $("zabaBal").textContent = window.ZabCurrency.fmtZab(Number(n)); } paintZabSection(n); if (typeof paintUserDash === "function") paintUserDash(); }
-function paintZabSection(n) { const b = $("ztBalance"), o = $("ztSignedOut"), g = $("ztBadge"); const on = n != null; const num = on ? Number(n) : null; const nm = cornerIdentity(); const signed = !!nm; if (b) b.innerHTML = on ? window.ZabCurrency.amountHtml(num) : "—"; if (o) o.hidden = on || signed; const st = $("ztSendTab"); if (st) st.setAttribute("href", on || signed ? "/bank#bankSend" : "#play"); if (g) { g.setAttribute("href", on || signed ? "#zab" : "#play"); if (!on && !signed) { g.setAttribute("aria-label", "Sign in"); g.textContent = "Sign in"; g.title = ""; } else { const amount = on ? window.ZabCurrency.amountText(num) : ""; const label = nm ? (amount ? nm + " \u00b7 " + amount : nm) : amount; g.title = label; g.setAttribute("aria-label", label); g.innerHTML = (nm ? '<span class="zt-name">' + escapeHtml(nm) + '</span>' + (on ? " \u00b7 " : "") : "") + (on ? window.ZabCurrency.amountHtml(num) : ""); } } if (window.ZabPfp) window.ZabPfp.paintBadge(); }
-// Badge: signed in -> #zab (plain link); signed out -> #play sign-in box, scrolled into view with the Google button focused.
+function paintZabSection(n) { const b = $("ztBalance"), o = $("ztSignedOut"), g = $("ztBadge"); const on = n != null; const num = on ? Number(n) : null; const nm = cornerIdentity(); const signed = !!nm; if (b) b.innerHTML = on ? window.ZabCurrency.amountHtml(num) : "—"; if (o) o.hidden = on || signed; const st = $("ztSendTab"); if (st) st.setAttribute("href", on || signed ? "/bank#bankSend" : "#play"); if (g) { g.setAttribute("href", "#play"); if (!on && !signed) { g.setAttribute("aria-label", "Sign in"); g.textContent = "Sign in"; g.title = ""; } else { const amount = on ? window.ZabCurrency.amountText(num) : ""; const label = nm ? (amount ? nm + " \u00b7 " + amount : nm) : amount; g.title = label; g.setAttribute("aria-label", label); g.innerHTML = (nm ? '<span class="zt-name">' + escapeHtml(nm) + '</span>' + (on ? " \u00b7 " : "") : "") + (on ? window.ZabCurrency.amountHtml(num) : ""); } } if (window.ZabPfp) window.ZabPfp.paintBadge(); }
+// Badge: signed in or signed out -> #play (sign-in box, or the in-page balance row once signed in). The old #zab tab is gone.
 function ztBadgeClick(ev) {
   if (typeof auth !== "undefined" && auth.currentUser) return;
   if (ev && ev.preventDefault) ev.preventDefault();
@@ -7684,7 +7306,7 @@ async function wbMatchClick(e) {
   try { const ok = await WB.report(wbFs, wbCodeCur, currentUser.uid, en); if (!ok) wbStat("That report isn't open right now."); } catch (err) { wbStat("Couldn't send: " + (err.code === "permission-denied" ? "not allowed yet." : err.message || err)); } finally { b.disabled = false; }
 }
 function wbPaint() {
-  if (!WB) return;
+  if (!WB || !$("wbSignIn")) return;
   const r = wbRoom, me = currentUser && currentUser.uid;
   $("wbSignIn").hidden = !!currentUser; $("wbStart").hidden = !currentUser || !!wbCodeCur || !!waCodeCur; $("wbLobby").hidden = !wbCodeCur;
   if (!wbCodeCur) { if (potWb) potWb.stop(); return; }
@@ -7752,6 +7374,7 @@ function wbStartGame() {
 function wbStopGame() { if (state.running && !state.finished) { setPocket(false); pauseGame(); setStatus("Battle over. " + WB.resultText(wbRoom, currentUser && currentUser.uid)); } wbPlayingFor = null; }
 function wbTickFn() {
   const st = wbc.state(wbRoom && wbRoom.startAt), c = $("wbCount");
+  if (!c) return;
   if (battleVoice && wbRoom) battleVoice.phase("washers:" + wbCodeCur + ":" + wbRoom.startAt, st.phase, st.n);
   c.hidden = st.phase === "wait"; c.className = "battle-count" + (st.phase === "live" ? " live" : "");
   if (st.phase === "countdown") { c.textContent = (ARC && ARC.countdownLabel(st)) || st.n; wbStat("Get set to pitch…"); }
@@ -7767,7 +7390,7 @@ function wbUser() { /* one name helper for every match (1v1 and 2v2): the saved 
 function wbEnter(code) { wbCodeCur = code; wbSettledKey = null; try { localStorage.setItem("zdWasherBattle", code); } catch (e) {} if (wbOff) wbOff(); wbOff = wbc.watch(code, (r) => { wbRoom = r; wbPaint(); }); wbPaint(); }
 function wbExit() { if (wgWb) wgWb.stop(); try { localStorage.removeItem("zdWasherBattle"); } catch (e) {} if (wbOff) wbOff(); wbOff = null; wbRoom = null; wbCodeCur = null; wbPlayingFor = null; clearInterval(wbTick); wbTick = null; clearInterval(wbBeat); wbBeat = null; wbStopReps(); wbMatchHtml = ""; wbBoardPaint(); wbMatchPaint(); wbPaint(); }
 async function wbResume(u) { let code = null; try { code = localStorage.getItem("zdWasherBattle"); } catch (e) {} if (!code || wbCodeCur) return; try { if (await wbc.resume(code, { uid: u.uid })) wbEnter(code); else localStorage.removeItem("zdWasherBattle"); } catch (e) {} }
-if (WB) {
+if (WB && $("wbCreate")) {
   if (wbArcSound && wbArcSound.available) document.querySelectorAll("[data-arc-mute]").forEach((b) => { b.hidden = false; b.textContent = "Sound: " + (wbArcSound.muted ? "off" : "on");
     b.onclick = () => { const m = wbArcSound.setMuted(!wbArcSound.muted); document.querySelectorAll("[data-arc-mute]").forEach((x) => { x.textContent = "Sound: " + (m ? "off" : "on"); }); if (!m) { wbArcSound.unlock(); wbArcSound.cue("score"); } }; });
   $("wbMatch").addEventListener("click", wbMatchClick);
@@ -7928,6 +7551,7 @@ function waSeatsPaint(a, me) {
 }
 function waPaint() {
   const a = waArena, me = currentUser && currentUser.uid;
+  if (!$("waLobby")) return;
   $("waLobby").hidden = !waCodeCur; $("wbStart").hidden = !currentUser || !!wbCodeCur || !!waCodeCur;
   if (!waCodeCur || !AR) return;
   $("waRoomCode").textContent = waCodeCur;
@@ -7981,6 +7605,7 @@ function waStartGame() {
 function waStopGame() { if (state.running && !state.finished) { setPocket(false); pauseGame(); setStatus("Battle over. " + AR.resultText(waArena, currentUser && currentUser.uid)); } waPlayingFor = null; }
 function waTickFn() {
   const a = waArena; if (!a) return; const st = wac.state(a.startAt), c = $("waCount");
+  if (!c) return;
   if (battleVoice) battleVoice.phase("arena:" + waCodeCur + ":" + a.startAt, st.phase, st.n);
   c.hidden = st.phase === "wait"; c.className = "battle-count" + (st.phase === "live" ? " live" : "");
   if (st.phase === "countdown") { c.textContent = (ARC && ARC.countdownLabel(st)) || st.n; wbStat("Get set to pitch…"); }
@@ -7995,7 +7620,7 @@ function waTickFn() {
 function waEnter(code) { waCodeCur = code; waNameSeen = ""; try { localStorage.setItem("zdWasherArena", code); } catch (e) {} if (waOff) waOff(); waOff = wac.watch(code, (a) => { waArena = a; waPaint(); }); waPaint(); }
 function waExit() { if (potWa) potWa.stop(); try { localStorage.removeItem("zdWasherArena"); } catch (e) {} if (waOff) waOff(); waOff = null; waArena = null; waCodeCur = null; waPlayingFor = null; clearInterval(waTick); waTick = null; clearInterval(waBeat); waBeat = null; waMatchHtml = ""; waBoardPaint(); waMatchPaint(); wbPaint(); $("waLobby").hidden = true; }
 async function waResume(u) { let code = null; try { code = localStorage.getItem("zdWasherArena"); } catch (e) {} if (!code || waCodeCur || !wac) return; try { if (await wac.resume(code, { uid: u.uid })) waEnter(code); else localStorage.removeItem("zdWasherArena"); } catch (e) {} }
-if (AR && WB) {
+if (AR && WB && $("waMatch")) {
   $("waMatch").addEventListener("click", waMatchClick);
   $("waReady").onclick = async () => { if (!requireSignIn("washer battle")) return; if (battleVoice) battleVoice.unlock(); if (wbArcSound) wbArcSound.unlock(); const u = wbUser(), mine = waArena && u && AR.seatOf(waArena, u.uid);
     if (!(mine && mine.ready) && typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") DeviceMotionEvent.requestPermission().catch(() => {});
@@ -8140,7 +7765,7 @@ if (WP) wagerOk.washers = (r) => WP.canStart(r, potState.wb); // the 1v1 countdo
 function waSizeUi() {
   const four = waSize === 4;
   [["wbSize2", !four], ["wbSize4", four], ["wbTeamA", waTeamPick === "a"], ["wbTeamB", waTeamPick === "b"]].forEach(([id, on]) => { const b = $(id); if (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); b.className = on ? "btn" : "btn ghost"; } });
-  $("wbTeamRow").hidden = !four;
+  const teamRow = $("wbTeamRow"); if (teamRow) teamRow.hidden = !four;
 }
 if ($("wbSize2")) { $("wbSize2").onclick = () => { waSize = 2; waSizeUi(); }; $("wbSize4").onclick = () => { if (wac) { waSize = 4; waSizeUi(); } }; $("wbTeamA").onclick = () => { waTeamPick = "a"; waSizeUi(); }; $("wbTeamB").onclick = () => { waTeamPick = "b"; waSizeUi(); }; waSizeUi(); }
 async function wagerCreate(wg, ctl, u, enter, stat) { const ex = wg ? wg.extra() : {}; if (ex === null) return; const code = await ctl.createRoom(u, ex); enter(code); if (wg && ex.stake) await wg.stakeNow(); }
@@ -8170,7 +7795,7 @@ $("tbLeave").onclick = async () => {
 // stops before the auth listener, the ZAB header, and the activity-board subscriptions.
 const boardSubs = []; let boardOffs = [];
 function signedOutRow(id) { const el = $(id); if (!el) return; const t = el.closest ? el.closest("table") : null, n = t ? t.querySelectorAll("thead th").length || 1 : 1; el.innerHTML = '<tr><td colspan="' + n + '">Sign in to see this board.</td></tr>'; }
-function boardSnap(bodyId, q, next, fail) { boardSubs.push({ bodyId, q, next, fail }); }
+function boardSnap(bodyId, q, next, fail) { if (!$(bodyId)) return; boardSubs.push({ bodyId, q, next, fail }); }
 let tutLifeOff = null;
 let dashOffs = [];
 const dashState = { signedIn: false, uid: "", today: "", dailyReady: false, ledger: [], daily: [], pushups: [], planks: [], games: [], matches: [], seasons: [] };
