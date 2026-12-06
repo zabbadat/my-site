@@ -5,8 +5,8 @@ the free-starter-pack "Pitch washers, walk your steps" section (`#claim`). Membe
 Shown only when signed in (signed out: the band is hidden, no gap). Nav link "BPP" and footer link "Open BPP" go to `#bpp`, signed in only.
 
 ## Name (one spot)
-`bpp.js` → `BPP_NAME = { label: "Brand Profile", acronym: "BPP", full: "Brand Profile Picker" }`.
-Working label, not final. Alternatives: "Brand Profile Picker", "Brand Picker", "Brand Maker".
+`bpp.js` → `BPP_NAME = { label: "Brand Profile Picture", acronym: "BPP", full: "Brand Profile Picker" }`.
+Visible title is "Brand Profile Picture" (an h2, same size as other major section headings). Alternatives kept in the comment: "Brand Profile Picker", "Brand Picker", "Brand Maker".
 Every heading, badge, nav/footer link text and aria label is filled from it at load (`[data-bpp-*]` hooks).
 
 ## The gate (members-only switch)
@@ -23,7 +23,7 @@ Every heading, badge, nav/footer link text and aria label is filled from it at l
   no alpha), <= 31,377 bytes. Transparency flattened onto the cover backing #0b0d1a. Detail/colours step down silently
   until it fits (flat colour last, so it always fits). HEIC: native decode, else heic2any (jsdelivr) loaded on demand.
   GIF = first frame. EXIF rotation applied. SVG / empty / non-image refused with one line + "Try another file".
-- Storage: `bppPics/{uid}` {choice, updatedAt} and `bppPics/{uid}/pics/{id}` {data (PNG data URL), at}; owner only; max 6
+- Storage: `bppPics/{uid}` {choice, updatedAt, n} and `bppPics/{uid}/pics/{id}` {data (PNG data URL), at}; owner only; parent `n` is the picture count, capped at 6 (enforced in rules and the client transaction). Hidden (reported) pictures cannot be deleted, so the id cannot be reused.
   (oldest unselected dropped). Cached per uid in localStorage `zabBpp:{uid}` for instant load.
 - Report hook: `ZabBpp.report(uid, picId, reason)` → `bppReports` (create-only). An admin can set `hidden: true` on a
   picture doc; it then stops showing (built-in fallback) and can't be overwritten. No review workflow.
@@ -31,3 +31,8 @@ Every heading, badge, nav/footer link text and aria label is filled from it at l
 
 ## Tests
 `node test/bpp.test.js`; rules: `firebase emulators:exec --only firestore --project demo-zab "node test/rules-emulator/bpp.rules.mjs"`.
+
+
+Caption (verbatim): "Only upload pictures you have the rights to. No one else's face without their consent. Pictures are resized to match the format to cover your face and to keep you undoxed."
+
+heic2any is self-hosted at `/vendor/heic2any.min.js` (not a CDN).

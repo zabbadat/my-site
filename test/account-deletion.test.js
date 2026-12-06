@@ -11,9 +11,10 @@ check("sign-in buttons unchanged", html.includes('<button class="btn" id="signIn
 check("showUser does not mention the delete controls", !/deleteAcct/.test(html.slice(html.indexOf("function showUser(user)"), html.indexOf("const GOOGLE_CLIENT_ID"))));
 // One exception (Dec 6, BPP): the member removing one of their OWN uploaded pictures (bppFs.delPic, bppPics/{uid}/pics/{id};
 // rules: owner only). Account and every other Firestore delete stay off the client.
-const bppDel = /^\s*delPic: \(uid, id\) => deleteDoc\(doc\(db, "bppPics", uid, "pics", id\)\),\s*$/m;
-check("BPP: the only client deleteDoc is the member's own picture (bppPics/{uid}/pics/{id})", bppDel.test(html) && (html.match(/\bdeleteDoc\s*\(/g) || []).length === 1);
-check("no client-side deletes of the account or Firestore data", !/\bdeleteUser\s*\(|\bdeleteDoc\s*\(/.test(html.replace(bppDel, "")));
+const bppDel = /delPic:\s*\(uid, id\) => runTransaction[\s\S]*?tx\.delete\(cref\)/;
+check("BPP: the member's own picture is deleted in a transaction that also updates the count", bppDel.test(html));
+check("no client-side deleteUser of the account", !/\bdeleteUser\s*\(/.test(html));
+check("no client-side deleteDoc of Firestore data", !/\bdeleteDoc\s*\(/.test(html));
 const fnSrc = html.slice(html.indexOf("function deleteAcctMailto(user)"), html.indexOf("function deleteAcctShow("));
 const deleteAcctMailto = new Function("displayNameOf", fnSrc + "; return deleteAcctMailto;")((u) => (u.displayName || u.email || "Player").trim().slice(0, 40));
 const m = deleteAcctMailto({ uid: "abc123", displayName: "Zed & Co" });

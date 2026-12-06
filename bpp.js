@@ -14,7 +14,7 @@
   "use strict";
   // ---- the user-facing name + acronym: ONE spot. Change here and every heading, nav/footer link, button and aria text follows.
   // label is the working label (not final). Alternatives: "Brand Profile Picker", "Brand Picker", "Brand Maker".
-  var BPP_NAME = { label: "Brand Profile", acronym: "BPP", full: "Brand Profile Picker" };
+  var BPP_NAME = { label: "Brand Profile Picture", acronym: "BPP", full: "Brand Profile Picker" }; // working label, not final. Alternatives: "Brand Profile Picker", "Brand Picker", "Brand Maker".
   // ---- the gate ----
   var BPP_MEMBERS_ONLY = false; // default while config/bpp is missing or unread. Flip live: set config/bpp {membersOnly: true}.
   function gateAllows(o) {
@@ -203,7 +203,7 @@
   function loadHeic() { // only when this browser can't decode an iPhone HEIC photo itself (Safari can; Chrome can't)
     if (root.heic2any) return Promise.resolve(root.heic2any);
     if (heicLib) return heicLib;
-    heicLib = new Promise(function (res, rej) { var s = doc.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"; s.async = true; s.onload = function () { root.heic2any ? res(root.heic2any) : rej(new Error("heic")); }; s.onerror = function () { heicLib = null; rej(new Error("heic")); }; doc.head.appendChild(s); });
+    heicLib = new Promise(function (res, rej) { var s = doc.createElement("script"); s.src = "/vendor/heic2any.min.js"; s.async = true; s.onload = function () { root.heic2any ? res(root.heic2any) : rej(new Error("heic")); }; s.onerror = function () { heicLib = null; rej(new Error("heic")); }; doc.head.appendChild(s); });
     return heicLib;
   }
   function decodeBlob(blob) { // -> { src (drawable), w, h }; EXIF rotation applied (from-image); GIF = first frame
@@ -244,7 +244,7 @@
   api.processFile = processFile; api.render = render;
 
   // ---- state ----
-  var S = { user: null, member: false, membersOnly: null, choice: DEFAULT_ID, uploads: [], fs: null, offs: [], pendingT: 0, writeTimer: null, busy: false, adjust: null, lastFile: null };
+  var S = { user: null, member: false, membersOnly: null, choice: DEFAULT_ID, uploads: [], fs: null, offs: [], pendingT: 0, writeTimer: null, busy: false, adjust: null, lastFile: null, open: false };
   api.state = S;
   function allowed() { return gateAllows({ signedIn: !!S.user, member: S.member, membersOnly: S.membersOnly }); }
   api.allowed = allowed;
@@ -271,10 +271,17 @@
     var card = $("bpp"); if (!card) return;
     card.hidden = !S.user; // signed out: no picker, no upload
     var wrap = $("bppSection"); if (wrap) wrap.hidden = !S.user; // signed out: the whole band is gone, no gap
+    try { doc.body.classList.toggle("has-bpp", !!S.user); } catch (e) {}
     ["bppNavLink", "bppFootLink"].forEach(function (id) { var l = $(id); if (l) l.style.display = S.user ? "" : "none"; }); // BPP links only when it can open
-    if (!S.user) return;
+    if (!S.user) { S.open = false; stopSnap(); card.classList.remove("is-open", "is-closed"); card.removeAttribute("role"); card.removeAttribute("tabindex"); card.removeAttribute("aria-expanded"); return; }
     var ok = allowed(), lock = $("bppLocked"); card.classList.toggle("is-locked", !ok); if (lock) lock.hidden = ok;
-    ["bppTake", "bppUpload"].forEach(function (id) { var b = $(id); if (b) b.disabled = !ok || S.busy; });
+    card.classList.toggle("is-open", !!S.open); card.classList.toggle("is-closed", !S.open);
+    card.setAttribute("aria-expanded", S.open ? "true" : "false");
+    if (!S.open) { card.setAttribute("role", "button"); card.setAttribute("tabindex", "0"); card.setAttribute("aria-label", "Open " + BPP_NAME.full + " (" + BPP_NAME.acronym + ")"); }
+    else { card.removeAttribute("role"); card.removeAttribute("tabindex"); card.setAttribute("aria-label", BPP_NAME.full + " (" + BPP_NAME.acronym + ")"); }
+    var tools = $("bppTools"), openBtn = $("bppOpen"); if (tools) tools.hidden = false; if (openBtn) { openBtn.hidden = !!S.open; openBtn.disabled = S.busy; }
+    var mem = $("bppMembersOnly"); if (mem) mem.hidden = ok;
+    ["bppTake", "bppUpload"].forEach(function (id) { var b = $(id); if (b) { b.disabled = !ok || S.busy; b.setAttribute("aria-disabled", (!ok || S.busy) ? "true" : "false"); if (!ok) b.title = "Members only"; else b.removeAttribute("title"); } });
     var list = ok ? items() : items().filter(function (i) { return i.builtIn; }), cur = effective();
     var big = $("bppBigImg"); if (big && big.getAttribute("src") !== cur.src) big.src = cur.src;
     var nm = $("bppName"); if (nm) nm.textContent = cur.name;
@@ -285,7 +292,7 @@
       list.forEach(function (it) {
         var cell = doc.createElement("div"); cell.className = "bpp-cell" + (it.id === cur.id ? " is-sel" : ""); cell.setAttribute("role", "listitem");
         var b = doc.createElement("button"); b.type = "button"; b.className = "bpp-thumb"; b.setAttribute("aria-pressed", it.id === cur.id ? "true" : "false"); b.setAttribute("aria-label", it.name + (it.id === cur.id ? " (selected)" : ""));
-        b.dataset.id = it.id; var im = doc.createElement("img"); im.alt = ""; im.src = it.src; im.width = 64; im.height = 64; im.decoding = "async"; b.appendChild(im);
+        b.dataset.id = it.id; var im = doc.createElement("img"); im.alt = ""; im.src = it.src; im.width = 64; im.height = 64; im.decoding = "async"; im.onerror = function () { cell.hidden = true; }; b.appendChild(im);
         if (it.id === cur.id) { var ck = doc.createElement("span"); ck.className = "bpp-check"; ck.textContent = "✓ Selected"; b.appendChild(ck); }
         b.onclick = function () { select(it.id); };
         cell.appendChild(b);
@@ -309,7 +316,7 @@
     if (!S.fs || !S.user) return;
     if (S.writeTimer) clearTimeout(S.writeTimer);
     var uid = S.user.uid;
-    S.writeTimer = setTimeout(function () { S.writeTimer = null; var c = S.choice; S.fs.setChoice(uid, c).catch(function () {}).then(function () { S.pendingT = Date.now(); }); }, 350); // rapid taps: one write, the last one tapped
+    S.writeTimer = setTimeout(function () { S.writeTimer = null; var c = S.choice; S.fs.setChoice(uid, c, S.uploads.filter(function (u) { return !u.hidden; }).length).catch(function () {}).then(function () { S.pendingT = Date.now(); }); }, 350); // rapid taps: one write, the last one tapped
   }
   function select(id) {
     if (!S.user) return;
@@ -328,13 +335,18 @@
   api.remove = remove;
   function addConformed(o, replaceId) {
     var id = replaceId && S.uploads.some(function (u) { return u.id === replaceId; }) ? replaceId : newId();
+    var dropped = [];
     if (id === replaceId) S.uploads = S.uploads.map(function (u) { return u.id === id ? { id: id, data: o.data } : u; });
     else {
       S.uploads.push({ id: id, data: o.data });
-      while (S.uploads.length > MAX_UPLOADS) { var drop = S.uploads.filter(function (u) { return u.id !== S.choice && u.id !== id; })[0] || S.uploads[0]; S.uploads = S.uploads.filter(function (u) { return u !== drop; }); if (S.fs && S.user) S.fs.delPic(S.user.uid, drop.id).catch(function () {}); }
+      while (S.uploads.length > MAX_UPLOADS) { var drop = S.uploads.filter(function (u) { return u.id !== S.choice && u.id !== id; })[0] || S.uploads[0]; S.uploads = S.uploads.filter(function (u) { return u !== drop; }); dropped.push(drop.id); }
     }
     if (o.dec) S.adjust = { id: id, dec: o.dec, face: o.face, adj: { zoom: 1, dx: 0, dy: 0 } };
-    if (S.fs && S.user) S.fs.putPic(S.user.uid, id, o.data).catch(function () { status("Saved on this phone. It will sync when you're back online."); });
+    var write = Promise.resolve();
+    if (S.fs && S.user) {
+      dropped.forEach(function (did) { write = write.then(function () { return S.fs.delPic(S.user.uid, did); }).catch(function () {}); });
+      write = write.then(function () { return S.fs.putPic(S.user.uid, id, o.data); }).catch(function () { status("Saved on this phone. It will sync when you're back online."); });
+    }
     select(id);
     return id;
   }
@@ -352,8 +364,67 @@
     var a = S.adjust; if (!a) return; if (adjTimer) clearTimeout(adjTimer);
     adjTimer = setTimeout(function () { render(a.dec, a.face, a.adj).then(function (o) { if (S.adjust !== a) return; S.uploads = S.uploads.map(function (u) { return u.id === a.id ? { id: a.id, data: o.data } : u; }); saveCache(); applyPicture(); paint(); if (S.fs && S.user) S.fs.putPic(S.user.uid, a.id, o.data).catch(function () {}); }); }, 180);
   }
+
+  function phoneCapture() {
+    try {
+      var ua = (root.navigator && navigator.userAgent) || "";
+      if (/iPhone|iPod|iPad|Android.+Mobile|Mobile.+Android/i.test(ua)) return true;
+      return !!(root.matchMedia && matchMedia("(pointer: coarse) and (hover: none)").matches);
+    } catch (e) { return false; }
+  }
+  var snapStream = null;
+  function stopSnap() {
+    try { if (snapStream) snapStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    snapStream = null;
+    var v = $("bppSnapVid"), box = $("bppSnap");
+    if (v) { try { v.srcObject = null; } catch (e) {} }
+    if (box) box.hidden = true;
+  }
+  function fileCancel() {
+    var el = $("bppStatus"), t = el ? el.textContent : "";
+    if (/upload a photo instead/i.test(t) || /permission was denied/i.test(t) || /No camera/i.test(t)) return;
+    status("No photo taken. You can upload one instead.");
+  }
+  function startSnap() {
+    openPicker();
+    if (!(root.navigator && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function")) {
+      status("No camera on this device. You can upload a photo instead.");
+      var cam = $("bppCam"); if (cam) cam.click();
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false }).then(function (stream) {
+      snapStream = stream;
+      var box = $("bppSnap"), v = $("bppSnapVid");
+      if (box) box.hidden = false;
+      if (v) { v.srcObject = stream; if (v.play) Promise.resolve(v.play()).catch(function () {}); }
+      status("Line up, then tap Snap.");
+    }).catch(function () {
+      status("No camera, or permission was denied. You can upload a photo instead.");
+      var cam = $("bppCam"); if (cam) cam.click();
+    });
+  }
+  function snapShot() {
+    var v = $("bppSnapVid"); if (!v || !(v.videoWidth > 0)) { status("The camera isn't ready yet."); return; }
+    var c = doc.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
+    c.getContext("2d").drawImage(v, 0, 0);
+    stopSnap();
+    var done = function (blob) {
+      if (!blob) { status("Couldn't capture that frame. You can upload a photo instead."); return; }
+      var file = new File([blob], "snap.jpg", { type: blob.type || "image/jpeg" });
+      handleFile(file, null);
+    };
+    if (c.toBlob) c.toBlob(done, "image/jpeg", 0.92);
+    else { try { var u = c.toDataURL("image/jpeg", 0.92), bstr = atob(u.split(",")[1]), arr = new Uint8Array(bstr.length), i; for (i = 0; i < bstr.length; i++) arr[i] = bstr.charCodeAt(i); done(new Blob([arr], { type: "image/jpeg" })); } catch (e) { done(null); } }
+  }
+  function openPicker() {
+    if (!S.user) return;
+    if (!S.open) { S.open = true; paint(); }
+    try { var st = $("bppStage"); if (st && S.open) st.focus(); } catch (e) {}
+  }
+  api.openPicker = openPicker; api.stopSnap = stopSnap; api.startSnap = startSnap; api.phoneCapture = phoneCapture;
+
   function wireUi() {
-    var prev = $("bppPrev"), next = $("bppNext"), take = $("bppTake"), up = $("bppUpload"), fIn = $("bppFile"), cam = $("bppCam"), retry = $("bppAgain"), stage = $("bppStage"), adjB = $("bppAdjustBtn"), adjP = $("bppAdjust"), zoom = $("bppZoom"), done = $("bppAdjustDone");
+    var prev = $("bppPrev"), next = $("bppNext"), take = $("bppTake"), up = $("bppUpload"), fIn = $("bppFile"), cam = $("bppCam"), retry = $("bppAgain"), stage = $("bppStage"), adjB = $("bppAdjustBtn"), adjP = $("bppAdjust"), zoom = $("bppZoom"), done = $("bppAdjustDone"), card = $("bpp"), openBtn = $("bppOpen"), snapBtn = $("bppSnapBtn"), snapCancel = $("bppSnapCancel");
     if (!stage || stage._pfp) return; stage._pfp = 1;
     if (prev) prev.onclick = function () { step(-1); };
     if (next) next.onclick = function () { step(1); };
@@ -366,8 +437,33 @@
     stage.addEventListener("pointerup", end); stage.addEventListener("pointercancel", function () { down = false; base = null; });
     if (up && fIn) up.onclick = function () { S.replaceId = null; fIn.click(); };
     if (fIn) fIn.onchange = function () { var f = fIn.files && fIn.files[0], rid = S.replaceId; S.replaceId = null; fIn.value = ""; handleFile(f, rid); };
-    if (take && cam) take.onclick = function () { cam.click(); }; // opens the front camera on phones (capture="user"); desktop shows the file picker
-    if (cam) cam.onchange = function () { var f = cam.files && cam.files[0]; cam.value = ""; if (!f) { status("No photo taken. You can upload one instead."); return; } handleFile(f, null); };
+    if (take) take.onclick = function (e) { e.stopPropagation(); if (!allowed()) return; if (phoneCapture()) { if (cam) cam.click(); } else startSnap(); };
+    if (cam) {
+      cam.onchange = function () { var f = cam.files && cam.files[0]; cam.value = ""; if (!f) { fileCancel(); return; } handleFile(f, null); };
+      cam.addEventListener("cancel", fileCancel);
+    }
+    if (fIn && !fIn._bppCancel) { fIn._bppCancel = 1; fIn.addEventListener("cancel", fileCancel); }
+    if (openBtn) openBtn.onclick = function (e) { e.stopPropagation(); openPicker(); };
+    if (snapBtn) snapBtn.onclick = function (e) { e.stopPropagation(); snapShot(); };
+    if (snapCancel) snapCancel.onclick = function (e) { e.stopPropagation(); stopSnap(); status(""); };
+    if (card && !card._bppOpen) {
+      card._bppOpen = 1;
+      card.addEventListener("click", function (e) {
+        if (S.open) return;
+        if (S.open && e.target.closest && e.target.closest("a, button, input, label, video, #bppTools, #bppSnap, .bpp-arrow, #bppStage, #bppAdjustBtn")) return;
+        if (!S.open && e.target.closest && e.target.closest("a, button, input, label, video, #bppSnap")) return;
+        openPicker();
+      });
+      card.addEventListener("keydown", function (e) {
+        if (S.open || e.target !== card) return;
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPicker(); }
+      });
+    }
+    ["bppNavLink", "bppFootLink"].forEach(function (id) {
+      var l = $(id); if (!l || l._bppOpen) return; l._bppOpen = 1;
+      l.addEventListener("click", function () { openPicker(); });
+    });
+    if (root.location && /#bpp/.test(root.location.hash || "")) { try { if (S.user) openPicker(); } catch (e) {} }
     if (retry) retry.onclick = function () { status(""); if (fIn) fIn.click(); }; // one tap: pick another file
     if (adjB && adjP) adjB.onclick = function () { adjP.hidden = !adjP.hidden; if (zoom && S.adjust) zoom.value = String(S.adjust.adj.zoom); };
     if (zoom) zoom.oninput = function () { if (!S.adjust) return; S.adjust.adj.zoom = parseFloat(zoom.value) || 1; reAdjust(); };
@@ -379,10 +475,13 @@
   // fs adapter (index.html Firebase module): watchConfig(cb), watchMember(uid, cb), watchChoice(uid, cb), watchPics(uid, cb),
   // setChoice(uid, id), putPic(uid, id, dataUrl), delPic(uid, id), report(targetUid, picId, reason)
   function stopAll() { S.offs.forEach(function (f) { try { f(); } catch (e) {} }); S.offs = []; }
+  function clearCache(uid) { try { if (uid) localStorage.removeItem("zabBpp:" + uid); } catch (e) {} }
   function onUser(user, fs) {
-    var uid = user && user.uid ? user.uid : null;
-    if ((S.user && S.user.uid) === uid && S.fs === (fs || S.fs)) return;
-    stopAll(); S.user = uid ? user : null; S.fs = fs || S.fs; S.member = false; S.choice = DEFAULT_ID; S.uploads = []; S.adjust = null;
+    var uid = user && user.uid ? user.uid : null, prev = S.user && S.user.uid;
+    if (prev === uid && S.fs === (fs || S.fs)) return;
+    if (prev && !uid) clearCache(prev); // leave no pictures on a shared device
+    stopSnap();
+    stopAll(); S.user = uid ? user : null; S.fs = fs || S.fs; S.member = false; S.choice = DEFAULT_ID; S.uploads = []; S.adjust = null; S.open = false;
     if (S.user) loadCache();
     applyPicture(); paint();
     if (!S.user || !S.fs) return;

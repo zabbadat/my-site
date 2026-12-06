@@ -56,7 +56,8 @@ const pt = seg("async function poseTick(", "const CAM_CONSTRAINTS");
   check("recordings (rec.js): covered pose-matched frame via ZabPfp.recFrame, else the logo blanket", /ZabPfp\.recFrame/.test(rec));
   const videos = [...html.matchAll(/<video\b[^>]*\bid=["']([^"']+)["']/g)].map((m) => m[1]);
   const remote = ["zlVid0", "zlVid1"]; // other players' live tiles: not this user's camera
-  const unknown = videos.filter((id) => !CAMERAS.some((c) => c.id === id) && !remote.includes(id));
+  const booth = ["bppSnapVid"]; // Brand Profile Picture snap booth: webcam preview only, not a pose camera
+  const unknown = videos.filter((id) => !CAMERAS.some((c) => c.id === id) && !remote.includes(id) && !booth.includes(id));
   check(`every <video id> in index.html is a known local camera or a remote live tile (ids: ${videos.join(", ")})`, unknown.length === 0, unknown);
   const ok = R.filter(Boolean).length; console.log(`\n${ok}/${R.length} passed`); if (ok !== R.length) process.exit(1);
 })().catch((e) => { console.log("FAIL harness", e); process.exit(1); });

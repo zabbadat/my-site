@@ -9,7 +9,7 @@ const ref = fs.readFileSync(path.join(__dirname, "..", "zd-square.png")), refInf
 check("TARGET matches the live built-in PFP file (/zd-square.png)", refInfo && refInfo.w === P.TARGET.w && refInfo.h === P.TARGET.h && refInfo.colorType === P.TARGET.colorType && refInfo.bitDepth === P.TARGET.bitDepth && ref.length === P.TARGET.maxBytes, JSON.stringify(refInfo) + " bytes=" + ref.length);
 check("default preset is that file", P.PRESETS[0].id === P.DEFAULT_ID && P.PRESETS[0].src === P.TARGET.ref);
 for (const p of P.PRESETS) check("preset file exists: " + p.src, fs.existsSync(path.join(__dirname, "..", p.src.slice(1))));
-check("name + acronym live in one spot: BPP_NAME = Brand Profile / BPP", P.BPP_NAME && P.BPP_NAME.label === "Brand Profile" && P.BPP_NAME.acronym === "BPP");
+check("name + acronym live in one spot: BPP_NAME = Brand Profile Picture / BPP", P.BPP_NAME && P.BPP_NAME.label === "Brand Profile Picture" && P.BPP_NAME.acronym === "BPP");
 // gate
 check("gate: signed out never", !P.gateAllows({ signedIn: false, member: true, membersOnly: false }));
 check("gate: default flag is open (BPP_MEMBERS_ONLY = false)", P.BPP_MEMBERS_ONLY === false && P.gateAllows({ signedIn: true, member: false }));
@@ -59,6 +59,12 @@ const logo = new Uint8Array(W * H * 4); for (let i = 0; i < logo.length; i += 4)
   }
   check("tighter cap still always fits (falls to a flat colour at worst)", (await P.conform(noise, W, H, deflate, { maxBytes: 1500 })).bytes.length <= 1500);
   check("dataUrlOk: base64 PNG under the cap", P.dataUrlOk("data:image/png;base64," + "A".repeat(41836)) && !P.dataUrlOk("data:image/png;base64," + "A".repeat(41840)) && !P.dataUrlOk("data:image/svg+xml;base64,AAAA") && !P.dataUrlOk("https://x/y.png"));
+
+const site = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const bppSrc = fs.readFileSync(path.join(__dirname, "..", "bpp.js"), "utf8");
+check("caption is the rights, consent, and undoxed line", /id="bppCaption">Only upload pictures you have the rights to\. No one else's face without their consent\. Pictures are resized to match the format to cover your face and to keep you undoxed\.</.test(site));
+check("title is an h2 (major section heading)", /<h2 id="bppTitle">/.test(site));
+check("heic2any is self-hosted, not loaded from a CDN", fs.existsSync(path.join(__dirname, "..", "vendor", "heic2any.min.js")) && bppSrc.includes("/vendor/heic2any.min.js") && !bppSrc.includes("jsdelivr") && !bppSrc.includes("cdn."));
   check("newId matches the rules' id pattern", P.ID_RE.test(P.newId()));
   console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })();
