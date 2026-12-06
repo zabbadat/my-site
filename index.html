@@ -1450,10 +1450,10 @@ body.arcade-live #playEarn10k{display:none}
 .zh-shopify{display:inline-flex;align-items:center;padding:.18rem .6rem;border-radius:999px;background:#95BF47;color:#0b1410;font-size:.72rem;font-weight:700;letter-spacing:.02em;line-height:1.3;white-space:nowrap}
 .zh-credit,.footer-credit{flex-wrap:wrap}
 .zh-ship{margin:.7rem 0 0!important;color:var(--text);font-weight:600;font-size:.9rem}
-/* Brief landing highlight for the TUTS definition (#tut-def): lime-to-orange glow, no pink. */
-#tut-def{border-radius:10px;outline:2px solid transparent;outline-offset:6px;scroll-margin-top:calc(var(--navh, 4.5rem) + .5rem);transition:outline-color .9s ease, box-shadow .9s ease, background-color .9s ease}
-#tut-def.tut-def-flash{outline-color:var(--accent-2,#C6FF00);box-shadow:0 0 0 6px rgba(198,255,0,.18),0 0 28px rgba(255,138,0,.35);background:rgba(198,255,0,.08)}
-#tut-def.tut-def-flash.is-fade{outline-color:transparent;box-shadow:none;background:transparent}
+/* TUTS landing: the Time Under Tension card's top edge sits ~22px below the sticky nav (nav height is measured live). Lime-to-orange glow, no pink. */
+#tut-card{scroll-margin-top:calc(var(--navh, 4.5rem) + 22px);transition:outline-color .9s ease, box-shadow .9s ease}
+#tut-card.tut-def-flash{outline:2px solid var(--accent-2,#C6FF00);outline-offset:2px;box-shadow:0 0 0 6px rgba(198,255,0,.18),0 0 28px rgba(255,138,0,.35)}
+#tut-card.tut-def-flash.is-fade{outline-color:transparent;box-shadow:none}
 </style>
 
 </head>
@@ -1909,8 +1909,8 @@ try{
     <p class="lead">Learned coordination, breath, attention, and time under tension, a game that makes being active the point. Health equity starts here.</p>
     <p id="practiceCompound">Small, consistent daily actions build on each other over time. Each one adds to the next, until they grow into lasting health equity. That payoff is genuinely rewarding.</p>
     <div class="grid">
-      <div class="card"><h3>Time Under Tension - <a class="tut-link" href="#tut-board">TUT</a></h3>
-        <p class="tut-def" id="tut-def" tabindex="-1">Time under tension is how long your muscles stay loaded during a set: lowering, holding, and pressing back up. Keep them working longer, with control, and you build strength, muscle, and endurance. Slow it down. Breathe through it. Every second counts.</p>
+      <div class="card" id="tut-card" tabindex="-1"><h3>Time Under Tension - <a class="tut-link" href="#tut-board">TUT</a></h3>
+        <p class="tut-def" id="tut-def">Time under tension is how long your muscles stay loaded during a set: lowering, holding, and pressing back up. Keep them working longer, with control, and you build strength, muscle, and endurance. Slow it down. Breathe through it. Every second counts.</p>
         <p><strong>TUT is every second you hold the load.</strong></p>
         <p>Time under tension is how long squats, the plank, and push-ups keep your muscles loaded.</p>
         <p>Your time under tension adds up rep by rep.</p>
@@ -3594,10 +3594,11 @@ function peScrollToId(id, opts) {
     if (peScrollStop === stop) peScrollStop = null;
   };
   peScrollStop = stop;
+  const gap = (opts && Number.isFinite(+opts.gap)) ? +opts.gap : 8;
   const go = () => {
     const heading = peHeadingEl(el);
     const cover = peCoverBottom(el, heading);
-    const y = heading.getBoundingClientRect().top + (window.scrollY || 0) - cover - 8;
+    const y = heading.getBoundingClientRect().top + (window.scrollY || 0) - cover - gap;
     if (Math.abs(y - (window.scrollY || 0)) > 0.5) peInstantScrollTo(y);
   };
   go();
@@ -3633,8 +3634,8 @@ function peScrollToId(id, opts) {
 function peApplyHash(opts) {
   let name = peHashName(location.hash);
   if (name === "plank-prompt") name = "plank";
-  if (name === "tut-def") {
-    if (!opts || opts.scroll !== false) { peScrollToId("tut-def", opts); flashTutDef(); }
+  if (name === "tut-def" || name === "tut-card") {
+    if (!opts || opts.scroll !== false) { peScrollToId("tut-card", Object.assign({}, opts || {}, { gap: 22 })); flashTutDef(); }
     return;
   }
   if (name === "live" || name === "zabbaMatch" || name === "zabbaLive" || name === "live-cameras") return; // live cameras stay above the tabs
@@ -4788,12 +4789,15 @@ function heroGo(mode, e, targetId) {
 if ($("heroLongBtn")) $("heroLongBtn").onclick = (e) => heroGo("long", e);
 if ($("tilePpp")) $("tilePpp").onclick = (e) => heroGo("long", e);
 // One shared path for every TUTS entry point (home tile, top-bar link; both carry data-go-tuts).
-// Lands on the Time Under Tension definition in The practice (#tut-def), about 8px below the sticky bar,
-// held through late layout shifts, then programmatically focuses that element (tabindex=-1, preventScroll)
-// and flashes a brief lime-to-orange highlight. The hrefs stay #push so the nav spy keeps TUTS lit.
-// The Practice TUT movement buttons and the #tut-board scoreboard are unchanged.
+// Lands so the Time Under Tension card's top edge (#tut-card) sits 22px below the sticky nav's
+// live getBoundingClientRect().bottom (nav height is measured at each alignment tick, not hardcoded;
+// it differs on desktop vs phone). The heading stays fully visible with breathing room. Position is
+// held through late layout shifts. Then the card is focused (tabindex=-1, preventScroll) and flashed
+// with a brief lime-to-orange highlight. Hash stays #tut-def; hrefs stay #push so the nav spy can
+// still light TUTS. The Practice TUT movement buttons and the #tut-board scoreboard are unchanged.
+const TUT_CARD_GAP = 22;
 function flashTutDef() {
-  const el = $("tut-def"); if (!el) return;
+  const el = $("tut-card") || $("tut-def"); if (!el) return;
   try { el.focus({ preventScroll: true }); } catch (err) { try { el.focus(); } catch (err2) {} }
   el.classList.remove("tut-def-flash", "is-fade");
   void el.offsetWidth;
@@ -4806,7 +4810,7 @@ function goToTuts(e) {
   if (e) e.preventDefault();
   if (history && history.replaceState) history.replaceState(null, "", "#tut-def");
   else location.hash = "tut-def";
-  peScrollToId("tut-def", { smooth: false });
+  peScrollToId("tut-card", { smooth: false, gap: TUT_CARD_GAP });
   flashTutDef();
 }
 // Time Under Tension Movements list (practice card): each link reuses its home tile's path.

@@ -32,11 +32,12 @@ expect.forEach(([label, href, id], i) => {
 
 check("Plank Push Press tile still starts time-under-tension mode at #push",
   /if \(\$\("tilePpp"\)\) \$\("tilePpp"\)\.onclick = \(e\) => heroGo\("long", e\);/.test(html));
-check("TUTS tile carries data-go-tuts: it shares the one goToTuts path with the top-bar link (Practice TUTS definition #tut-def)",
+check("TUTS tile carries data-go-tuts: it shares the one goToTuts path with the top-bar link (Practice TUT card #tut-card, 22px below the live nav)",
   /<a class="featured" href="#push" id="tileTut" data-go-tuts>/.test(html)
   && /if \(a\.hasAttribute\("data-go-tuts"\)\) \{ goToTuts\(e\); return; \}/.test(html)
-  && /function goToTuts\(e\) \{[\s\S]*?replaceState\(null, "", "#tut-def"\)[\s\S]*?peScrollToId\("tut-def", \{ smooth: false \}\)[\s\S]*?flashTutDef\(\)/.test(html)
-  && /<p class="tut-def" id="tut-def" tabindex="-1">/.test(html)
+  && /function goToTuts\(e\) \{[\s\S]*?replaceState\(null, "", "#tut-def"\)[\s\S]*?peScrollToId\("tut-card", \{ smooth: false, gap: TUT_CARD_GAP \}\)[\s\S]*?flashTutDef\(\)/.test(html)
+  && /<div class="card" id="tut-card" tabindex="-1">/.test(html)
+  && /<p class="tut-def" id="tut-def">/.test(html)
   && /el\.focus\(\{ preventScroll: true \}\)/.test(html));
 check("OG push-ups tile still starts sets mode",
   /if \(\$\("tileSets"\)\) \$\("tileSets"\)\.onclick = \(e\) => heroGo\("sets", e\);/.test(html));

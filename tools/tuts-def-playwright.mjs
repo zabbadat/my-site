@@ -1,4 +1,5 @@
-// TUTS tile + top-bar land on the Practice definition (#tut-def): real clicks, focus, highlight, held through late shifts.
+// TUTS tile + top-bar land on the Time Under Tension card: top edge ~22px below the live sticky nav,
+// heading fully visible with breathing room, focus + highlight, held through late shifts.
 // Usage: node tools/tuts-def-playwright.mjs [base-url] [screenshot-dir]
 import { chromium, webkit, devices } from "/workspace/zd-tuts-fix/node_modules/playwright/index.mjs";
 import http from "http";
@@ -49,13 +50,29 @@ for (const [envName, eng, dev, how] of envs) {
     await loc.scrollIntoViewIfNeeded(); await sleep(300);
     if (how === "tap") await loc.tap(); else await loc.click();
     const measure = () => page.evaluate(() => {
-      const el = document.getElementById("tut-def");
+      const card = document.getElementById("tut-card");
+      const heading = card && card.querySelector("h3");
+      const def = document.getElementById("tut-def");
       const nv = document.querySelector("nav");
-      const off = el && nv ? Math.round(el.getBoundingClientRect().top - nv.getBoundingClientRect().bottom) : null;
+      const navR = nv ? nv.getBoundingClientRect() : null;
+      const cardR = card ? card.getBoundingClientRect() : null;
+      const hR = heading ? heading.getBoundingClientRect() : null;
+      const navB = navR ? navR.bottom : null;
+      const cardOff = (cardR && navB != null) ? Math.round(cardR.top - navB) : null;
+      const headingOff = (hR && navB != null) ? Math.round(hR.top - navB) : null;
+      const headingBot = (hR && navB != null) ? Math.round(hR.bottom - navB) : null;
       return {
-        off, hash: location.hash, active: document.activeElement && document.activeElement.id,
-        flash: !!(el && el.classList.contains("tut-def-flash")),
-        text: el ? (el.textContent || "").slice(0, 40) : ""
+        cardOff, headingOff, headingBot,
+        navBottom: navB != null ? Math.round(navB) : null,
+        navHeight: navR ? Math.round(navR.height) : null,
+        cardTopUnderBar: !!(cardR && navB != null && cardR.top < navB - 0.5),
+        headingUnderBar: !!(hR && navB != null && hR.top < navB - 0.5),
+        headingFullyVisible: !!(hR && navB != null && hR.top >= navB - 0.5 && hR.bottom <= (window.innerHeight || 0) + 0.5),
+        hash: location.hash,
+        active: document.activeElement && document.activeElement.id,
+        flash: !!(card && card.classList.contains("tut-def-flash")),
+        headingText: heading ? (heading.textContent || "").replace(/\s+/g, " ").trim().slice(0, 40) : "",
+        defText: def ? (def.textContent || "").slice(0, 40) : ""
       };
     });
     await sleep(1000); const s1 = await measure();
@@ -64,12 +81,16 @@ for (const [envName, eng, dev, how] of envs) {
     await sleep(600); const s35 = await measure();
     await sleep(2500); const s6 = await measure();
     const tag = `${envName} / ${tName} / ${start}`;
-    const near = (x) => x && x.off != null && Math.abs(x.off - 8) <= 12;
-    check(`${tag}: definition ~8px below the sticky bar at 1s, 2.5s, after a late shift, and ~6s`,
-      [s1, s3, s35, s6].every(near), `offsets ${s1.off}/${s3.off}/${s35.off}/${s6.off}`);
-    check(`${tag}: activeElement is #tut-def, hash #tut-def, flash seen, no page errors`,
-      s1.active === "tut-def" && s6.active === "tut-def" && s6.hash === "#tut-def" && s1.flash && /Time under tension/i.test(s1.text) && errs.length === 0,
-      `active=${s1.active}->${s6.active} hash=${s6.hash} flash=${s1.flash} errs=${errs.join("|")}`);
+    const cardOk = (x) => x && x.cardOff != null && x.cardOff >= 18 && x.cardOff <= 28 && !x.cardTopUnderBar;
+    const headOk = (x) => x && !x.headingUnderBar && x.headingFullyVisible && x.headingOff != null && x.headingOff >= 8;
+    check(`${tag}: card top ~22px below the live sticky bar (20–24 target, ±4 for rounding) at 1s, 2.5s, after a late shift, and ~6s`,
+      [s1, s3, s35, s6].every(cardOk), `cardOff ${s1.cardOff}/${s3.cardOff}/${s35.cardOff}/${s6.cardOff} navH ${s1.navHeight}->${s6.navHeight} navB ${s1.navBottom}`);
+    check(`${tag}: heading fully visible with breathing room; no part of heading or card top under the bar`,
+      [s1, s3, s35, s6].every(headOk) && [s1, s3, s35, s6].every((x) => !x.cardTopUnderBar && !x.headingUnderBar),
+      `headingOff ${s1.headingOff}/${s3.headingOff}/${s35.headingOff}/${s6.headingOff} underBar card=${s6.cardTopUnderBar} h=${s6.headingUnderBar} vis=${s6.headingFullyVisible}`);
+    check(`${tag}: activeElement is #tut-card, hash #tut-def, flash seen, heading text present, no page errors`,
+      s1.active === "tut-card" && s6.active === "tut-card" && s6.hash === "#tut-def" && s1.flash && /Time Under Tension/i.test(s1.headingText) && /Time under tension/i.test(s1.defText) && errs.length === 0,
+      `active=${s1.active}->${s6.active} hash=${s6.hash} flash=${s1.flash} h="${s1.headingText}" errs=${errs.join("|")}`);
     rows.push({ envName, tName, start, s1, s3, s35, s6, errs });
     if (SHOTS) {
       const fn = `${envName.replace(/[^A-Za-z0-9]+/g, "-")}-${tName.replace(/[^A-Za-z0-9]+/g, "-")}-${start}.png`;
@@ -80,7 +101,7 @@ for (const [envName, eng, dev, how] of envs) {
   await browser.close();
 }
 if (server) server.close();
-const out = path.join(SHOTS || "/tmp", "tuts-def-results.json");
+const out = path.join(SHOTS || "/tmp", "tuts-heading-results.json");
 fs.writeFileSync(out, JSON.stringify(rows, null, 1));
 console.log(failed ? `${failed} of ${n} FAILED` : `ALL PASS (${n})`);
 console.log("results " + out);
