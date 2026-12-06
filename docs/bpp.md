@@ -36,3 +36,9 @@ Every heading, badge, nav/footer link text and aria label is filled from it at l
 Caption (verbatim): "Only upload pictures you have the rights to. No one else's face without their consent. Pictures are resized to match the format to cover your face and to keep you undoxed."
 
 heic2any is self-hosted at `/vendor/heic2any.min.js` (not a CDN).
+
+The live webcam Snap preview is CSS-mirrored (a selfie view). The saved picture is taken from the raw, unmirrored camera frame, same orientation as a library upload.
+
+A non-member can delete their own existing pictures while members-only is on (the pick falls back to a built-in if that picture was selected). They cannot upload or replace.
+
+The parent `n` cap is enforced against the app's own writes. A modified client can still rewrite `n` directly (fixed slot ids would close that); left as a note, not changed in this revision.

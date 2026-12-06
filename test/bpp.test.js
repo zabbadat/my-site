@@ -64,6 +64,8 @@ const site = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const bppSrc = fs.readFileSync(path.join(__dirname, "..", "bpp.js"), "utf8");
 check("caption is the rights, consent, and undoxed line", /id="bppCaption">Only upload pictures you have the rights to\. No one else's face without their consent\. Pictures are resized to match the format to cover your face and to keep you undoxed\.</.test(site));
 check("title is an h2 (major section heading)", /<h2 id="bppTitle">/.test(site));
+check("BPP badge is aria-hidden so it stays out of the h2 name", /<span class="bpp-badge"[^>]*aria-hidden="true"/.test(site));
+check("vendor files have a long-cache Netlify header", /\/vendor\/\*/.test(fs.readFileSync(path.join(__dirname, "..", "_headers"), "utf8")));
 check("heic2any is self-hosted, not loaded from a CDN", fs.existsSync(path.join(__dirname, "..", "vendor", "heic2any.min.js")) && bppSrc.includes("/vendor/heic2any.min.js") && !bppSrc.includes("jsdelivr") && !bppSrc.includes("cdn."));
   check("newId matches the rules' id pattern", P.ID_RE.test(P.newId()));
   console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

@@ -5,7 +5,7 @@ import { doc, getDoc, setDoc, deleteDoc, serverTimestamp, addDoc, collection, wr
 import fs from 'fs';
 const RULES = process.env.RULES_FILE || new URL('../../firestore.rules', import.meta.url);
 const env = await initializeTestEnvironment({ projectId: 'demo-zab', firestore: { rules: fs.readFileSync(RULES, 'utf8'), host: '127.0.0.1', port: 8085 } });
-const A = env.authenticatedContext('a').firestore(), B = env.authenticatedContext('b').firestore(), M = env.authenticatedContext('m').firestore(), C = env.authenticatedContext('c').firestore(), U = env.unauthenticatedContext().firestore();
+const A = env.authenticatedContext('a').firestore(), B = env.authenticatedContext('b').firestore(), M = env.authenticatedContext('m').firestore(), C = env.authenticatedContext('c').firestore(), D = env.authenticatedContext('d').firestore(), E = env.authenticatedContext('e').firestore(), U = env.unauthenticatedContext().firestore();
 let ok = 0, bad = 0; const t = async (n, p) => { try { await p; ok++; console.log('PASS', n); } catch (e) { bad++; console.log('FAIL', n, String(e.message).slice(0, 200)); } };
 const png = 'data:image/png;base64,' + 'A'.repeat(41836);
 const pic = (o) => ({ data: 'data:image/png;base64,iVBORw0KGgo=', at: serverTimestamp(), ...o });
@@ -59,6 +59,18 @@ await t('members-only: non-member upload denied', assertFails(addPic(A, 'a', 'un
 await t('members-only: non-member custom choice denied', assertFails(parent(A, 'a', 'uabc1234', 1)));
 await t('members-only: non-member built-in choice ok', assertSucceeds(parent(A, 'a', 'zd', 1)));
 await t('members-only: non-member can still delete own picture', assertSucceeds(delPic(A, 'a', 'uabc1234', 0, 'zd')));
+await admin((db) => setDoc(doc(db, 'config/bpp'), { membersOnly: false }));
+await t('prep: non-member saves a custom pick while the gate is open', assertSucceeds(addPic(D, 'd', 'udel12345', null, 1)));
+await t('prep: non-member selects that custom pick', assertSucceeds(parent(D, 'd', 'udel12345', 1)));
+await admin((db) => setDoc(doc(db, 'config/bpp'), { membersOnly: true }));
+await t('members-only: non-member can delete the selected custom picture (pick falls back to a built-in)', assertSucceeds(delPic(D, 'd', 'udel12345', 0, 'zd')));
+await admin((db) => setDoc(doc(db, 'config/bpp'), { membersOnly: false }));
+await t('prep: two custom pictures with the first one selected', assertSucceeds(addPic(E, 'e', 'udel1aaaa', null, 1)));
+await t('prep: second custom picture', assertSucceeds(addPic(E, 'e', 'udel2bbbb', null, 2)));
+await t('prep: keep the first custom pick', assertSucceeds(parent(E, 'e', 'udel1aaaa', 2)));
+await admin((db) => setDoc(doc(db, 'config/bpp'), { membersOnly: true }));
+await t('members-only: non-member can delete a non-selected custom picture without changing the saved pick', assertSucceeds(delPic(E, 'e', 'udel2bbbb', 1, 'udel1aaaa')));
+
 await t('members-only: member upload ok', assertSucceeds(addPic(M, 'm', 'umem12345', null, 1)));
 await t('members-only: member custom choice ok', assertSucceeds(parent(M, 'm', 'umem12345', 1)));
 await admin((db) => setDoc(doc(db, 'members/m'), { active: false, status: 'canceled' }));

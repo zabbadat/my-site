@@ -1168,7 +1168,7 @@ body.has-bpp section.hero{padding-bottom:1rem}
 #bpp.is-open .bpp-open#bppOpen{display:none}
 .bpp-snap{margin:.6rem 0}
 .bpp-snap[hidden]{display:none}
-.bpp-snap video{display:block;width:100%;max-height:320px;border-radius:16px;background:#0b0d1a;object-fit:cover}
+.bpp-snap video{display:block;width:100%;max-height:320px;border-radius:16px;background:#0b0d1a;object-fit:cover;transform:scaleX(-1)}
 .bpp-snap-actions{margin-top:.6rem;gap:.6rem}
 .bpp-members-only{font-size:.85rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin:.3rem 0 .2rem}
 .bpp-members-only[hidden]{display:none}
@@ -1182,8 +1182,9 @@ body.has-bpp section.hero{padding-bottom:1rem}
 .bpp-body{position:absolute;inset:0;width:100%;height:100%}
 .bpp-big{position:absolute;left:50%;top:40%;width:58%;height:58%;transform:translate(-50%,-50%);border-radius:50%;object-fit:cover;background:#0b0d1a;box-shadow:0 0 0 3px rgba(255,255,255,.85);pointer-events:none}
 .bpp-name{text-align:center;margin:.2rem 0 .5rem;font-weight:600}
-.bpp-small{padding:.3rem .7rem;font-size:.8rem;min-height:0}
+.bpp-small{padding:0 .9rem;font-size:.8rem;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
 .bpp-adjust{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem;margin-bottom:.5rem}
+.bpp-adjust input[type="range"]{height:44px;min-width:44px;margin:0;accent-color:var(--pink-2, #ff2e93)}
 .bpp-adjust[hidden]{display:none}
 .bpp-hint{font-size:.75rem;opacity:.7}
 .bpp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:.6rem;margin:.4rem 0 .8rem}
@@ -1192,8 +1193,9 @@ body.has-bpp section.hero{padding-bottom:1rem}
 .bpp-thumb img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .bpp-cell.is-sel .bpp-thumb{border-color:#c6ff00;box-shadow:0 0 0 2px #c6ff00}
 .bpp-check{position:absolute;left:50%;bottom:-.55rem;transform:translateX(-50%);white-space:nowrap;font-size:.62rem;font-weight:800;padding:.1rem .4rem;border-radius:999px;background:#c6ff00;color:#0e1412}
-.bpp-del{position:absolute;top:-.3rem;right:-.3rem;width:1.6rem;height:1.6rem;border-radius:50%;border:0;background:#ff2e93;color:#fff;font-size:1rem;line-height:1;cursor:pointer}
-.bpp-rep{display:block;margin:.75rem auto 0;padding:.1rem .45rem;font-size:.68rem;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:none;color:inherit;cursor:pointer}
+.bpp-del{position:absolute;top:calc(-22px + .5rem);right:calc(-22px + .5rem);width:44px;height:44px;padding:0;border:0;border-radius:0;background:transparent;color:#fff;font-size:1rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+.bpp-del::after{content:"";position:absolute;left:50%;top:50%;width:1.6rem;height:1.6rem;transform:translate(-50%,-50%);border-radius:50%;background:#ff2e93;z-index:-1}
+.bpp-rep{position:relative;display:flex;align-items:center;justify-content:center;margin:.4rem auto 0;min-width:44px;min-height:44px;padding:0 .55rem;font-size:.68rem;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:none;color:inherit;cursor:pointer;box-sizing:border-box}
 .bpp-status.is-err{color:#ff8fb8}
 @media (min-width: 701px){nav > div:not(.pfp-row){flex:1 1 0;min-width:0}nav > div:not(.pfp-row) a{white-space:nowrap}} /* links never pushed to their own line by the wrap */
 .pfp-row input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
@@ -1932,7 +1934,7 @@ try{
   <section id="bppSection" class="bpp-section" hidden>
     <div class="card bpp" id="bpp" aria-labelledby="bppTitle" hidden>
       <p class="premium-tag">Member perk</p>
-      <h2 id="bppTitle"><span data-bpp-label></span> <span class="bpp-badge" data-bpp-acronym></span></h2>
+      <h2 id="bppTitle"><span data-bpp-label></span> <span class="bpp-badge" data-bpp-acronym aria-hidden="true"></span></h2>
       <p class="bpp-lead"><span data-bpp-label></span>: pick the picture that covers your face on camera. Your pick shows on every camera, in your recorded clips and on your profile.</p>
       <p class="bpp-locked" id="bppLocked" hidden><span data-bpp-label></span> with your own pictures is a members-only perk right now. You can still pick a built-in one.</p>
       <div class="bpp-viewer">
@@ -6459,7 +6461,11 @@ const bppFs = {
     if (had && c.data() && c.data().hidden === true) throw new Error("That picture can't be removed here.");
     if (had) tx.delete(cref);
     const n = Math.max(0, (p.exists() && typeof p.data().n === "number" ? p.data().n : 1) - (had ? 1 : 0));
-    if (p.exists()) tx.set(pref, { n, updatedAt: serverTimestamp() }, { merge: true });
+    if (p.exists()) {
+      const parent = { n, updatedAt: serverTimestamp() };
+      if (p.data() && p.data().choice === id) parent.choice = "zd";
+      tx.set(pref, parent, { merge: true });
+    }
   }),
   report: (targetUid, picId, reason) => addDoc(collection(db, "bppReports"), { by: auth.currentUser.uid, targetUid: String(targetUid), picId: String(picId), reason, at: serverTimestamp() })
 };

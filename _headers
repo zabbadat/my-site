@@ -13,3 +13,7 @@
   Cache-Control: public, max-age=31536000, immutable
 /hide/*
   Cache-Control: public, max-age=86400
+# Self-hosted vendor scripts (heic2any 0.0.4 is pinned here). The file is not fingerprinted;
+# bump the filename in bpp.js if this copy changes, so long-cached clients pick up the new one.
+/vendor/*
+  Cache-Control: public, max-age=31536000, immutable

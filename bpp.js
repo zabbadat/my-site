@@ -248,7 +248,7 @@
   api.state = S;
   function allowed() { return gateAllows({ signedIn: !!S.user, member: S.member, membersOnly: S.membersOnly }); }
   api.allowed = allowed;
-  function items() { var list = PRESETS.map(function (p) { return { id: p.id, name: p.name, src: p.src, builtIn: true }; }); S.uploads.forEach(function (u, i) { if (!u.hidden && dataUrlOk(u.data)) list.push({ id: u.id, name: "My picture " + (i + 1), src: u.data, builtIn: false }); }); return list; }
+  function items() { var list = PRESETS.map(function (p) { return { id: p.id, name: p.name, src: p.src, builtIn: true }; }), n = 0; S.uploads.forEach(function (u) { if (!u.hidden && !u.unreadable && dataUrlOk(u.data)) { n += 1; list.push({ id: u.id, name: "My picture " + n, src: u.data, builtIn: false }); } }); return list; }
   function effective() {
     var list = items(), id = S.choice;
     if (!allowed()) { var p = presetById(id); return p ? { id: p.id, name: p.name, src: p.src, builtIn: true } : list[0]; } // members-only on: built-ins only
@@ -282,23 +282,28 @@
     var tools = $("bppTools"), openBtn = $("bppOpen"); if (tools) tools.hidden = false; if (openBtn) { openBtn.hidden = !!S.open; openBtn.disabled = S.busy; }
     var mem = $("bppMembersOnly"); if (mem) mem.hidden = ok;
     ["bppTake", "bppUpload"].forEach(function (id) { var b = $(id); if (b) { b.disabled = !ok || S.busy; b.setAttribute("aria-disabled", (!ok || S.busy) ? "true" : "false"); if (!ok) b.title = "Members only"; else b.removeAttribute("title"); } });
-    var list = ok ? items() : items().filter(function (i) { return i.builtIn; }), cur = effective();
+    var all = items(), list = ok ? all : all.filter(function (i) { return i.builtIn; }), cur = effective();
     var big = $("bppBigImg"); if (big && big.getAttribute("src") !== cur.src) big.src = cur.src;
     var nm = $("bppName"); if (nm) nm.textContent = cur.name;
     var idx = 0; list.forEach(function (it, i) { if (it.id === cur.id) idx = i; });
     var cnt = $("bppCount"); if (cnt) cnt.textContent = (idx + 1) + " of " + list.length;
     var grid = $("bppGrid"); if (grid) {
       grid.textContent = "";
-      list.forEach(function (it) {
-        var cell = doc.createElement("div"); cell.className = "bpp-cell" + (it.id === cur.id ? " is-sel" : ""); cell.setAttribute("role", "listitem");
-        var b = doc.createElement("button"); b.type = "button"; b.className = "bpp-thumb"; b.setAttribute("aria-pressed", it.id === cur.id ? "true" : "false"); b.setAttribute("aria-label", it.name + (it.id === cur.id ? " (selected)" : ""));
-        b.dataset.id = it.id; var im = doc.createElement("img"); im.alt = ""; im.src = it.src; im.width = 64; im.height = 64; im.decoding = "async"; im.onerror = function () { cell.hidden = true; }; b.appendChild(im);
-        if (it.id === cur.id) { var ck = doc.createElement("span"); ck.className = "bpp-check"; ck.textContent = "✓ Selected"; b.appendChild(ck); }
-        b.onclick = function () { select(it.id); };
+      all.forEach(function (it) {
+        var canSel = ok || it.builtIn;
+        var cell = doc.createElement("div"); cell.className = "bpp-cell" + (canSel && it.id === cur.id ? " is-sel" : ""); cell.setAttribute("role", "listitem");
+        var b = doc.createElement("button"); b.type = "button"; b.className = "bpp-thumb"; b.setAttribute("aria-pressed", canSel && it.id === cur.id ? "true" : "false"); b.setAttribute("aria-label", it.name + (canSel && it.id === cur.id ? " (selected)" : ""));
+        b.dataset.id = it.id; var im = doc.createElement("img"); im.alt = ""; im.src = it.src; im.width = 64; im.height = 64; im.decoding = "async"; im.onerror = function () {
+          var u = S.uploads.filter(function (x) { return x.id === it.id; })[0];
+          if (u && !u.unreadable) { u.unreadable = true; paint(); }
+          else cell.hidden = true;
+        }; b.appendChild(im);
+        if (canSel && it.id === cur.id) { var ck = doc.createElement("span"); ck.className = "bpp-check"; ck.textContent = "✓ Selected"; b.appendChild(ck); }
+        b.onclick = function (e) { e.stopPropagation(); if (canSel) select(it.id); else status("Members only. You can delete this picture."); };
         cell.appendChild(b);
-        if (!it.builtIn && ok) {
-          var del = doc.createElement("button"); del.type = "button"; del.className = "bpp-del"; del.setAttribute("aria-label", "Delete " + it.name); del.textContent = "×"; del.onclick = function () { remove(it.id); }; cell.appendChild(del);
-          var rep = doc.createElement("button"); rep.type = "button"; rep.className = "bpp-rep"; rep.textContent = "Replace"; rep.setAttribute("aria-label", "Replace " + it.name); rep.onclick = function () { S.replaceId = it.id; var f = $("bppFile"); if (f) f.click(); }; cell.appendChild(rep);
+        if (!it.builtIn) {
+          var del = doc.createElement("button"); del.type = "button"; del.className = "bpp-del"; del.setAttribute("aria-label", "Delete " + it.name); del.textContent = "×"; del.onclick = function (e) { e.stopPropagation(); remove(it.id); }; cell.appendChild(del);
+          if (ok) { var rep = doc.createElement("button"); rep.type = "button"; rep.className = "bpp-rep"; rep.textContent = "Replace"; rep.setAttribute("aria-label", "Replace " + it.name); rep.onclick = function (e) { e.stopPropagation(); S.replaceId = it.id; var f = $("bppFile"); if (f) f.click(); }; cell.appendChild(rep); }
         }
         grid.appendChild(cell);
       });
