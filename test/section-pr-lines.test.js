@@ -22,8 +22,8 @@ const within = (secId, elId) => sect(secId).includes('id="' + elId + '"');
 check("OG push-up + two-minute lines are in #push", within("push", "pushSetsRecordLine") && within("push", "twoMinRecordLine"));
 check("push-up line sits right after the Push Press TUT line; two-min line right after the challenge note", /id="pushTutRecordLine"[^\n]*\n\s*<p class="note" id="pushSetsRecordLine"/.test(html) && /id="challengeNote"[^\n]*\n\s*<p class="note" id="twoMinRecordLine"/.test(html));
 check("Gyatt squats line is in #squats", within("squats", "sqRecordLine") && !/id="lbRecordLine"[^\n]*sq/.test(html));
-check("walk + daily steps record lines left with the removed #steps section", !within("steps", "walkRecordLine") && !within("steps", "stepsRecordLine") && !/id="walkRecordLine"/.test(html) && !/id="stepsRecordLine"/.test(html));
-check("Live walk sessions block left with the removed #steps section", !/Live walk sessions<\/h3>/.test(html) && !/id="walkLead"/.test(html));
+check("walk + daily steps record lines are restored inside #steps", within("steps", "walkRecordLine") && within("steps", "stepsRecordLine") && /id="walkRecordLine"/.test(html) && /id="stepsRecordLine"/.test(html));
+check("Live walk sessions block is restored inside #steps", /Live walk sessions<\/h3>/.test(html) && /id="walkLead"/.test(html));
 check("breath line is in #cooling-box", within("cooling-box", "breathRecordLine"));
 check("remaining record lines start hidden", ["pushSetsRecordLine", "twoMinRecordLine", "sqRecordLine", "breathRecordLine"].every((id) => new RegExp('id="' + id + '"[^>]*hidden').test(html)));
 

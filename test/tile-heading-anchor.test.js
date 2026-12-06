@@ -11,13 +11,14 @@ const tiles = [...games.matchAll(/<a\b([^>]*)>[\s\S]*?<span>([^<]+)<\/span>/g)].
   id: (m[1].match(/\bid="([^"]+)"/) || [])[1] || ""
 }));
 
-check("home-games has 9 tiles", tiles.length === 9);
+check("home-games has 10 tiles", tiles.length === 10);
 
 const expect = [
   ["Zabba Washers", "#washers", ""],
   ["TUTS", "#push", "tileTut"],
   ["OG push-ups", "#push", "tileSets"],
   ["Plank Push Press", "#push", "tilePpp"],
+  ["Step Equity", "#steps", ""],
   ["Gyatt Squats", "#squats", "tileSquats"],
   ["Plank House", "#plank", ""],
   ["Breath Equity", "#cooling-box", "tileBreathEquity"],
@@ -49,6 +50,7 @@ const dest = {
   "tut-board": "Time Under Tension",
   squats: "Gyatt Squats",
   plank: "Plank House",
+  steps: "Step Equity",
   "cooling-box": "Breath Equity",
   "za-honey": "Za Honey",
   "battles-hub": "Battles"

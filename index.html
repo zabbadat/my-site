@@ -525,7 +525,7 @@
           3px 3px 0 #3a1030;
       }
     }
-    #tut-board {
+    #tut-board, #dailyStepBoard {
       --arcade-pink: #ff2d95;
       --arcade-cyan: #2de2e6;
       --arcade-gold: #ffe566;
@@ -600,7 +600,8 @@
     #tut-board h2 > .tuts-hl:nth-of-type(3) { animation-delay: .3s; }
     #tut-board h2 .tuts-sets .tuts-hl { animation-delay: .45s; }
     #tut-board .eyebrow,
-    #tut-board h3 {
+    #tut-board h3,
+    #dailyStepBoard h3 {
       font-family: "Press Start 2P", ui-monospace, "Courier New", monospace;
       font-size: clamp(.48rem, 1.6vw, .62rem);
       line-height: 1.6;
@@ -621,29 +622,36 @@
       text-shadow: 0 0 12px rgba(255,45,149,.75), 0 0 28px rgba(255,45,149,.4);
     }
     #tut-board .lead,
-    #tut-board .fine {
+    #tut-board .fine,
+    #dailyStepBoard .lead,
+    #dailyStepBoard .fine {
       color: #d5cce8;
       text-align: center;
       max-width: 36rem;
       margin-left: auto;
       margin-right: auto;
     }
-    #tut-board table {
+    #tut-board table,
+    #dailyStepBoard table {
       background: rgba(6, 4, 14, .72);
       border: 3px solid var(--arcade-cyan);
       box-shadow: 0 0 0 3px #140c22, 0 0 36px rgba(45,226,230,.45), 0 0 64px rgba(255,45,149,.2), inset 0 0 40px rgba(255,45,149,.08);
       margin-top: 1.1rem;
     }
     #tut-board th,
-    #tut-board td { border-bottom: 1px solid rgba(45,226,230,.22); text-align: center; }
-    #tut-board th {
+    #tut-board td,
+    #dailyStepBoard th,
+    #dailyStepBoard td { border-bottom: 1px solid rgba(45,226,230,.22); text-align: center; }
+    #tut-board th,
+    #dailyStepBoard th {
       font-family: "Press Start 2P", ui-monospace, "Courier New", monospace;
       font-size: .55rem;
       letter-spacing: .12em;
       color: var(--arcade-gold);
       padding: .85rem .4rem .7rem;
     }
-    #tut-board td {
+    #tut-board td,
+    #dailyStepBoard td {
       font-family: "Press Start 2P", ui-monospace, "Courier New", monospace;
       font-size: clamp(.58rem, 2.2vw, .78rem);
       color: var(--arcade-lime);
@@ -670,9 +678,14 @@
       padding-bottom: 2.4rem;
       margin: 1.6rem 0;
     }
+    #steps #dailyStepBoard {
+      padding: 2.4rem 1.2rem;
+      margin: 1.6rem 0 1rem;
+    }
     @media (prefers-reduced-motion: reduce) {
       #tut-board, #tut-board .eyebrow { animation: none; }
       #tut-board h2 .tuts-hl { animation: none; transform: none; }
+      #dailyStepBoard { animation: none; }
     }
     .zt-bal-row { display: inline-flex; flex-direction: column; align-items: flex-end; gap: .3rem; } /* Send Zab tab sits directly under the ring */
     .stat .zt-bal-row { color: inherit; font-size: inherit; letter-spacing: normal; text-transform: none; }
@@ -1315,7 +1328,9 @@ a.card[data-battle="tutbattles"] .tuts-l{color:#ffe566;text-shadow:0 0 6px #fff6
 #pfpProtectDef .pfp-bpp-name{flex:0 1 auto;min-width:0;white-space:nowrap;font-weight:400}
 #pfpProtectDef .pfp-def-hook{flex:none;margin:0;padding:0;border:0;background:none;font-family:inherit;font-size:.58rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;line-height:1;color:var(--lime,#C6FF00);white-space:nowrap}
 #pfpProtectDef .pfp-def-bpp{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;min-width:44px;padding:0 .65rem;margin:0;border:0;border-radius:999px;background:var(--grad);color:#0e1412;font-size:.78rem;font-weight:700;letter-spacing:.01em;line-height:1;text-decoration:none;white-space:nowrap;box-shadow:0 3px 10px rgba(255,46,147,.22)}
-@media (max-width:700px){#pinHead > nav{padding:calc(.2rem + env(safe-area-inset-top, 0px)) 6% .06rem;gap:.1rem}#pinHead .logo{gap:.32rem}#pinHead .logo img,#pinHead .logo svg{width:30px;height:30px}#pinHead .logo span{font-size:1.25rem}#pinHead .zt-badge{margin-left:.28rem!important;padding:.22rem .48rem;font-size:.72rem!important;max-width:46vw}#pinHead nav > div a:not(.logo):not(.zt-badge){min-height:34px;padding:.16rem .46rem;font-size:.8rem}#playEarn10k.pe-10k{margin-left:6%;margin-right:6%}#pfpProtectDef{margin-left:6%;margin-right:6%;gap:.28rem}#pfpProtectDef .pfp-def-hook{font-size:.52rem;letter-spacing:.08em}#pfpProtectDef .pfp-def-bpp{padding:0 .58rem;font-size:.74rem}#pinHead #playEarn10k.pe-10k{padding:.14rem .5rem .12rem}#pinHead .pe-10k-main{gap:.32rem}#pinHead .pe-10k-count{min-width:4.2rem}#pinHead .pe-10k-count b{font-size:1.02rem}}
+#pfpProtectDef .pe-mini-go{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;padding:0 .55rem;margin:0;border:0;border-radius:999px;background:var(--grad,linear-gradient(135deg,#C6FF00,#FF8A00,#FF2E93));color:#0e1412;font:inherit;font-size:.72rem;font-weight:700;letter-spacing:.01em;line-height:1;text-decoration:none;white-space:nowrap;box-shadow:0 3px 10px rgba(255,46,147,.22)}
+#steps{scroll-margin-top:calc(var(--navh, 4.6rem) + .5rem)}
+@media (max-width:700px){#pinHead > nav{padding:calc(.2rem + env(safe-area-inset-top, 0px)) 6% .06rem;gap:.1rem}#pinHead .logo{gap:.32rem}#pinHead .logo img,#pinHead .logo svg{width:30px;height:30px}#pinHead .logo span{font-size:1.25rem}#pinHead .zt-badge{margin-left:.28rem!important;padding:.22rem .48rem;font-size:.72rem!important;max-width:46vw}#pinHead nav > div a:not(.logo):not(.zt-badge){min-height:34px;padding:.16rem .46rem;font-size:.8rem}#playEarn10k.pe-10k{margin-left:6%;margin-right:6%}#pfpProtectDef{margin-left:6%;margin-right:6%;gap:.28rem}#pfpProtectDef .pfp-def-hook{font-size:.52rem;letter-spacing:.08em}#pfpProtectDef .pfp-def-bpp{padding:0 .58rem;font-size:.74rem}#pfpProtectDef .pe-mini-go{padding:0 .42rem;font-size:.7rem}#pinHead #playEarn10k.pe-10k{padding:.14rem .5rem .12rem}#pinHead .pe-10k-main{gap:.32rem}#pinHead .pe-10k-count{min-width:4.2rem}#pinHead .pe-10k-count b{font-size:1.02rem}}
 @media (min-width:701px){#pinHead > nav{padding:calc(.28rem + env(safe-area-inset-top, 0px)) 7% .1rem}#pinHead #playEarn10k.pe-10k{display:flex;align-items:center;gap:.7rem;padding:.16rem .7rem}#pinHead .pe-10k-main{flex:1 1 auto;min-width:0}#pinHead .pe-10k-count b{font-size:1.12rem}#pinHead .pe-mini{margin:0;padding:0;border-top:0;flex:0 1 auto}#pinHead .pe-mini-nudge{flex:0 1 auto}}
 #pfpProtectDef + #playEarn10k.pe-10k{margin-top:0}
 body.arcade-live #playEarn10k,body.arcade-live #pfpProtectDef{display:none}
@@ -1465,6 +1480,7 @@ body.arcade-live #playEarn10k,body.arcade-live #pfpProtectDef{display:none}
     <a href="#approach">The Practice</a>
     <a href="#washers">Zabba Washers</a>
     <a href="#push" data-go-tuts>TUTS</a>
+    <a href="#steps">Step Equity</a>
     <a href="#cooling-box">Breath Equity</a>
     <a href="#plank">Plank House</a>
     <a href="#battles-hub">Battles</a>
@@ -1474,7 +1490,7 @@ body.arcade-live #playEarn10k,body.arcade-live #pfpProtectDef{display:none}
     </div>
     <label class="pfp-row" id="pfpRow" for="pfpToggle" title="When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, Push Press TUT Battles and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone." hidden><input type="checkbox" id="pfpToggle" role="switch" aria-checked="true" checked><span class="pfp-sw" aria-hidden="true"></span><span class="pfp-lbl">Enable profile protection - cover your face, promote your brand.</span><span class="sr-only-pfp">When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, Push Press TUT Battles and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone.</span></label>
   </nav>
-  <p class="pfp-protect-def" id="pfpProtectDef"><span class="pfp-bpp-name">BPP - Brand Profile Picture.</span> <span class="pfp-def-hook">Brand up</span> <a class="btn pfp-def-bpp" id="pfpDefBpp" href="#bpp">Get BPP</a></p>
+  <p class="pfp-protect-def" id="pfpProtectDef"><span class="pfp-bpp-name">BPP - Brand Profile Picture.</span> <span class="pfp-def-hook">Brand up</span> <a class="btn pfp-def-bpp" id="pfpDefBpp" href="#bpp">Get BPP</a> <a class="pe-mini-go" id="goToDash" href="#userDash">Go to dashboard</a></p>
   <div class="pe-10k" id="playEarn10k">
     <div class="pe-10k-main">
       <span class="pe-10k-count"><b id="playEarnSteps">0</b><span>Steps today</span></span>
@@ -1826,6 +1842,7 @@ try{
     <a href="#push" id="tileSets"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="38" cy="16" r="3.5"/><path d="M34 19 10 27M30 21v11M8 34h34M14 26l-2 8"/></svg><span>OG push-ups</span></a>
     <a href="#push" id="tilePpp"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="38" cy="22" r="3.5"/><path d="M34 25 10 31M32 26v10M8 36h34M14 30l-2 6M22 18V6M17 11l5-5 5 5"/></svg><span>Plank Push Press</span></a>
     
+    <a href="#steps"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 10c4 0 6 4 6 9s-2 8-5 8-5-3-5-8 0-9 4-9Z"/><path d="M11 31h7v3a3.5 3.5 0 0 1-7 0Z"/><path d="M34 6c4 0 4 4 4 9s-2 8-5 8-5-3-5-8 2-9 6-9Z"/><path d="M29 27h7v3a3.5 3.5 0 0 1-7 0Z"/></svg><span>Step Equity</span></a>
     <a href="#squats" id="tileSquats"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 42h38"/><circle cx="13" cy="8.4" r="3.5"/><path d="M14.3 12 22.8 22.2M23.6 28.2 9.6 29.4M9.6 29.4 10.4 42M15.4 15.6 5.6 22.4"/><path d="M22.8 22.2 A6.6 6.6 0 1 1 34 22.4 A7 7 0 1 1 25.6 31 C24.7 30.3 24.1 29.3 23.6 28.2"/></svg><span>Gyatt Squats</span></a>
     <a href="#plank"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20 24 8l16 12M12 18v4M36 18v4"/><circle cx="38" cy="30" r="3.5"/><path d="M34 32H10M30 32l-1 6M8 38h34"/></svg><span>Plank House</span></a>
     <a href="#cooling-box" id="tileBreathEquity"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="7.2" r="3.2"/><path d="M24 10.4v10.6"/><path d="M24 14.2 16 18.2"/><path d="M16 18.2 12.2 24.6"/><path d="M24 14.2 32 18.2"/><path d="M32 18.2 35.8 24.6"/><path d="M12.2 24.6 9.6 21.2"/><path d="M12.2 24.6 14.8 21"/><path d="M35.8 24.6 38.4 21.2"/><path d="M35.8 24.6 33.2 21"/><path d="M24 21 7.5 27.8"/><path d="M24 21 40.5 27.8"/><path d="M7.5 27.8 18.5 34.6 31.5 29.4"/><path d="M40.5 27.8 29.5 34.6 16.5 29.4"/><path d="M31.5 29.4 34.2 28.2"/><path d="M16.5 29.4 13.8 28.2"/><path d="M29.6 3.8c2.1-.9 4.3-.1 5.1 1.5"/><path d="M30.4 7c2.4-.4 4.5.5 5.3 2"/><path d="M30 1.4c1.8-1.1 4.2-.8 5.2.5"/></svg><span>Breath Equity</span></a>
@@ -1840,28 +1857,6 @@ try{
         <a class="zh-logo-link zh-mark-link" href="#za-honey" aria-label="Za Honey: go to the Za Honey section"><picture><source srcset="/za-honey-logo.webp" type="image/webp"><img src="/za-honey-logo.png" width="207" height="240" alt="Za Honey logo" loading="lazy" decoding="async"></picture></a>
         <div class="eyebrow">Movement · Breath · 10,000 steps</div>
         <h1>Zabbadat: health equity &amp; gamified wellness</h1>
-        <div class="tut-hero unboxed" id="tutHero">
-          <p class="motto">BREATHE. ACTIVATE. <a href="#tut-board">TUT</a>. SCORE. WIN. RANK. REWARD.</p>
-          <h2><span class="tuts-l">T</span>ime <span class="tuts-l">U</span>nder <span class="tuts-l">T</span>ension <span class="tuts-l">S</span>et: <em>how long can you stay under tension?</em></h2>
-          <p class="tut-theme" id="tutThemeTag">Breathe through every second of it.</p>
-          <p class="tut-rules">Nonstop timer &middot; No standing &middot; No knees</p>
-          <div class="tut-stats">
-            <div class="tut-main"><b id="heroTut">0:00</b><span>Your time under tension today</span></div>
-            <div class="tut-side"><b id="heroReps">0</b><span>Reps today</span></div>
-          </div>
-          <p class="tut-best" id="heroBest" hidden></p>
-          <p class="tut-best"><a href="#tut-board">See the TUTS board</a></p>
-          <div class="actions">
-            <a class="btn" href="#push" id="heroLongBtn">Start Time Under Tension Set</a>
-            <a class="btn ghost" href="#push" id="heroSetsBtn">Regular sets</a>
-          </div>
-        </div>
-       <p class="jingle">Breathe. Activate. <a class="tut-link" href="#tut-board">TUT</a>. Score. Win Rank &amp; Reward.</p>
-        <p>Zabbadat<sup style="font-size:0.5em">™</sup> is a movement towards better health through activation, coordination, breathing, and meditation. Zabba washers turn steps into a contest. Sign in so your name stays the same on every device.</p>
-        <div class="actions">
-          <a class="btn" href="#play">Start pitching <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> &amp; stepping</a>
-          <a class="btn ghost" href="#board">Live board</a>
-        </div>
         <p class="aka">Zabbadat, also searched as Zabadat.</p>
         <p style="margin-top:1rem"><a href="/rules">Official regulations — Version 1.9 · Zabba washer Bariboshi style</a></p>
       </div>
@@ -2919,6 +2914,57 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
     </table>
   </section>
 
+  <section id="steps">
+    <h2>Step Equity</h2>
+    <p class="lead" id="stepsLead">Step Equity is health equity you can walk. Stop posts your steps to the daily board. Reset clears the session readout only; today's total never goes down. In the Zabbadat<sup style="font-size:0.5em">™</sup> app the phone's step counter keeps the all-day total. In a browser, start a live walk, put the phone in your pocket, and walk. The page keeps the screen awake and locked, and steps count from the pocket. Same login as washers.</p>
+    <div class="stats duo session-hud" id="stepsHud">
+      <div class="stat"><b id="dailyCount">0</b><span>Steps today</span></div>
+      <div class="stat"><b id="walkClock">00:00</b><span>Session time</span></div>
+      <div class="stat"><b id="walkSteps">0</b><span>Session steps</span></div>
+    </div>
+    <p class="note" id="stepsRecordLine" aria-live="polite" hidden></p>
+    <div class="row">
+      <button class="btn" id="dailyWalkBtn" type="button">Start live walk</button>
+      <button class="btn danger" id="dailyResetBtn" type="button">Reset</button>
+    </div>
+    <div class="card" id="tenKBonus" style="margin-top:1rem"><h3>Ten thousand steps. Breathe, stride, collect.</h3><p>Hit 10K in a day and stack a 4 <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> bonus on top of every step you've earned.</p></div>
+    <div class="washers" id="dailyStepBoard">
+      <h3>Daily Earn Steps Board</h3>
+      <p class="lead">Top steps today.</p>
+      <table>
+        <thead><tr><th>#</th><th>Player</th><th>Steps</th></tr></thead>
+        <tbody id="dailyBoardBody"><tr><td colspan="3">Waiting for walkers…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="card" id="userDash" style="margin-top:1rem" tabindex="-1">
+      <h3>Your dashboard</h3>
+      <p class="note" id="userDashSignIn">Sign in to track your 10K days</p>
+      <div id="userDashBody" hidden></div>
+    </div>
+    <p class="note" id="dailyStatus" aria-live="polite">Signed-in totals post to the daily board. Unsigned stays on this phone.</p>
+    <h3 style="margin-top:1.6rem">Live walk sessions</h3>
+    <p class="lead" id="walkLead">Start a live walk to run the session clock. Stop it to log the session: 10 minute minimum, 30+ steps a minute on average, no time cap. Hiding the page pauses the clock; hidden over 2 minutes ends the session.</p>
+    <p class="note" id="walkRecordLine" aria-live="polite" hidden></p>
+    <div class="stats">
+      <div class="stat"><b id="dailySource">—</b><span>Source</span></div>
+    </div>
+    <p class="note" id="walkStatus" aria-live="polite">Signed-in sessions post to the board. Signed out, your session time stays on this phone.</p>
+    <div class="row">
+      <button class="btn ghost" id="walkAllBtn" type="button" aria-pressed="true">All-time top 20</button>
+      <button class="btn ghost" id="walkTodayBtn" type="button" aria-pressed="false">Today</button>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>Player</th><th>Time</th><th>Steps</th></tr></thead>
+      <tbody id="walkBoardBody"><tr><td colspan="4">Waiting for walkers…</td></tr></tbody>
+    </table>
+    <h3 style="margin-top:1.6rem" id="stepAllBoardTitle">Step Equity scoreboard</h3>
+    <p class="lead" id="stepAllBoardSub">All-time steps. Every player's total, most first. Steps walked signed out stay on that phone and aren't counted.</p>
+    <table>
+      <thead><tr><th>#</th><th>Player</th><th>Total steps</th></tr></thead>
+      <tbody id="stepAllBoardBody"><tr><td colspan="3">Waiting for walkers…</td></tr></tbody>
+    </table>
+  </section>
+
   <section id="battles-hub">
     <h2>Battles</h2>
     <p class="lead">Every head-to-head on Zabbadat. Pick one and jump in.</p>
@@ -3416,14 +3462,42 @@ function peScrollToId(id, opts) {
     }
   } catch (e) {}
 }
+function goToUserDash() {
+  const el = $("userDash");
+  if (history && history.replaceState) history.replaceState(null, "", "#userDash");
+  else location.hash = "userDash";
+  if (!el) return;
+  if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+  const navh = parseFloat((document.documentElement && getComputedStyle(document.documentElement).getPropertyValue("--navh")) || "72") || 72;
+  const y = el.getBoundingClientRect().top + (window.scrollY || 0) - navh - 8;
+  const focusDash = () => { try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} } };
+  const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  window.scrollTo({ top: Math.max(0, y), behavior: reduce ? "auto" : "smooth" });
+  if (reduce) focusDash();
+  else {
+    let done = false;
+    const finish = () => { if (done) return; done = true; window.removeEventListener("scrollend", finish); focusDash(); };
+    window.addEventListener("scrollend", finish, { once: true });
+    setTimeout(finish, 900);
+  }
+}
 function peApplyHash(opts) {
   let name = peHashName(location.hash);
   if (name === "plank-prompt") name = "plank";
+  if (name === "userDash") {
+    e.preventDefault();
+    goToUserDash();
+    return;
+  }
   if (name === "tut-def" || name === "tut-card") {
     if (!opts || opts.scroll !== false) { peScrollToId("tut-card", Object.assign({}, opts || {}, { gap: 22 })); flashTutDef(); }
     return;
   }
   if (name === "live" || name === "zabbaMatch" || name === "zabbaLive" || name === "live-cameras") return; // live cameras stay in place
+  if (name === "userDash") {
+    if (!opts || opts.scroll !== false) goToUserDash();
+    return;
+  }
   if (name && document.getElementById(name)) {
     if (!opts || opts.scroll !== false) peScrollToId(name, opts);
   }
@@ -3444,7 +3518,7 @@ document.addEventListener("click", (e) => {
     return;
   }
   const target = name && document.getElementById(name);
-  if (target && (target.tagName === "SECTION" || target.id === "tut-card" || target.id === "playEarn10k" || target.id === "za-honey")) {
+  if (target && (target.tagName === "SECTION" || target.id === "tut-card" || target.id === "playEarn10k" || target.id === "za-honey" || target.id === "userDash")) {
     e.preventDefault();
     if (history && history.replaceState) history.replaceState(null, "", "#" + name);
     else location.hash = name;
@@ -7852,7 +7926,7 @@ function paintStepsRecord(best) {
 }
 function paintUserDash() {
   const D = window.ZabbadatDash, root = $("userDash"), sign = $("userDashSignIn"), body = $("userDashBody");
-  if (!D || !root) return;
+  if (!D || !root) { paintMiniDash(); return; }
   const today = (window.ZabbadatEtDay && window.ZabbadatEtDay.key()) || dashState.today;
   if (!dashState.signedIn) {
     if (sign) { sign.hidden = false; sign.textContent = "Sign in to track your 10K days"; }

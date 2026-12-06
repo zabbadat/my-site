@@ -8,9 +8,9 @@ const check = (n, ok) => { ok ? pass++ : fail++; console.log((ok ? "PASS " : "FA
 
 const steps = (html.match(/<section id="steps"[^>]*>[\s\S]*?<\/section>/) || [""])[0];
 const tutCss = html.slice(html.indexOf("/* Drop your tuts:"), html.indexOf("#push #tut-board"));
-check("Daily Earn cabinet CSS left with the removed #steps section", !/#dailyStepBoard/.test(html) && /#tut-board \{/.test(html));
-check("Drop Your Tuts cabinet keeps Press Start 2P chrome", /#tut-board \{/.test(html) && /Press Start 2P/.test(html) && !/#steps #dailyStepBoard/.test(html));
-check("all-time Step Equity board left with the removed #steps section", !/id="stepAllBoardTitle"/.test(html) && !/id="stepAllBoardSub"/.test(html) && !/id="stepAllBoardBody"/.test(html));
+check("Daily Earn board is restored in #steps; Drop Your Tuts cabinet CSS remains", /#dailyStepBoard/.test(html) && /#tut-board \{/.test(html));
+check("Drop Your Tuts cabinet keeps Press Start 2P chrome", /#tut-board \{/.test(html) && /Press Start 2P/.test(html));
+check("all-time Step Equity board is restored inside #steps", /id="stepAllBoardTitle"/.test(html) && /id="stepAllBoardSub"/.test(html) && /id="stepAllBoardBody"/.test(html));
 
 // rankAllTime
 const day = (uid, name, date, steps) => ({ uid, name, date, steps });

@@ -6,9 +6,9 @@ const R = []; const check = (n, ok) => { console.log(`${ok ? "PASS" : "FAIL"}  $
 
 const row = (html.match(/<div class="home-games"[\s\S]*?<\/div>/) || [""])[0];
 const tiles = [...row.matchAll(/<a\b([^>]*)>[\s\S]*?<span>([^<]+)<\/span><\/a>/g)].map((m) => ({ attrs: m[1], label: m[2] }));
-check("home-games has 9 tiles (2-column grid)", tiles.length === 9);
-check("tile order: Gyatt Squats after Plank Push Press, Battles last, no Step Equity tile",
-  JSON.stringify(tiles.map((t) => t.label)) === JSON.stringify(["Zabba Washers", "TUTS", "OG push-ups", "Plank Push Press", "Gyatt Squats", "Plank House", "Breath Equity", "Nutrition", "Battles"]));
+check("home-games has 10 tiles (2-column grid)", tiles.length === 10);
+check("tile order: Step Equity after Plank Push Press, then Gyatt Squats; Battles last",
+  JSON.stringify(tiles.map((t) => t.label)) === JSON.stringify(["Zabba Washers", "TUTS", "OG push-ups", "Plank Push Press", "Step Equity", "Gyatt Squats", "Plank House", "Breath Equity", "Nutrition", "Battles"]));
 const sq = tiles.find((t) => t.label === "Gyatt Squats") || { attrs: "" };
 check("Gyatt Squats tile links to #squats", /href="#squats"/.test(sq.attrs) && /id="tileSquats"/.test(sq.attrs));
 const bt = tiles.find((t) => t.label === "Battles") || { attrs: "x" };
@@ -29,5 +29,5 @@ check("#squats section: title Gyatt Squats, front-camera copy, 10 squats = 1 ZAB
 check("#squats buttons: only Start set in the Gyatt Squats panel (the Gyatt Limbo Squat block below it has its own two); End set (cam-end-btn) on the camera; no Pause / Finish set / Reset total", /id="sqStartBtn"[^>]*>Start set</.test(sect) && /class="btn cam-end-btn" id="sqEndBtn"/.test(sect) && (sect.split('<div id="limbo"')[0].match(/<button/g) || []).length === 2 && !/Pause|Finish set|Reset total/i.test(sect));
 check("#squats camera: mirrored front video in a positioned stage (face logo overlay), arcade HUD with reps + cadence", /<video id="sqVid" autoplay playsinline muted/.test(sect) && /id="sqStage" style="position:relative"/.test(sect) && /id="sqHudReps"/.test(sect) && /id="sqHudCount"/.test(sect));
 check("#squats today: squats + sets today", /id="sqRepsToday"/.test(sect) && /id="sqSetsToday"/.test(sect));
-check("#squats, then Plank House, then Battles hub (Activate & Earn removed)", html.indexOf('<section id="squats"') > 0 && html.indexOf('<section id="squats"') < html.indexOf('<section id="plank">') && html.indexOf('<section id="plank">') < html.indexOf('<section id="battles-hub">') && !/<section id="play-and-earn">/.test(html) && /<\/section>\s*<section id="plank">/.test(html.slice(html.indexOf('<section id="squats"'))) && /<\/section>\s*<section id="battles-hub">/.test(html.slice(html.indexOf('<section id="plank">'))));
+check("#squats, then Plank House, then Step Equity, then Battles hub (Activate & Earn stays gone)", html.indexOf('<section id="squats"') > 0 && html.indexOf('<section id="squats"') < html.indexOf('<section id="plank">') && html.indexOf('<section id="plank">') < html.indexOf('<section id="steps">') && html.indexOf('<section id="steps">') < html.indexOf('<section id="battles-hub">') && !/<section id="play-and-earn">/.test(html) && /<\/section>\s*<section id="plank">/.test(html.slice(html.indexOf('<section id="squats"'))) && /<\/section>\s*<section id="steps">/.test(html.slice(html.indexOf('<section id="plank">'))) && /<\/section>\s*<section id="battles-hub">/.test(html.slice(html.indexOf('<section id="steps"'))));
 const f = R.filter((x) => !x).length; console.log(`\n${R.length - f}/${R.length} passed`); process.exit(f ? 1 : 0);

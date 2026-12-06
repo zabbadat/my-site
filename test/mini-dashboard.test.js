@@ -11,8 +11,10 @@ const home = html.indexOf('class="home-art"');
 const heroEnd = html.indexOf('class="zh-powered"') > 0 ? html.indexOf('class="zh-powered"') : html.indexOf('class="zh-hero"');
 const tile = html.slice(strip, heroEnd);
 
-check("full #userDash dashboard and Go to dashboard control are gone with the Steps tab",
-  !/id="userDash"/.test(html) && !/id="goToDash"/.test(html) && !/function goToUserDash\(/.test(html) && !/Go to dashboard/.test(html));
+check("full #userDash dashboard and Go to dashboard control are restored; Go to dashboard sits on the BPP line and links to #userDash",
+  /id="userDash"/.test(html) && /id="goToDash"/.test(html) && /function goToUserDash\(/.test(html) && /Go to dashboard/.test(html)
+  && /id="pfpDefBpp"[^>]*>Get BPP<\/a> <a class="pe-mini-go" id="goToDash" href="#userDash">Go to dashboard<\/a>/.test(html)
+  && html.indexOf('id="userDash"') > html.indexOf('<section id="steps">') && html.indexOf('id="userDash"') < html.indexOf('<section id="battles-hub">'));
 check("mini dashboard sits in the 10K step tile, just after the nav and before the home-art ZD mark, not in the nav",
   strip > navEnd && home > 0 && strip < home
   && html.slice(navStart, navEnd).indexOf("miniDash") < 0

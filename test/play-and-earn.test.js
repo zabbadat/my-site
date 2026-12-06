@@ -13,7 +13,7 @@ check("Activate & Earn section, tabs, motto, and tab panels are gone",
   && !/id="pe-tab-zab"/.test(html)
   && !/<section id="zab"/.test(html)
   && !/<section id="washerbattle"/.test(html)
-  && !/<section id="steps"/.test(html)
+  && /<section id="steps">/.test(html)
   && !/PE_TABS/.test(html)
   && !/function peShowTab/.test(html)
   && !/function peMottoRotate/.test(html));
@@ -50,7 +50,7 @@ check("original camera and start controls outside the removed section are still 
   html.includes('id="pushStartBtn"') && html.includes('id="plankCamBtn"') && html.includes('id="plankVid"')
   && html.includes('id="camVid"') && html.includes('id="tbVid"') && html.includes('id="zmCamVid"')
   && html.includes('id="startBtn"')
-  && !html.includes('id="dailyWalkBtn"') && !html.includes('id="wbCreate"'));
+  && html.includes('id="dailyWalkBtn"') && !html.includes('id="wbCreate"'));
 
 check("hash routing: load + hashchange still scroll in-page sections; tab helpers are gone",
   /window\.addEventListener\("hashchange", \(\) => peApplyHash/.test(html)

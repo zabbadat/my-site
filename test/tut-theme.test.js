@@ -36,7 +36,7 @@ check("plank section has a highlighted TUT line in Plank House, before the cue",
 check("Plank House has the same highlighted TUT line", /You're under tension the whole hold, so breathe through it/.test(themeEl("plankHouseTutLine")));
 check("TUT / push section has a highlighted line", /Stay under tension the whole set/.test(themeEl("pushTutLine")));
 check("Gyatt Squats have a dedicated highlighted TUT line (no goblet squat)", /Every Gyatt Squat rep is time under tension/.test(themeEl("squatsTutLine")) && !/goblet/i.test(html));
-check("hero tagline is highlighted", /Breathe through every second of it\./.test(themeEl("tutThemeTag")));
+check("hero TUT tagline left with #tutHero (the top hero TUT/intro/actions block was removed)", !themeEl("tutThemeTag") && !/id="tutHero"/.test(html) && !/id="tutThemeTag"/.test(html) && !/Breathe through every second of it\./.test(html));
 check("cooling box pairs tension with breath", /Breathe through the tension/.test(themeEl("coolingTutLine")));
 check("TUT and plank battles get short highlighted lines", !!themeEl("tbTutLine") && !!themeEl("plankBattleTutLine"));
 check("completion and pay rules are unchanged", /A TUT set is complete at 1:20 with at least 10 push-ups/.test(html) && /Hold the top 30 seconds straight for the hold bonus, once per set/.test(html) && /A set is ten reps\. 10 squats = 1 ZAB\./.test(html) && /1 ZAB once per set at a continuous 60 s hold/.test(html));
