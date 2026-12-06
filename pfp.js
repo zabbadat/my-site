@@ -1,7 +1,7 @@
 /* Zabbadat profile picture (PFP), phase one.
  * - photoUrl(user): the Google or X sign-in picture (Firebase user.photoURL, or the provider's), X "_normal" upgraded
  *   to "_400x400". initialOf(user): the letter for the fallback circle.
- * - Top bar: a round avatar in the signed-in badge, and the "Enable profile - PFP" switch row (signed in only).
+ * - Top bar: a round avatar in the signed-in badge, and the "Enable profile protection" switch row (signed in only).
  *   The switch is kept in localStorage on this device only; nothing is written to the account.
  * - Head cover: when the switch is on, frame(video, keypoints) draws the Zabbadat logo, clipped to a circle, over the head in
  *   the live camera (push-ups, TUT sets, TUT Battle). VISUAL ONLY: it reads the same per-frame keypoints the counter
@@ -534,7 +534,7 @@
   // No sign-in requirement: the cover follows the setting even signed out, so a camera is never face-exposed by default.
   function storedOn() { try { var s = store(); return !s || s.getItem(KEY) !== "0"; } catch (e) { return true; } }
   function isOn() { try { return storedOn(); } catch (e) { return true; } }
-  // ONE shared PFP setting (KEY, this device only): the top-bar "Enable profile - PFP" switch and the Live Match camera's
+  // ONE shared PFP setting (KEY, this device only): the top-bar "Enable profile protection" switch and the Live Match camera's
   // "Show my PFP" switch both read and write it. It drives, together: the avatar on camera, the head tracking that moves it,
   // and the avatar in recordings. Listeners (onChange) hear every flip so an open camera updates live.
   var changeFns = [];

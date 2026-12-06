@@ -27,7 +27,7 @@ check("one logo strip in the top hero (after #playEarn10k, before Powered by), e
 
 check("page-top 10K sits just after the nav, then logo strip, then Powered by + .zh-hero (no nutrition in between)",
   ten > 0 && ten > html.indexOf("</nav>") && art > ten && line > art && powered > line && zh > powered
-  && /id="playEarn10k"[\s\S]*?<\/div>\s*<div class="home-art"/.test(html.slice(ten, art + 40))
+  && /id="playEarn10k"[\s\S]*?<\/div>\s*<\/header>[\s\S]*?<div class="home-art"/.test(html.slice(ten, art + 80))
   && /class="home-line">Breathe\. Activate\. Score\. Win\. Rank\. Reward\.<\/p>\s*<p class="zh-powered">[\s\S]*?<\/p>\s*<div class="zh-hero"/.test(html.slice(line, zh + 40))
   && !(ten < nut && nut < zh));
 

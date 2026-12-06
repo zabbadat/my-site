@@ -100,7 +100,7 @@
     return { kind: "logo", src: P.logo, text: initialOf(player) };
   }
 
-  // "Show my PFP" (#zmShowPfp) is NOT a separate setting: it is the site-wide "Enable profile - PFP" switch (pfp.js KEY,
+  // "Show my PFP" (#zmShowPfp) is NOT a separate setting: it is the site-wide "Enable profile protection" switch (pfp.js KEY,
   // localStorage on this device, "1" = on, unset = on, only "0" is off). Same key, same default as the top-bar switch
   // (on until turned off), and flipping either one updates the other and this camera live.
   var SHOW_KEY = "zabPfpOn";

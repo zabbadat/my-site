@@ -468,6 +468,33 @@
       var l = $(id); if (!l || l._bppOpen) return; l._bppOpen = 1;
       l.addEventListener("click", function () { openPicker(); });
     });
+    var defBpp = $("pfpDefBpp");
+    if (defBpp && !defBpp._bppOpen) {
+      defBpp._bppOpen = 1;
+      defBpp.addEventListener("click", function (e) {
+        var pin = doc.getElementById("pinHead");
+        var navh = pin && pin.offsetHeight ? pin.offsetHeight : (parseFloat((doc.documentElement && (doc.defaultView || root).getComputedStyle(doc.documentElement).getPropertyValue("--navh")) || "72") || 72);
+        var yOf = function (el) { return el.getBoundingClientRect().top + ((root.scrollY || (doc.documentElement && doc.documentElement.scrollTop) || 0)) - navh - 8; };
+        var go = function (el, focus) {
+          if (!el) return;
+          try { root.scrollTo({ top: Math.max(0, yOf(el)), behavior: "smooth" }); } catch (err) { try { root.scrollTo(0, Math.max(0, yOf(el))); } catch (err2) {} }
+          if (focus) {
+            if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+            try { el.focus({ preventScroll: true }); } catch (err) { try { el.focus(); } catch (err2) {} }
+          }
+        };
+        if (!S.user) {
+          e.preventDefault();
+          var btn = $("signInBtn") || $("play");
+          go(btn, true);
+          return;
+        }
+        e.preventDefault();
+        try { if (root.history && root.history.replaceState) root.history.replaceState(null, "", "#bpp"); else root.location.hash = "bpp"; } catch (err) {}
+        openPicker();
+        go($("bpp") || $("bppSection"), true);
+      });
+    }
     if (root.location && /#bpp/.test(root.location.hash || "")) { try { if (S.user) openPicker(); } catch (e) {} }
     if (retry) retry.onclick = function () { status(""); if (fIn) fIn.click(); }; // one tap: pick another file
     if (adjB && adjP) adjB.onclick = function () { adjP.hidden = !adjP.hidden; if (zoom && S.adjust) zoom.value = String(S.adjust.adj.zoom); };

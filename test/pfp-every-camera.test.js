@@ -9,7 +9,7 @@ const fnSrc = (n) => { const a = "function " + n + "("; const i = html.indexOf(a
 const seg = (a, b) => html.slice(html.indexOf(a), html.indexOf(b, html.indexOf(a)));
 const pt = seg("async function poseTick(", "const CAM_CONSTRAINTS");
 (async () => {
-  // ---- PFP on every camera start (same Enable profile - PFP switch)
+  // ---- PFP on every camera start (same Enable profile protection switch)
   check("push-ups / TUT camera (#camVid): every pose frame, before the set starts", /ZabPfp\.frame\(vid, pose \? pose\.keypoints : \[\], tFrame\)/.test(pt) && pt.indexOf("ZabPfp.frame") < pt.indexOf("pushCounter.update"));
   check("plank / plank push press (#plankVid) from camera open", /ZabPfp\.plankFrame\(vid, kps/.test(seg("async function plankTick(", "function newPlankHold(")));
   check("TUT Battle (#tbVid) before Go", /ZabPfp\.frame\(v, kps, tFrame\)/.test(seg("async function tbPose()", "// 3:00 reached")));

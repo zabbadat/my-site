@@ -132,7 +132,7 @@ const tick = () => new Promise((r) => setTimeout(r, 5));
   check("after the card: Go on, hold on three. One, two, three, hold, then the clock starts", holdAt > sp.indexOf(intro) && said.includes("Go on, hold on three.") && said.includes("One") && said.includes("two") && said.includes("three") && said.includes("hold") && !said.includes("Go") && res.startedAt > 0, JSON.stringify(said));
   check("holding the plank 30 s after Hold: still running, no reps counted, nothing ended", res.running === true && res.reps === 0);
 
-  // ---- 9. PFP on every camera start (cover from the moment the camera opens; same Enable profile - PFP switch)
+  // ---- 9. PFP on every camera start (cover from the moment the camera opens; same Enable profile protection switch)
   const seg = (a, b) => html.slice(html.indexOf(a), html.indexOf(b, html.indexOf(a)));
   check("PFP: push-ups / TUT / Two-minute challenge camera (#camVid): every pose frame, before the set starts", /ZabPfp\.frame\(vid, pose \? pose\.keypoints : \[\], tFrame\)/.test(pt) && pt.indexOf("ZabPfp.frame") < pt.indexOf("pushCounter.update"));
   check("PFP: plank / plank push press (#plankVid) from camera open", /ZabPfp\.plankFrame\(vid, kps/.test(seg("async function plankTick(", "function newPlankHold(")));

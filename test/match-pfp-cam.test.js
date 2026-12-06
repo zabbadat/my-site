@@ -66,13 +66,13 @@ check("Google / X sign-in buttons and same-tab startPhoneGoogle are intact", /<b
 check("firestore.rules / netlify / OAuth files were not required for this feature (rules block still present, unchanged keys)", fs.readFileSync(path.join(__dirname, "..", "firestore.rules"), "utf8").includes("match /matches/{code}") && /mkBattleFs\("matches"\)/.test(html));
 
 
-// 6. ONE shared PFP setting: "Show my PFP" (Live Match camera) == top-bar "Enable profile - PFP" (pfp.js KEY, this device)
+// 6. ONE shared PFP setting: "Show my PFP" (Live Match camera) == top-bar "Enable profile protection" (pfp.js KEY, this device)
 const mem = (o = {}) => ({ d: Object.assign({}, o), getItem(k) { return k in this.d ? this.d[k] : null; }, setItem(k, v) { this.d[k] = String(v); } });
 check("same storage key as the top-bar switch (single source of truth)", CAM.SHOW_KEY === PF.KEY && PF.KEY === "zabPfpOn" && !/zdMatchShowPfp/.test(fs.readFileSync(path.join(__dirname, "..", "match-pfp-cam.js"), "utf8")));
 check("follows the global setting: on -> on, off -> off, never set / no store -> on (same default as the top-bar switch)", CAM.readShow(mem({ zabPfpOn: "1" })) === true && CAM.readShow(mem({ zabPfpOn: "0" })) === false && CAM.readShow(mem()) === true && CAM.readShow(null) === true);
 const m1 = mem(); CAM.saveShow(m1, true);
 check("the choice persists in localStorage on this device", m1.d.zabPfpOn === "1" && CAM.readShow(m1) === true && (CAM.saveShow(m1, false), CAM.readShow(m1) === false));
-check("page: 'Show my PFP' switch inside #zmCamBox, styled like the Enable profile - PFP row", /<label class="pfp-row zm-pfp-row" id="zmShowPfpRow" for="zmShowPfp"[^>]*><input type="checkbox" id="zmShowPfp" role="switch"[^>]*><span class="pfp-sw" aria-hidden="true"><\/span><span class="pfp-lbl">Show my PFP<\/span>/.test(html) && html.indexOf('id="zmShowPfp"') > html.indexOf('id="zmCamBox"') && html.indexOf('id="zmShowPfp"') < html.indexOf('id="zmCamWrap"'));
+check("page: 'Show my PFP' switch inside #zmCamBox, styled like the Enable profile protection row", /<label class="pfp-row zm-pfp-row" id="zmShowPfpRow" for="zmShowPfp"[^>]*><input type="checkbox" id="zmShowPfp" role="switch"[^>]*><span class="pfp-sw" aria-hidden="true"><\/span><span class="pfp-lbl">Show my PFP<\/span>/.test(html) && html.indexOf('id="zmShowPfp"') > html.indexOf('id="zmCamBox"') && html.indexOf('id="zmShowPfp"') < html.indexOf('id="zmCamWrap"'));
 (async () => {
   // Browser side in a sandbox (pfp.js + match-pfp-cam.js together): fake DOM, camera and pose detector.
   const vm = require("vm");

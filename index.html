@@ -382,10 +382,10 @@
         linear-gradient(180deg, rgba(143,191,168,.025), transparent 75%);
     }
     /* anchor jumps (#battles etc.) land below the fixed header instead of under it */
-    /* --navh is the live nav height (set by JS; 120px on wrapped phone nav) */
+    /* --navh is the live pinned-header height (#pinHead: nav, definition line, and 10K strip; set by JS) */
     html { scroll-padding-top: calc(var(--navh, 4.5rem) + .5rem); }
     section[id] { scroll-margin-top: 4.5rem; } /* no-JS fallback; overridden below with the live nav height */
-    section[id], section[id] > h1, section[id] > h2, #push .stats, #plank .stats, #push .stat, #plank .stat { scroll-margin-top: calc(var(--navh, 4.5rem) + .5rem); }
+    section[id], section[id] > h1, section[id] > h2, #push .stats, #plank .stats, #push .stat, #plank .stat, #tut-def, #bpp { scroll-margin-top: calc(var(--navh, 4.5rem) + .5rem); }
     h2 { font-size: clamp(2rem, 4vw, 2.7rem); margin-bottom: .7rem; }
 #cooling-box > h2{margin-bottom:.2rem}
 #cooling-box > .section-sub{margin:0 0 .65rem;font-family:Outfit,sans-serif;font-size:1.1rem;font-weight:600;line-height:1.3;letter-spacing:.01em;color:var(--muted)}
@@ -937,7 +937,7 @@ body:has(#plankWrap.cam-fs) #plankStatus,body:has(#plankWrap:fullscreen) #plankS
 #zmGame.cam-fs::before,#zmLiveSlot.cam-fs::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * env(safe-area-inset-top,0px) - 120px);height:calc(100% + env(safe-area-inset-top,0px) + 240px);background:#000;z-index:0;pointer-events:none}
 #zmGame:fullscreen,#zmLiveSlot:fullscreen,#zmGame:-webkit-full-screen,#zmLiveSlot:-webkit-full-screen{position:fixed!important;inset:0;z-index:2147483000;width:100%;height:100%;margin:0;padding:0;background:#000}
 html.zab-solo-cam-fs,html.zab-solo-cam-fs body{position:fixed!important;inset:0;overflow:hidden!important;overscroll-behavior:none!important;touch-action:none;-webkit-overflow-scrolling:auto;height:100vh;height:100dvh;height:100lvh;width:100%;max-width:100%;margin:0!important;padding:0!important;background:#000!important}
-html.zab-solo-cam-fs nav,html.zab-solo-cam-fs #sessionStrip,html.zab-solo-cam-fs .promo-banner,html.zab-solo-cam-fs #pfpProtectDef,html.zab-solo-cam-fs #playEarn10k,html.zab-solo-cam-fs .pe-10k,html.zab-solo-cam-fs #playEarnNutrition,html.zab-solo-cam-fs .home-art,html.zab-solo-cam-fs .home-line,html.zab-solo-cam-fs .pe-chrome{display:none!important;visibility:hidden!important;pointer-events:none!important}
+html.zab-solo-cam-fs #pinHead,html.zab-solo-cam-fs nav,html.zab-solo-cam-fs #sessionStrip,html.zab-solo-cam-fs .promo-banner,html.zab-solo-cam-fs #pfpProtectDef,html.zab-solo-cam-fs #playEarn10k,html.zab-solo-cam-fs .pe-10k,html.zab-solo-cam-fs #playEarnNutrition,html.zab-solo-cam-fs .home-art,html.zab-solo-cam-fs .home-line,html.zab-solo-cam-fs .pe-chrome{display:none!important;visibility:hidden!important;pointer-events:none!important}
 #zmGame.cam-fs .washers-fs-strip,#zmLiveSlot.cam-fs .washers-fs-strip{display:none!important}
 #zmCamBox.cam-fs .washers-fs-strip,#zlStage.cam-fs .washers-fs-strip{display:flex;flex:0 0 auto;border-radius:0;padding-top:calc(.45rem + env(safe-area-inset-top,0px));pointer-events:none}
 .washers-fs-strip[hidden]{display:none!important}
@@ -1131,7 +1131,7 @@ h2 em,h1 em,.tut-hero h2 em,.price{color:var(--pink-2)!important}
 .zt-badge .pfp-av{position:relative}.zt-badge .pfp-av .pfp-mini{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:block;background:#0e1412} /* live mini-feed while a camera set runs */
 /* PFP row: its own line directly below the nav links (signed in only). Switch first, label right after. */
 nav{flex-wrap:wrap}
-nav > .pfp-row{order:4;flex:0 0 100%;display:flex;align-items:center;gap:.55rem;margin:.45rem 0 0;padding:.4rem env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);border-top:1px solid rgba(198,255,0,.16);font-size:.8rem;color:var(--text);cursor:pointer;user-select:none;-webkit-user-select:none;min-height:2rem}
+nav > .pfp-row{order:4;flex:0 0 100%;display:flex;flex-wrap:nowrap;align-items:center;gap:.3rem .4rem;margin:.12rem 0 0;padding:.12rem env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);border-top:1px solid rgba(198,255,0,.16);font-size:.75rem;line-height:1.25;color:var(--text);cursor:pointer;user-select:none;-webkit-user-select:none;min-height:44px;box-sizing:border-box}
 nav > .pfp-row[hidden]{display:none}
 /* Brand Profile Picture (BPP): its own band under the hero, above the free starter pack / Pitch washers section */
 .bpp-section{padding:.5rem 8% 1.15rem;margin:0}
@@ -1190,8 +1190,8 @@ body.has-bpp section.hero{padding-bottom:1rem}
 .pfp-row input:checked + .pfp-sw{background:var(--grad)}
 .pfp-row input:checked + .pfp-sw::after{transform:translateX(1.05rem);background:#0e1412}
 .pfp-row input:focus-visible + .pfp-sw{outline:2px solid var(--pink-2);outline-offset:2px}
-.pfp-row .pfp-lbl{font-weight:600;letter-spacing:.02em;white-space:nowrap}
-.pfp-row .pfp-hint{font-size:.72rem;opacity:.7;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfp-row .pfp-lbl{font-weight:600;letter-spacing:0;white-space:normal;overflow:visible;flex:1 1 auto;min-width:0;line-height:1.25}
+.pfp-row .pfp-hint{display:none}
 .pfp-row .sr-only-pfp{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .zt-badge{flex:0 0 auto;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:.85rem!important;padding:.45rem .95rem;border-radius:999px;font-size:.8rem!important;font-weight:700;letter-spacing:.02em;color:#0e1412!important;background:#f5f7f6;text-decoration:none;text-shadow:none;box-shadow:none;transition:background-color .15s ease}.zt-badge:hover,.zt-badge:focus-visible{background:#fff;color:#0e1412!important;text-decoration:none}
 @media (min-width: 701px) {
@@ -1294,11 +1294,19 @@ a.card[data-battle="tutbattles"] .tuts-l{color:#ffe566;text-shadow:0 0 6px #fff6
 /* ARC-END */
 
 /* Home layout layer (Nov 10 2026): B&W art flush on Holiday Frenzy, lockup, game tiles. */
-/* 10K strip: first in-flow page content, directly under the fixed nav. Not fixed; scrolls away. --navh tracks signed-in PFP row height. */
-#playEarn10k.pe-10k{margin:calc(var(--navh,4.6rem) + .2rem) 8% .55rem;position:relative;z-index:1}
+/* Pinned unit (#pinHead): nav (logo, links, pfpRow) plus the definition line and the 10K strip (miniDash). --navh is #pinHead height. */
+#pinHead.pin-head{position:fixed;top:0;left:0;right:0;width:100%;z-index:100;background:rgba(8,10,9,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.08);box-sizing:border-box}
+#pinHead.pin-head.is-scrolled{background:rgba(8,10,9,.94)}
+#pinHead > nav{position:relative;top:auto;width:100%;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:0;z-index:auto;padding:calc(.45rem + env(safe-area-inset-top, 0px)) 6% .25rem}
+#pinHead nav > div a:not(.logo):not(.zt-badge){min-height:44px;padding:.3rem .65rem;font-size:.88rem}
+#playEarn10k.pe-10k{margin:0 8% .3rem;position:relative;z-index:1}
 @media (max-width:700px){#playEarn10k.pe-10k{margin-left:6%;margin-right:6%}}
-#pfpProtectDef{margin:calc(var(--navh,4.6rem) + .2rem) 8% .4rem;color:var(--muted);font-size:.82rem;line-height:1.45;font-weight:400;position:relative;z-index:1}
-@media (max-width:700px){#pfpProtectDef{margin-left:6%;margin-right:6%}}
+#pfpProtectDef{display:flex;align-items:center;flex-wrap:nowrap;gap:.32rem;margin:.08rem 8% .12rem;color:var(--muted);font-size:12px;line-height:1.2;font-weight:400;position:relative;z-index:1;white-space:nowrap;min-width:0;min-height:44px}
+#pfpProtectDef .pfp-bpp-name{flex:0 1 auto;min-width:0;white-space:nowrap}
+#pfpProtectDef .pfp-def-hook{flex:none;margin:0;padding:0;border:0;background:none;font-family:inherit;font-size:.58rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;line-height:1;color:var(--lime,#C6FF00);white-space:nowrap}
+#pfpProtectDef .pfp-def-bpp{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;min-width:44px;padding:0 .65rem;margin:0;border:0;border-radius:999px;background:var(--grad);color:#0e1412;font-size:.78rem;font-weight:700;letter-spacing:.01em;line-height:1;text-decoration:none;white-space:nowrap;box-shadow:0 3px 10px rgba(255,46,147,.22)}
+@media (max-width:700px){#pfpProtectDef{margin-left:6%;margin-right:6%;gap:.28rem}#pfpProtectDef .pfp-def-hook{font-size:.52rem;letter-spacing:.08em}#pfpProtectDef .pfp-def-bpp{padding:0 .58rem;font-size:.74rem}#pinHead .pe-10k-main{padding:.32rem .65rem;border-radius:12px;gap:.4rem}#pinHead .pe-10k-count{min-width:4.8rem}#pinHead .pe-10k-count b{font-size:1.15rem}#pinHead .pe-10k-count span,#pinHead .pe-10k-label{font-size:.64rem}#pinHead .pe-mini{margin:.1rem 0 0;padding:.12rem 0 0;flex-wrap:nowrap;gap:.35rem;align-items:center}#pinHead .pe-mini-stats{gap:.5rem}#pinHead .pe-mini-stat{min-width:0;gap:0}#pinHead .pe-mini-stat b{font-size:.88rem}#pinHead .pe-mini-nudge{flex:1 1 auto;font-size:.6rem;letter-spacing:.06em}}
+@media (min-width:701px){#pinHead > nav{padding:calc(.5rem + env(safe-area-inset-top, 0px)) 7% .3rem}#pinHead .pe-10k-main{padding:.4rem .75rem}#pinHead .pe-10k-count b{font-size:1.3rem}#pinHead .pe-mini{margin:.12rem 0 0;padding:.15rem 0 0;flex-wrap:nowrap;gap:.5rem}#pinHead .pe-mini-stats{gap:.65rem}#pinHead .pe-mini-stat b{font-size:.95rem}#pinHead .pe-mini-nudge{flex:1 1 auto}}
 #pfpProtectDef + #playEarn10k.pe-10k{margin-top:0}
 body.arcade-live #playEarn10k,body.arcade-live #pfpProtectDef{display:none}
 /* Nutrition tile lives only in #approach, matching .card practice tiles. */
@@ -1353,10 +1361,7 @@ body.arcade-live #playEarn10k,body.arcade-live #pfpProtectDef{display:none}
 .pe-mini-streak[hidden]{display:none}
 .pe-mini-streak::before{content:"";width:.55rem;height:.7rem;flex:0 0 auto;background:linear-gradient(180deg,#FF8A00,#C6FF00);clip-path:polygon(50% 0,100% 68%,72% 68%,86% 100%,14% 100%,28% 68%,0 68%);transform:translateY(-1px)}
 
-#playEarn10k.pe-10k{transition:opacity .25s ease}
-#playEarn10k.pe-10k.is-tucked{opacity:0;pointer-events:none;visibility:hidden}
 @media (prefers-reduced-motion: reduce){
-  #playEarn10k.pe-10k{transition:none}
   html{scroll-behavior:auto}
 }
 .home-art{position:relative;height:250px;overflow:hidden;margin-top:calc(var(--navh,4.6rem) + .2rem);background:#000;background-image:radial-gradient(circle,rgba(255,255,255,.22) 1.1px,transparent 1.4px),repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 1px,transparent 1px 9px);background-size:7px 7px,auto;border-bottom:2px solid #fff}
@@ -1439,6 +1444,7 @@ body.arcade-live #playEarn10k,body.arcade-live #pfpProtectDef{display:none}
 
 </head>
 <body>
+  <header class="pin-head" id="pinHead">
   <nav>
     <a class="logo" href="/" aria-label="Zabbadat home">
   <img src="/zd-v2-mark.svg" width="36" height="36" alt="">
@@ -1456,8 +1462,28 @@ body.arcade-live #playEarn10k,body.arcade-live #pfpProtectDef{display:none}
     <a href="#bpp" id="bppNavLink" data-bpp-acronym data-bpp-aria-full=": open it" style="display:none"></a>
     <a href="#membership">Membership</a>
     </div>
-    <label class="pfp-row" id="pfpRow" for="pfpToggle" title="When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, Push Press TUT Battles and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone." hidden><input type="checkbox" id="pfpToggle" role="switch" aria-checked="true" checked><span class="pfp-sw" aria-hidden="true"></span><span class="pfp-lbl">Enable profile - PFP</span><span class="pfp-hint" id="pfpHint">Logo covers your face on camera</span><span class="sr-only-pfp">When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, Push Press TUT Battles and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone.</span></label>
+    <label class="pfp-row" id="pfpRow" for="pfpToggle" title="When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, Push Press TUT Battles and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone." hidden><input type="checkbox" id="pfpToggle" role="switch" aria-checked="true" checked><span class="pfp-sw" aria-hidden="true"></span><span class="pfp-lbl">Enable profile protection - cover your face, promote your brand.</span><span class="sr-only-pfp">When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, Push Press TUT Battles and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone.</span></label>
   </nav>
+  <p class="pfp-protect-def" id="pfpProtectDef"><span class="pfp-bpp-name">BPP - brand profile picture.</span> <span class="pfp-def-hook">Brand up</span> <a class="btn pfp-def-bpp" id="pfpDefBpp" href="#bpp">Get BPP</a></p>
+  <div class="pe-10k" id="playEarn10k">
+    <div class="pe-10k-main">
+      <span class="pe-10k-count"><b id="playEarnSteps">0</b><span>Steps today</span></span>
+      <span class="pe-10k-goal">
+        <span class="pe-10k-track" aria-hidden="true"><i id="playEarn10kFill"></i></span>
+        <span class="pe-10k-label" id="playEarn10kLabel"><span id="playEarn10kText">0 / 10,000 · 4 </span><span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></span>
+      </span>
+    </div>
+    <div class="pe-mini" id="miniDash">
+      <div class="pe-mini-stats">
+        <span class="pe-mini-stat"><b id="miniDashZab">—</b><span>ZAB bag</span></span>
+        <span class="pe-mini-stat"><b id="miniDashTut">—</b><span>TUT sets</span></span>
+        <span class="pe-mini-stat"><b id="miniDashBreath">0</b><span>Breath cycles <i id="miniDashStreak" class="pe-mini-streak" hidden></i></span></span>
+      </div>
+      <p class="pe-mini-nudge" id="miniDashNudge">Sign in to track your totals</p>
+    </div>
+  </div>
+</header>
+
 <div id="sessionStrip" class="arcade-strip" hidden>
   <div class="arcade-cell session-strip-cell"><span class="arcade-num" id="sessionStripReps">0</span><span class="arcade-lbl">Reps</span></div>
   <div class="arcade-cell session-strip-cell"><span class="arcade-num" id="sessionStripClock">00:00</span><span class="arcade-lbl">Time</span></div>
@@ -1474,6 +1500,7 @@ n.addEventListener("scroll",f,{passive:true});window.addEventListener("resize",f
 function reduce(){try{return window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){return false;}}
 function inFs(){return /\bzab-solo-cam-fs\b|\bzab-cooling-fs\b/.test(document.documentElement.className);}
 var bar=document.querySelector("nav");
+var pin=document.getElementById("pinHead")||bar;
 var links=[].slice.call(n.querySelectorAll('a[href^="#"]'));
 function usable(el){
   if(!el||el.hidden)return false;
@@ -1502,7 +1529,7 @@ function sectionFor(href){
 function current(){
   if(pinned)return pinned;
   if((window.scrollY||0)<16)return null;
-  var line=(bar?bar.offsetHeight:72)+8;
+  var line=(pin?pin.offsetHeight:(bar?bar.offsetHeight:72))+8;
   var hash=location.hash||"";
   var hashSlack=Math.max(240,Math.round((window.innerHeight||800)*0.45));
   var pick=null,best=-1/0;
@@ -1518,6 +1545,7 @@ function current(){
 }
 function spy(){
   if(inFs())return;
+  if(pin)pin.classList.toggle("is-scrolled",(window.scrollY||0)>8);
   if(bar)bar.classList.toggle("is-scrolled",(window.scrollY||0)>8);
   var on=current();
   for(var i=0;i<links.length;i++){
@@ -1573,24 +1601,6 @@ try{
 }catch(e){}
 })();
 </script>
-  <p class="pfp-protect-def" id="pfpProtectDef">Turn on profile protection and your chosen BPP covers your face on camera. BPP stands for Brand Profile Picture.</p>
-  <div class="pe-10k" id="playEarn10k">
-    <div class="pe-10k-main">
-      <span class="pe-10k-count"><b id="playEarnSteps">0</b><span>Steps today</span></span>
-      <span class="pe-10k-goal">
-        <span class="pe-10k-track" aria-hidden="true"><i id="playEarn10kFill"></i></span>
-        <span class="pe-10k-label" id="playEarn10kLabel"><span id="playEarn10kText">0 / 10,000 · 4 </span><span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></span>
-      </span>
-    </div>
-    <div class="pe-mini" id="miniDash">
-      <div class="pe-mini-stats">
-        <span class="pe-mini-stat"><b id="miniDashZab">—</b><span>ZAB bag</span></span>
-        <span class="pe-mini-stat"><b id="miniDashTut">—</b><span>TUT sets</span></span>
-        <span class="pe-mini-stat"><b id="miniDashBreath">0</b><span>Breath cycles <i id="miniDashStreak" class="pe-mini-streak" hidden></i></span></span>
-      </div>
-      <p class="pe-mini-nudge" id="miniDashNudge">Sign in to track your totals</p>
-    </div>
-  </div>
   <div class="home-art" aria-hidden="true">
     <img class="big" src="/zd-v2-mark.svg" width="330" height="330" alt="">
     <img class="small" src="/zd-v2-mark.svg" width="46" height="46" alt="">
@@ -2120,7 +2130,7 @@ try{
 #coolingAlignCount{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;font-weight:800;font-size:1.55rem;line-height:1;color:#C6FF00;pointer-events:none}
 /* Full-screen Sitkari camera (Fullscreen API + iOS Safari fixed-inset 100dvh fallback) */
 html.zab-cooling-fs,html.zab-cooling-fs body{overflow:hidden!important;overscroll-behavior:none!important}
-html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .promo-banner,html.zab-cooling-fs #pfpProtectDef,html.zab-cooling-fs #playEarn10k,html.zab-cooling-fs #playEarnNutrition,html.zab-cooling-fs .home-art,html.zab-cooling-fs .home-line{display:none!important;visibility:hidden!important;pointer-events:none!important}
+html.zab-cooling-fs #pinHead,html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .promo-banner,html.zab-cooling-fs #pfpProtectDef,html.zab-cooling-fs #playEarn10k,html.zab-cooling-fs #playEarnNutrition,html.zab-cooling-fs .home-art,html.zab-cooling-fs .home-line{display:none!important;visibility:hidden!important;pointer-events:none!important}
 #coolingWrap:fullscreen,#coolingWrap:-webkit-full-screen,#coolingWrap.cam-fs{position:fixed!important;inset:0;z-index:2147483000;max-width:none!important;width:100%;width:100vw;height:100vh;height:100dvh;height:100lvh;min-height:100vh;min-height:100dvh;margin:0!important;padding:0!important;background:#000;display:flex;flex-direction:column;align-items:stretch;justify-content:center;overflow:hidden}
 #coolingWrap:fullscreen #coolingStage,#coolingWrap:-webkit-full-screen #coolingStage,#coolingWrap.cam-fs #coolingStage{position:relative;flex:1 1 auto;min-height:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000}
 #coolingWrap:fullscreen #coolingVid,#coolingWrap:-webkit-full-screen #coolingVid,#coolingWrap.cam-fs #coolingVid{width:100%;height:100%;object-fit:contain;border-radius:0!important;background:#000}
@@ -2928,7 +2938,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
         <div class="zm-seats" id="zmSeats"></div>
         <div id="zmCamBox" class="zm-cam-box" hidden>
           <div class="row"><button class="btn ghost" id="zmCamBtn" type="button" aria-pressed="false">Camera</button><button class="btn ghost" id="zmCamFacing" type="button" hidden>Front camera</button></div>
-          <label class="pfp-row zm-pfp-row" id="zmShowPfpRow" for="zmShowPfp" title="Same setting as Enable profile - PFP at the top. When on, your profile picture (or the Zabbadat logo) floats above your head here, follows you, and shows in recordings. Off turns all of that off."><input type="checkbox" id="zmShowPfp" role="switch" aria-checked="true" checked><span class="pfp-sw" aria-hidden="true"></span><span class="pfp-lbl">Show my PFP</span><span class="pfp-hint">Picture floats above your head</span></label>
+          <label class="pfp-row zm-pfp-row" id="zmShowPfpRow" for="zmShowPfp" title="Same setting as Enable profile protection at the top. When on, your profile picture (or the Zabbadat logo) floats above your head here, follows you, and shows in recordings. Off turns all of that off."><input type="checkbox" id="zmShowPfp" role="switch" aria-checked="true" checked><span class="pfp-sw" aria-hidden="true"></span><span class="pfp-lbl">Show my PFP</span><span class="pfp-hint">Picture floats above your head</span></label>
           <div class="zm-cam" id="zmCamWrap" hidden><video id="zmCamVid" autoplay playsinline muted></video><canvas id="zmCamOverlay"></canvas></div>
           <p class="note" id="zmCamNote">Local preview only. Video never leaves this phone. Tracks one person (the most confident in the frame). The logo stays on the head from the back (tripod facing out) and follows when you turn toward the camera. Accuracy still drops at a long distance.</p>
         </div>
@@ -3327,7 +3337,7 @@ function peHeadingEl(el) {
   return el.querySelector(":scope > h1, :scope > h2") || el.querySelector("h1, h2") || el;
 }
 function peCoverBottom(el, heading) {
-  const nav = document.querySelector("nav");
+  const nav = document.getElementById("pinHead") || document.querySelector("nav");
   const navB = nav ? nav.getBoundingClientRect().bottom : (parseFloat((document.documentElement && getComputedStyle(document.documentElement).getPropertyValue("--navh")) || "72") || 72);
   return navB;
 }
@@ -4476,27 +4486,8 @@ function endSetNow() {
   if ($("camWrap")) $("camWrap").hidden = true;
 }
 // Hero CTAs: jump to the counter and preselect a mode (never mid-session; the camera still loads only from the counter).
-(function navHeightVar() { const set = () => { const n = document.querySelector("nav"); if (n) document.documentElement.style.setProperty("--navh", n.offsetHeight + "px"); }; set(); window.addEventListener("resize", set); window.addEventListener("load", set); try { const n = document.querySelector("nav"); if (n && window.ResizeObserver) new ResizeObserver(set).observe(n); } catch (e) {} })();
-(function tuckMiniDash() {
-  const tile = document.getElementById("playEarn10k");
-  const nav = document.querySelector("nav");
-  if (!tile || !nav) return;
-  const tick = () => {
-    const navBottom = nav.getBoundingClientRect().bottom;
-    const r = tile.getBoundingClientRect();
-    const tucked = Math.max(0, navBottom - r.top);
-    const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    const hidden = reduce ? tucked > 0 : tucked >= Math.max(8, r.height * 0.35);
-    tile.classList.toggle("is-tucked", hidden);
-    if (!reduce && !hidden && tucked > 0) tile.style.opacity = String(Math.max(0, 1 - tucked / Math.max(8, r.height * 0.35)));
-    else if (!hidden) tile.style.opacity = "";
-  };
-  tick();
-  window.addEventListener("scroll", tick, { passive: true });
-  window.addEventListener("resize", tick);
-  window.addEventListener("load", tick);
-  try { if (window.ResizeObserver) new ResizeObserver(tick).observe(nav); } catch (e) {}
-})();
+(function navHeightVar() { const set = () => { const n = document.getElementById("pinHead") || document.querySelector("nav"); if (n) document.documentElement.style.setProperty("--navh", n.offsetHeight + "px"); }; set(); window.addEventListener("resize", set); window.addEventListener("load", set); try { const n = document.getElementById("pinHead") || document.querySelector("nav"); if (n && window.ResizeObserver) new ResizeObserver(set).observe(n); } catch (e) {} })();
+
 function heroGo(mode, e, targetId) {
   if (e) e.preventDefault();
   if (pushMode !== mode) {
@@ -4508,8 +4499,8 @@ function heroGo(mode, e, targetId) {
 if ($("heroLongBtn")) $("heroLongBtn").onclick = (e) => heroGo("long", e);
 if ($("tilePpp")) $("tilePpp").onclick = (e) => heroGo("long", e);
 // One shared path for every TUTS entry point (home tile, top-bar link; both carry data-go-tuts).
-// Lands so the Time Under Tension card's top edge (#tut-card) sits 22px below the sticky nav's
-// live getBoundingClientRect().bottom (nav height is measured at each alignment tick, not hardcoded;
+// Lands so the Time Under Tension card's top edge (#tut-card) sits 22px below the pinned header's
+// live getBoundingClientRect().bottom (#pinHead height is measured at each alignment tick, not hardcoded;
 // it differs on desktop vs phone). The heading stays fully visible with breathing room. Position is
 // held through late layout shifts. Then the card is focused (tabindex=-1, preventScroll) and flashed
 // with a brief lime-to-orange highlight. Hash stays #tut-def; hrefs stay #push so the nav spy can
@@ -8099,7 +8090,7 @@ const zlCaster = ZL && window.RTCPeerConnection ? ZL.caster(zlSig, { onViewers: 
 const zlCastNote = (t) => { const el = $("zlCastNote"); if (el) el.textContent = t || ""; };
 const zlMySeat = () => (zmDoc && currentUser && Array.isArray(zmDoc.uids) ? zmDoc.uids.indexOf(currentUser.uid) : -1);
 // PFP on the Go live self preview (#zlSelf): same pfp.js cover as every other camera, from the moment the camera opens,
-// following the Enable profile - PFP switch (off = plain preview). Outbound WebRTC, viewer self-tiles, and Record
+// following the Enable profile protection switch (off = plain preview). Outbound WebRTC, viewer self-tiles, and Record
 // use the in-DOM PFP shield canvas.captureStream (iOS WKWebView needs the canvas in the document) — never the raw
 // camera while Profile is on.
 let zlPfpId = 0, zlCoveredCache = { canvas: null, stream: null }, zlMuted = false, zlAutoTried = false, zlSolo = false, zlVoiceSess = null, zmHeard = null, zlYtPc = null, zlYtReady = false, zlYtProbed = false;

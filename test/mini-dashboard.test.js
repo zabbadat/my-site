@@ -27,10 +27,11 @@ check("signed-out nudge is present and does not add a second Google or X sign-in
   && tile.indexOf("signInBtn") < 0 && tile.indexOf("signInXBtn") < 0 && tile.indexOf("startPhoneGoogle") < 0);
 check("#signInBtn, #signInXBtn, and startPhoneGoogle are unchanged on the page",
   html.includes('id="signInBtn"') && html.includes('id="signInXBtn"') && /function startPhoneGoogle|startPhoneGoogle\(/.test(html));
-check("10K tile and mini are not fixed or sticky, so they cannot cover the traveling wordmark",
-  !/#playEarn10k[^}]*position:\s*(fixed|sticky)/.test(html)
+check("10K tile and definition pin with the nav in #pinHead; home-art still clears --navh",
+  /#pinHead\.pin-head\{[^}]*position:\s*fixed/.test(html)
+  && !/#playEarn10k[^}]*position:\s*(fixed|sticky)/.test(html)
   && !/\.pe-mini[^{]*\{[^}]*position:\s*(fixed|sticky)/.test(html)
-  && /margin:calc\(var\(--navh,4\.6rem\) \+ \.2rem\) 8%/.test((html.match(/#playEarn10k\.pe-10k\{[^}]+\}/) || [""])[0])
+  && html.indexOf('id="pinHead"') < strip && strip < html.indexOf("</header>")
   && /var\(--navh/.test((html.match(/\.home-art\{position:relative;[^}]+\}/) || [""])[0]));
 check("existing 10K strip keeps Steps today and no longer links to the removed Steps tab",
   /class="pe-10k-main"/.test(tile) && !/href="#steps"/.test(tile)
@@ -38,10 +39,9 @@ check("existing 10K strip keeps Steps today and no longer links to the removed S
 check("nav wordmark and home-art ZD mark are still present",
   /<a class="logo" href="\/"[\s\S]*?Zabbadat/.test(html.slice(navStart, navEnd))
   && /class="home-art"[\s\S]*?zd-v2-mark\.svg[\s\S]*?class="word">Zabbadat</.test(html.slice(home, home + 600)));
-check("tuck fade hides the mini tile as it meets the fixed nav, so it never paints over the wordmark",
-  /function tuckMiniDash|tuckMiniDash\(/.test(html)
-  && /#playEarn10k\.pe-10k\.is-tucked\{[^}]*visibility:\s*hidden/.test(html)
-  && /#playEarn10k\.pe-10k\{transition:opacity/.test(html));
+check("tuck fade is gone so the pinned 10K strip stays visible while scrolling",
+  !/tuckMiniDash/.test(html)
+  && !/#playEarn10k\.pe-10k\.is-tucked/.test(html));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

@@ -31,16 +31,18 @@ check("Plank House sits after Gyatt Squats and immediately before the Battles hu
   && /<\/section>\s*<section id="battles-hub">/.test(html.slice(html.indexOf('<section id="plank">')))
   && !/<section id="plank-prompt">/.test(html));
 
-check("10K strip sits in page content just after the nav, not inside the nav, not fixed, and not linking to the removed Steps tab", (() => {
+check("10K strip pins with the nav in #pinHead, just after the nav, and does not link to the removed Steps tab", (() => {
   const block = html.slice(ten, ten + 1200);
   const css = (html.match(/#playEarn10k\.pe-10k\{[^}]+\}/) || [""])[0];
-  return navEnd > 0 && ten > navEnd && home > 0 && ten < home && home < hub
+  const pin = html.indexOf('id="pinHead"');
+  const pinEnd = html.indexOf("</header>", pin);
+  return navEnd > 0 && ten > navEnd && pin > 0 && pin < ten && ten < pinEnd && home > 0 && ten < home && home < hub
     && !html.slice(html.indexOf("<nav>"), navEnd).includes("playEarn10k")
     && !/href="#steps"/.test(block)
     && /class="pe-10k-main"/.test(block)
     && /id="playEarnSteps"/.test(block) && /Steps today/.test(block)
-    && /margin:calc\(var\(--navh,4\.6rem\) \+ \.2rem\) 8%/.test(css)
-    && !/position:\s*fixed/.test(css)
+    && /#pinHead\.pin-head\{[^}]*position:\s*fixed/.test(html)
+    && !/position:\s*(fixed|sticky)/.test(css)
     && /function paintPlayEarn10k/.test(html);
 })());
 
