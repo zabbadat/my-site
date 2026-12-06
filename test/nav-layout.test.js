@@ -51,10 +51,10 @@ const ok = R.filter(Boolean).length; console.log(`\n${ok}/${R.length} passed`); 
 { const fs=require('fs'),path=require('path'),assert=require('assert');
   const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
   const s=h.indexOf('<section id="battles-hub"'),hub=h.slice(s,h.indexOf('</section>',s));
-  assert(/<a class="card" href="#washerbattle"[^>]*><h3>Zabba Washer Battle<\/h3>/.test(hub),'hub has Zabba Washer Battle card -> #washerbattle');
+  assert(/<a class="card" href="#washerbattle"[^>]*><h3>Zabba Washer Battles<\/h3>/.test(hub),'hub has Zabba Washer Battles card -> #washerbattle');
   assert( /<section id="washerbattle"[^>]*>/.test(h),'#washerbattle target exists');
-  assert(hub.indexOf('Zabba Washer Battle')<hub.indexOf('Push Press TUT Battle') && hub.indexOf('Push Press TUT Battle')<hub.indexOf('Plank Battles'),'Washer Battle card first, above Push Press TUT Battle, then Plank Battles');
-  console.log('PASS hub Zabba Washer Battle card'); }
+  assert(hub.indexOf('Zabba Washer Battles')<hub.indexOf('Plank Push Press Tuts Battles') && hub.indexOf('Plank Push Press Tuts Battles')<hub.indexOf('Plank Battles'),'Washer Battles card first, above Plank Push Press Tuts Battles, then Plank Battles');
+  console.log('PASS hub Zabba Washer Battles card'); }
 
 // Activate & Earn tabs (ZAB, Washer Battle, Steps) after #squats and before Battles hub; TUT / Limbo / plank family follow the hub
 {const h=require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');

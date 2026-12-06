@@ -23,8 +23,8 @@ check("plank-prompt section is gone; Plank House lead is shortened; setup note n
   && setupTxt === "Phone on the floor, on its side, off to your side. Step back until you're head to heels. The clock starts when you hold a proper plank."
   && !setupTxt.includes(FULL_CUE) && !/Honor system\. Not a form judge and not medical treatment\./.test(plankLead));
 function themeEl(id) { const m = html.match(new RegExp("<p class=\"tut-theme\" id=\"" + id + "\">[\\s\\S]*?</p>")); return m ? m[0] : ""; }
-check("push section heading is TUTS & PUSH up sets, with larger gold TUTS and a pink arcade glow",
-  /<section id="push">\s*<h2 class="push-brand"><span class="tuts-brand">TUTS<\/span> &amp; PUSH up sets<\/h2>\s*<p class="push-tagline">Step equity, breath equity<\/p>/.test(html) &&
+check("push section heading is TUTS & OG PUSH up sets, with larger gold TUTS and a pink arcade glow",
+  /<section id="push">\s*<h2 class="push-brand"><span class="tuts-brand">TUTS<\/span> &amp; OG PUSH up sets<\/h2>\s*<p class="push-tagline">Step equity, breath equity<\/p>/.test(html) &&
   /#push > h2\.push-brand \.tuts-brand \{[^}]*color:\s*#ffe566/.test(html) &&
   /#push > h2\.push-brand \.tuts-brand \{[^}]*rgba\(255,45,149/.test(html) &&
   /@keyframes push-tuts-glow/.test(html) &&
