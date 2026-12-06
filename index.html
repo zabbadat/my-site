@@ -1297,16 +1297,26 @@ a.card[data-battle="tutbattles"] .tuts-l{color:#ffe566;text-shadow:0 0 6px #fff6
 /* Pinned unit (#pinHead): nav (logo, links, pfpRow) plus the definition line and the 10K strip (miniDash). --navh is #pinHead height. */
 #pinHead.pin-head{position:fixed;top:0;left:0;right:0;width:100%;z-index:100;background:rgba(8,10,9,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.08);box-sizing:border-box}
 #pinHead.pin-head.is-scrolled{background:rgba(8,10,9,.94)}
-#pinHead > nav{position:relative;top:auto;width:100%;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:0;z-index:auto;padding:calc(.45rem + env(safe-area-inset-top, 0px)) 6% .25rem}
-#pinHead nav > div a:not(.logo):not(.zt-badge){min-height:44px;padding:.3rem .65rem;font-size:.88rem}
-#playEarn10k.pe-10k{margin:0 8% .3rem;position:relative;z-index:1}
-@media (max-width:700px){#playEarn10k.pe-10k{margin-left:6%;margin-right:6%}}
-#pfpProtectDef{display:flex;align-items:center;flex-wrap:nowrap;gap:.32rem;margin:.08rem 8% .12rem;color:var(--muted);font-size:12px;line-height:1.2;font-weight:400;position:relative;z-index:1;white-space:nowrap;min-width:0;min-height:44px}
-#pfpProtectDef .pfp-bpp-name{flex:0 1 auto;min-width:0;white-space:nowrap}
+#pinHead > nav{position:relative;top:auto;width:100%;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:0;z-index:auto;padding:calc(.28rem + env(safe-area-inset-top, 0px)) 6% .08rem;gap:.15rem}
+#pinHead nav > div a:not(.logo):not(.zt-badge){min-height:36px;padding:.2rem .5rem;font-size:.84rem}
+#pinHead nav > .pfp-row{margin:.02rem 0 0;padding-top:0}
+#playEarn10k.pe-10k{margin:0 8% .1rem;position:relative;z-index:1}
+#pinHead #playEarn10k.pe-10k{background:var(--card,#1b2723);border:1px solid rgba(198,255,0,.35);border-radius:12px;box-shadow:0 0 16px rgba(198,255,0,.12);padding:.18rem .65rem .16rem;box-sizing:border-box}
+#pinHead .pe-10k-main{background:none;border:0;box-shadow:none;padding:0;border-radius:0;gap:.4rem}
+#pinHead .pe-10k-count b{font-size:1.1rem}
+#pinHead .pe-10k-count span,#pinHead .pe-10k-label,#pinHead .pe-mini-stat span,#pinHead .pe-mini-nudge{font-size:11px;letter-spacing:.04em}
+#pinHead .pe-10k-track{height:.38rem;margin-bottom:.1rem}
+#pinHead .pe-mini{margin:.08rem 0 0;padding:.06rem 0 0;border-top:1px solid rgba(198,255,0,.16);flex-wrap:nowrap;gap:.3rem .45rem;align-items:baseline;min-width:0;overflow:hidden}
+#pinHead .pe-mini-stats{gap:.45rem;min-width:0}
+#pinHead .pe-mini-stat{display:flex;flex-direction:row;align-items:baseline;gap:.18rem;min-width:0}
+#pinHead .pe-mini-stat b{font-size:.8rem;line-height:1.1}
+#pinHead .pe-mini-nudge{flex:1 1 4rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pfpProtectDef{display:flex;align-items:center;flex-wrap:nowrap;gap:.32rem;margin:0 8%;color:var(--muted);font-size:12px;line-height:1.2;font-weight:400;position:relative;z-index:1;white-space:nowrap;min-width:0;min-height:44px}
+#pfpProtectDef .pfp-bpp-name{flex:0 1 auto;min-width:0;white-space:nowrap;font-weight:400}
 #pfpProtectDef .pfp-def-hook{flex:none;margin:0;padding:0;border:0;background:none;font-family:inherit;font-size:.58rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;line-height:1;color:var(--lime,#C6FF00);white-space:nowrap}
 #pfpProtectDef .pfp-def-bpp{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;min-width:44px;padding:0 .65rem;margin:0;border:0;border-radius:999px;background:var(--grad);color:#0e1412;font-size:.78rem;font-weight:700;letter-spacing:.01em;line-height:1;text-decoration:none;white-space:nowrap;box-shadow:0 3px 10px rgba(255,46,147,.22)}
-@media (max-width:700px){#pfpProtectDef{margin-left:6%;margin-right:6%;gap:.28rem}#pfpProtectDef .pfp-def-hook{font-size:.52rem;letter-spacing:.08em}#pfpProtectDef .pfp-def-bpp{padding:0 .58rem;font-size:.74rem}#pinHead .pe-10k-main{padding:.32rem .65rem;border-radius:12px;gap:.4rem}#pinHead .pe-10k-count{min-width:4.8rem}#pinHead .pe-10k-count b{font-size:1.15rem}#pinHead .pe-10k-count span,#pinHead .pe-10k-label{font-size:.64rem}#pinHead .pe-mini{margin:.1rem 0 0;padding:.12rem 0 0;flex-wrap:nowrap;gap:.35rem;align-items:center}#pinHead .pe-mini-stats{gap:.5rem}#pinHead .pe-mini-stat{min-width:0;gap:0}#pinHead .pe-mini-stat b{font-size:.88rem}#pinHead .pe-mini-nudge{flex:1 1 auto;font-size:.6rem;letter-spacing:.06em}}
-@media (min-width:701px){#pinHead > nav{padding:calc(.5rem + env(safe-area-inset-top, 0px)) 7% .3rem}#pinHead .pe-10k-main{padding:.4rem .75rem}#pinHead .pe-10k-count b{font-size:1.3rem}#pinHead .pe-mini{margin:.12rem 0 0;padding:.15rem 0 0;flex-wrap:nowrap;gap:.5rem}#pinHead .pe-mini-stats{gap:.65rem}#pinHead .pe-mini-stat b{font-size:.95rem}#pinHead .pe-mini-nudge{flex:1 1 auto}}
+@media (max-width:700px){#pinHead > nav{padding:calc(.2rem + env(safe-area-inset-top, 0px)) 6% .06rem;gap:.1rem}#pinHead .logo{gap:.32rem}#pinHead .logo img,#pinHead .logo svg{width:30px;height:30px}#pinHead .logo span{font-size:1.25rem}#pinHead .zt-badge{margin-left:.28rem!important;padding:.22rem .48rem;font-size:.72rem!important;max-width:46vw}#pinHead nav > div a:not(.logo):not(.zt-badge){min-height:34px;padding:.16rem .46rem;font-size:.8rem}#playEarn10k.pe-10k{margin-left:6%;margin-right:6%}#pfpProtectDef{margin-left:6%;margin-right:6%;gap:.28rem}#pfpProtectDef .pfp-def-hook{font-size:.52rem;letter-spacing:.08em}#pfpProtectDef .pfp-def-bpp{padding:0 .58rem;font-size:.74rem}#pinHead #playEarn10k.pe-10k{padding:.14rem .5rem .12rem}#pinHead .pe-10k-main{gap:.32rem}#pinHead .pe-10k-count{min-width:4.2rem}#pinHead .pe-10k-count b{font-size:1.02rem}}
+@media (min-width:701px){#pinHead > nav{padding:calc(.28rem + env(safe-area-inset-top, 0px)) 7% .1rem}#pinHead #playEarn10k.pe-10k{display:flex;align-items:center;gap:.7rem;padding:.16rem .7rem}#pinHead .pe-10k-main{flex:1 1 auto;min-width:0}#pinHead .pe-10k-count b{font-size:1.12rem}#pinHead .pe-mini{margin:0;padding:0;border-top:0;flex:0 1 auto}#pinHead .pe-mini-nudge{flex:0 1 auto}}
 #pfpProtectDef + #playEarn10k.pe-10k{margin-top:0}
 body.arcade-live #playEarn10k,body.arcade-live #pfpProtectDef{display:none}
 /* Nutrition tile lives only in #approach, matching .card practice tiles. */
@@ -1464,7 +1474,7 @@ body.arcade-live #playEarn10k,body.arcade-live #pfpProtectDef{display:none}
     </div>
     <label class="pfp-row" id="pfpRow" for="pfpToggle" title="When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, Push Press TUT Battles and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone." hidden><input type="checkbox" id="pfpToggle" role="switch" aria-checked="true" checked><span class="pfp-sw" aria-hidden="true"></span><span class="pfp-lbl">Enable profile protection - cover your face, promote your brand.</span><span class="sr-only-pfp">When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, Push Press TUT Battles and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone.</span></label>
   </nav>
-  <p class="pfp-protect-def" id="pfpProtectDef"><span class="pfp-bpp-name">BPP - brand profile picture.</span> <span class="pfp-def-hook">Brand up</span> <a class="btn pfp-def-bpp" id="pfpDefBpp" href="#bpp">Get BPP</a></p>
+  <p class="pfp-protect-def" id="pfpProtectDef"><span class="pfp-bpp-name">BPP - Brand Profile Picture.</span> <span class="pfp-def-hook">Brand up</span> <a class="btn pfp-def-bpp" id="pfpDefBpp" href="#bpp">Get BPP</a></p>
   <div class="pe-10k" id="playEarn10k">
     <div class="pe-10k-main">
       <span class="pe-10k-count"><b id="playEarnSteps">0</b><span>Steps today</span></span>
