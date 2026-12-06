@@ -122,9 +122,9 @@ const mfs = { ts: () => SV, toMs: tm, tx: async (c, fn) => fn({ get: () => JSON.
   check("rules: wager hooks inert without a stake (stakeOk / wagerReady pass when no stake)", blk.includes("!('stake' in n()) ||") && blk.includes("!('stake' in d()) ||"));
   check("rules: zabLedger is server-only (washers wins are credited by zab-earn from the saved game)", /match \/zabLedger\/\{txId\} \{[^}]*allow create, update, delete: if false;/.test(rules));
   const html = fsx.readFileSync(__dirname + "/../index.html", "utf8");
-  check("hub card points at the battle UI", /href="#washerbattle" data-battle="washers"/.test(html) && html.includes('id="washerbattle"'));
+  check("hub card and homepage Washer Battle section are gone", !/href="#washerbattle"/.test(html) && !html.includes('id="washerbattle"'));
   check("module loaded, collection washersBattles", html.includes('src="/washers-battle.js"') && html.includes('mkBattleFs("washersBattles")'));
-  check("user-facing spelling Zabba in the battle section", html.includes("Zabba Washer Battle") && !/>[^<]*\bZaba\b[^<]*</.test(html.slice(html.indexOf('id="washerbattle"'), html.indexOf('id="washerbattle"') + 4000)));
-  check("match panel + scorekeeper wired in index", html.includes('id="wbMatch"') && /function wbMatchPaint\(/.test(html) && /WB\.report\(/.test(html) && /WB\.claimGone\(/.test(html) && /WB\.heartbeat\(/.test(html));
+  check("user-facing spelling Zabba remains on the page, never one-b Zaba in visible text", html.includes("Zabba") && !/>[^<]*\bZaba\b[^<]*</.test(html.replace(/<script[\s\S]*?<\/script>/g, "")));
+  check("match panel markup is gone; scorekeeper functions remain in index and are guarded", !html.includes('id="wbMatch"') && /function wbMatchPaint\(/.test(html) && /WB\.report\(/.test(html) && /WB\.claimGone\(/.test(html) && /WB\.heartbeat\(/.test(html) && /if \(WB && \$\("wbCreate"\)\)/.test(html));
   const p2 = R.filter(Boolean).length; console.log(`${p2}/${R.length} passed`); process.exit(p2 === R.length ? 0 : 1);
 })();

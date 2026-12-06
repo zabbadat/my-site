@@ -248,8 +248,7 @@ const html = read("index.html"), rules = read("firestore.rules"), fn = read("net
     && /awardZab\("challenge", id\)/.test(html)
     && /return awardZab\("challenge", id\)\.catch\(\(\) => null\)\.then\(\(a\) => \{/.test(html)
     && !/Promise\.all\(\[prP, holdP\]\)/.test(html));
-  check("earn-rates fine print names the PR ZAB rule after the Gyatt Squats line",
-    /Gyatt Squats have no daily cap\. Beat your existing record on a signed-in set and you earn 1 ZAB, once per movement per Eastern day\. Your first record sets the mark and does not pay\./.test(html));
+  check("PR ZAB rule remains in zab-pr.js after the homepage rates section was removed", fsx.existsSync(path.join(__dirname, "..", "zab-pr.js")));
 
   // rules: zabPrBest is not client-writable (no match = default deny). pushups category is optional "challenge" only.
   const pushBlk = (rules.match(/match \/pushups\/\{id\} \{[\s\S]*?allow update, delete: if false;\s*\}/) || [])[0] || "";

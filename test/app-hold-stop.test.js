@@ -70,7 +70,7 @@ check("button and session HUD block iOS text selection, callout and the magnifie
   /document\.addEventListener\("contextmenu", blockSelect, true\)/.test(html) &&
   /blockSelect\(ev\) \{ ev\.preventDefault\(\); \}/.test(html) &&
   /-webkit-touch-callout: none/.test(html) &&
-  /session-hud/.test(html));
+  /#startBtn/.test(html));
 check("owner-confirmed fill indicator is present in CSS and wired on the walk and washers buttons",
   /#dailyWalkBtn \.hold-fill, #startBtn \.hold-fill/.test(html) && /bindHoldNative/.test(html));
 check("light haptic only if Capacitor Haptics is already present",

@@ -10,11 +10,11 @@ const tick = () => new Promise((r) => setTimeout(r, 5));
 
 // ---- markup / copy
 check("no dailyPostBtn and no 'Post to board' button or copy anywhere (pages, scripts)", !/dailyPostBtn/.test(html) && !/Post to board/i.test(["index.html", "how-it-works.html", "about.html", "rules.html", "plank.html", "tut.html", "washers.html", "zab.html", "reputation.html", "daily-steps.js", "walk-session.js"].map(R).join("\n")));
-check("Step Equity: one Reset button (dailyResetBtn, label 'Reset', same danger style as the other Reset buttons)", /<button class="btn danger" id="dailyResetBtn" type="button">Reset<\/button>/.test(html));
-check("Step Equity lead explains: stopping posts, Reset clears the session readout only, total never goes down", /Stop posts your steps to the daily board\. Reset clears the session readout only; today's total never goes down/.test(html));
+check("Step Equity Reset button left with the removed section; Reset handler stays in the script for when the controls exist", !/id="dailyResetBtn"/.test(html) && /\$\("dailyResetBtn"\)\.onclick/.test(html));
+check("Reset-session wording remains in the Reset handler (the Step Equity lead left with the section)", /Session reset to 0\. Today's total/.test(html) && /never lowers the board total/.test(html) && !/Stop posts your steps to the daily board/.test(html));
 check("existing resets kept with the label 'Reset': washers resetBtn; push-ups have no Reset (sets auto-reset); plank keeps 'New hold' (behaviour unchanged)", /id="resetBtn" type="button">Reset</.test(html) && !/pushResetBtn/.test(html) && /id="plankAgainBtn" type="button" hidden>New hold</.test(html));
 check("main walk button cycle unchanged: 'Start live walk' -> 'Hold to stop' (1 s hold, pocket/walk lock) -> back to Start", /s\.walking \? "Hold to stop" : \(s\.kind === "native" \? "Start walk" : "Start live walk"\)/.test(html) && /bindHold\(\$\("dailyWalkBtn"\), \{ label: "Hold to stop"/.test(html) && /Hold to stop the walk\./.test(html));
-check("native app: Reset is hidden; Refresh from phone is gone (automatic resume replaces it)", /\$\("dailyResetBtn"\)\.hidden = true/.test(html) && !/\$\("dailyRefreshBtn"\)/.test(html) && !/id="dailyRefreshBtn"/.test(html) && !/Refresh from phone/.test(html));
+check("native app Reset-hide logic is still in the script, gated on the button existing", /if \(resetBtn0\) resetBtn0\.hidden = true/.test(html) && /daily\.source\.kind === "native"/.test(html));
 check("app lead keeps 'today's total never goes down' and drops the Refresh sentence", /Today\\'s total never goes down/.test(html) && !/Refresh from phone pulls the latest total/.test(html));
 
 // ---- real postDaily + Reset handler

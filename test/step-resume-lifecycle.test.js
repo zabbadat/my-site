@@ -124,10 +124,10 @@ function mkWin(plugin, extra) {
   // Snapshot hide / unhide does not change the number
   const html = fs.readFileSync(__dirname + "/../index.html", "utf8");
   check("index hides only step numbers in the app-switcher snapshot", /body\.zabba-snapshot #dailyCount/.test(html) && /#walkSteps/.test(html) && /#stepsStat/.test(html));
-  check("index has a debug field for raw vs filtered", /id="stepsDebug"/.test(html));
+  check("index still paints a debug field when #stepsDebug exists (the field left with the Steps tab)", /const dbg = \$\("stepsDebug"\)/.test(html) && !/id="stepsDebug"/.test(html));
   check("index restores a persisted walk after a webview reload", /resumePersistedWalk/.test(html) && /getWalkSession/.test(html));
   check("index still wires bindForegroundEvents", /DS\.bindForegroundEvents\(window, daily, dailyFg\.run\)/.test(html));
-  check("dailyCount is set by textContent (no count-up animation)", /dailyCount"\)\.textContent = s\.steps\.toLocaleString/.test(html));
+  check("dailyCount is set by textContent when the element exists (no count-up animation)", /dailyCount"\); if \(dailyCount\) dailyCount\.textContent = s\.steps\.toLocaleString/.test(html) && /paintPlayEarn10k\(s\.steps\)/.test(html));
 
   process.exit(R.every(Boolean) ? 0 : 1);
 })().catch((e) => { console.error(e); process.exit(1); });

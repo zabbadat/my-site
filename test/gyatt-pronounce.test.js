@@ -14,7 +14,7 @@ check("say() utterance text is 'Gyot squat on three.'", G.say(start) === "Gyot s
 check("case-insensitive: GYATT / gyatt / Gyatt all become Gyot", G.say("GYATT") === "Gyot" && G.say("gyatt") === "Gyot" && G.say("Gyatt Squats") === "Gyot Squats");
 check("ZAB map still applies", G.say("1 ZAB") === "1 Zab");
 check("on-screen spelling is not rewritten in squat-page source", /start: "Gyatt squat on three\."/.test(pg) && !/start: "Gyot /.test(pg));
-check("UI keeps official spelling Gyatt (title, tile, earn line, fine print)", /<h2 id="squatsTitle">Gyatt Squats<\/h2>/.test(html) && />Gyatt Squats<\/span>/.test(html) && /Gyatt Squats have no daily cap/.test(html) && !/Gyot/.test(html));
+check("UI keeps official spelling Gyatt (title, tile)", /<h2 id="squatsTitle">Gyatt Squats<\/h2>/.test(html) && />Gyatt Squats<\/span>/.test(html) && !/Gyot/.test(html));
 
 { // countdown: show() keeps Gyatt; speechSynthesis gets Gyot
   const shown = [], spoken = [];

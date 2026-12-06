@@ -229,9 +229,9 @@ function mkPlugin(init) {
   check("saveRemote omits sensorSamples/maxGapMs when the game was counted by the phone ledger (rules allow the omit)",
     /sensorSamples/.test(html) && /native/.test(html) &&
     /record\.sensor[\s\S]{0,200}sensorSamples|source === "native"|record\.native/.test(html));
-  check("Step Equity wiring is untouched (bindForegroundEvents still on daily, refresh button still gone there)",
+  check("daily step wiring still binds foreground refresh; the #steps dailyCount field is gone with the section; Refresh from phone stays gone",
     /DS\.bindForegroundEvents\(window, daily, dailyFg\.run\)/.test(html) &&
-    /id="dailyCount"/.test(html) && !/id="refreshNative"|Refresh from phone/.test(html));
+    !/id="dailyCount"/.test(html) && !/id="refreshNative"|Refresh from phone/.test(html));
   check("__zabbaApplyGameSteps is wired for the willEnterForeground snapshot unhide",
     /__zabbaApplyGameSteps/.test(html));
   check("__zabbaApplyGameSteps ignores leftover native paints until the game is started or restored",

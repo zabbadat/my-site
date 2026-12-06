@@ -22,10 +22,10 @@ const within = (secId, elId) => sect(secId).includes('id="' + elId + '"');
 check("OG push-up + two-minute lines are in #push", within("push", "pushSetsRecordLine") && within("push", "twoMinRecordLine"));
 check("push-up line sits right after the Push Press TUT line; two-min line right after the challenge note", /id="pushTutRecordLine"[^\n]*\n\s*<p class="note" id="pushSetsRecordLine"/.test(html) && /id="challengeNote"[^\n]*\n\s*<p class="note" id="twoMinRecordLine"/.test(html));
 check("Gyatt squats line is in #squats", within("squats", "sqRecordLine") && !/id="lbRecordLine"[^\n]*sq/.test(html));
-check("walk + daily steps lines are in #steps", within("steps", "walkRecordLine") && within("steps", "stepsRecordLine"));
-check("walk line is under 'Live walk sessions'; daily line is right under the steps HUD", /Live walk sessions<\/h3>\s*<p class="lead" id="walkLead">[^\n]*\n\s*<p class="note" id="walkRecordLine"/.test(html) && /id="walkSteps">0<\/b><span>Session steps<\/span><\/div>\s*<\/div>\s*<p class="note" id="stepsRecordLine"/.test(html));
+check("walk + daily steps record lines left with the removed #steps section", !within("steps", "walkRecordLine") && !within("steps", "stepsRecordLine") && !/id="walkRecordLine"/.test(html) && !/id="stepsRecordLine"/.test(html));
+check("Live walk sessions block left with the removed #steps section", !/Live walk sessions<\/h3>/.test(html) && !/id="walkLead"/.test(html));
 check("breath line is in #cooling-box", within("cooling-box", "breathRecordLine"));
-check("new lines start hidden", ["pushSetsRecordLine", "twoMinRecordLine", "sqRecordLine", "walkRecordLine", "breathRecordLine", "stepsRecordLine"].every((id) => new RegExp('id="' + id + '"[^>]*hidden').test(html)));
+check("remaining record lines start hidden", ["pushSetsRecordLine", "twoMinRecordLine", "sqRecordLine", "breathRecordLine"].every((id) => new RegExp('id="' + id + '"[^>]*hidden').test(html)));
 
 // Behaviour: run paintSectionRecords against a fake DOM + store
 const m = /function paintSectionRecords\(\) \{[\s\S]*?\n\}\n(?=\/\/ "Your record" on each running clock face)/.exec(html); check("paintSectionRecords found", !!m);

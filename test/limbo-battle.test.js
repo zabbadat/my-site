@@ -81,11 +81,11 @@ check("limbo-battle.js is loaded; rooms are on limboBattles (live start, no coun
 check("solo Gyatt Limbo Squat IDs in #squats are unchanged (no glb/lb clash on the hold button)",
   /id="lbHoldBtn"/.test(html) && html.split('id="lbHoldBtn"').length === 2 && html.split('id="glbCreate"').length === 2);
 
-check("hash routing scrolls #limbobattles / #plank / #battles / #tutbattles instead of treating them as A&E tabs; #plank-prompt remaps to #plank",
+check("hash routing scrolls #limbobattles / #plank / #battles / #tutbattles; #plank-prompt remaps to #plank; Activate & Earn tabs are gone",
   /if \(name === "plank-prompt"\) name = "plank";/.test(html)
-  && /document\.getElementById\(name\)\.tagName === "SECTION"/.test(html)
+  && /function peApplyHash/.test(html)
   && ["tutbattles", "plank", "battles", "limbobattles"].every((id) => new RegExp('<section[^>]*\\bid="' + id + '"').test(html))
-  && /PE_TABS = \["zab", "washerbattle", "steps"\]/.test(html)
+  && !/PE_TABS/.test(html)
   && !/id="pe-tab-plank"/.test(html) && !/id="pe-tab-battles"/.test(html) && !/id="pe-tab-tutbattles"/.test(html));
 
 check("record placeholder and tenths format", L.NO_RECORD === "No record yet — be the first." && L.NEW_RECORD === "New record!" && L.fmtTenths(0) === "0:00.0" && L.fmtTenths(1000) === "0:01.0" && L.fmtTenths(12340) === "0:12.3" && L.fmtTenths(61500) === "1:01.5");

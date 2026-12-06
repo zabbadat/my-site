@@ -32,7 +32,7 @@ function fakeFs() {
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   check("page: daily onChange triggers the bonus at 10,000", /if \(s\.steps >= 10000\) tenKBonus\(s\);/.test(html));
   check("page: cue uses the shared queued voice (plankSpeak, rate 0.88)", /G\.plankSpeak\(TEN_K_LINE\)/.test(html) && require("../get-set.js").VOICE.rate === 0.88);
-  check("page: approved copy present", html.includes("Ten thousand steps. Breathe, stride, collect.") && html.includes("Hit 10K in a day and stack a 4 <span class=\"zab\">ZAB<svg"));
+  check("page: approved 10K bonus status copy is still in the earn script", html.includes("Ten thousand steps. Breathe, stride, collect."));
   check("page: no 4 hour cap copy left", !/4 hour cap/.test(html));
   const fails = R.filter((x) => !x).length; console.log(`\n${R.length - fails}/${R.length} passed`); process.exit(fails ? 1 : 0);
 })();
