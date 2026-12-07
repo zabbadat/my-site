@@ -1433,7 +1433,7 @@ body.arcade-live #playEarn10k,body.arcade-live #pfpProtectDef{display:none}
 .home-art img.small{width:34px;height:34px;left:16px;top:14px}
 .home-art .word{left:16px;bottom:10px;font-size:1.9rem}
 .home-start-actions .btn{margin:0;min-height:44px;padding:.42rem .95rem;line-height:1.15}
-@media (max-width:430px){.home-start-actions{gap:.35rem .4rem;margin-left:4%;margin-right:4%}}
+@media (max-width:430px){.home-start-actions{gap:.35rem .4rem}}
 .hero-equity-note{margin:.55rem 0 0;max-width:36rem;font-family:Outfit,sans-serif;font-weight:500;font-size:clamp(.95rem,2.2vw,1.12rem);line-height:1.4;color:var(--text,#eef4f1)}
 .holiday-under-mission{margin:.15rem auto .7rem;padding:0 4%;max-width:56rem;box-sizing:border-box}
 .holiday-under-mission .holiday-special{margin-bottom:10px}
@@ -2834,6 +2834,13 @@ body.has-bpp #bppSection.bpp-section:not([hidden]){display:block;margin:20px aut
 .holiday-trio-card.is-specialty h3{font-size:clamp(1.4rem,2.6vw,1.8rem)}
 .holiday-trio-card.is-specialty .holiday-trio-seal{width:3.6rem;height:3.6rem;font-size:.55rem;top:10px;right:10px}
 @media (max-width:700px){.holiday-trio-card.is-specialty{min-height:104px}.holiday-trio-card{min-height:104px}}
+/* One container edge for the top of the page: nav, BPP row, steps/stats bar, headline and start buttons all share --home-edge
+   (7% at desktop widths, 6% on phones, 4% on very narrow phones), so their left and right edges line up at 1280 and 390. */
+:root{--home-edge:6%}
+@media (min-width:701px){:root{--home-edge:7%}}
+@media (max-width:380px){:root{--home-edge:4%}}
+#pinHead #pfpProtectDef,#pinHead #playEarn10k.pe-10k,.home-headline,.home-start-actions{margin-left:var(--home-edge);margin-right:var(--home-edge);box-sizing:border-box}
+#pinHead > nav{padding-left:var(--home-edge);padding-right:var(--home-edge)}
 
 </style>
   <section id="todays-hide" class="th-locked">
