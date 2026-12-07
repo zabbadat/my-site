@@ -1449,6 +1449,13 @@ body.arcade-live #playEarn10k,body.arcade-live #pfpProtectDef{display:none}
 .tuts-gap-opt figcaption{margin:.45rem 0 0;text-align:center;font-family:Outfit,sans-serif;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.72rem;color:#ffe9a8}
 .tuts-gap-lead{margin:.65rem 0 0;text-align:center;font-family:Outfit,sans-serif;font-size:.92rem;line-height:1.35;color:var(--text,#eef4f1)}
 @media (max-width:430px){.tuts-gap{padding:0 3%;margin:0.9rem auto}.tuts-gap-pair{gap:8px}}
+/* Battles hub tabs */
+.battle-tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0 .9rem}
+.battle-tab{appearance:none;cursor:pointer;min-height:44px;padding:.45rem .9rem;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;font:700 .92rem Outfit,sans-serif;line-height:1.15;text-align:center}
+.battle-tab[aria-selected="true"]{background:#ff2d95;border-color:#ff2d95;color:#fff;box-shadow:inset 0 0 0 1.5px #ffe566}
+.battle-tab:focus-visible{outline:2px solid #ffe566;outline-offset:2px}
+#battles-hub [role="tabpanel"][hidden]{display:none}
+@media (prefers-reduced-motion: reduce){.battle-tab{transition:none}}
 section.hero{padding-bottom:.65rem}
 
     /* Live Match / Watch Live cameras sit above Battles. */
@@ -1990,7 +1997,6 @@ try{
       </a>
     </div>
   </div>
-
   <section class="washers" id="claim">
     <!-- Holiday special copy (edit here only):
          headline: Zabbadat Holiday Special
@@ -3161,6 +3167,104 @@ body.has-bpp #bppSection.bpp-section:not([hidden]){display:block;margin:20px aut
       <a class="card" href="#limbobattles" data-battle="limbobattles"><h3>Gyatt Limbo Squat Battles</h3><p>Hold under the fire line. Clocks start together on Go and count up; longest under the line wins.</p></a>
       <a class="card" href="#battles" data-battle="battles"><h3>Plank Battles</h3><p>Longest hold wins. Challenge a friend, with an optional ZAB wager.</p></a>
     </div>
+    <div class="battle-tabs" role="tablist" aria-label="Battle type">
+      <button type="button" class="battle-tab" role="tab" id="battleTab-tutbattles" data-battle-tab="tutbattles" aria-controls="tutbattles" aria-selected="true">Plank Push Press Tuts Battles</button>
+      <button type="button" class="battle-tab" role="tab" id="battleTab-limbobattles" data-battle-tab="limbobattles" aria-controls="limbobattles" aria-selected="false" tabindex="-1">Gyatt Limbo Squat Battles</button>
+      <button type="button" class="battle-tab" role="tab" id="battleTab-battles" data-battle-tab="battles" aria-controls="battles" aria-selected="false" tabindex="-1">Plank Battles</button>
+    </div>
+  <section id="tutbattles" role="tabpanel" aria-labelledby="battleTab-tutbattles">
+    <h2>Plank Push Press Tuts Battles</h2>
+    <p class="tut-theme" id="tbTutLine"><strong>Keep the tension going.</strong> The clock is counting it.</p>
+    <p class="lead" data-app-copy='[["each top hold counts for at most 10 seconds", "each plank push press counts for at most 10 seconds"]]'>Three minutes, head to head. Both tap ready. A shared countdown ("Set up, go on three. One, two, three, Go.") starts the clock. Then a 3:00 clock runs on both phones, and each phone counts its own reps. Stay in plank: push-ups or resting at the top are fine, but each top hold counts for at most 10 seconds of time under tension. Drop a knee, stand up, or leave the frame and you lose on the spot. If nobody breaks, more time under tension at 3:00 wins, then more reps; still tied is a draw. Video never uploads. Optional ZAB wager: set a stake when you create the room, both lock it in before the countdown, and the winner takes the pot. A tie refunds both stakes. Leaving or 30 seconds of silence is a forfeit.</p>
+    <p class="note" id="tbSignIn"><a href="#play">Sign in</a> to create or join a Push Press TUT Battle.</p>
+    <div id="tbStart" hidden>
+      <div class="row"><button class="btn" id="tbCreate" type="button">Create arena</button></div>
+      <label for="tbCode">Or join with a code</label>
+      <div class="row"><input id="tbCode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="K7QX" style="max-width:9rem;text-transform:uppercase;letter-spacing:.2em"><button class="btn ghost" id="tbJoin" type="button">Join</button></div>
+    </div>
+    <div class="card" id="tbLobby" hidden>
+      <p class="note" style="margin:0">Room code. Share it with your opponent.</p>
+      <div class="battle-code" id="tbRoomCode">----</div>
+      <div class="stats duo">
+        <div class="stat"><b id="tbP1">…</b><span id="tbP1s">Player 1</span></div>
+        <div class="stat"><b id="tbP2">Waiting…</b><span id="tbP2s">Player 2</span></div>
+      </div>
+      <div id="tbBoard" class="card wb-board" hidden aria-live="off"><div class="arc-head"><strong>Plank Push Press Tuts Battles live board</strong></div><div id="tbBoardBody" class="arc"><div class="arc-fx"></div><div class="arc-main"></div></div></div>
+      <div class="battle-count" id="tbCount" hidden></div>
+      <div id="tbCamWrap" hidden style="margin:.6rem auto;max-width:16rem"><video id="tbVid" autoplay playsinline muted style="width:100%;border-radius:14px;background:#101816;transform:scaleX(-1)"></video><button class="btn cam-end-btn" id="tbEndBtn" type="button" aria-label="End set and turn the camera off">End set</button></div>
+      <p class="note" id="tbCamNote" style="text-align:center"></p>
+      <div class="row"><button class="btn ghost rec-btn" type="button" data-rec="tbCamWrap" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button><button class="btn ghost" id="tbCam" type="button" hidden>Turn on camera</button><button class="btn" id="tbReady" type="button" hidden>I'm ready</button><button class="btn" id="tbRematch" type="button" hidden>Rematch</button><button class="btn ghost" id="tbLeave" type="button">Leave</button></div>
+    </div>
+    <p class="note" id="tbStatus" aria-live="polite"></p>
+    <h3 style="margin-top:1.6rem">Plank Push Press Tuts Battles ranking</h3>
+    <table>
+      <thead><tr><th>#</th><th>Player</th><th>W</th><th>L</th><th>Best TUT</th><th>Best reps</th></tr></thead>
+      <tbody id="tbRankBody"><tr><td colspan="6">Waiting for battles…</td></tr></tbody>
+    </table>
+  </section>
+
+  <section id="limbobattles" role="tabpanel" aria-labelledby="battleTab-limbobattles" hidden>
+    <h2>Gyatt Limbo Squat Battles</h2>
+    <p class="tut-theme" id="glbTutLine"><strong>Stay under the fire line.</strong> The clock only counts while you hold there.</p>
+    <p class="lead" id="glbRules">Head to head, one on one. Both tap ready. When both are ready, both clocks start at the same moment on a single Go — no countdown. Each clock counts up from 0:00 while you hold underneath the fire line. Your clock stops for good if you rise above the fire line, or if you leave the frame for 3 seconds. Whoever holds under the fire line the longest wins. The battle ends when both clocks have stopped, or as soon as one clock stops and the other player is already ahead. If the hold times are within 0.5 seconds, the deeper position reached wins; still tied is a draw. Video never uploads. Leaving the match, or 30 seconds of silence before Go, is a forfeit.</p>
+    <div class="card record-card" id="glbRecordCard" aria-live="polite">
+      <div class="stat"><b id="glbRecordVal">No record yet — be the first.</b><span id="glbRecordLabel">Record to beat</span></div>
+      <p class="record-new" id="glbRecordNew">New record!</p>
+    </div>
+    <p class="note" id="glbSignIn"><a href="#play">Sign in</a> to create or join a Gyatt Limbo Squat battle.</p>
+    <div id="glbStart" hidden>
+      <div class="row"><button class="btn" id="glbCreate" type="button">Create arena</button></div>
+      <label for="glbCode">Or join with a code</label>
+      <div class="row"><input id="glbCode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="K7QX" style="max-width:9rem;text-transform:uppercase;letter-spacing:.2em"><button class="btn ghost" id="glbJoin" type="button">Join</button></div>
+    </div>
+    <div class="card" id="glbLobby" hidden>
+      <p class="note" style="margin:0">Room code. Share it with your opponent.</p>
+      <div class="battle-code" id="glbRoomCode">----</div>
+      <div class="stats duo">
+        <div class="stat"><b id="glbP1Clock">0:00</b><span id="glbP1s">Player 1</span><span class="fine" id="glbP1state">Waiting</span></div>
+        <div class="stat"><b id="glbP2Clock">0:00</b><span id="glbP2s">Player 2</span><span class="fine" id="glbP2state">Waiting</span></div>
+      </div>
+      <div id="glbBoard" class="card wb-board" hidden aria-live="off"><div class="arc-head"><strong>Gyatt Limbo Squat Battles live board</strong></div><div id="glbBoardBody" class="arc"><div class="arc-fx"></div><div class="arc-main"></div></div></div>
+      <p class="battle-count" id="glbGo" hidden aria-live="assertive">Go</p>
+      <div id="glbCamWrap" hidden style="margin:.6rem auto;max-width:16rem"><video id="glbVid" autoplay playsinline muted style="width:100%;border-radius:14px;background:#101816;transform:scaleX(-1)"></video><button class="btn cam-end-btn" id="glbEndBtn" type="button" aria-label="End set and turn the camera off">End set</button></div>
+      <p class="note" id="glbCamNote" style="text-align:center"></p>
+      <div class="row"><button class="btn ghost rec-btn" type="button" data-rec="glbCamWrap" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button><button class="btn ghost" id="glbCam" type="button" hidden>Turn on camera</button><button class="btn" id="glbReady" type="button" hidden>I'm ready</button><button class="btn ghost" id="glbRematch" type="button" hidden>Rematch</button><button class="btn ghost" id="glbLeave" type="button">Leave</button></div>
+    </div>
+    <p class="note" id="glbStatus" aria-live="polite"></p>
+    <h3 style="margin-top:1.6rem">Gyatt Limbo Squat battles ranking</h3>
+    <table>
+      <thead><tr><th>#</th><th>Player</th><th>W</th><th>L</th><th>Best hold</th></tr></thead>
+      <tbody id="glbRankBody"><tr><td colspan="5">Waiting for battles…</td></tr></tbody>
+    </table>
+  </section>
+
+  <section id="battles" role="tabpanel" aria-labelledby="battleTab-battles" hidden>
+    <h2>Plank Battles</h2>
+    <p class="tut-theme" id="plankBattleTutLine"><strong>You're under tension the whole hold.</strong> Breathe through it.</p>
+    <p class="lead">Challenge a friend to a plank, phone to phone. Make a room, share the 4-letter code, and you both get the same countdown. Hold from GO. When you drop, tap I dropped. Last one holding wins. Forfeit or leave and your opponent wins. Keep this page open: switching away marks your hold unverified. Honor system. Optional ZAB wager: set a stake when you create the room, both lock it in before the countdown, and the winner takes the pot. With a wager, the longest hold wins. Holds within 1 second are a draw and both stakes come back. 30 seconds of silence is a forfeit.</p>
+    <div class="card record-card" id="battleRecordCard" aria-live="polite">
+      <div class="stat"><b id="battleRecordVal">No record yet — be the first.</b><span id="battleRecordLabel">Record to beat</span></div>
+      <p class="record-new" id="battleRecordNew">New record!</p>
+    </div>
+    <p class="note" id="battleSignIn"><a href="#play">Sign in</a> to create or join a battle.</p>
+    <div id="battleStart" hidden>
+      <div class="row"><button class="btn" id="battleCreate" type="button">Create arena</button></div>
+      <label for="battleCode">Or join with a code</label>
+      <div class="row"><input id="battleCode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="K7QX" style="max-width:9rem;text-transform:uppercase;letter-spacing:.2em"><button class="btn ghost" id="battleJoin" type="button">Join</button></div>
+    </div>
+    <div class="card" id="battleLobby" hidden>
+      <p class="note" style="margin:0">Room code. Share it with your opponent.</p>
+      <div class="battle-code" id="battleRoomCode">----</div>
+      <div class="stats duo">
+        <div class="stat"><b id="battleP1">…</b><span id="battleP1s">Player 1</span></div>
+        <div class="stat"><b id="battleP2">Waiting…</b><span id="battleP2s">Player 2</span></div>
+      </div>
+      <div id="battleBoard" class="card wb-board" hidden aria-live="off"><div class="arc-head"><strong>Plank Battles live board</strong></div><div id="battleBoardBody" class="arc"><div class="arc-fx"></div><div class="arc-main"></div></div></div>
+      <div class="battle-count" id="battleCount" hidden></div>
+      <div class="row"><button class="btn" id="battleReady" type="button" hidden>I'm ready</button><button class="btn" id="battleDrop" type="button" hidden>I dropped</button><button class="btn danger" id="battleForfeit" type="button" hidden>Forfeit</button><button class="btn ghost" id="battleLeave" type="button">Leave</button></div>
+    </div>
+    <p class="note" id="battleStatus" aria-live="polite"></p>
+  </section>
   </section>
 
     <div id="live-cameras">
@@ -3218,100 +3322,9 @@ body.has-bpp #bppSection.bpp-section:not([hidden]){display:block;margin:20px aut
     </div>
   </div>
 
-  <section id="tutbattles">
-    <h2>Plank Push Press Tuts Battles</h2>
-    <p class="tut-theme" id="tbTutLine"><strong>Keep the tension going.</strong> The clock is counting it.</p>
-    <p class="lead" data-app-copy='[["each top hold counts for at most 10 seconds", "each plank push press counts for at most 10 seconds"]]'>Three minutes, head to head. Both tap ready. A shared countdown ("Set up, go on three. One, two, three, Go.") starts the clock. Then a 3:00 clock runs on both phones, and each phone counts its own reps. Stay in plank: push-ups or resting at the top are fine, but each top hold counts for at most 10 seconds of time under tension. Drop a knee, stand up, or leave the frame and you lose on the spot. If nobody breaks, more time under tension at 3:00 wins, then more reps; still tied is a draw. Video never uploads. Optional ZAB wager: set a stake when you create the room, both lock it in before the countdown, and the winner takes the pot. A tie refunds both stakes. Leaving or 30 seconds of silence is a forfeit.</p>
-    <p class="note" id="tbSignIn"><a href="#play">Sign in</a> to create or join a Push Press TUT Battle.</p>
-    <div id="tbStart" hidden>
-      <div class="row"><button class="btn" id="tbCreate" type="button">Create arena</button></div>
-      <label for="tbCode">Or join with a code</label>
-      <div class="row"><input id="tbCode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="K7QX" style="max-width:9rem;text-transform:uppercase;letter-spacing:.2em"><button class="btn ghost" id="tbJoin" type="button">Join</button></div>
-    </div>
-    <div class="card" id="tbLobby" hidden>
-      <p class="note" style="margin:0">Room code. Share it with your opponent.</p>
-      <div class="battle-code" id="tbRoomCode">----</div>
-      <div class="stats duo">
-        <div class="stat"><b id="tbP1">…</b><span id="tbP1s">Player 1</span></div>
-        <div class="stat"><b id="tbP2">Waiting…</b><span id="tbP2s">Player 2</span></div>
-      </div>
-      <div id="tbBoard" class="card wb-board" hidden aria-live="off"><div class="arc-head"><strong>Plank Push Press Tuts Battles live board</strong></div><div id="tbBoardBody" class="arc"><div class="arc-fx"></div><div class="arc-main"></div></div></div>
-      <div class="battle-count" id="tbCount" hidden></div>
-      <div id="tbCamWrap" hidden style="margin:.6rem auto;max-width:16rem"><video id="tbVid" autoplay playsinline muted style="width:100%;border-radius:14px;background:#101816;transform:scaleX(-1)"></video><button class="btn cam-end-btn" id="tbEndBtn" type="button" aria-label="End set and turn the camera off">End set</button></div>
-      <p class="note" id="tbCamNote" style="text-align:center"></p>
-      <div class="row"><button class="btn ghost rec-btn" type="button" data-rec="tbCamWrap" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button><button class="btn ghost" id="tbCam" type="button" hidden>Turn on camera</button><button class="btn" id="tbReady" type="button" hidden>I'm ready</button><button class="btn" id="tbRematch" type="button" hidden>Rematch</button><button class="btn ghost" id="tbLeave" type="button">Leave</button></div>
-    </div>
-    <p class="note" id="tbStatus" aria-live="polite"></p>
-    <h3 style="margin-top:1.6rem">Plank Push Press Tuts Battles ranking</h3>
-    <table>
-      <thead><tr><th>#</th><th>Player</th><th>W</th><th>L</th><th>Best TUT</th><th>Best reps</th></tr></thead>
-      <tbody id="tbRankBody"><tr><td colspan="6">Waiting for battles…</td></tr></tbody>
-    </table>
-  </section>
-
-  <section id="limbobattles">
-    <h2>Gyatt Limbo Squat Battles</h2>
-    <p class="tut-theme" id="glbTutLine"><strong>Stay under the fire line.</strong> The clock only counts while you hold there.</p>
-    <p class="lead" id="glbRules">Head to head, one on one. Both tap ready. When both are ready, both clocks start at the same moment on a single Go — no countdown. Each clock counts up from 0:00 while you hold underneath the fire line. Your clock stops for good if you rise above the fire line, or if you leave the frame for 3 seconds. Whoever holds under the fire line the longest wins. The battle ends when both clocks have stopped, or as soon as one clock stops and the other player is already ahead. If the hold times are within 0.5 seconds, the deeper position reached wins; still tied is a draw. Video never uploads. Leaving the match, or 30 seconds of silence before Go, is a forfeit.</p>
-    <div class="card record-card" id="glbRecordCard" aria-live="polite">
-      <div class="stat"><b id="glbRecordVal">No record yet — be the first.</b><span id="glbRecordLabel">Record to beat</span></div>
-      <p class="record-new" id="glbRecordNew">New record!</p>
-    </div>
-    <p class="note" id="glbSignIn"><a href="#play">Sign in</a> to create or join a Gyatt Limbo Squat battle.</p>
-    <div id="glbStart" hidden>
-      <div class="row"><button class="btn" id="glbCreate" type="button">Create arena</button></div>
-      <label for="glbCode">Or join with a code</label>
-      <div class="row"><input id="glbCode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="K7QX" style="max-width:9rem;text-transform:uppercase;letter-spacing:.2em"><button class="btn ghost" id="glbJoin" type="button">Join</button></div>
-    </div>
-    <div class="card" id="glbLobby" hidden>
-      <p class="note" style="margin:0">Room code. Share it with your opponent.</p>
-      <div class="battle-code" id="glbRoomCode">----</div>
-      <div class="stats duo">
-        <div class="stat"><b id="glbP1Clock">0:00</b><span id="glbP1s">Player 1</span><span class="fine" id="glbP1state">Waiting</span></div>
-        <div class="stat"><b id="glbP2Clock">0:00</b><span id="glbP2s">Player 2</span><span class="fine" id="glbP2state">Waiting</span></div>
-      </div>
-      <div id="glbBoard" class="card wb-board" hidden aria-live="off"><div class="arc-head"><strong>Gyatt Limbo Squat Battles live board</strong></div><div id="glbBoardBody" class="arc"><div class="arc-fx"></div><div class="arc-main"></div></div></div>
-      <p class="battle-count" id="glbGo" hidden aria-live="assertive">Go</p>
-      <div id="glbCamWrap" hidden style="margin:.6rem auto;max-width:16rem"><video id="glbVid" autoplay playsinline muted style="width:100%;border-radius:14px;background:#101816;transform:scaleX(-1)"></video><button class="btn cam-end-btn" id="glbEndBtn" type="button" aria-label="End set and turn the camera off">End set</button></div>
-      <p class="note" id="glbCamNote" style="text-align:center"></p>
-      <div class="row"><button class="btn ghost rec-btn" type="button" data-rec="glbCamWrap" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button><button class="btn ghost" id="glbCam" type="button" hidden>Turn on camera</button><button class="btn" id="glbReady" type="button" hidden>I'm ready</button><button class="btn ghost" id="glbRematch" type="button" hidden>Rematch</button><button class="btn ghost" id="glbLeave" type="button">Leave</button></div>
-    </div>
-    <p class="note" id="glbStatus" aria-live="polite"></p>
-    <h3 style="margin-top:1.6rem">Gyatt Limbo Squat battles ranking</h3>
-    <table>
-      <thead><tr><th>#</th><th>Player</th><th>W</th><th>L</th><th>Best hold</th></tr></thead>
-      <tbody id="glbRankBody"><tr><td colspan="5">Waiting for battles…</td></tr></tbody>
-    </table>
-  </section>
-
-  <section id="battles">
-    <h2>Plank Battles</h2>
-    <p class="tut-theme" id="plankBattleTutLine"><strong>You're under tension the whole hold.</strong> Breathe through it.</p>
-    <p class="lead">Challenge a friend to a plank, phone to phone. Make a room, share the 4-letter code, and you both get the same countdown. Hold from GO. When you drop, tap I dropped. Last one holding wins. Forfeit or leave and your opponent wins. Keep this page open: switching away marks your hold unverified. Honor system. Optional ZAB wager: set a stake when you create the room, both lock it in before the countdown, and the winner takes the pot. With a wager, the longest hold wins. Holds within 1 second are a draw and both stakes come back. 30 seconds of silence is a forfeit.</p>
-    <div class="card record-card" id="battleRecordCard" aria-live="polite">
-      <div class="stat"><b id="battleRecordVal">No record yet — be the first.</b><span id="battleRecordLabel">Record to beat</span></div>
-      <p class="record-new" id="battleRecordNew">New record!</p>
-    </div>
-    <p class="note" id="battleSignIn"><a href="#play">Sign in</a> to create or join a battle.</p>
-    <div id="battleStart" hidden>
-      <div class="row"><button class="btn" id="battleCreate" type="button">Create arena</button></div>
-      <label for="battleCode">Or join with a code</label>
-      <div class="row"><input id="battleCode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="K7QX" style="max-width:9rem;text-transform:uppercase;letter-spacing:.2em"><button class="btn ghost" id="battleJoin" type="button">Join</button></div>
-    </div>
-    <div class="card" id="battleLobby" hidden>
-      <p class="note" style="margin:0">Room code. Share it with your opponent.</p>
-      <div class="battle-code" id="battleRoomCode">----</div>
-      <div class="stats duo">
-        <div class="stat"><b id="battleP1">…</b><span id="battleP1s">Player 1</span></div>
-        <div class="stat"><b id="battleP2">Waiting…</b><span id="battleP2s">Player 2</span></div>
-      </div>
-      <div id="battleBoard" class="card wb-board" hidden aria-live="off"><div class="arc-head"><strong>Plank Battles live board</strong></div><div id="battleBoardBody" class="arc"><div class="arc-fx"></div><div class="arc-main"></div></div></div>
-      <div class="battle-count" id="battleCount" hidden></div>
-      <div class="row"><button class="btn" id="battleReady" type="button" hidden>I'm ready</button><button class="btn" id="battleDrop" type="button" hidden>I dropped</button><button class="btn danger" id="battleForfeit" type="button" hidden>Forfeit</button><button class="btn ghost" id="battleLeave" type="button">Leave</button></div>
-    </div>
-    <p class="note" id="battleStatus" aria-live="polite"></p>
-  </section>
-
+  
+  
+  
   <section id="za-honey" aria-labelledby="zaHoneyTitle">
     <h2 id="zaHoneyTitle">Za Honey</h2>
     <p class="zh-credit"><span>Powered by Za Honey</span><a class="zh-logo-link" href="#za-honey" aria-label="Za Honey: go to the Za Honey section"><picture><source srcset="/za-honey-logo.webp" type="image/webp"><img src="/za-honey-logo.png" width="207" height="240" alt="Za Honey logo" loading="lazy" decoding="async"></picture></a><span class="zh-shopify" data-shopify-url="">Za Honey on Shopify, coming soon</span></p>
@@ -3667,9 +3680,37 @@ function goToUserDash() {
     setTimeout(finish, 900);
   }
 }
+function openBattleTab(id) {
+  const ids = ["tutbattles", "limbobattles", "battles"];
+  if (ids.indexOf(id) < 0) return false;
+  ids.forEach((pid) => {
+    const panel = document.getElementById(pid);
+    const tab = document.querySelector('[data-battle-tab="' + pid + '"]');
+    const on = pid === id;
+    if (panel) panel.hidden = !on;
+    if (tab) {
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+      tab.tabIndex = on ? 0 : -1;
+    }
+  });
+  return true;
+}
+document.addEventListener("click", (e) => {
+  const tab = e.target.closest && e.target.closest("[data-battle-tab]");
+  if (!tab) return;
+  const id = tab.getAttribute("data-battle-tab");
+  if (!openBattleTab(id)) return;
+  e.preventDefault();
+  if (history && history.replaceState) history.replaceState(null, "", "#" + id);
+  else location.hash = id;
+  if (typeof peScrollToId === "function") peScrollToId(id, { smooth: false });
+});
 function peApplyHash(opts) {
   let name = peHashName(location.hash);
   if (name === "plank-prompt") name = "plank";
+  if (name === "tutbattles" || name === "limbobattles" || name === "battles") {
+    openBattleTab(name);
+  }
   if (name === "userDash") {
     e.preventDefault();
     goToUserDash();
@@ -3702,6 +3743,9 @@ document.addEventListener("click", (e) => {
     peScrollToId("tut-card", { smooth: false, gap: 22 });
     flashTutDef();
     return;
+  }
+  if (name === "tutbattles" || name === "limbobattles" || name === "battles") {
+    openBattleTab(name);
   }
   const target = name && document.getElementById(name);
   if (target && (target.tagName === "SECTION" || target.id === "tut-card" || target.id === "playEarn10k" || target.id === "za-honey" || target.id === "userDash")) {

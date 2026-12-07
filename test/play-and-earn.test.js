@@ -9,7 +9,6 @@ check("Activate & Earn section, tabs, motto, and tab panels are gone",
   !/id="play-and-earn"/.test(html)
   && !/<h2>Activate &amp; Earn<\/h2>/.test(html)
   && !/id="peMotto"/.test(html)
-  && !/role="tablist"/.test(html)
   && !/id="pe-tab-zab"/.test(html)
   && !/<section id="zab"/.test(html)
   && !/<section id="washerbattle"/.test(html)

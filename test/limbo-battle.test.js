@@ -60,10 +60,11 @@ check("forfeit: a seat that left loses; a claimGone on a seat means the other se
   (() => { const f1 = L.forfeitOf({ players: { a: { leftAt: 1 }, b: {} } }), f2 = L.forfeitOf({ players: { a: {}, b: { claimGone: true } } }), f3 = L.forfeitOf({ players: { a: { leftAt: 1 }, b: { leftAt: 2 } } });
     return f1.loser === "a" && f1.winner === "b" && f1.reason === "left" && f2.loser === "a" && f2.winner === "b" && f2.reason === "gone" && f3.both === true && L.forfeitOf({ players: { a: {}, b: {} } }) == null; })());
 
-const sec = html.slice(html.indexOf('<section id="limbobattles">'), html.indexOf("</section>", html.indexOf('<section id="limbobattles">')) + 10);
-check("section #limbobattles is always visible (not a tabpanel) with heading, rules, create/join, both clocks, ranking",
-  /<section id="limbobattles">/.test(html) && /<h2>Gyatt Limbo Squat Battles<\/h2>/.test(sec)
-  && !/role="tabpanel"/.test(sec) && !/\shidden>/.test(sec.slice(0, 80))
+const limboAt = html.search(/<section id="limbobattles"[^>]*>/);
+const sec = html.slice(limboAt, html.indexOf("</section>", limboAt) + 10);
+check("section #limbobattles is a battles-hub tabpanel with heading, rules, create/join, both clocks, ranking",
+  /<section id="limbobattles"[^>]*role="tabpanel"/.test(html) && /<h2>Gyatt Limbo Squat Battles<\/h2>/.test(sec)
+  && /role="tabpanel"/.test(sec) && /data-battle-tab="limbobattles"/.test(html)
   && /id="glbRules"/.test(sec) && /no countdown/.test(sec) && /counts up from 0:00/.test(sec)
   && /3 seconds/.test(sec) && /0\.5 seconds/.test(sec) && /before Go/.test(sec)
   && /id="glbCreate"/.test(sec) && /id="glbJoin"/.test(sec) && /id="glbReady"/.test(sec)

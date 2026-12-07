@@ -4,7 +4,7 @@ const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 const html = read("index.html");
 const L = require("../limbo-battle.js"), PB = require("../plank-battle.js"), PR = require("../zab-pr.js");
 const R = []; const check = (n, ok, why) => { console.log(`${ok ? "PASS" : "FAIL"}  ${n}${ok || why == null ? "" : " :: " + why}`); R.push(!!ok); };
-const slice = (id) => { const i = html.indexOf('<section id="' + id + '">'); return html.slice(i, html.indexOf("</section>", i) + 10); };
+const slice = (id) => { const i = html.search(new RegExp('<section id="' + id + '"[^>]*>')); return html.slice(i, html.indexOf("</section>", i) + 10); };
 const limbo = slice("limbobattles"), battles = slice("battles"), push = slice("push");
 
 check("limbo placeholder is the exact visible text", /id="glbRecordVal">No record yet — be the first\.</.test(limbo) && /id="glbRecordLabel">Record to beat</.test(limbo) && /id="glbRecordNew">New record!</.test(limbo));

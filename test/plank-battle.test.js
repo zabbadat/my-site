@@ -32,7 +32,8 @@ check("recordText is m:ss.s plus name", PB.recordText({ holdMs: 90000, name: "Sa
   const best = PB.bestHold(rooms);
   check("bestHold uses only verified done holds and skips forfeits / unverified / live", best && best.holdMs === 55000 && best.name === "Bo" && PB.recordText(best) === "0:55.0 Bo");
 }
-const bsec = html.slice(html.indexOf('<section id="battles">'), html.indexOf("</section>", html.indexOf('<section id="battles">')) + 10);
+const battlesAt = html.search(/<section id="battles"[^>]*>/);
+const bsec = html.slice(battlesAt, html.indexOf("</section>", battlesAt) + 10);
 check("plank record card is in #battles with placeholder and Record to beat label, before create/join",
   /id="battleRecordCard"/.test(bsec) && /id="battleRecordVal">No record yet — be the first\.</.test(bsec)
   && /id="battleRecordLabel">Record to beat</.test(bsec) && /id="battleRecordNew">New record!</.test(bsec)
