@@ -1641,6 +1641,49 @@ try{
   </div>
   <p class="home-dict" id="homeDict"><strong>Zabbadat</strong> <i>(noun)</i>: a movement of action excellence in health equity and gamified wellness, in which activities include the plank push press, the Gyatt limbo squat, Zabba Washers, and the plank, alongside 10,000 steps and Za Honey nutrition. All actions are time under tension. Earn <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> rewards and rank on the TUTS.</p>
 
+  <section id="bppSection" class="bpp-section" hidden>
+    <div class="card bpp" id="bpp" aria-labelledby="bppTitle" hidden>
+      <h2 id="bppTitle"><span data-bpp-label></span> <span class="bpp-badge" data-bpp-acronym aria-hidden="true"></span></h2>
+      <p class="bpp-lead"><span data-bpp-label></span>: pick the picture that covers your face on camera. Your pick shows on every camera, in your recorded clips and on your profile.</p>
+      <p class="bpp-locked" id="bppLocked" hidden><span data-bpp-label></span> with your own pictures is a members-only perk right now. You can still pick a built-in one.</p>
+      <div class="bpp-viewer">
+        <button class="bpp-arrow" id="bppPrev" type="button" aria-label="Previous picture">&#8249;</button>
+        <div class="bpp-stage" id="bppStage" tabindex="0" role="group" aria-roledescription="carousel" data-bpp-aria=" preview. Swipe or use the arrow keys to change it.">
+          <svg class="bpp-body" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><path d="M20 200c4-46 36-70 80-70s76 24 80 70z" fill="#2a3833"/></svg>
+          <img id="bppBigImg" class="bpp-big" src="/zd-square.png" width="512" height="512" alt="" data-bpp-alt=": selected picture" decoding="async">
+        </div>
+        <button class="bpp-arrow" id="bppNext" type="button" aria-label="Next picture">&#8250;</button>
+      </div>
+      <p class="bpp-name"><span id="bppName">Zabbadat logo</span> · <span id="bppCount">1 of 3</span> <button class="btn ghost bpp-small" id="bppAdjustBtn" type="button" hidden>Adjust crop</button></p>
+      <button class="btn bpp-open" id="bppOpen" type="button">Choose a picture</button>
+      <div class="bpp-snap" id="bppSnap" hidden>
+        <video id="bppSnapVid" autoplay playsinline muted></video>
+        <div class="row bpp-snap-actions">
+          <button class="btn bpp-open" id="bppSnapBtn" type="button">Snap</button>
+          <button class="btn ghost" id="bppSnapCancel" type="button">Cancel</button>
+        </div>
+      </div>
+      <div id="bppTools">
+      <div class="bpp-adjust" id="bppAdjust" hidden>
+        <label for="bppZoom">Zoom</label> <input id="bppZoom" type="range" min="1" max="3" step="0.05" value="1">
+        <span class="bpp-hint">Drag the picture to move it.</span>
+        <button class="btn ghost bpp-small" id="bppAdjustDone" type="button">Done</button>
+      </div>
+      <div class="bpp-grid" id="bppGrid" role="list" data-bpp-aria=": all pictures"></div>
+      <div class="row bpp-actions">
+        <button class="btn" id="bppTake" type="button">Take photo</button>
+        <button class="btn ghost" id="bppUpload" type="button">Upload photo</button>
+        <input id="bppCam" type="file" accept="image/*" capture="user" hidden>
+        <input id="bppFile" type="file" accept="image/*,.heic,.heif" hidden>
+      </div>
+      <p class="bpp-members-only" id="bppMembersOnly" hidden>Members only</p>
+      </div>
+      <p class="note bpp-status" id="bppStatus" aria-live="polite"></p>
+      <button class="btn ghost bpp-small" id="bppAgain" type="button" hidden>Try another file</button>
+      <p class="fine" id="bppCaption">Only upload pictures you have the rights to. No one else's face without their consent. Pictures are resized to match the format to cover your face and to keep you undoxed.</p>
+    </div>
+  </section>
+
   <aside class="promo-banner" id="promoBanner" aria-label="Giveaway">
     <svg class="promo-fall" viewBox="0 0 410 146" width="410" height="146" aria-hidden="true" focusable="false">
       <!-- Holiday still life in the harvest scene's arrangement: wreath, gifts, ornaments, snowflakes, candy cane, evergreen. -->
@@ -1871,50 +1914,27 @@ try{
       </div>
     </div>
   </section>
-  <section id="bppSection" class="bpp-section" hidden>
-    <div class="card bpp" id="bpp" aria-labelledby="bppTitle" hidden>
-      <h2 id="bppTitle"><span data-bpp-label></span> <span class="bpp-badge" data-bpp-acronym aria-hidden="true"></span></h2>
-      <p class="bpp-lead"><span data-bpp-label></span>: pick the picture that covers your face on camera. Your pick shows on every camera, in your recorded clips and on your profile.</p>
-      <p class="bpp-locked" id="bppLocked" hidden><span data-bpp-label></span> with your own pictures is a members-only perk right now. You can still pick a built-in one.</p>
-      <div class="bpp-viewer">
-        <button class="bpp-arrow" id="bppPrev" type="button" aria-label="Previous picture">&#8249;</button>
-        <div class="bpp-stage" id="bppStage" tabindex="0" role="group" aria-roledescription="carousel" data-bpp-aria=" preview. Swipe or use the arrow keys to change it.">
-          <svg class="bpp-body" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><path d="M20 200c4-46 36-70 80-70s76 24 80 70z" fill="#2a3833"/></svg>
-          <img id="bppBigImg" class="bpp-big" src="/zd-square.png" width="512" height="512" alt="" data-bpp-alt=": selected picture" decoding="async">
-        </div>
-        <button class="bpp-arrow" id="bppNext" type="button" aria-label="Next picture">&#8250;</button>
-      </div>
-      <p class="bpp-name"><span id="bppName">Zabbadat logo</span> · <span id="bppCount">1 of 3</span> <button class="btn ghost bpp-small" id="bppAdjustBtn" type="button" hidden>Adjust crop</button></p>
-      <button class="btn bpp-open" id="bppOpen" type="button">Choose a picture</button>
-      <div class="bpp-snap" id="bppSnap" hidden>
-        <video id="bppSnapVid" autoplay playsinline muted></video>
-        <div class="row bpp-snap-actions">
-          <button class="btn bpp-open" id="bppSnapBtn" type="button">Snap</button>
-          <button class="btn ghost" id="bppSnapCancel" type="button">Cancel</button>
-        </div>
-      </div>
-      <div id="bppTools">
-      <div class="bpp-adjust" id="bppAdjust" hidden>
-        <label for="bppZoom">Zoom</label> <input id="bppZoom" type="range" min="1" max="3" step="0.05" value="1">
-        <span class="bpp-hint">Drag the picture to move it.</span>
-        <button class="btn ghost bpp-small" id="bppAdjustDone" type="button">Done</button>
-      </div>
-      <div class="bpp-grid" id="bppGrid" role="list" data-bpp-aria=": all pictures"></div>
-      <div class="row bpp-actions">
-        <button class="btn" id="bppTake" type="button">Take photo</button>
-        <button class="btn ghost" id="bppUpload" type="button">Upload photo</button>
-        <input id="bppCam" type="file" accept="image/*" capture="user" hidden>
-        <input id="bppFile" type="file" accept="image/*,.heic,.heif" hidden>
-      </div>
-      <p class="bpp-members-only" id="bppMembersOnly" hidden>Members only</p>
-      </div>
-      <p class="note bpp-status" id="bppStatus" aria-live="polite"></p>
-      <button class="btn ghost bpp-small" id="bppAgain" type="button" hidden>Try another file</button>
-      <p class="fine" id="bppCaption">Only upload pictures you have the rights to. No one else's face without their consent. Pictures are resized to match the format to cover your face and to keep you undoxed.</p>
-    </div>
-  </section>
   <section class="washers" id="claim">
-    <h2>Pitch washers, walk your steps, claim your free starter pack</h2>
+    <!-- Holiday special copy (edit here only):
+         headline: Zabbadat Holiday Special
+         tagline:  Move, breathe, and walk 10,000 steps this season. -->
+    <aside class="holiday-special" id="holidaySpecial" aria-label="Zabbadat Holiday Special">
+      <p class="holiday-special-headline">Zabbadat Holiday Special</p>
+      <p class="holiday-special-tagline">Move, breathe, and walk 10,000 steps this season.</p>
+    </aside>
+    <div class="holiday-trio" id="holidayTrio">
+      <a class="holiday-trio-card is-specialty" href="#washers">
+        <span class="holiday-trio-seal">Specialty</span>
+        <h3>Pitch washers</h3>
+      </a>
+      <a class="holiday-trio-card" href="#steps">
+        <h3>Walk your steps</h3>
+      </a>
+      <a class="holiday-trio-card" href="#claimForm">
+        <h3>Claim your free starter pack</h3>
+      </a>
+    </div>
+    <h2 class="holiday-claim-title">Pitch washers, walk your steps, claim your free starter pack</h2>
     <p class="lead">Three Zabba washers and a box. Sign up, then take part: pitch Zabba washers and walk your steps to earn ZAB. That's all it takes.</p>
     <form class="signup" id="claimForm" action="https://formspree.io/f/xwlpenlp" method="POST">
       <label for="claimName">Name</label>
@@ -2651,6 +2671,84 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
     grid-row: 1;
   }
 }
+
+/* Pin BPP row: right-aligned, equal Get BPP / Dashboard pills, clear of the steps bar.
+   Top bar: signed-in badge stays clear of the wrapped nav links. */
+#pfpProtectDef{display:flex;justify-content:flex-end;align-items:center;flex-wrap:nowrap;gap:.45rem;margin:8px 8%;padding:0;min-height:0;min-width:0;box-sizing:border-box;font-size:13px;line-height:1.2;position:relative;z-index:1;white-space:nowrap;color:var(--muted);font-weight:400;--bpp-pill-w:5.15rem}
+#pfpProtectDef .pfp-bpp-name{flex:0 1 auto;min-width:0;white-space:nowrap;font-weight:500;font-size:13px;color:var(--text,#f5f7f6);overflow:visible}
+#pfpProtectDef .pfp-def-hook{flex:none;display:inline-flex;align-items:center;justify-content:center;margin:0;padding:0 .15rem;border:0;background:none;min-height:44px;font-family:inherit;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;line-height:1;color:var(--lime,#C6FF00);white-space:nowrap}
+#pfpProtectDef .pfp-def-bpp,#pfpProtectDef .pe-mini-go{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:var(--bpp-pill-w);min-width:var(--bpp-pill-w);height:44px;min-height:44px;padding:0 .5rem;margin:0;border:0;border-radius:999px;background:var(--grad,linear-gradient(135deg,#C6FF00,#FF8A00,#FF2E93));color:#0e1412;font-family:inherit;font-size:.82rem;font-weight:700;letter-spacing:.01em;line-height:1;text-decoration:none;white-space:nowrap;box-shadow:0 3px 10px rgba(255,46,147,.22)}
+#pfpProtectDef + #playEarn10k.pe-10k{margin-top:0}
+#pinHead #playEarn10k.pe-10k{padding:.12rem .6rem .1rem}
+#pinHead .pe-mini{margin:.04rem 0 0;padding:.04rem 0 0}
+@media (max-width:700px){
+  #pfpProtectDef{margin:8px 6%;gap:.28rem;font-size:11px;--bpp-pill-w:4.35rem}
+  #pfpProtectDef .pfp-bpp-name{font-size:10.5px;flex:0 0 auto}
+  #pfpProtectDef .pfp-def-hook{font-size:.5rem;letter-spacing:.04em;padding:0}
+  #pfpProtectDef .pfp-def-bpp,#pfpProtectDef .pe-mini-go{font-size:.72rem}
+  #pinHead > nav{gap:.25rem .5rem}
+  #pinHead nav > .zt-badge{margin-left:.5rem!important;align-self:center;max-width:min(48vw,calc(100% - 7.5rem))}
+  #pinHead nav > .pfp-row{min-height:36px;margin:0;padding:.04rem 0 0}
+  #pinHead nav > div{flex:0 0 100%;width:100%;margin-top:2px}
+  #pinHead #playEarn10k.pe-10k{padding:.1rem .5rem .08rem}
+}
+@media (max-width:380px){
+  #pfpProtectDef{margin:8px 4%;gap:.22rem;--bpp-pill-w:4.15rem}
+  #pfpProtectDef .pfp-bpp-name{font-size:10px}
+  #pfpProtectDef .pfp-def-hook{font-size:.46rem;letter-spacing:.03em}
+  #pfpProtectDef .pfp-def-bpp,#pfpProtectDef .pe-mini-go{font-size:.68rem}
+}
+@media (min-width:701px){
+  #pfpProtectDef{margin:8px 7%;--bpp-pill-w:5.2rem}
+  #pfpProtectDef .pfp-bpp-name{font-size:14px}
+  #pfpProtectDef .pfp-def-hook{font-size:.75rem}
+  #pfpProtectDef .pfp-def-bpp,#pfpProtectDef .pe-mini-go{font-size:.86rem}
+}
+/* In-page BPP band: 20px under the quote when signed in; no gap when hidden. */
+body.has-bpp section.hero{padding-bottom:4rem}
+body.has-bpp .home-dict{padding-bottom:0}
+body.has-bpp #bppSection.bpp-section:not([hidden]){display:block;margin:20px auto 0;padding:0 8% 1.15rem}
+#bppSection[hidden]{display:none}
+.home-dict + .promo-banner,
+#bppSection + .promo-banner,
+.home-dict + #bppSection[hidden] + .promo-banner{margin-top:0}
+
+/* Zabbadat Holiday Special — copy is in #holidaySpecial; CSS-only sparkle/shimmer. */
+.holiday-special{position:relative;overflow:hidden;isolation:isolate;margin:0 auto 14px;padding:1.55rem 1.25rem 1.4rem;max-width:52rem;width:100%;box-sizing:border-box;border-radius:20px;border:1px solid #ffd978;color:#fffaf0;text-align:center;background:linear-gradient(118deg,#8e1424 0%,#5c101c 26%,#14523a 68%,#07281e 100%);box-shadow:0 0 0 1px rgba(255,217,120,.45),0 0 36px rgba(255,200,80,.4),0 0 64px rgba(180,20,40,.28),inset 0 0 48px rgba(0,0,0,.22)}
+.holiday-special-headline{position:relative;z-index:1;margin:0 0 .4rem;font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(2.2rem,7vw,3.55rem);line-height:1.08;letter-spacing:-.02em;color:#ffe9a8;text-shadow:0 0 14px rgba(255,217,120,.95),0 0 32px rgba(255,80,70,.4),0 2px 0 #4a0c14}
+.holiday-special-tagline{position:relative;z-index:1;margin:0;font-family:Outfit,sans-serif;font-weight:500;font-size:clamp(.98rem,2.4vw,1.2rem);line-height:1.35;color:#f7f1e4;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.holiday-special::before{content:"";position:absolute;inset:-20%;z-index:0;pointer-events:none;background-image:radial-gradient(circle at 12% 28%,rgba(255,255,255,.85) 0 2px,transparent 3px),radial-gradient(circle at 78% 18%,rgba(255,233,168,.9) 0 1.6px,transparent 3px),radial-gradient(circle at 62% 72%,rgba(255,255,255,.7) 0 1.4px,transparent 3px),radial-gradient(circle at 28% 78%,rgba(255,233,168,.75) 0 1.8px,transparent 3px),radial-gradient(circle at 88% 58%,rgba(255,255,255,.6) 0 1.2px,transparent 2.5px);animation:holiday-drift 14s ease-in-out infinite alternate;opacity:.85}
+.holiday-special::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(105deg,transparent 25%,rgba(255,233,168,.28) 48%,transparent 70%);transform:translateX(-130%);animation:holiday-shimmer 5.2s ease-in-out 1.1s infinite}
+@keyframes holiday-shimmer{0%,18%{transform:translateX(-130%)}55%,100%{transform:translateX(130%)}}
+@keyframes holiday-drift{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(2%,3%,0)}}
+@keyframes holiday-enter{0%{opacity:0;transform:translateY(18px) scale(.97);filter:drop-shadow(0 0 0 rgba(255,217,120,0))}55%{opacity:1;transform:translateY(0) scale(1.015);filter:drop-shadow(0 0 22px rgba(255,217,120,.55))}100%{opacity:1;transform:translateY(0) scale(1);filter:drop-shadow(0 0 10px rgba(255,217,120,.28))}}
+@keyframes holiday-pulse{0%{box-shadow:0 0 0 1px rgba(255,217,120,.45),0 0 36px rgba(255,200,80,.4),0 0 64px rgba(180,20,40,.28)}40%{box-shadow:0 0 0 2px rgba(255,217,120,.8),0 0 48px rgba(255,217,120,.7),0 0 80px rgba(180,20,40,.4)}100%{box-shadow:0 0 0 1px rgba(255,217,120,.45),0 0 36px rgba(255,200,80,.4),0 0 64px rgba(180,20,40,.28)}}
+.holiday-special.holiday-await,.holiday-trio-card.holiday-await{opacity:0;transform:translateY(16px) scale(.97)}
+.holiday-special.holiday-in{animation:holiday-enter .9s ease both,holiday-pulse 1.6s ease-out .7s 1}
+.holiday-trio-card.holiday-in{animation:holiday-enter .8s ease both}
+.holiday-trio{display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:14px;align-items:end;margin:0 auto 1.25rem;max-width:52rem;width:100%;box-sizing:border-box}
+.holiday-trio-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:132px;padding:1.15rem 1.05rem 1rem;box-sizing:border-box;border-radius:18px;border:1px solid rgba(255,255,255,.16);background:var(--card,#1b2723);color:var(--text,#f5f7f6);text-decoration:none;overflow:hidden}
+.holiday-trio-card h3{margin:0;font-family:"Cormorant Garamond",serif;font-weight:500;font-size:clamp(1.2rem,2.2vw,1.45rem);line-height:1.15;color:inherit}
+.holiday-trio-card.is-specialty{min-height:208px;padding:1.55rem 1.25rem 1.25rem;border:2px solid #ffd978;background:linear-gradient(160deg,#2a1a08 0%,#3d2a0c 42%,#14523a 100%);box-shadow:0 0 0 1px rgba(255,217,120,.35),0 0 28px rgba(255,200,80,.45),0 8px 24px rgba(0,0,0,.28);z-index:1}
+.holiday-trio-card.is-specialty h3{font-weight:600;font-size:clamp(1.75rem,3.4vw,2.35rem);color:#ffe9a8;text-shadow:0 0 12px rgba(255,217,120,.7)}
+.holiday-trio-seal{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:4.4rem;height:4.4rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#ffd978 45%,#c4922a 100%);color:#3a2208;font-family:Outfit,sans-serif;font-size:.62rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1.1;text-align:center;box-shadow:0 0 0 3px #7a4e10,0 0 16px rgba(255,217,120,.55);transform:rotate(-8deg)}
+.holiday-claim-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#claim{position:relative}
+@media (max-width:700px){
+  .holiday-trio{grid-template-columns:1fr 1fr;gap:12px}
+  .holiday-trio-card.is-specialty{grid-column:1/-1;min-height:168px;transform:none}
+  .holiday-special{padding:1.25rem 1rem 1.15rem;border-radius:16px}
+  body.has-bpp #bppSection.bpp-section:not([hidden]){padding-left:6%;padding-right:6%}
+}
+@media (max-width:380px){
+  .holiday-trio{gap:10px}
+  .holiday-trio-seal{width:3.9rem;height:3.9rem;font-size:.56rem;top:10px;right:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  .holiday-special::before,.holiday-special::after,.holiday-special,.holiday-trio-card,.holiday-special.holiday-in,.holiday-trio-card.holiday-in{animation:none!important}
+  .holiday-special.holiday-await,.holiday-trio-card.holiday-await{opacity:1;transform:none}
+}
+
 </style>
   <section id="todays-hide" class="th-locked">
     <h2 class="th-kicker">Today's Hide</h2>
@@ -8598,5 +8696,20 @@ boardSnap("stepAllBoardBody", query(collection(db, "dailySteps")), (snap) => pai
 onAuthStateChanged(auth, boardsOnUser); // after every boardSnap above is registered
 </script>
 <p id="prHitToast" hidden role="status" aria-live="polite">PR hit, one ZAB earned.</p>
+
+<script>
+(function(){
+  try{ if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; }catch(e){ return; }
+  var els=[].slice.call(document.querySelectorAll(".holiday-special, .holiday-trio-card"));
+  if(!els.length) return;
+  els.forEach(function(el){ el.classList.add("holiday-await"); });
+  function show(el){ el.classList.add("holiday-in"); el.classList.remove("holiday-await"); }
+  if(!("IntersectionObserver" in window)){ els.forEach(show); return; }
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if(en.isIntersecting){ show(en.target); io.unobserve(en.target); } });
+  },{threshold:0.25,rootMargin:"0px 0px -6% 0px"});
+  els.forEach(function(el){ io.observe(el); });
+})();
+</script>
 </body>
 </html>
