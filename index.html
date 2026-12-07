@@ -1414,6 +1414,11 @@ body.arcade-live #playEarn10k,body.arcade-live #pfpProtectDef{display:none}
 .home-games .tile-ic{width:60px;height:60px;color:#fff;flex:0 0 auto}
 .home-games + .hero{padding-top:2.4rem}
 
+/* Compact start buttons directly under the pinned enable-profile / BPP header (layout only). */
+.home-start-actions{display:flex;flex-wrap:wrap;gap:.4rem .5rem;align-items:stretch;margin:.35rem 6% .45rem;padding:0}
+.home-start-actions .btn{margin:0;min-height:44px;padding:.42rem .95rem;line-height:1.15}
+@media (max-width:430px){.home-start-actions{gap:.35rem .4rem;margin-left:4%;margin-right:4%}}
+
     /* Live Match / Watch Live cameras sit above Battles. */
     #live-cameras { padding: 0 8% 1.2rem; }
     @media (max-width: 700px) { #live-cameras { padding-left: 6%; padding-right: 6%; } }
@@ -1510,6 +1515,13 @@ body.arcade-live #playEarn10k,body.arcade-live #pfpProtectDef{display:none}
     </div>
   </div>
 </header>
+
+<nav class="home-start-actions" id="homeStartActions" aria-label="Start a session">
+  <a class="btn" href="#push" id="heroLongBtn">Start Time Under Tension Set</a>
+  <a class="btn ghost" href="#push" id="heroSetsBtn">Regular sets</a>
+  <a class="btn" href="#play">Start pitching <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> &amp; stepping</a>
+  <a class="btn ghost" href="#board">Live board</a>
+</nav>
 
 <div id="sessionStrip" class="arcade-strip" hidden>
   <div class="arcade-cell session-strip-cell"><span class="arcade-num" id="sessionStripReps">0</span><span class="arcade-lbl">Reps</span></div>
