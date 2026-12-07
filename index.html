@@ -1433,7 +1433,13 @@ body.arcade-live #playEarn10k,body.arcade-live #pfpProtectDef{display:none}
 .home-art img.small{width:34px;height:34px;left:16px;top:14px}
 .home-art .word{left:16px;bottom:10px;font-size:1.9rem}
 .home-start-actions .btn{margin:0;min-height:44px;padding:.42rem .95rem;line-height:1.15}
-@media (max-width:430px){.home-start-actions{gap:.35rem .4rem}}
+/* Phone: Start Time Under Tension Set (primary) takes the full row; Regular sets and Live board share the next row;
+   Start pitching takes the last full row (DOM order matches visual order). No button is left alone on a ragged row. */
+@media (max-width:700px){
+  .home-start-actions{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+  .home-start-actions .btn{width:100%;justify-content:center;text-align:center;box-sizing:border-box}
+  #heroLongBtn,#heroPitchBtn{grid-column:1/-1}
+}
 .hero-equity-note{margin:.55rem 0 0;max-width:36rem;font-family:Outfit,sans-serif;font-weight:500;font-size:clamp(.95rem,2.2vw,1.12rem);line-height:1.4;color:var(--text,#eef4f1)}
 .holiday-under-mission{margin:.15rem auto .7rem;padding:0 4%;max-width:56rem;box-sizing:border-box}
 .holiday-under-mission .holiday-special{margin-bottom:10px}
@@ -1574,8 +1580,8 @@ section.hero{padding-bottom:.65rem}
 <div class="home-start-actions" id="homeStartActions" role="navigation" aria-label="Start a session">
   <a class="btn" href="#push" id="heroLongBtn">Start Time Under Tension Set</a>
   <a class="btn ghost" href="#push" id="heroSetsBtn">Regular sets</a>
-  <a class="btn ghost" href="#play">Start pitching <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> &amp; stepping</a>
-  <a class="btn ghost" href="#board">Live board</a>
+  <a class="btn ghost" href="#board" id="heroLiveBtn">Live board</a>
+  <a class="btn ghost" href="#play" id="heroPitchBtn">Start pitching <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> &amp; stepping</a>
 </div>
 
 <div id="sessionStrip" class="arcade-strip" hidden>
