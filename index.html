@@ -1457,14 +1457,9 @@ body.arcade-live #playEarn10k,body.arcade-live #pfpProtectDef{display:none}
 @media (prefers-reduced-motion: reduce){
   .home-games .tile-ic{animation:none;will-change:auto}
 }
-/* TUTS gap art: side-by-side flat vs flex options between sections. */
-.tuts-gap{margin:1.1rem auto;padding:0 4%;max-width:44rem}
-.tuts-gap-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
-.tuts-gap-opt{margin:0;padding:0;background:transparent}
-.tuts-gap-opt img{display:block;width:100%;height:auto;border-radius:28px}
-.tuts-gap-opt figcaption{margin:.45rem 0 0;text-align:center;font-family:Outfit,sans-serif;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.72rem;color:#ffe9a8}
-.tuts-gap-lead{margin:.65rem 0 0;text-align:center;font-family:Outfit,sans-serif;font-size:.92rem;line-height:1.35;color:var(--text,#eef4f1)}
-@media (max-width:430px){.tuts-gap{padding:0 3%;margin:0.9rem auto}.tuts-gap-pair{gap:8px}}
+/* TUTS gap art: one small flat figure bridging the gaps between sections. */
+.tuts-gap{margin:.7rem auto;padding:0;text-align:center;line-height:0}
+.tuts-gap img{display:inline-block;width:clamp(64px,18vw,92px);height:auto}
 /* Battles hub tabs */
 .battle-tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0 .9rem}
 .battle-tab{appearance:none;cursor:pointer;min-height:44px;padding:.45rem .9rem;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;font:700 .92rem Outfit,sans-serif;line-height:1.15;text-align:center}
@@ -1966,19 +1961,7 @@ try{
     <a href="#battles-hub"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l22 22M8 8h6M8 8v6M26 34l8-8M31 37l6-6M40 8 18 30M40 8h-6M40 8v6M22 34l-8-8M17 37l-6-6"/></svg><span>Battles</span></a>
 
   </div>
-  <aside class="tuts-gap" id="tutsGapGames" aria-label="TUTS character art, two style options to choose from">
-    <div class="tuts-gap-pair">
-      <figure class="tuts-gap-opt">
-        <img src="/tuts-gap-flat.svg" width="400" height="480" alt="TUTS character in a flat campaign style, arms raised, holding tension." decoding="async" loading="lazy">
-        <figcaption>Flat</figcaption>
-      </figure>
-      <figure class="tuts-gap-opt">
-        <img src="/tuts-gap-flex.svg" width="400" height="480" alt="TUTS character in a defined flex pose, vascular arms raised, holding tension." decoding="async" loading="lazy">
-        <figcaption>Flex</figcaption>
-      </figure>
-    </div>
-    <p class="tuts-gap-lead">Two takes on the TUTS character. The same person, two finishes — pick one to keep in the gaps.</p>
-  </aside>
+  <aside class="tuts-gap" id="tutsGapGames" aria-hidden="true"><img src="/tuts-gap-flat.svg" width="240" height="260" alt="" decoding="async" loading="lazy"></aside>
   <section class="hero">
     <div class="hero-top">
       <div class="hero-copy">
@@ -2017,19 +2000,7 @@ try{
   </div>
 
   
-  <aside class="tuts-gap" id="tutsGapPractice" aria-label="TUTS character art, two style options to choose from">
-    <div class="tuts-gap-pair">
-      <figure class="tuts-gap-opt">
-        <img src="/tuts-gap-flat.svg" width="400" height="480" alt="TUTS character in a flat campaign style, arms raised, holding tension." decoding="async" loading="lazy">
-        <figcaption>Flat</figcaption>
-      </figure>
-      <figure class="tuts-gap-opt">
-        <img src="/tuts-gap-flex.svg" width="400" height="480" alt="TUTS character in a defined flex pose, vascular arms raised, holding tension." decoding="async" loading="lazy">
-        <figcaption>Flex</figcaption>
-      </figure>
-    </div>
-    <p class="tuts-gap-lead">Two takes on the TUTS character. The same person, two finishes — pick one to keep in the gaps.</p>
-  </aside>
+  <aside class="tuts-gap" id="tutsGapPractice" aria-hidden="true"><img src="/tuts-gap-flat.svg" width="240" height="260" alt="" decoding="async" loading="lazy"></aside>
   <section id="approach">
     <h2>The practice</h2>
     <p class="lead">A movement hub for everyone: to move, breathe, and belong.</p>
@@ -2169,19 +2140,7 @@ try{
       <tbody id="boardBody"><tr><td colspan="6">Waiting for games…</td></tr></tbody>
     </table>
   </section>
-  <aside class="tuts-gap" id="tutsGapBoard" aria-label="TUTS character art, two style options to choose from">
-    <div class="tuts-gap-pair">
-      <figure class="tuts-gap-opt">
-        <img src="/tuts-gap-flat.svg" width="400" height="480" alt="TUTS character in a flat campaign style, arms raised, holding tension." decoding="async" loading="lazy">
-        <figcaption>Flat</figcaption>
-      </figure>
-      <figure class="tuts-gap-opt">
-        <img src="/tuts-gap-flex.svg" width="400" height="480" alt="TUTS character in a defined flex pose, vascular arms raised, holding tension." decoding="async" loading="lazy">
-        <figcaption>Flex</figcaption>
-      </figure>
-    </div>
-    <p class="tuts-gap-lead">Two takes on the TUTS character. The same person, two finishes — pick one to keep in the gaps.</p>
-  </aside>
+  <aside class="tuts-gap" id="tutsGapBoard" aria-hidden="true"><img src="/tuts-gap-flat.svg" width="240" height="260" alt="" decoding="async" loading="lazy"></aside>
   <section id="cooling-box">
     <h2>Breath Equity</h2>
     <p class="section-sub" id="coolingSub">Breathwork &amp; Meditation — Zabsticking</p>
