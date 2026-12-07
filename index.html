@@ -1421,6 +1421,12 @@ body.arcade-live #playEarn10k,body.arcade-live #pfpProtectDef{display:none}
 .home-headline .aka{margin:0;color:var(--muted);font-size:.85rem}
 .home-headline .hero-equity-note{margin:.4rem 0 0;max-width:40rem;font-size:clamp(.9rem,2.1vw,1.05rem);line-height:1.4}
 .home-start-actions{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:stretch;gap:.4rem .5rem;margin:.7rem 6% .7rem;padding:0;position:relative;z-index:1}
+/* One primary button: Start Time Under Tension Set stays the filled gradient pill; the other three are outline buttons. */
+.home-start-actions .btn.ghost{background:transparent!important;color:var(--text,#eef4f1)!important;border:1.5px solid rgba(255,255,255,.55)!important;box-shadow:none!important;font-weight:600}
+.home-start-actions .btn.ghost:hover,.home-start-actions .btn.ghost:focus-visible{background:rgba(255,255,255,.12)!important;color:#fff!important;border-color:#fff!important}
+/* Signed out: the stats row is replaced by one line, "Sign in to track your totals". Signed in keeps the full mini dash. */
+#pinHead .pe-mini.is-signed-out .pe-mini-stats{display:none}
+#pinHead .pe-mini.is-signed-out .pe-mini-nudge{flex:1 1 100%;text-align:left;font-size:12px;letter-spacing:.02em}
 /* Shorter logo banner: the ZD mark and wordmark stay, the banner is about a third of its old height. */
 .home-art{height:96px;margin-top:0}
 .home-art img.big{width:190px;height:190px;right:-34px;top:-48px}
@@ -1554,7 +1560,7 @@ section.hero{padding-bottom:.65rem}
         <span class="pe-10k-label" id="playEarn10kLabel"><span id="playEarn10kText">0 / 10,000 · 4 </span><span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></span>
       </span>
     </div>
-    <div class="pe-mini" id="miniDash">
+    <div class="pe-mini is-signed-out" id="miniDash">
       <div class="pe-mini-stats">
         <span class="pe-mini-stat"><b id="miniDashZab">—</b><span>ZAB bag</span></span>
         <span class="pe-mini-stat"><b id="miniDashTut">—</b><span>TUT sets</span></span>
@@ -1573,7 +1579,7 @@ section.hero{padding-bottom:.65rem}
 <div class="home-start-actions" id="homeStartActions" role="navigation" aria-label="Start a session">
   <a class="btn" href="#push" id="heroLongBtn">Start Time Under Tension Set</a>
   <a class="btn ghost" href="#push" id="heroSetsBtn">Regular sets</a>
-  <a class="btn" href="#play">Start pitching <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> &amp; stepping</a>
+  <a class="btn ghost" href="#play">Start pitching <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> &amp; stepping</a>
   <a class="btn ghost" href="#board">Live board</a>
 </div>
 
@@ -8137,6 +8143,8 @@ function paintMiniDash() {
   const zabEl = $("miniDashZab"), tutEl = $("miniDashTut"), nudge = $("miniDashNudge");
   const signed = !!(typeof dashState !== "undefined" && dashState && dashState.signedIn);
   if (nudge) nudge.hidden = !!signed;
+  const miniBox = $("miniDash");
+  if (miniBox) miniBox.classList.toggle("is-signed-out", !signed);
   paintBreathCycles();
   if (!signed) {
     if (zabEl) zabEl.textContent = "—";
