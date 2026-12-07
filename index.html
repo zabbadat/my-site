@@ -2841,6 +2841,12 @@ body.has-bpp #bppSection.bpp-section:not([hidden]){display:block;margin:20px aut
 .holiday-trio-card.is-specialty h3{font-size:clamp(1.4rem,2.6vw,1.8rem)}
 .holiday-trio-card.is-specialty .holiday-trio-seal{width:3.6rem;height:3.6rem;font-size:.55rem;top:10px;right:10px}
 @media (max-width:700px){.holiday-trio-card.is-specialty{min-height:104px}.holiday-trio-card{min-height:104px}}
+/* Phone: the hero no longer reserves empty height under "Move. Breathe. Play." (its text column was given a 240px flex-basis and the hero a min-height),
+   so the Holiday banner follows the kicker and mission lines directly. */
+@media (max-width:700px){
+  section.hero{min-height:0}
+  .hero-top .hero-aside{flex:0 0 auto}
+}
 /* One container edge for the top of the page: nav, BPP row, steps/stats bar, headline and start buttons all share --home-edge
    (7% at desktop widths, 6% on phones, 4% on very narrow phones), so their left and right edges line up at 1280 and 390. */
 :root{--home-edge:6%}
