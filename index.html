@@ -1527,7 +1527,7 @@ n.addEventListener("scroll",f,{passive:true});window.addEventListener("resize",f
 function reduce(){try{return window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){return false;}}
 function inFs(){return /\bzab-solo-cam-fs\b|\bzab-cooling-fs\b/.test(document.documentElement.className);}
 var bar=document.querySelector("nav");
-var pin=document.getElementById("pinHead")||bar;
+var pinHeadEl=document.getElementById("pinHead")||bar;
 var links=[].slice.call(n.querySelectorAll('a[href^="#"]'));
 function usable(el){
   if(!el||el.hidden)return false;
@@ -1556,7 +1556,7 @@ function sectionFor(href){
 function current(){
   if(pinned)return pinned;
   if((window.scrollY||0)<16)return null;
-  var line=(pin?pin.offsetHeight:(bar?bar.offsetHeight:72))+8;
+  var line=(pinHeadEl?pinHeadEl.offsetHeight:(bar?bar.offsetHeight:72))+8;
   var hash=location.hash||"";
   var hashSlack=Math.max(240,Math.round((window.innerHeight||800)*0.45));
   var pick=null,best=-1/0;
@@ -1572,7 +1572,7 @@ function current(){
 }
 function spy(){
   if(inFs())return;
-  if(pin)pin.classList.toggle("is-scrolled",(window.scrollY||0)>8);
+  if(pinHeadEl)pinHeadEl.classList.toggle("is-scrolled",(window.scrollY||0)>8);
   if(bar)bar.classList.toggle("is-scrolled",(window.scrollY||0)>8);
   var on=current();
   for(var i=0;i<links.length;i++){
