@@ -1422,6 +1422,25 @@ body.arcade-live #playEarn10k,body.arcade-live #pfpProtectDef{display:none}
 .holiday-under-mission{margin:.15rem auto .7rem;padding:0 4%;max-width:56rem;box-sizing:border-box}
 .holiday-under-mission .holiday-special{margin-bottom:10px}
 .holiday-under-mission .holiday-trio{margin-bottom:0}
+/* Subtle idle motion on home tile characters. Transform/opacity only; off when reduced motion is requested. */
+.home-games .tile-ic{transform-origin:50% 85%;will-change:transform}
+.home-games a:nth-child(2) .tile-ic{animation-delay:.15s}
+.home-games a:nth-child(3) .tile-ic{animation-delay:.3s}
+.home-games a:nth-child(4) .tile-ic{animation-delay:.45s}
+.home-games a:nth-child(5) .tile-ic{animation-delay:.08s}
+.home-games a:nth-child(6) .tile-ic{animation-delay:.22s}
+.home-games a:nth-child(7) .tile-ic{animation-delay:.36s}
+.home-games a:nth-child(8) .tile-ic{animation-delay:.5s}
+.home-games a:nth-child(9) .tile-ic{animation-delay:.18s}
+.home-games a:nth-child(10) .tile-ic{animation-delay:.4s}
+@keyframes tile-idle-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes tile-light-loop{0%,100%{opacity:1}50%{opacity:.82}}
+@media (prefers-reduced-motion: no-preference){
+  .home-games .tile-ic{animation:tile-idle-bob 3.8s ease-in-out infinite,tile-light-loop 5.6s ease-in-out infinite}
+}
+@media (prefers-reduced-motion: reduce){
+  .home-games .tile-ic{animation:none;will-change:auto}
+}
 section.hero{padding-bottom:.65rem}
 
     /* Live Match / Watch Live cameras sit above Battles. */
