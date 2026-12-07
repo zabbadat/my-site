@@ -1988,12 +1988,15 @@ try{
     <div class="holiday-trio" id="holidayTrio">
       <a class="holiday-trio-card is-specialty" href="#washers">
         <span class="holiday-trio-seal">Specialty</span>
+        <svg class="holiday-trio-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="34" rx="16" ry="6"/><ellipse cx="24" cy="34" rx="4.5" ry="1.7"/><path d="M8 34v-7M40 34v-7"/><ellipse cx="24" cy="23" rx="16" ry="6"/><ellipse cx="24" cy="23" rx="4.5" ry="1.7"/><path d="M8 23v-9M40 23v-9"/><ellipse cx="24" cy="12" rx="16" ry="6"/><ellipse cx="24" cy="12" rx="4.5" ry="1.7"/></svg>
         <h3>Pitch washers</h3>
       </a>
       <a class="holiday-trio-card" href="#steps">
+        <svg class="holiday-trio-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6c4 0 6 4 6 9s-2 8-5.5 8S10 20 10 15s2-9 5-9Z"/><path d="M11.5 27h8v3.2a4 4 0 0 1-8 0Z"/><path d="M33 16c4 0 6 4 6 9s-2 8-5.5 8S28 30 28 25s2-9 5-9Z"/><path d="M29.5 37h8v3.2a4 4 0 0 1-8 0Z"/></svg>
         <h3>Walk your steps</h3>
       </a>
       <a class="holiday-trio-card" href="#claimForm">
+        <svg class="holiday-trio-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="20" width="32" height="20" rx="2"/><rect x="6" y="14" width="36" height="7" rx="2"/><path d="M24 14v26"/><path d="M24 14c-3-7-11-7-10-2 .8 3 6 2 10 2Z"/><path d="M24 14c3-7 11-7 10-2-.8 3-6 2-10 2Z"/></svg>
         <h3>Claim your free starter pack</h3>
       </a>
     </div>
@@ -2821,6 +2824,16 @@ body.has-bpp #bppSection.bpp-section:not([hidden]){display:block;margin:20px aut
   .holiday-special::before,.holiday-special::after,.holiday-special,.holiday-trio-card,.holiday-special.holiday-in,.holiday-trio-card.holiday-in{animation:none!important}
   .holiday-special.holiday-await,.holiday-trio-card.holiday-await{opacity:1;transform:none}
 }
+/* Holiday trio, tightened: every card carries inline art on a filled gradient (never an empty dark panel, even if JS or fonts load late). Art top-left, title bottom-left, all three cards one even row. */
+.holiday-trio{align-items:stretch;gap:12px;margin-bottom:.9rem;max-width:52rem}
+.holiday-trio-card{min-height:112px;padding:.9rem 1rem .85rem;justify-content:space-between;background:linear-gradient(155deg,#223a31 0%,#16231e 100%);border-color:rgba(255,217,120,.32)}
+.holiday-trio-card.is-specialty{min-height:112px;padding:.9rem 1.1rem .85rem;background:linear-gradient(160deg,#2a1a08 0%,#3d2a0c 42%,#14523a 100%)}
+.holiday-trio-art{display:block;width:40px;height:40px;flex:0 0 auto;color:#ffd978;filter:drop-shadow(0 0 6px rgba(255,217,120,.35))}
+.holiday-trio-card.is-specialty .holiday-trio-art{width:52px;height:52px;color:#ffe9a8}
+.holiday-trio-card h3{font-size:clamp(1rem,1.9vw,1.2rem)}
+.holiday-trio-card.is-specialty h3{font-size:clamp(1.4rem,2.6vw,1.8rem)}
+.holiday-trio-card.is-specialty .holiday-trio-seal{width:3.6rem;height:3.6rem;font-size:.55rem;top:10px;right:10px}
+@media (max-width:700px){.holiday-trio-card.is-specialty{min-height:104px}.holiday-trio-card{min-height:104px}}
 
 </style>
   <section id="todays-hide" class="th-locked">
