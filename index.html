@@ -1390,7 +1390,7 @@ body.arcade-live #playEarn10k,body.arcade-live #pfpProtectDef{display:none}
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto}
 }
-.home-art{position:relative;height:250px;overflow:hidden;margin-top:calc(var(--navh,4.6rem) + .2rem);background:#000;background-image:radial-gradient(circle,rgba(255,255,255,.22) 1.1px,transparent 1.4px),repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 1px,transparent 1px 9px);background-size:7px 7px,auto;border-bottom:2px solid #fff}
+.home-art{position:relative;height:250px;overflow:hidden;margin-top:.35rem;scroll-margin-top:calc(var(--navh,4.6rem) + .2rem);background:#000;background-image:radial-gradient(circle,rgba(255,255,255,.22) 1.1px,transparent 1.4px),repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 1px,transparent 1px 9px);background-size:7px 7px,auto;border-bottom:2px solid #fff}
 .home-art img.big{position:absolute;width:330px;height:330px;right:-110px;top:-50px;filter:grayscale(1) contrast(1.2);opacity:.95}
 .home-art img.small{position:absolute;width:46px;height:46px;left:18px;top:32px;filter:grayscale(1)}
 .home-art .word{position:absolute;left:16px;bottom:14px;margin:0;font-family:Outfit,sans-serif;font-weight:800;font-size:2.6rem;line-height:.9;letter-spacing:-.04em;color:#fff;text-shadow:3px 3px 0 #000}
@@ -1415,7 +1415,7 @@ body.arcade-live #playEarn10k,body.arcade-live #pfpProtectDef{display:none}
 .home-games + .hero{padding-top:2.4rem}
 
 /* Compact start buttons directly under the pinned enable-profile / BPP header (layout only). */
-.home-start-actions{display:flex;flex-wrap:wrap;gap:.4rem .5rem;align-items:stretch;margin:.35rem 6% .45rem;padding:0}
+.home-start-actions{display:flex;flex-wrap:wrap;gap:.4rem .5rem;align-items:stretch;margin:calc(var(--navh,4.6rem) + .2rem) 6% .45rem;padding:0;position:relative;z-index:1}
 .home-start-actions .btn{margin:0;min-height:44px;padding:.42rem .95rem;line-height:1.15}
 @media (max-width:430px){.home-start-actions{gap:.35rem .4rem;margin-left:4%;margin-right:4%}}
 .hero-equity-note{margin:.55rem 0 0;max-width:36rem;font-family:Outfit,sans-serif;font-weight:500;font-size:clamp(.95rem,2.2vw,1.12rem);line-height:1.4;color:var(--text,#eef4f1)}
