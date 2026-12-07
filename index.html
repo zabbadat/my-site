@@ -1307,32 +1307,32 @@ a.card[data-battle="tutbattles"] .tuts-l{color:#ffe566;text-shadow:0 0 6px #fff6
 /* ARC-END */
 
 /* Home layout layer (Nov 10 2026): B&W art flush on Holiday Frenzy, lockup, game tiles. */
-/* Pinned unit (#pinHead): nav (logo, links, pfpRow) plus the definition line and the 10K strip (miniDash). --navh is #pinHead height. */
+/* Pinned unit (#pinHead): nav (logo, links, pfpRow) plus the BPP line. --navh is #pinHead height. The 10K strip (miniDash) now follows the logo banner in the page flow. */
 #pinHead.pin-head{position:fixed;top:0;left:0;right:0;width:100%;z-index:100;background:rgba(8,10,9,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.08);box-sizing:border-box}
 #pinHead.pin-head.is-scrolled{background:rgba(8,10,9,.94)}
 #pinHead > nav{position:relative;top:auto;width:100%;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:0;z-index:auto;padding:calc(.28rem + env(safe-area-inset-top, 0px)) 6% .08rem;gap:.15rem}
 #pinHead nav > div a:not(.logo):not(.zt-badge){min-height:36px;padding:.2rem .5rem;font-size:.84rem}
 #pinHead nav > .pfp-row{margin:.02rem 0 0;padding-top:0}
 #playEarn10k.pe-10k{margin:0 8% .1rem;position:relative;z-index:1}
-#pinHead #playEarn10k.pe-10k{background:var(--card,#1b2723);border:1px solid rgba(198,255,0,.35);border-radius:12px;box-shadow:0 0 16px rgba(198,255,0,.12);padding:.18rem .65rem .16rem;box-sizing:border-box}
-#pinHead .pe-10k-main{background:none;border:0;box-shadow:none;padding:0;border-radius:0;gap:.4rem}
-#pinHead .pe-10k-count b{font-size:1.1rem}
-#pinHead .pe-10k-count span,#pinHead .pe-10k-label,#pinHead .pe-mini-stat span,#pinHead .pe-mini-nudge{font-size:11px;letter-spacing:.04em}
-#pinHead .pe-10k-track{height:.38rem;margin-bottom:.1rem}
-#pinHead .pe-mini{margin:.08rem 0 0;padding:.06rem 0 0;border-top:1px solid rgba(198,255,0,.16);flex-wrap:nowrap;gap:.3rem .45rem;align-items:baseline;min-width:0;overflow:hidden}
-#pinHead .pe-mini-stats{gap:.45rem;min-width:0}
-#pinHead .pe-mini-stat{display:flex;flex-direction:row;align-items:baseline;gap:.18rem;min-width:0}
-#pinHead .pe-mini-stat b{font-size:.8rem;line-height:1.1}
-#pinHead .pe-mini-nudge{flex:1 1 4rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#playEarn10k.pe-10k{background:var(--card,#1b2723);border:1px solid rgba(198,255,0,.35);border-radius:12px;box-shadow:0 0 16px rgba(198,255,0,.12);padding:.18rem .65rem .16rem;box-sizing:border-box}
+#playEarn10k .pe-10k-main{background:none;border:0;box-shadow:none;padding:0;border-radius:0;gap:.4rem}
+#playEarn10k .pe-10k-count b{font-size:1.1rem}
+#playEarn10k .pe-10k-count span,#playEarn10k .pe-10k-label,#playEarn10k .pe-mini-stat span,#playEarn10k .pe-mini-nudge{font-size:11px;letter-spacing:.04em}
+#playEarn10k .pe-10k-track{height:.38rem;margin-bottom:.1rem}
+#playEarn10k .pe-mini{margin:.08rem 0 0;padding:.06rem 0 0;border-top:1px solid rgba(198,255,0,.16);flex-wrap:nowrap;gap:.3rem .45rem;align-items:baseline;min-width:0;overflow:hidden}
+#playEarn10k .pe-mini-stats{gap:.45rem;min-width:0}
+#playEarn10k .pe-mini-stat{display:flex;flex-direction:row;align-items:baseline;gap:.18rem;min-width:0}
+#playEarn10k .pe-mini-stat b{font-size:.8rem;line-height:1.1}
+#playEarn10k .pe-mini-nudge{flex:1 1 4rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pfpProtectDef{display:flex;align-items:center;flex-wrap:nowrap;gap:.32rem;margin:0 8%;color:var(--muted);font-size:12px;line-height:1.2;font-weight:400;position:relative;z-index:1;white-space:nowrap;min-width:0;min-height:44px}
 #pfpProtectDef .pfp-bpp-name{flex:0 0 auto;min-width:auto;white-space:nowrap;font-weight:400;overflow:visible}
 #pfpProtectDef .pfp-def-hook{flex:none;margin:0;padding:0;border:0;background:none;font-family:inherit;font-size:.58rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;line-height:1;color:var(--lime,#C6FF00);white-space:nowrap}
 #pfpProtectDef .pfp-def-bpp{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;min-width:44px;padding:0 .65rem;margin:0;border:0;border-radius:999px;background:var(--grad);color:#0e1412;font-size:.78rem;font-weight:700;letter-spacing:.01em;line-height:1;text-decoration:none;white-space:nowrap;box-shadow:0 3px 10px rgba(255,46,147,.22)}
 #pfpProtectDef .pe-mini-go{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;padding:0 .55rem;margin:0;border:0;border-radius:999px;background:var(--grad,linear-gradient(135deg,#C6FF00,#FF8A00,#FF2E93));color:#0e1412;font:inherit;font-size:.72rem;font-weight:700;letter-spacing:.01em;line-height:1;text-decoration:none;white-space:nowrap;box-shadow:0 3px 10px rgba(255,46,147,.22)}
 #steps{scroll-margin-top:calc(var(--navh, 4.6rem) + .5rem)}
-@media (max-width:700px){#pinHead > nav{padding:calc(.2rem + env(safe-area-inset-top, 0px)) 6% .06rem;gap:.1rem}#pinHead .logo{gap:.32rem}#pinHead .logo img,#pinHead .logo svg{width:30px;height:30px}#pinHead .logo span{font-size:1.25rem}#pinHead .zt-badge{margin-left:.28rem!important;padding:.22rem .48rem;font-size:.72rem!important;max-width:46vw}#pinHead nav > div a:not(.logo):not(.zt-badge){min-height:34px;padding:.16rem .46rem;font-size:.8rem}#playEarn10k.pe-10k{margin-left:6%;margin-right:6%}#pfpProtectDef{margin-left:6%;margin-right:6%;gap:.18rem}#pfpProtectDef .pfp-def-hook{font-size:.4rem;letter-spacing:.04em}#pfpProtectDef .pfp-def-bpp{padding:0 .34rem;font-size:.68rem}#pfpProtectDef .pe-mini-go{padding:0 .28rem;font-size:.64rem}#pinHead #playEarn10k.pe-10k{padding:.14rem .5rem .12rem}#pinHead .pe-10k-main{gap:.32rem}#pinHead .pe-10k-count{min-width:4.2rem}#pinHead .pe-10k-count b{font-size:1.02rem}}
+@media (max-width:700px){#pinHead > nav{padding:calc(.2rem + env(safe-area-inset-top, 0px)) 6% .06rem;gap:.1rem}#pinHead .logo{gap:.32rem}#pinHead .logo img,#pinHead .logo svg{width:30px;height:30px}#pinHead .logo span{font-size:1.25rem}#pinHead .zt-badge{margin-left:.28rem!important;padding:.22rem .48rem;font-size:.72rem!important;max-width:46vw}#pinHead nav > div a:not(.logo):not(.zt-badge){min-height:34px;padding:.16rem .46rem;font-size:.8rem}#playEarn10k.pe-10k{margin-left:6%;margin-right:6%}#pfpProtectDef{margin-left:6%;margin-right:6%;gap:.18rem}#pfpProtectDef .pfp-def-hook{font-size:.4rem;letter-spacing:.04em}#pfpProtectDef .pfp-def-bpp{padding:0 .34rem;font-size:.68rem}#pfpProtectDef .pe-mini-go{padding:0 .28rem;font-size:.64rem}#playEarn10k.pe-10k{padding:.14rem .5rem .12rem}#playEarn10k .pe-10k-main{gap:.32rem}#playEarn10k .pe-10k-count{min-width:4.2rem}#playEarn10k .pe-10k-count b{font-size:1.02rem}}
 @media (max-width:380px){#pfpProtectDef{margin-left:4%;margin-right:4%;gap:.14rem}#pfpProtectDef .pfp-def-hook{font-size:.38rem;letter-spacing:.03em}#pfpProtectDef .pfp-def-bpp{padding:0 .28rem;font-size:.66rem}#pfpProtectDef .pe-mini-go{padding:0 .24rem;font-size:.62rem}}
-@media (min-width:701px){#pinHead > nav{padding:calc(.28rem + env(safe-area-inset-top, 0px)) 7% .1rem}#pinHead #playEarn10k.pe-10k{display:flex;align-items:center;gap:.7rem;padding:.16rem .7rem}#pinHead .pe-10k-main{flex:1 1 auto;min-width:0}#pinHead .pe-10k-count b{font-size:1.12rem}#pinHead .pe-mini{margin:0;padding:0;border-top:0;flex:0 1 auto}#pinHead .pe-mini-nudge{flex:0 1 auto}}
+@media (min-width:701px){#pinHead > nav{padding:calc(.28rem + env(safe-area-inset-top, 0px)) 7% .1rem}#playEarn10k.pe-10k{display:flex;align-items:center;gap:.7rem;padding:.16rem .7rem}#playEarn10k .pe-10k-main{flex:1 1 auto;min-width:0}#playEarn10k .pe-10k-count b{font-size:1.12rem}#playEarn10k .pe-mini{margin:0;padding:0;border-top:0;flex:0 1 auto}#playEarn10k .pe-mini-nudge{flex:0 1 auto}}
 #pfpProtectDef + #playEarn10k.pe-10k{margin-top:0}
 body.arcade-live #playEarn10k,body.arcade-live #pfpProtectDef{display:none}
 /* Nutrition tile lives only in #approach, matching .card practice tiles. */
@@ -1414,32 +1414,14 @@ body.arcade-live #playEarn10k,body.arcade-live #pfpProtectDef{display:none}
 .home-games .tile-ic{width:60px;height:60px;color:#fff;flex:0 0 auto}
 .home-games + .hero{padding-top:2.4rem}
 
-/* Compact start buttons directly under the pinned enable-profile / BPP header (layout only). */
-/* Headline first: sits directly under the pinned header (--navh), then the start buttons, then a short logo banner. */
-.home-headline{margin:calc(var(--navh,4.6rem) + .45rem) 6% .2rem;padding:0;position:relative;z-index:1;text-align:left}
-.home-headline h1{margin:0 0 .35rem;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:clamp(1.75rem,6.4vw,2.7rem);line-height:1.12;letter-spacing:0;color:var(--text);text-wrap:balance;overflow-wrap:normal;hyphens:none}
-.home-headline .aka{margin:0;color:var(--muted);font-size:.85rem}
-.home-headline .hero-equity-note{margin:.4rem 0 0;max-width:40rem;font-size:clamp(.9rem,2.1vw,1.05rem);line-height:1.4}
-.home-start-actions{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:stretch;gap:.4rem .5rem;margin:.7rem 6% .7rem;padding:0;position:relative;z-index:1}
-/* One primary button: Start Time Under Tension Set stays the filled gradient pill; the other three are outline buttons. */
-.home-start-actions .btn.ghost{background:transparent!important;color:var(--text,#eef4f1)!important;border:1.5px solid rgba(255,255,255,.55)!important;box-shadow:none!important;font-weight:600}
-.home-start-actions .btn.ghost:hover,.home-start-actions .btn.ghost:focus-visible{background:rgba(255,255,255,.12)!important;color:#fff!important;border-color:#fff!important}
 /* Signed out: the stats row is replaced by one line, "Sign in to track your totals". Signed in keeps the full mini dash. */
-#pinHead .pe-mini.is-signed-out .pe-mini-stats{display:none}
-#pinHead .pe-mini.is-signed-out .pe-mini-nudge{flex:1 1 100%;text-align:left;font-size:12px;letter-spacing:.02em}
+#playEarn10k .pe-mini.is-signed-out .pe-mini-stats{display:none}
+#playEarn10k .pe-mini.is-signed-out .pe-mini-nudge{flex:1 1 100%;text-align:left;font-size:12px;letter-spacing:.02em}
 /* Shorter logo banner: the ZD mark and wordmark stay, the banner is about a third of its old height. */
 .home-art{height:96px;margin-top:0}
 .home-art img.big{width:190px;height:190px;right:-34px;top:-48px}
 .home-art img.small{width:34px;height:34px;left:16px;top:14px}
 .home-art .word{left:16px;bottom:10px;font-size:1.9rem}
-.home-start-actions .btn{margin:0;min-height:44px;padding:.42rem .95rem;line-height:1.15}
-/* Phone: Start Time Under Tension Set (primary) takes the full row; Regular sets and Live board share the next row;
-   Start pitching takes the last full row (DOM order matches visual order). No button is left alone on a ragged row. */
-@media (max-width:700px){
-  .home-start-actions{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
-  .home-start-actions .btn{width:100%;justify-content:center;text-align:center;box-sizing:border-box}
-  #heroLongBtn,#heroPitchBtn{grid-column:1/-1}
-}
 .hero-equity-note{margin:.55rem 0 0;max-width:36rem;font-family:Outfit,sans-serif;font-weight:500;font-size:clamp(.95rem,2.2vw,1.12rem);line-height:1.4;color:var(--text,#eef4f1)}
 .holiday-under-mission{margin:.15rem auto .7rem;padding:0 4%;max-width:56rem;box-sizing:border-box}
 .holiday-under-mission .holiday-special{margin-bottom:10px}
@@ -1554,36 +1536,7 @@ section.hero{padding-bottom:.65rem}
     <label class="pfp-row" id="pfpRow" for="pfpToggle" title="When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, Push Press TUT Battles and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone." hidden><input type="checkbox" id="pfpToggle" role="switch" aria-checked="true" checked><span class="pfp-sw" aria-hidden="true"></span><span class="pfp-lbl">Enable profile protection - cover your face, promote your brand.</span><span class="sr-only-pfp">When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, Push Press TUT Battles and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone.</span></label>
   </nav>
   <p class="pfp-protect-def" id="pfpProtectDef"><span class="pfp-bpp-name">BPP - Brand Profile Picture.</span> <span class="pfp-def-hook">Brand up</span> <a class="btn pfp-def-bpp" id="pfpDefBpp" href="#bpp">Get BPP</a> <a class="pe-mini-go" id="goToDash" href="#userDash">Dashboard</a></p>
-  <div class="pe-10k" id="playEarn10k">
-    <div class="pe-10k-main">
-      <span class="pe-10k-count"><b id="playEarnSteps">0</b><span>Steps today</span></span>
-      <span class="pe-10k-goal">
-        <span class="pe-10k-track" aria-hidden="true"><i id="playEarn10kFill"></i></span>
-        <span class="pe-10k-label" id="playEarn10kLabel"><span id="playEarn10kText">0 / 10,000 · 4 </span><span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></span>
-      </span>
-    </div>
-    <div class="pe-mini is-signed-out" id="miniDash">
-      <div class="pe-mini-stats">
-        <span class="pe-mini-stat"><b id="miniDashZab">—</b><span>ZAB bag</span></span>
-        <span class="pe-mini-stat"><b id="miniDashTut">—</b><span>TUT sets</span></span>
-        <span class="pe-mini-stat"><b id="miniDashBreath">0</b><span>Breath cycles <i id="miniDashStreak" class="pe-mini-streak" hidden></i></span></span>
-      </div>
-      <p class="pe-mini-nudge" id="miniDashNudge">Sign in to track your totals</p>
-    </div>
-  </div>
 </header>
-
-<div class="home-headline" id="homeHeadline">
-  <h1>Zabbadat: health equity &amp; gamified wellness</h1>
-  <p class="aka">Zabbadat, also searched as Zabadat.</p>
-  <p class="hero-equity-note">Health equity here means anyone can train and keep score — a walk, a hold, or a game of washers all count the same.</p>
-</div>
-<div class="home-start-actions" id="homeStartActions" role="navigation" aria-label="Start a session">
-  <a class="btn" href="#push" id="heroLongBtn">Start Time Under Tension Set</a>
-  <a class="btn ghost" href="#push" id="heroSetsBtn">Regular sets</a>
-  <a class="btn ghost" href="#board" id="heroLiveBtn">Live board</a>
-  <a class="btn ghost" href="#play" id="heroPitchBtn">Start pitching <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> &amp; stepping</a>
-</div>
 
 <div id="sessionStrip" class="arcade-strip" hidden>
   <div class="arcade-cell session-strip-cell"><span class="arcade-num" id="sessionStripReps">0</span><span class="arcade-lbl">Reps</span></div>
@@ -1708,6 +1661,23 @@ try{
     <p class="word">Zabbadat</p>
   </div>
   <p class="home-line">Breathe. Activate. Score. Win. Rank. Reward.</p>
+  <div class="pe-10k" id="playEarn10k">
+    <div class="pe-10k-main">
+      <span class="pe-10k-count"><b id="playEarnSteps">0</b><span>Steps today</span></span>
+      <span class="pe-10k-goal">
+        <span class="pe-10k-track" aria-hidden="true"><i id="playEarn10kFill"></i></span>
+        <span class="pe-10k-label" id="playEarn10kLabel"><span id="playEarn10kText">0 / 10,000 · 4 </span><span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></span>
+      </span>
+    </div>
+    <div class="pe-mini is-signed-out" id="miniDash">
+      <div class="pe-mini-stats">
+        <span class="pe-mini-stat"><b id="miniDashZab">—</b><span>ZAB bag</span></span>
+        <span class="pe-mini-stat"><b id="miniDashTut">—</b><span>TUT sets</span></span>
+        <span class="pe-mini-stat"><b id="miniDashBreath">0</b><span>Breath cycles <i id="miniDashStreak" class="pe-mini-streak" hidden></i></span></span>
+      </div>
+      <p class="pe-mini-nudge" id="miniDashNudge">Sign in to track your totals</p>
+    </div>
+  </div>
 
   <p class="zh-powered"><span>Powered by:</span></p>
   <div class="zh-hero">
@@ -1975,6 +1945,8 @@ try{
         <img class="hero-mark" src="/zd-v2-mark.svg" width="88" height="88" alt="">
         <a class="zh-logo-link zh-mark-link" href="#za-honey" aria-label="Za Honey: go to the Za Honey section"><picture><source srcset="/za-honey-logo.webp" type="image/webp"><img src="/za-honey-logo.png" width="207" height="240" alt="Za Honey logo" loading="lazy" decoding="async"></picture></a>
         <div class="eyebrow">Movement · Breath · 10,000 steps</div>
+        <h1>Zabbadat: health equity &amp; gamified wellness</h1>
+        <p class="lead hero-lead">A free, friendly place to move, breathe, and walk your 10,000 steps, and keep score with friends along the way.</p>
         <p style="margin-top:1rem"><a href="/rules">Official regulations — Version 1.9 · Zabba washer Bariboshi style</a></p>
       </div>
       <div class="hero-aside">
@@ -2762,8 +2734,8 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
 #pfpProtectDef .pfp-def-hook{flex:none;display:inline-flex;align-items:center;justify-content:center;margin:0;padding:0 .15rem;border:0;background:none;min-height:44px;font-family:inherit;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;line-height:1;color:var(--lime,#C6FF00);white-space:nowrap}
 #pfpProtectDef .pfp-def-bpp,#pfpProtectDef .pe-mini-go{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:var(--bpp-pill-w);min-width:var(--bpp-pill-w);height:44px;min-height:44px;padding:0 .5rem;margin:0;border:0;border-radius:999px;background:var(--grad,linear-gradient(135deg,#C6FF00,#FF8A00,#FF2E93));color:#0e1412;font-family:inherit;font-size:.82rem;font-weight:700;letter-spacing:.01em;line-height:1;text-decoration:none;white-space:nowrap;box-shadow:0 3px 10px rgba(255,46,147,.22)}
 #pfpProtectDef + #playEarn10k.pe-10k{margin-top:0}
-#pinHead #playEarn10k.pe-10k{padding:.12rem .6rem .1rem}
-#pinHead .pe-mini{margin:.04rem 0 0;padding:.04rem 0 0}
+#playEarn10k.pe-10k{padding:.12rem .6rem .1rem}
+#playEarn10k .pe-mini{margin:.04rem 0 0;padding:.04rem 0 0}
 @media (max-width:700px){
   #pfpProtectDef{margin:8px 6%;gap:.28rem;font-size:11px;--bpp-pill-w:4.35rem}
   #pfpProtectDef .pfp-bpp-name{font-size:10.5px;flex:0 0 auto}
@@ -2773,7 +2745,7 @@ html.th-fs-on, html.th-fs-on body { overflow: hidden !important; overscroll-beha
   #pinHead nav > .zt-badge{margin-left:.5rem!important;align-self:center;max-width:min(48vw,calc(100% - 7.5rem))}
   #pinHead nav > .pfp-row{min-height:36px;margin:0;padding:.04rem 0 0}
   #pinHead nav > div{flex:0 0 100%;width:100%;margin-top:2px}
-  #pinHead #playEarn10k.pe-10k{padding:.1rem .5rem .08rem}
+  #playEarn10k.pe-10k{padding:.1rem .5rem .08rem}
 }
 @media (max-width:380px){
   #pfpProtectDef{margin:8px 4%;gap:.22rem;--bpp-pill-w:4.15rem}
@@ -2847,13 +2819,27 @@ body.has-bpp #bppSection.bpp-section:not([hidden]){display:block;margin:20px aut
   section.hero{min-height:0}
   .hero-top .hero-aside{flex:0 0 auto}
 }
-/* One container edge for the top of the page: nav, BPP row, steps/stats bar, headline and start buttons all share --home-edge
+/* One container edge for the top of the page: nav, BPP row and steps/stats bar all share --home-edge
    (7% at desktop widths, 6% on phones, 4% on very narrow phones), so their left and right edges line up at 1280 and 390. */
 :root{--home-edge:6%}
 @media (min-width:701px){:root{--home-edge:7%}}
 @media (max-width:380px){:root{--home-edge:4%}}
-#pinHead #pfpProtectDef,#pinHead #playEarn10k.pe-10k,.home-headline,.home-start-actions{margin-left:var(--home-edge);margin-right:var(--home-edge);box-sizing:border-box}
+#pinHead #pfpProtectDef,#playEarn10k.pe-10k{margin-left:var(--home-edge);margin-right:var(--home-edge);box-sizing:border-box}
 #pinHead > nav{padding-left:var(--home-edge);padding-right:var(--home-edge)}
+/* Dec 7 top-of-page flow: pinned header (nav + compact BPP row), enlarged Zabbadat banner, steps / sign-in bar, then the rest on one 12px spacing scale. */
+#pinHead #pfpProtectDef{margin-top:2px;margin-bottom:3px}
+.home-art{height:140px;margin-top:calc(var(--navh,4.6rem) + .75rem)}
+.home-art img.big{width:275px;height:275px;right:-52px;top:-72px}
+.home-art img.small{width:50px;height:50px;left:16px;top:18px}
+.home-art .word{left:16px;bottom:14px;font-size:2.85rem;font-weight:900;letter-spacing:-.045em}
+.home-line{padding:.8rem 1rem;font-size:clamp(1.05rem,4.6vw,1.4rem);font-weight:900;letter-spacing:.03em;line-height:1.25;white-space:normal;text-wrap:balance}
+.home-line + #playEarn10k.pe-10k{margin-top:.75rem;margin-bottom:0}
+.zh-powered{margin-top:.75rem}
+.zh-hero + .home-dict{padding-bottom:.75rem}
+.home-lockup{padding:.75rem 0 .75rem}
+.home-games{margin-top:.75rem}
+#tutsGapGames + section.hero{padding-top:.75rem;min-height:0;justify-content:flex-start}
+.hero-lead{margin:0 0 .25rem;max-width:36rem}
 
 </style>
   <section id="todays-hide" class="th-locked">
@@ -4835,7 +4821,6 @@ function heroGo(mode, e, targetId) {
   }
   peScrollToId(targetId || "push", { smooth: false });
 }
-if ($("heroLongBtn")) $("heroLongBtn").onclick = (e) => heroGo("long", e);
 if ($("tilePpp")) $("tilePpp").onclick = (e) => heroGo("long", e);
 // One shared path for every TUTS entry point (home tile, top-bar link; both carry data-go-tuts).
 // Lands so the Time Under Tension card's top edge (#tut-card) sits 22px below the pinned header's
@@ -4873,7 +4858,6 @@ if ($("tutMoveLimbo")) $("tutMoveLimbo").onclick = (e) => {
   peScrollToId("limbo", { smooth: false });
 };
 if ($("tileSets")) $("tileSets").onclick = (e) => heroGo("sets", e);
-if ($("heroSetsBtn")) $("heroSetsBtn").onclick = (e) => heroGo("sets", e);
 function renderTutHistory() {
   if (!$("tutDaysBody")) return;
   const who = currentUser ? currentUser.uid : "guest", d = new Date();
