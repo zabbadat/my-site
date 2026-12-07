@@ -14,6 +14,19 @@ const err = (status, message) => Object.assign(new Error(message), { status });
 function clean(raw) { return String(raw == null ? "" : raw).normalize("NFKC").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, "").replace(/\s+/g, " ").trim(); }
 function nameKey(raw) { return clean(raw).toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""); }
 function reserved(key) { return RESERVED_EXACT.indexOf(key) >= 0 || RESERVED_CONTAINS.some((w) => key.indexOf(w) >= 0); }
+const OWNER_EMAIL = "zabbadat@gmail.com";
+// Reserved names stay blocked unless the verified Firebase sign-in is the owner (email + email_verified, or uid allow-list).
+function ownerAllowsReserved(signed, ownerUids) {
+  if (signed && String(signed.email || "").toLowerCase() === OWNER_EMAIL && signed.email_verified === true) return true;
+  const uid = signed && signed.uid;
+  if (uid && Array.isArray(ownerUids) && ownerUids.indexOf(uid) >= 0) return true;
+  return false;
+}
+function allowReserved(uid, allow) {
+  if (allow === true) return true;
+  if (Array.isArray(allow)) return allow.indexOf(uid) >= 0;
+  return false;
+}
 // -> { name, key } or throws 400 with a plain reason.
 function checkName(raw, allowReserved) {
   const name = clean(raw);
@@ -32,12 +45,12 @@ function withSuffix(name, uid) {
   return Array.from(clean(name)).slice(0, MAX_LEN - 5).join("").trim() + " " + String(1000 + (h % 9000));
 }
 // fs adapter as zaba-wager.js. body: { name } to set / change the board name; {} to refresh the total only.
-// ownerUids: accounts allowed to use reserved names (the site owner; Netlify env ZAB_NAME_OWNER_UIDS).
+// allow: true, or an array of owner uids, to use a reserved name. The function decides this from the verified sign-in.
 function setBoard(fs, uid, body, ownerUids) {
   body = body || {};
   if (!uid) return Promise.reject(err(401, "Sign in first."));
   let want = null;
-  try { want = body.name == null ? null : checkName(body.name, (ownerUids || []).indexOf(uid) >= 0); } catch (e) { return Promise.reject(e); }
+  try { want = body.name == null ? null : checkName(body.name, allowReserved(uid, ownerUids)); } catch (e) { return Promise.reject(e); }
   return fs.tx((t) => Promise.all([t.get(["users", uid]), t.get(["zabBoard", uid]), want ? t.get(["names", want.key]) : null]).then(([u, b, claim]) => {
     const total = u && ZC.isZab(u.zabBalance) ? ZC.roundZab(u.zabBalance) : 0, ts = fs.ts();
     if (!want) {
@@ -57,4 +70,4 @@ function setBoard(fs, uid, body, ownerUids) {
     });
   }));
 }
-module.exports = { RESERVED_EXACT, RESERVED_CONTAINS, MAX_LEN, clean, nameKey, reserved, checkName, withSuffix, setBoard };
+module.exports = { RESERVED_EXACT, RESERVED_CONTAINS, OWNER_EMAIL, MAX_LEN, clean, nameKey, reserved, ownerAllowsReserved, allowReserved, checkName, withSuffix, setBoard };

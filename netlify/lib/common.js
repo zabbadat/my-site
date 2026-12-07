@@ -18,9 +18,13 @@ function admin() {
 let _stripe = null;
 const stripe = () => (_stripe ||= require("stripe")(process.env.STRIPE_SECRET_KEY));
 
-async function uidFrom(event) {
+async function signedInFrom(event) {
   const t = bearer(event.headers);
   if (!t) return null;
-  try { return (await admin().auth().verifyIdToken(t)).uid; } catch { return null; }
+  try { return await admin().auth().verifyIdToken(t); } catch { return null; }
 }
-module.exports = { SITE, json, notConfigured, missingEnv, admin, stripe, uidFrom };
+async function uidFrom(event) {
+  const signed = await signedInFrom(event);
+  return signed && signed.uid ? signed.uid : null;
+}
+module.exports = { SITE, json, notConfigured, missingEnv, admin, stripe, uidFrom, signedInFrom };
