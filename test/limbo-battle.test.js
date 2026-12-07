@@ -71,7 +71,7 @@ check("section #limbobattles is a battles-hub tabpanel with heading, rules, crea
   && /id="glbP1Clock">0:00</.test(sec) && /id="glbP2Clock">0:00</.test(sec)
   && /id="glbRankBody"/.test(sec));
 check("hub card and deep link #limbobattles are present; not an Activate & Earn tab",
-  /href="#limbobattles" data-battle="limbobattles"/.test(html) && /<h3>Gyatt Limbo Squat Battles<\/h3>/.test(html)
+  /data-battle-tab="limbobattles"[^>]*aria-controls="limbobattles"[^>]*>Gyatt Limbo Squat Battles<\/button>/.test(html)
   && !/id="pe-tab-limbobattles"/.test(html) && !/PE_TABS = \[[^\]]*limbobattles/.test(html));
 check("limbo-battle.js is loaded; rooms are on limboBattles (live start, no countdown state), no wager, no blocked status",
   /src="\/limbo-battle\.js"/.test(html) && /function glbPaint/.test(html)
