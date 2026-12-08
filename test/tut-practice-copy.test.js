@@ -35,5 +35,5 @@ check("TUT movement button CSS is the 0.9x session pill with yellow-orange-coral
   && html.includes("font-size:.855rem")
   && html.includes("min-height:40px")
   && (html.match(/#E2553D/g) || []).length >= 1);
-check("hero h1 block (and its lead line) removed from the homepage", !/<h1[\s>]/.test(html) && !/hero-lead/.test(html));
+check("hero lead line removed; the only h1 is the #zhTitle title under Za Honey", (html.match(/<h1[\s>]/g) || []).length === 1 && /<div class="zh-title" id="zhTitle">[\s\S]*?<h1>/.test(html) && !/hero-lead/.test(html));
 const f = R.filter((x) => !x).length; console.log(`\n${R.length - f}/${R.length} passed`); process.exit(f ? 1 : 0);
