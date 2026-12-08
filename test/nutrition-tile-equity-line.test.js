@@ -27,7 +27,7 @@ check("one logo strip in the top hero (after #playEarn10k, before Powered by), e
 
 check("page-top 10K sits just after the nav, then logo strip, then Powered by + .zh-hero (no nutrition in between)",
   ten > 0 && ten > html.indexOf("</nav>") && art > ten && line > art && powered > line && zh > powered
-  && /id="playEarn10k"[\s\S]*?<\/div>\s*<\/header>[\s\S]*?<div class="home-art"/.test(html.slice(ten, art + 80))
+  && /<\/header>\s*<div class="pe-10k" id="playEarn10k">[\s\S]*?<div class="home-art"/.test(html.slice(html.indexOf("</header>"), art + 80))
   && /class="home-line">Breathe\. Activate\. Score\. Win\. Rank\. Reward\.<\/p>\s*<p class="zh-powered">[\s\S]*?<\/p>\s*<div class="zh-hero"/.test(html.slice(line, zh + 40))
   && !(ten < nut && nut < zh));
 
@@ -70,7 +70,7 @@ check("zh-hero-link transparent padding does not steal clicks: pointer-events no
   && /\.zh-hero-link:focus-visible::after\{[^}]*inset:13\.75% 18\.75%[^}]*pointer-events:none/.test(html)
   && /\.zh-hero-link img,\.zh-hero-link picture\{[^}]*pointer-events:none/.test(html));
 
-check("hero h1 is unchanged (ampersand wording stays)", /<h1>Zabbadat: health equity &amp; gamified wellness<\/h1>/.test(html));
+check("hero h1 block (and its lead line) removed; the eyebrow and regulations link stay in the hero", !/<h1[\s>]/.test(html) && !/hero-lead/.test(html) && /<div class="eyebrow">Movement · Breath · 10,000 steps<\/div>\s*<p style="margin-top:1rem"><a href="\/rules">Official regulations/.test(html));
 check("holiday banner untouched; home-paths row and For companies link removed, promo banner sits directly above the Za Honey lockup", (() => {
   return /<aside class="promo-banner" id="promoBanner"[\s\S]*?<strong>Get a free Zabba washer starter pack\.<\/strong>[\s\S]*?<\/aside>\s*<div class="home-lockup">/.test(html)
     && !/<div class="home-paths"/.test(html)

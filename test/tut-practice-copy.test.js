@@ -35,5 +35,5 @@ check("TUT movement button CSS is the 0.9x session pill with yellow-orange-coral
   && html.includes("font-size:.855rem")
   && html.includes("min-height:40px")
   && (html.match(/#E2553D/g) || []).length >= 1);
-check("hero h1 is unchanged", /<h1>Zabbadat: health equity &amp; gamified wellness<\/h1>/.test(html));
+check("hero h1 block (and its lead line) removed from the homepage", !/<h1[\s>]/.test(html) && !/hero-lead/.test(html));
 const f = R.filter((x) => !x).length; console.log(`\n${R.length - f}/${R.length} passed`); process.exit(f ? 1 : 0);

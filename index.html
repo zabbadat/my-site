@@ -1533,10 +1533,29 @@ section.hero{padding-bottom:.65rem}
     <a href="#bpp" id="bppNavLink" data-bpp-acronym data-bpp-aria-full=": open it" style="display:none"></a>
     <a href="#membership">Membership</a>
     </div>
-    <label class="pfp-row" id="pfpRow" for="pfpToggle" title="When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, Push Press TUT Battles and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone." hidden><input type="checkbox" id="pfpToggle" role="switch" aria-checked="true" checked><span class="pfp-sw" aria-hidden="true"></span><span class="pfp-lbl">Enable profile protection - cover your face, promote your brand.</span><span class="sr-only-pfp">When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, Push Press TUT Battles and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone.</span></label>
   </nav>
-  <p class="pfp-protect-def" id="pfpProtectDef"><span class="pfp-bpp-name">BPP - Brand Profile Picture.</span> <span class="pfp-def-hook">Brand up</span> <a class="btn pfp-def-bpp" id="pfpDefBpp" href="#bpp">Get BPP</a> <a class="pe-mini-go" id="goToDash" href="#userDash">Dashboard</a></p>
 </header>
+
+  <div class="pe-10k" id="playEarn10k">
+    <div class="pe-10k-main">
+      <span class="pe-10k-count"><b id="playEarnSteps">0</b><span>Steps today</span></span>
+      <span class="pe-10k-goal">
+        <span class="pe-10k-track" aria-hidden="true"><i id="playEarn10kFill"></i></span>
+        <span class="pe-10k-label" id="playEarn10kLabel"><span id="playEarn10kText">0 / 10,000 · 4 </span><span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></span>
+      </span>
+    </div>
+    <div class="pe-mini is-signed-out" id="miniDash">
+      <div class="pe-mini-stats">
+        <span class="pe-mini-stat"><b id="miniDashZab">—</b><span>ZAB bag</span></span>
+        <span class="pe-mini-stat"><b id="miniDashTut">—</b><span>TUT sets</span></span>
+        <span class="pe-mini-stat"><b id="miniDashBreath">0</b><span>Breath cycles <i id="miniDashStreak" class="pe-mini-streak" hidden></i></span></span>
+      </div>
+      <p class="pe-mini-nudge" id="miniDashNudge">Sign in to track your totals</p>
+    </div>
+  </div>
+
+<label class="pfp-row" id="pfpRow" for="pfpToggle" title="When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, Push Press TUT Battles and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone." hidden><input type="checkbox" id="pfpToggle" role="switch" aria-checked="true" checked><span class="pfp-sw" aria-hidden="true"></span><span class="pfp-lbl">Enable profile protection - cover your face, promote your brand.</span><span class="sr-only-pfp">When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, Push Press TUT Battles and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone.</span></label>
+  <p class="pfp-protect-def" id="pfpProtectDef"><span class="pfp-bpp-name">BPP - Brand Profile Picture.</span> <span class="pfp-def-hook">Brand up</span> <a class="btn pfp-def-bpp" id="pfpDefBpp" href="#bpp">Get BPP</a> <a class="pe-mini-go" id="goToDash" href="#userDash">Dashboard</a></p>
 
 <div id="sessionStrip" class="arcade-strip" hidden>
   <div class="arcade-cell session-strip-cell"><span class="arcade-num" id="sessionStripReps">0</span><span class="arcade-lbl">Reps</span></div>
@@ -1661,23 +1680,6 @@ try{
     <p class="word">Zabbadat</p>
   </div>
   <p class="home-line">Breathe. Activate. Score. Win. Rank. Reward.</p>
-  <div class="pe-10k" id="playEarn10k">
-    <div class="pe-10k-main">
-      <span class="pe-10k-count"><b id="playEarnSteps">0</b><span>Steps today</span></span>
-      <span class="pe-10k-goal">
-        <span class="pe-10k-track" aria-hidden="true"><i id="playEarn10kFill"></i></span>
-        <span class="pe-10k-label" id="playEarn10kLabel"><span id="playEarn10kText">0 / 10,000 · 4 </span><span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></span>
-      </span>
-    </div>
-    <div class="pe-mini is-signed-out" id="miniDash">
-      <div class="pe-mini-stats">
-        <span class="pe-mini-stat"><b id="miniDashZab">—</b><span>ZAB bag</span></span>
-        <span class="pe-mini-stat"><b id="miniDashTut">—</b><span>TUT sets</span></span>
-        <span class="pe-mini-stat"><b id="miniDashBreath">0</b><span>Breath cycles <i id="miniDashStreak" class="pe-mini-streak" hidden></i></span></span>
-      </div>
-      <p class="pe-mini-nudge" id="miniDashNudge">Sign in to track your totals</p>
-    </div>
-  </div>
 
   <p class="zh-powered"><span>Powered by:</span></p>
   <div class="zh-hero">
@@ -1945,8 +1947,6 @@ try{
         <img class="hero-mark" src="/zd-v2-mark.svg" width="88" height="88" alt="">
         <a class="zh-logo-link zh-mark-link" href="#za-honey" aria-label="Za Honey: go to the Za Honey section"><picture><source srcset="/za-honey-logo.webp" type="image/webp"><img src="/za-honey-logo.png" width="207" height="240" alt="Za Honey logo" loading="lazy" decoding="async"></picture></a>
         <div class="eyebrow">Movement · Breath · 10,000 steps</div>
-        <h1>Zabbadat: health equity &amp; gamified wellness</h1>
-        <p class="lead hero-lead">A free, friendly place to move, breathe, and walk your 10,000 steps, and keep score with friends along the way.</p>
         <p style="margin-top:1rem"><a href="/rules">Official regulations — Version 1.9 · Zabba washer Bariboshi style</a></p>
       </div>
       <div class="hero-aside">
@@ -2828,18 +2828,31 @@ body.has-bpp #bppSection.bpp-section:not([hidden]){display:block;margin:20px aut
 #pinHead > nav{padding-left:var(--home-edge);padding-right:var(--home-edge)}
 /* Dec 7 top-of-page flow: pinned header (nav + compact BPP row), enlarged Zabbadat banner, steps / sign-in bar, then the rest on one 12px spacing scale. */
 #pinHead #pfpProtectDef{margin-top:2px;margin-bottom:3px}
-.home-art{height:140px;margin-top:calc(var(--navh,4.6rem) + .75rem)}
+.home-art{height:140px;margin-top:.75rem}
 .home-art img.big{width:275px;height:275px;right:-52px;top:-72px}
 .home-art img.small{width:50px;height:50px;left:16px;top:18px}
 .home-art .word{left:16px;bottom:14px;font-size:2.85rem;font-weight:900;letter-spacing:-.045em}
 .home-line{padding:.8rem 1rem;font-size:clamp(1.05rem,4.6vw,1.4rem);font-weight:900;letter-spacing:.03em;line-height:1.25;white-space:normal;text-wrap:balance}
-.home-line + #playEarn10k.pe-10k{margin-top:.75rem;margin-bottom:0}
 .zh-powered{margin-top:.75rem}
 .zh-hero + .home-dict{padding-bottom:.75rem}
 .home-lockup{padding:.75rem 0 .75rem}
 .home-games{margin-top:.75rem}
 #tutsGapGames + section.hero{padding-top:.75rem;min-height:0;justify-content:flex-start}
-.hero-lead{margin:0 0 .25rem;max-width:36rem}
+/* Band .home-line on one solid line, as large as fits at each width (measured: 360 -> 14.7px, 390 -> 16px, 1280 -> 55px for the current text). */
+.home-line{white-space:nowrap;text-wrap:nowrap;font-size:clamp(14px,4.05vw,26px);letter-spacing:.03em;padding-left:.5rem;padding-right:.5rem}
+/* Dec 7 (staged, not live): only the nav is pinned. In normal flow under it: mini dashboard #playEarn10k, then the enable-protection
+   switch #pfpRow (moved out of the nav; signed-in only, as before) with the BPP row #pfpProtectDef, then the banner and band. */
+#pinHead + #playEarn10k.pe-10k{margin-top:calc(var(--navh,4.6rem) + .75rem);margin-bottom:0}
+#pfpRow.pfp-row{display:flex;flex-wrap:nowrap;align-items:center;gap:.3rem .4rem;margin:.75rem var(--home-edge) 0;padding:0;min-height:44px;box-sizing:border-box;font-size:.8rem;line-height:1.25;color:var(--text);cursor:pointer}
+#pfpRow.pfp-row[hidden]{display:none}
+#pfpRow + #pfpProtectDef{margin-top:.25rem;margin-bottom:0}
+/* Signed out only: the Sign in badge is first (before the wordmark) and is the filled brand-gradient primary button. Signed-in badge unchanged. */
+nav > #ztBadge.zt-badge:not(:has(.zt-name)){order:-1;display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-left:0!important;margin-right:.7rem;padding:.5rem 1.25rem;font-size:1.05rem!important;font-weight:800;letter-spacing:.01em;background:var(--grad,linear-gradient(135deg,#C6FF00,#FF8A00,#FF2E93));color:#0e1412!important;box-shadow:0 4px 14px rgba(255,46,147,.3)}
+nav > #ztBadge.zt-badge:not(:has(.zt-name)):hover,nav > #ztBadge.zt-badge:not(:has(.zt-name)):focus-visible{filter:brightness(1.06)}
+@media (max-width:700px){
+  #pinHead > nav{align-items:center}
+  nav > #ztBadge.zt-badge:not(:has(.zt-name)){margin-right:.55rem;padding:.45rem .95rem;font-size:.98rem!important}
+}
 
 </style>
   <section id="todays-hide" class="th-locked">

@@ -30,12 +30,12 @@ check("Plank House sits after Gyatt Squats and immediately before the Battles hu
   && /<\/section>\s*<section id="battles-hub">/.test(html.slice(html.indexOf('<section id="plank">')))
   && !/<section id="plank-prompt">/.test(html));
 
-check("10K strip pins with the nav in #pinHead, just after the nav, and does not link to the removed Steps tab", (() => {
+check("only the nav is pinned in #pinHead; the 10K strip follows it in the flow, just after the nav, and does not link to the removed Steps tab", (() => {
   const block = html.slice(ten, ten + 1200);
   const css = (html.match(/#playEarn10k\.pe-10k\{[^}]+\}/) || [""])[0];
   const pin = html.indexOf('id="pinHead"');
   const pinEnd = html.indexOf("</header>", pin);
-  return navEnd > 0 && ten > navEnd && pin > 0 && pin < ten && ten < pinEnd && home > 0 && ten < home && home < hub
+  return navEnd > 0 && ten > navEnd && pin > 0 && pin < ten && pinEnd < ten && home > 0 && ten < home && home < hub
     && !html.slice(html.indexOf("<nav>"), navEnd).includes("playEarn10k")
     && !/href="#steps"/.test(block)
     && /class="pe-10k-main"/.test(block)

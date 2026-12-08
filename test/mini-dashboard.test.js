@@ -29,12 +29,12 @@ check("signed-out nudge is present and does not add a second Google or X sign-in
   && tile.indexOf("signInBtn") < 0 && tile.indexOf("signInXBtn") < 0 && tile.indexOf("startPhoneGoogle") < 0);
 check("#signInBtn, #signInXBtn, and startPhoneGoogle are unchanged on the page",
   html.includes('id="signInBtn"') && html.includes('id="signInXBtn"') && /function startPhoneGoogle|startPhoneGoogle\(/.test(html));
-check("10K tile and definition pin with the nav in #pinHead; home-art still clears --navh",
+check("only the nav is pinned in #pinHead; the 10K tile follows it in the flow (clears --navh)",
   /#pinHead\.pin-head\{[^}]*position:\s*fixed/.test(html)
   && !/#playEarn10k[^}]*position:\s*(fixed|sticky)/.test(html)
   && !/\.pe-mini[^{]*\{[^}]*position:\s*(fixed|sticky)/.test(html)
-  && html.indexOf('id="pinHead"') < strip && strip < html.indexOf("</header>")
-  && /var\(--navh/.test((html.match(/\.home-art\{position:relative;[^}]+\}/) || [""])[0]));
+  && html.indexOf('id="pinHead"') < html.indexOf("</header>") && html.indexOf("</header>") < strip
+  && /#pinHead \+ #playEarn10k\.pe-10k\{margin-top:calc\(var\(--navh/.test(html));
 check("existing 10K strip keeps Steps today and no longer links to the removed Steps tab",
   /class="pe-10k-main"/.test(tile) && !/href="#steps"/.test(tile)
   && /id="playEarnSteps"/.test(tile) && /Steps today/.test(tile));
