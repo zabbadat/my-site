@@ -1688,7 +1688,15 @@ try{
   <div class="zh-title" id="zhTitle">
     <div class="eyebrow">Movement · Breath · 10,000 steps</div>
     <h1>Zabbadat — health equity, gamified wellness, and a place to prove <span style="white-space:nowrap">non-AI</span> action</h1>
-    <p class="zh-sub">Track real movement, build your brand, get paid.</p>
+    <div class="zh-logo-band" id="zhLogoSlot" role="img" aria-label="Zabbadat activities">
+      <svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="9" r="3.5"/><path d="M24 12.5v17M24 29.5l-6 13M24 29.5l6 13M24 20H11v-9M24 20h13v-9M12 20c1-7 8-9 10.5-1M36 20c-1-7-8-9-10.5-1"/><circle cx="11" cy="9" r="2.2"/><circle cx="37" cy="9" r="2.2"/></svg>
+      <svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>
+      <svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="38" cy="16" r="3.5"/><path d="M34 19 10 27M30 21v11M8 34h34M14 26l-2 8"/></svg>
+      <svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="34" rx="16" ry="6"/><ellipse cx="24" cy="34" rx="4.5" ry="1.7"/><path d="M8 34v-7M40 34v-7"/><ellipse cx="24" cy="23" rx="16" ry="6"/><ellipse cx="24" cy="23" rx="4.5" ry="1.7"/><path d="M8 23v-9M40 23v-9"/><ellipse cx="24" cy="12" rx="16" ry="6"/><ellipse cx="24" cy="12" rx="4.5" ry="1.7"/></svg>
+      <svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 42h38"/><circle cx="13" cy="8.4" r="3.5"/><path d="M14.3 12 22.8 22.2M23.6 28.2 9.6 29.4M9.6 29.4 10.4 42M15.4 15.6 5.6 22.4"/><path d="M22.8 22.2 A6.6 6.6 0 1 1 34 22.4 A7 7 0 1 1 25.6 31 C24.7 30.3 24.1 29.3 23.6 28.2"/></svg>
+      <svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20 24 8l16 12M12 18v4M36 18v4"/><circle cx="38" cy="30" r="3.5"/><path d="M34 32H10M30 32l-1 6M8 38h34"/></svg>
+    </div>
+    <p class="zh-sub">Track &amp; promote real movement — build your brand</p>
   </div>
   <p class="home-dict" id="homeDict"><strong>Zabbadat</strong> <i>(noun)</i>: a movement of action excellence in health equity and gamified wellness, in which activities include the plank push press, the Gyatt limbo squat, Zabba Washers, and the plank, alongside 10,000 steps and Za Honey nutrition. All actions are time under tension. Earn <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> rewards and rank on the TUTS.</p>
 
@@ -2864,8 +2872,11 @@ nav > #ztBadge.zt-badge:not(:has(.zt-name)):hover,nav > #ztBadge.zt-badge:not(:h
 .zh-title h1{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(2.35rem,5vw,3.2rem);line-height:1.15;color:var(--text);margin:0;text-wrap:balance}
 .zh-hero + .zh-title{margin-top:0}
 .zh-title + .home-dict{padding-top:.75rem}
-.zh-title .zh-sub{margin:.6rem 0 0;font-size:clamp(.9rem,3.9vw,1.3rem);line-height:1.4;color:rgba(235,240,236,.78)}
-.zh-title .eyebrow{font-size:.68rem;letter-spacing:.14em;opacity:.6;margin-bottom:.5rem}
+.zh-title .zh-sub{margin:.6rem 0 0;font-size:clamp(.72rem,3.6vw,1.3rem);line-height:1.4;color:rgba(235,240,236,.78)}
+.zh-title .eyebrow{font-size:4.62vw;letter-spacing:.12em;opacity:.95;margin-bottom:.5rem;white-space:nowrap;text-align:center;width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
+.zh-title .zh-logo-band{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:clamp(10px,4vw,28px);margin:.6rem 0 .2rem;color:#fff}
+.zh-title .zh-logo-band > svg.tile-ic{display:block;flex:none;width:clamp(28px,9vw,40px);height:clamp(28px,9vw,40px)}
+.zh-title .zh-logo-band > svg.zab-ring{display:block;flex:none;width:clamp(12px,3.6vw,16px);height:clamp(12px,3.6vw,16px);margin:0 calc(-1 * clamp(4px,1.6vw,12px))}
 </style>
   <section id="todays-hide" class="th-locked">
     <h2 class="th-kicker">Today's Hide</h2>
