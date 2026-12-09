@@ -101,8 +101,8 @@ check("get-set: plank time voice has no end cap (marks past 60 s / 60 min)", G.P
 
 // ---- real breaks still end the set (credit rolled back to the start of the bad stretch)
 function breakCase(name, after, reason) {
-  const { ended } = run(seq(0, 5000, jitter).concat(seq(5000, 7000, after)));
-  check(`${name} >1 s still ends the hold (reason ${reason})`, ended && ended.reason === reason && ended.ms > 3300 && ended.ms < 5100);
+  const { ended } = run(seq(0, 5000, jitter).concat(seq(5000, 8500, after)));
+  check(`${name} >2.5 s still ends the hold (reason ${reason})`, ended && ended.reason === reason && ended.ms > 3300 && ended.ms < 5100);
 }
 breakCase("knees down", () => knees, "knees");
 breakCase("collapse (flat on the floor)", () => SY.kpsOf(SY.POSE.collapse, { noise: 0 }), "collapse");

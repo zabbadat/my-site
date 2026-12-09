@@ -22,7 +22,7 @@ const D = { w: 640, h: 480 };
 
 // ---- thresholds pinned (deliberate: replaces the old bodyAngle 160)
 const PL = P.PLANK;
-check("defaults: sag 0.08 start / 0.10 keep, pike 0.10 / 0.12, ready 1500, bad 1000, grace 250, filter on", PL.sagStart === 0.08 && PL.sagKeep === 0.10 && PL.pikeStart === 0.10 && PL.pikeKeep === 0.12 && PL.readyMs === 1500 && PL.badMs === 1000 && PL.missMs === 1000 && PL.readyGraceMs === 250 && PL.filter === true && PL.bodyAngle === undefined);
+check("defaults: sag 0.08 start / 0.10 keep, pike 0.10 / 0.12, ready 1500, bad 2500, miss 2000, grace 250, filter on", PL.sagStart === 0.08 && PL.sagKeep === 0.10 && PL.pikeStart === 0.10 && PL.pikeKeep === 0.12 && PL.readyMs === 1500 && PL.badMs === 2500 && PL.missMs === 2000 && PL.gapMs === 500 && PL.kneeAngle === 140 && PL.readyGraceMs === 250 && PL.filter === true && PL.bodyAngle === undefined);
 check("tolerances sit between a camera-realistic start and a still-strict hold (0.07-0.13)", [PL.sagStart, PL.sagKeep, PL.pikeStart, PL.pikeKeep].every((v) => v > 0.07 && v < 0.13) && PL.sagStart <= PL.sagKeep && PL.pikeStart <= PL.pikeKeep);
 
 // ---- sag / pike scale with body length

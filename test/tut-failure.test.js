@@ -10,7 +10,7 @@ const kneeling = () => upper().concat(K({ left_hip: [300, 400], left_knee: [330,
 const run = (frames, topW = 128) => { const w = SS.createFailureWatch(); w.reset(0); let out = null, at = null; for (const [t, k] of frames) { const r = w.update(k, t, topW); if (r && out == null) { out = r; at = t; } } return { out, at }; };
 const seq = (from, to, f, dt = 33) => { const a = []; for (let t = from; t < to; t += dt) a.push([t, f(t)]); return a; };
 
-check("defaults reuse Plank's 1 s bad-form rule; out of frame 2.5 s", SS.FAIL.badMs === 1000 && SS.FAIL.frameMs === 2500 && require("../plank-session.js").PLANK.badMs === SS.FAIL.badMs);
+check("defaults: Sets/TUT keep the 1 s bad-form rule (Plank moved to 2.5 s on Dec 8); out of frame 2.5 s", SS.FAIL.badMs === 1000 && SS.FAIL.frameMs === 2500 && require("../plank-session.js").PLANK.badMs === 2500);
 let r = run(seq(0, 3000, () => upper()).concat(seq(3000, 5000, kneeling)));
 check(`knees down for 1 s fails as 'knees' (at ${r.at - 3000} ms into it)`, r.out === "knees" && r.at - 3000 >= 1000 && r.at - 3000 < 1100);
 r = run(seq(0, 3000, () => upper()).concat(seq(3000, 3900, kneeling), seq(3900, 6000, () => upper())));

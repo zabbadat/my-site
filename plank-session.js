@@ -22,16 +22,16 @@
     sagKeep: 0.10,      // ...but an already-good frame only turns sag beyond this (hysteresis)
     pikeStart: 0.10,    // hip above the line by more than this x body length = pike (when not already good)
     pikeKeep: 0.12,     // ...already-good frames only turn pike beyond this
-    kneeAngle: 150,     // hip-knee-ankle below this = resting on the knees
+    kneeAngle: 140,     // hip-knee-ankle below this = resting on the knees
     weakKneeMin: 0.28,  // occluded-knee fallback: a weaker knee is trusted only with a confident hip and floor corroboration
     flat: 1.0,          // shoulder->ankle rise must be <= flat * run (else standing/upright)
     readyMs: 1500,      // good plank (and good framing) before the clock starts
     readyGraceMs: 250,  // a bad stretch shorter than this does not reset the ready countdown
     cue: false,         // true: when ready is satisfied the hold goes ready -> "cue" (the page then speaks Three / Two / One / Hold) -> begin(t) starts the clock
     cueMaxMs: 8000,     // safety: the clock starts by itself this long after the cue phase began (speech stuck / never ended)
-    badMs: 1000,        // bad form longer than this ends the hold
-    missMs: 1000,       // body missing longer than this ends the hold
-    gapMs: 300,         // a dropout shorter than this does not restart the bad-form window (noisy tracking cannot hide a real break)
+    badMs: 2500,        // bad form longer than this ends the hold
+    missMs: 2000,       // body missing longer than this ends the hold
+    gapMs: 500,         // a dropout shorter than this does not restart the bad-form window (noisy tracking cannot hide a real break)
     collapseFrac: 0.04, // holding only: shoulder at or below elbow height (gap < this x body length, elbow confidently seen) = collapsed to the floor
     liveWindowMs: 8000, // liveness window
     frozenTol: 0.0003,  // max per-frame motion (fraction of body length) that counts as "frozen"

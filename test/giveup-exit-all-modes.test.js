@@ -173,11 +173,11 @@ for (const mode of ["sets", "long"]) {
     }
     return ended;
   };
-  const rK = runPlank((t) => (t < 3000 ? pTop(t) : pKneel()), 6000);
-  check("plank: kneel-down ends as knees", rK && rK.reason === "knees" && rK.t < 4500, JSON.stringify(rK));
-  const rW = runPlank((t) => (t < 3000 ? pTop(t) : []), 6000);
-  check("plank: walk-out ends as left_frame", rW && rW.reason === "left_frame" && rW.t < 4500, JSON.stringify(rW));
-  const rC = runPlank((t) => (t < 3000 ? pTop(t) : t < 3550 ? pKneel() : t < 3950 ? pStand() : []), 6000);
+  const rK = runPlank((t) => (t < 3000 ? pTop(t) : pKneel()), 9000);
+  check("plank: kneel-down ends as knees", rK && rK.reason === "knees" && rK.t < 6000, JSON.stringify(rK));
+  const rW = runPlank((t) => (t < 3000 ? pTop(t) : []), 9000);
+  check("plank: walk-out ends as left_frame", rW && rW.reason === "left_frame" && rW.t < 5500, JSON.stringify(rW));
+  const rC = runPlank((t) => (t < 3000 ? pTop(t) : t < 3550 ? pKneel() : t < 3950 ? pStand() : []), 9000);
   check("plank: kneel -> stand -> walk-out chain ends as knees (no timer reset)", rC && rC.reason === "knees" && rC.t < 4600, JSON.stringify(rC));
   // Portrait plank with missing ankles: kneel drops knee to wrist line -> knees
   const portPlank = K({ left_shoulder: [80, 320], left_hip: [240, 325], left_knee: [360, 330], left_wrist: [110, 410] });
