@@ -54,6 +54,11 @@
   function msg(t) { if ($("sqMsg")) $("sqMsg").textContent = t; }
   function status(t) { if ($("sqStatus")) $("sqStatus").textContent = t; }
   function speak(line) { try { if (GS && GS.plankSpeak) GS.plankSpeak(line); } catch (e) {} }
+  // "New PR hit." cue (owner, Dec 10): shared once-per-set guard (zab-pr.js createHitCue) against the signed-in device record
+  // (zabSquatsBestReps.<uid>). Spoken on the same plankSpeak queue as the other squat lines (queued, never cancels).
+  var prHitCue = null;
+  function prHitReset() { try { var H = host(), u = H && H.user ? H.user() : null, P = window.ZabPr; if (!P || !P.createHitCue) return; if (!prHitCue) prHitCue = P.createHitCue(); prHitCue.reset(u && u.uid ? P.get(localStorage, "squats", u.uid) : 0); } catch (e) {} }
+  function prHitCheck(reps) { try { if (prHitCue) prHitCue.check(reps, speak); } catch (e) {} }
   function fmtTut(ms) {
     var t = Math.max(0, Math.floor((Number(ms) || 0) / 1000)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60;
     var ss = (sec < 10 ? "0" : "") + sec;
@@ -109,6 +114,7 @@
         var r = st.set.update(kps, t, extra);
         if (r.ended) { endSet(r); return; }
         paintReps(r.reps); paintTut(r.tutMs);
+        typeof prHitCheck === "function" && prHitCheck(r.reps); // "New PR hit." the frame the squat count passes the record
         // Reps come from pose only. Do not resync the voice when a squat finishes early or late — that jump
         // used to yank the cadence to Squeeze and fight the next descent.
         coachFor(r);
@@ -154,6 +160,7 @@
     msg(done ? "Set done! " + r.reps + " squats · TUT " + fmtTut(r.tutMs || 0) : "Set over: " + r.reps + (r.reps === 1 ? " squat" : " squats") + " · TUT " + fmtTut(r.tutMs || 0));
     var day = SS.recordSet(localStorage, r.reps);
     paintDay();
+    if (r.reps > 0) typeof prHitCheck === "function" && prHitCheck(r.reps); // "New PR hit." on the final count (before the record is updated); once-per-set guard stops a repeat
     if (H && H.pr && r.reps > 0) H.pr("squats", r.reps); // silent personal record (signed in): most squats in a set
     var line = (done ? "Set done: ten reps." : "Set ended: " + r.why + ". " + r.reps + (r.reps === 1 ? " squat" : " squats") + (r.halfReps ? " (" + r.halfReps + " not deep enough)" : "") + ".") + tutBit + (r.reps > 0 ? " Set " + day.sets + " today." : "") + " Tap Start next set when ready.";
     status(line);
@@ -209,6 +216,7 @@
       st.calibrating = false; st.starting = false;
       st.set = SS.createSquatSet({ counter: st.counter }); st.set.start(now());
       st.startedAt = Date.now(); st.running = true;
+      typeof prHitReset === "function" && prHitReset(); // "New PR hit." once per set
       st.coachAt = {}; st.missSince = 0; st.halfUntil = 0; setStartLabel(false);
       status("Sit back to parallel, then stand up and squeeze.");
       if (cadence) st.cadenceTimer = setTimeout(function () { st.cadenceTimer = null; if (st.running && live()) cadence.start(); }, CADENCE_LEAD_MS);

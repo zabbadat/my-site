@@ -48,6 +48,11 @@
   function msg(t) { if ($("lbMsg")) $("lbMsg").textContent = t; if ($("lbCap") && st.active) $("lbCap").textContent = t; }
   function status(t) { if ($("lbStatus")) $("lbStatus").textContent = t; }
   function speak(line) { try { if (GS && GS.plankSpeak) GS.plankSpeak(line); } catch (e) {} }
+  // "New PR hit." cue (owner, Dec 10): shared once-per-set guard (zab-pr.js createHitCue) against the signed-in device record
+  // (bestMs, zabLimboBestMs.<uid>). Spoken on the same plankSpeak queue as the other limbo lines (queued, never cancels).
+  var prHitCue = null;
+  function prHitReset() { try { if (!PR || !PR.createHitCue) return; if (!prHitCue) prHitCue = PR.createHitCue(); prHitCue.reset(bestMs()); } catch (e) {} }
+  function prHitCheck(ms) { try { if (prHitCue) prHitCue.check(ms, speak); } catch (e) {} }
   function fmt(ms) { return LB ? LB.fmt(ms) : "0:00"; }
   function paint(r) {
     var t = fmt(r.underMs), p = String(r.pulses);
@@ -164,6 +169,7 @@
         setLine(vid, r.lineY != null ? r.lineY : (r.line ? r.line.y : null), !!r.line, !!r.counting);
         if (r.ended) { endSet(r); } else {
           if (r.mile && !st.mileAnnounced) announceMile(r);
+          typeof prHitCheck === "function" && prHitCheck(r.underMs); // "New PR hit." the frame the time under the line passes the record
           paint(r); msg(hintText(r));
           var left = (r.goalMs || LB.LIMBO.holdMs) - r.underMs;
           if (r.call) { callTime(r.call); } // count-up words 15 / 30 / 45 s (marks are 45 / 30 / 15 s left), then Five .. One (LIMBO.timeCalls), plank voice
@@ -244,6 +250,7 @@
     var H = host(); if (H && H.sessionTouch) H.sessionTouch();
     paint(r);
     var day = LB.recordSet(localStorage, r.underMs); paintDay();
+    typeof prHitCheck === "function" && prHitCheck(r.underMs); // "New PR hit." on the final time (before the record is updated); once-per-set guard stops a repeat
     keepBest(r.underMs); // PR updates at once (signed in only)
     paintRecord();
     if (!done && H && H.endLimbo && st.zabStart) { // unpaid attempt: let the server-kept record see it (capped by the server clock)
@@ -313,6 +320,7 @@
       if (H.sessionCommit) H.sessionCommit("squats");
       st.calibrating = false; st.starting = false;
       st.set.start(now()); st.running = true; st.startedAt = Date.now(); st.coachAt = { squat: now() }; st.lastSayAt = now(); st.wasCounting = false; st.mileAnnounced = false;
+      typeof prHitReset === "function" && prHitReset(); // "New PR hit." once per set
       status(P.squat); speak(SAY.go);
       buttons(true);
     } catch (e) { if (live()) cancelStart(H.camErrorText ? H.camErrorText(e) : "Camera or pose blocked."); }

@@ -75,7 +75,25 @@
     if (move === "breath") return unit(v, "min", "min");
     return "";
   }
-  var api = { hudRecordValue: hudRecordValue, sectionRecordLine: sectionRecordLine, MOVES: MOVES, key: key, get: get, update: update, sync: sync, durationWords: durationWords, recordLine: recordLine, NO_RECORD_LINE: NO_RECORD_LINE, NO_RECORD_YET: NO_RECORD_YET, NEW_RECORD: NEW_RECORD, fmtClock: fmtClock, yourRecordLine: yourRecordLine };
+  // "New PR hit." cue (owner, Dec 10): spoken once per set / session, on the first check where the live value strictly
+  // exceeds the previous best. No previous best (0, or signed out) never speaks: a first-ever result is not a beaten record.
+  var NEW_PR_HIT_LINE = "New PR hit.";
+  function createHitCue() {
+    var prev = 0, said = false;
+    return {
+      reset: function (previousBest) { var b = Number(previousBest); prev = isFinite(b) && b > 0 ? b : 0; said = false; },
+      check: function (value, speak) {
+        if (said || !(prev > 0)) return false;
+        var v = Number(value);
+        if (!(isFinite(v) && v > prev)) return false;
+        said = true;
+        try { if (typeof speak === "function") speak(NEW_PR_HIT_LINE); } catch (e) {}
+        return true;
+      },
+      said: function () { return said; }
+    };
+  }
+  var api = { hudRecordValue: hudRecordValue, sectionRecordLine: sectionRecordLine, MOVES: MOVES, key: key, get: get, update: update, sync: sync, durationWords: durationWords, recordLine: recordLine, NO_RECORD_LINE: NO_RECORD_LINE, NO_RECORD_YET: NO_RECORD_YET, NEW_RECORD: NEW_RECORD, fmtClock: fmtClock, yourRecordLine: yourRecordLine, NEW_PR_HIT_LINE: NEW_PR_HIT_LINE, createHitCue: createHitCue };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.ZabPr = api;
 })(this);

@@ -3858,6 +3858,12 @@ var battleRecordBest = null, battleRecordNew = false, battleRecordNewFor = null,
 function prGet(move) { const u = typeof currentUser !== "undefined" && currentUser; return u && window.ZabPr ? window.ZabPr.get(localStorage, move, u.uid) : 0; }
 function prUpdate(move, value) { const u = typeof currentUser !== "undefined" && currentUser; const r = u && window.ZabPr ? window.ZabPr.update(localStorage, move, u.uid, value) : null; if (r && typeof paintSectionRecords === "function") paintSectionRecords(); return r; }
 function prSync(move, value) { return prUpdate(move, value); }
+// "New PR hit." cue (owner, Dec 10): one shared once-per-set guard per movement (zab-pr.js createHitCue), compared with the
+// signed-in device record (prGet). Spoken on the shared plankSpeak queue (queued, never cancels), so existing lines finish first.
+const prHitCues = {};
+function prHitReset(move) { try { if (!window.ZabPr || !window.ZabPr.createHitCue) return; if (!prHitCues[move]) prHitCues[move] = window.ZabPr.createHitCue(); prHitCues[move].reset(typeof prGet === "function" ? prGet(move) : 0); } catch (e) {} }
+function prHitCheck(move, value) { try { const c = prHitCues[move]; if (!c) return false; return c.check(value, (line) => { const G = window.ZabbadatGetSet; if (G && G.plankSpeak) G.plankSpeak(line); }); } catch (e) { return false; } }
+try { document.addEventListener("zabbadat-breath-started", () => typeof prHitReset === "function" && prHitReset("breath")); } catch (e) {} // "New PR hit." once per breath session
 function zabNote(r) {
   var add = 0;
   if (r && r.credited > 0) add += Number(r.credited) || 0;
@@ -4558,6 +4564,8 @@ function renderPush() {
     { const GS = window.ZabbadatGetSet; if (GS && GS.speakTutExecuted) GS.speakTutExecuted(); } // announcement only; the set keeps running (tied to TUT_DONE via tutCompleted)
   }
   if ($("pushTut")) $("pushTut").textContent = formatTut(savedPushTut() + (pushState.finished ? 0 : liveTut));
+  if (pushMode === "challenge" && pushChallenge && pushState.running && !pushState.finished) typeof prHitCheck === "function" && prHitCheck("challenge", pushChallenge.state().heldMs); // "New PR hit." the tick the hold passes the challenge record
+  else if (pushMode === "long" && pushState.running && !pushState.finished) typeof prHitCheck === "function" && prHitCheck("tut", now); // "New PR hit." the tick the One long set clock passes the TUT record
   if ($("pushRepsBig")) $("pushRepsBig").textContent = pushState.reps;
   if ($("pushSets")) $("pushSets").textContent = savedPushSets();
   renderPushMode();
@@ -4777,6 +4785,7 @@ function endHoldChallenge(reason, failedAtPerf) {
   freshPushSet({ keepSpeech: true }); // back to zero, ready for Start; keeps "Set complete." playing
   challengeFlags = flags;
   const line = C.holdResultText(r, why), today = saveTwoMinDay(r);
+  if (r.heldMs > 0) typeof prHitCheck === "function" && prHitCheck("challenge", r.heldMs); // "New PR hit." on the credited hold (before the record is updated)
   if ((r.heldMs > 0) && typeof prUpdate === "function") prUpdate("challenge", r.heldMs); // silent personal record (signed in)
   showChallengeResult(r, line);
   $("camNote").textContent = line;
@@ -5034,7 +5043,9 @@ function finishPushSet(endedBy) {
   const loadMs = (typeof pushLoadClock !== "undefined" && pushLoadClock) ? pushLoadClock.ms() : (pushMode === "long" ? ms : doneTut);
   const tutBit = " Time under tension " + formatTut(loadMs) + ".";
   const head = category === "tut-set" ? "TUT set complete: " + record.reps + " reps, " + formatTime(ms) + "." : failedTut ? "Set failed: " + record.reps + " reps, " + formatTime(ms) + ". Ready for the next set." : what + " done: " + record.reps + " reps, " + formatTime(ms) + ".";
+  typeof prHitCheck === "function" && prHitCheck("pushups", record.reps); // "New PR hit." fallback on the saved reps (once-per-set guard stops a repeat)
   if (typeof prUpdate === "function") prUpdate("pushups", record.reps); // silent personal records (signed in only): most push-ups in a set, longest TUT set
+  if (record.tutMs > 0) typeof prHitCheck === "function" && prHitCheck("tut", record.tutMs); // "New PR hit." on the saved TUT time (before the record is updated)
   if ((record.tutMs > 0) && typeof prUpdate === "function") { const up = prUpdate("tut", record.tutMs); pushTutJustBeat = !!(up && (up.beaten || up.first)); } else if (pushMode === "long") pushTutJustBeat = false;
   if (typeof paintPushTutRecord === "function") paintPushTutRecord();
   if (!currentUser) {
@@ -5174,6 +5185,7 @@ function beginPushClock() {
   if ($("pushViolFlag")) $("pushViolFlag").hidden = true;
   if ($("pushViol")) $("pushViol").textContent = "0";
   pushState.running = true;
+  typeof prHitReset === "function" && prHitReset(pushMode === "challenge" ? "challenge" : "pushups"); if (pushMode === "long") typeof prHitReset === "function" && prHitReset("tut"); // "New PR hit." once per set
   if (typeof pushLoadClock !== "undefined" && pushLoadClock) pushLoadClock.reset();
   pushState.startedAt = Date.now();
   if (typeof pushSetEnd !== "undefined" && pushSetEnd) pushSetEnd.reset(performance.now()); // end-of-set watch starts with the clock
@@ -5506,6 +5518,7 @@ async function poseTick(id = poseLoopId) {
       pushState.tut += window.ZabbadatPush.tutForRep(r.repMs, 10000);
       renderPush();
       $("camNote").textContent = "Counted " + pushState.reps + "."; sayRep(pushState.reps);
+      typeof prHitCheck === "function" && prHitCheck("pushups", pushState.reps); // "New PR hit." on the rep that passes the most-push-ups record (queued after the rep count)
     }
     // Nov 17: checked AFTER the rep count, so a rep completed on this frame is counted before any set end on it.
     if (pushMode === "sets" && pushState.running && !pushState.finished && typeof failWatch !== "undefined" && failWatch) {
@@ -5772,6 +5785,7 @@ function plankEnded(r) {
   // A Stop tap ends with reason "stopped" and stays silent (there is no fixed-time auto-end: a hold runs until alignment fails or Stop). Time held is still saved below.
   if (r.reason && r.reason !== "stopped") { const GS = window.ZabbadatGetSet; if (GS && GS.plankSpeak) GS.plankSpeak(GS.PLANK_SET_DONE_LINE); }
   const why = window.ZabbadatPlank.reasonText(r.reason);
+  if (r.ms > 0) typeof prHitCheck === "function" && prHitCheck("plank", r.ms); // "New PR hit." on the credited time (before the record is updated below); the once-per-hold guard stops a repeat
   if ((r.ms > 0) && typeof prUpdate === "function") prUpdate("plank", r.ms); // silent personal record (signed in), updated at once
   $("plankClock").textContent = formatTut(r.ms);
   if ($("plankHudClock")) $("plankHudClock").textContent = formatTut(r.ms);
@@ -5915,6 +5929,7 @@ async function plankTick(id = plankLoopId) {
         if (typeof paintArcadeStrip === "function") paintArcadeStrip({ reps: "—", clock: formatTut(r.ms), plankClock: formatTut(r.ms), live: true });
         if (typeof plankSideClockStarted === "function") plankSideClockStarted();
         if (typeof plankTimeVoice !== "undefined" && plankTimeVoice && !plankSaved) plankTimeVoice.tick(r.ms);
+        if (!plankSaved && r.phase === "holding" && r.frame === "ok") typeof prHitCheck === "function" && prHitCheck("plank", r.ms); // "New PR hit." the tick the good-form hold passes the record
         if (!plankSaved && r.ms >= 60000 && currentUser) speakPlankZabOnce(); // one-time 1 ZAB mark at 60 s; claim still runs when the hold is saved
         if (!plankSaved && r.ms >= 80000) speakPlankTutOnce(); // show and speak plank TUT executed once at 80 s of unbroken form
         // During the hold a framing hint is information only: it never ends the hold. Keep the TUT line on screen after 80 s.
@@ -5925,7 +5940,7 @@ async function plankTick(id = plankLoopId) {
   if ((plankLoop || plankPreview) && id === plankLoopId) camNextFrame(vid, () => plankTick(id));
 }
 function newPlankHold() {
-  plankHold = window.ZabbadatPlank.createPlankHold({ cue: true, cueMaxMs: 20000 }); if (typeof plankCountShow === "function") plankCountShow(""); plankSaved = false; plankZabSpoken = false; plankTutSpoken = false; plankCueSeq = 0; plankClockStartedSaid = false;
+  plankHold = window.ZabbadatPlank.createPlankHold({ cue: true, cueMaxMs: 20000 }); if (typeof plankCountShow === "function") plankCountShow(""); plankSaved = false; plankZabSpoken = false; plankTutSpoken = false; plankCueSeq = 0; plankClockStartedSaid = false; typeof prHitReset === "function" && prHitReset("plank"); // "New PR hit." once per hold
   if (typeof plankTimeVoice !== "undefined" && plankTimeVoice) plankTimeVoice.reset();
   if (typeof plankSide !== "undefined" && plankSide) { plankSide.reset(); plankSide.start(); }
   $("plankClock").textContent = "0:00"; $("plankMsg").textContent = "Get into plank";
@@ -6059,6 +6074,7 @@ async function startNativePlank(P) {
   if (!res || res.cancelled || plankLoop || plankStarting) return;
   sessionCommit("plank");
   plankSaved = false; plankZabSpoken = false; plankSessionStartedAt = startedAt; // one live session, one save
+  typeof prHitReset === "function" && prHitReset("plank"); // "New PR hit." once per hold (app native hold: checked on its result in plankEnded)
   try { plankEnded(nativePlankResult(res, startedAt, Date.now())); } finally { plankSessionStartedAt = 0; }
   $("plankAgainBtn").hidden = true; // "New hold" belongs to the site camera loop; in the app the start button opens a new native hold
 }
@@ -6111,6 +6127,7 @@ window.ZabCoolingHost = {
   // Breath Equity ZAB: no client Firestore write (current rules have no breaths collection).
   // The earn function validates minutes/rounds/ms and credits the ledger with the admin SDK.
   saveAndAwardBreath: (rec) => {
+    if (rec && rec.reason === "complete" && rec.minutes > 0) typeof prHitCheck === "function" && prHitCheck("breath", rec.minutes); // "New PR hit." when a completed session beats the breath record (before it is updated)
     if ((rec && rec.reason === "complete" && rec.minutes > 0) && typeof prUpdate === "function") prUpdate("breath", rec.minutes); // silent personal record (signed in)
     if (!rec || rec.reason !== "complete" || !(rec.zab > 0) || !auth.currentUser) return Promise.resolve({ credited: 0 });
     const id = (ZT && ZT.newSetId) ? ZT.newSetId() : String(Date.now());
@@ -6291,10 +6308,12 @@ function paintWalk() {
   const capped = walkSession.tick(now, st);
   $("walkClock").textContent = WS.formatClock(walkSession.elapsed(now)) + (walkSession.isPaused() ? " ⏸" : "");
   $("walkSteps").textContent = walkSession.steps(st).toLocaleString();
+  if (!capped) typeof prHitCheck === "function" && prHitCheck("walk", walkSession.steps(st)); // "New PR hit." the tick the live-walk steps pass the record
   if (capped) { daily.stopWalk(); endWalk(capped); postDaily(true); } else liveSync(false);
 }
 function beginWalk() {
   if (!WS || !daily || !$("walkClock")) return;
+  typeof prHitReset === "function" && prHitReset("walk"); // "New PR hit." once per live walk
   if (NATIVE_WALK) { walkCtr = WS.createNativeCounter(daily.state().steps); walkSession = WS.createSession(walkNow(), 0); }
   else { walkCtr = null; walkSession = WS.createSession(performance.now(), daily.state().steps); }
   walkStartedAt = Date.now(); liveLast = null;
@@ -6314,6 +6333,7 @@ async function endWalk(r) {
   liveEnd(r);
   $("walkClock").textContent = WS.formatClock(r.ms); $("walkSteps").textContent = r.steps.toLocaleString();
   const why = r.reason === "hidden" ? " (page hidden too long)" : "";
+  if (r.steps > 0) typeof prHitCheck === "function" && prHitCheck("walk", r.steps); // "New PR hit." fallback at walk end (once-per-walk guard stops a repeat)
   if ((r.steps > 0) && typeof prUpdate === "function") prUpdate("walk", r.steps); // silent personal record (signed in): most steps in one live walk
   const q = WS.qualifies(r), label = WS.formatClock(r.ms) + " with " + r.steps.toLocaleString() + " steps" + why;
   if (!q.ok) { $("walkStatus").textContent = "Session " + label + ". Not logged: " + q.why; return; }
