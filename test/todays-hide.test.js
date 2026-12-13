@@ -54,7 +54,7 @@ check("Nov 22 and Nov 23 both have the first picture",
 check("today's key is used when the entry exists",
   H.pickDay(man, "2026-11-23").key === "2026-11-23" && H.pickDay(man, "2026-11-23").fallback === false);
 check("a later day with no entry falls back to the last available",
-  H.pickDay(man, "2026-12-14").key === "2026-12-13" && H.pickDay(man, "2026-12-14").fallback === true);
+  H.pickDay(man, "2026-12-15").key === "2026-12-14" && H.pickDay(man, "2026-12-15").fallback === true);
 check("Nov 24 uses its own five-item picture",
   H.pickDay(man, "2026-11-24").key === "2026-11-24" && H.pickDay(man, "2026-11-24").fallback === false);
 check("a day before the first entry still shows the earliest, so the slot is not empty",
@@ -134,7 +134,8 @@ check("new hide pictures exist",
   fs.existsSync(path.join(root, "hide/2026-12-10.webp")) &&
   fs.existsSync(path.join(root, "hide/2026-12-11.webp")) &&
   fs.existsSync(path.join(root, "hide/2026-12-12.webp")) &&
-  fs.existsSync(path.join(root, "hide/2026-12-13.webp")));
+  fs.existsSync(path.join(root, "hide/2026-12-13.webp")) &&
+  fs.existsSync(path.join(root, "hide/2026-12-14.webp")));
 check("design note is in the branch as a doc only",
   fs.existsSync(path.join(root, "docs/todays-hide-design.md")));
 check("module does not touch pfp, camera, auth, Firebase, or Netlify config",
@@ -148,7 +149,7 @@ check("share text is spoiler-free",
 const ZOOM_UI = { x0: 0.86, y0: 0.82 };
 const MARGIN = 0.04;
 const cssW = 390, cssH = 292.5;
-for (const day of ["2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13"]) {
+for (const day of ["2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14"]) {
   const its = H.unpackDay(man.days[day]);
   check(day + " has five packed items", its.length === 5);
   if (day === "2026-11-24" || day === "2026-11-25") {
@@ -187,7 +188,7 @@ for (const day of ["2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026
 // Consecutive days from Nov 25 on share no find names; 26-28 also avoid Nov 24's set.
 {
   const names = {};
-  for (const day of ["2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13"]) {
+  for (const day of ["2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14"]) {
     names[day] = H.unpackDay(man.days[day]).map((it) => it.name.toLowerCase());
   }
   const overlap = (a, b) => a.some((n) => b.includes(n));
@@ -379,6 +380,26 @@ for (const day of ["2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026
   check("Dec 10 and Dec 13 share no finds", !overlap(names["2026-12-10"], names["2026-12-13"]));
   check("Dec 11 and Dec 13 share no finds", !overlap(names["2026-12-11"], names["2026-12-13"]));
   check("Dec 12 and Dec 13 share no finds", !overlap(names["2026-12-12"], names["2026-12-13"]));
+  check("Nov 24 and Dec 14 share no finds", !overlap(names["2026-11-24"], names["2026-12-14"]));
+  check("Nov 25 and Dec 14 share no finds", !overlap(names["2026-11-25"], names["2026-12-14"]));
+  check("Nov 26 and Dec 14 share no finds", !overlap(names["2026-11-26"], names["2026-12-14"]));
+  check("Nov 27 and Dec 14 share no finds", !overlap(names["2026-11-27"], names["2026-12-14"]));
+  check("Nov 28 and Dec 14 share no finds", !overlap(names["2026-11-28"], names["2026-12-14"]));
+  check("Nov 29 and Dec 14 share no finds", !overlap(names["2026-11-29"], names["2026-12-14"]));
+  check("Nov 30 and Dec 14 share no finds", !overlap(names["2026-11-30"], names["2026-12-14"]));
+  check("Dec 1 and Dec 14 share no finds", !overlap(names["2026-12-01"], names["2026-12-14"]));
+  check("Dec 2 and Dec 14 share no finds", !overlap(names["2026-12-02"], names["2026-12-14"]));
+  check("Dec 3 and Dec 14 share no finds", !overlap(names["2026-12-03"], names["2026-12-14"]));
+  check("Dec 4 and Dec 14 share no finds", !overlap(names["2026-12-04"], names["2026-12-14"]));
+  check("Dec 5 and Dec 14 share no finds", !overlap(names["2026-12-05"], names["2026-12-14"]));
+  check("Dec 6 and Dec 14 share no finds", !overlap(names["2026-12-06"], names["2026-12-14"]));
+  check("Dec 7 and Dec 14 share no finds", !overlap(names["2026-12-07"], names["2026-12-14"]));
+  check("Dec 8 and Dec 14 share no finds", !overlap(names["2026-12-08"], names["2026-12-14"]));
+  check("Dec 9 and Dec 14 share no finds", !overlap(names["2026-12-09"], names["2026-12-14"]));
+  check("Dec 10 and Dec 14 share no finds", !overlap(names["2026-12-10"], names["2026-12-14"]));
+  check("Dec 11 and Dec 14 share no finds", !overlap(names["2026-12-11"], names["2026-12-14"]));
+  check("Dec 12 and Dec 14 share no finds", !overlap(names["2026-12-12"], names["2026-12-14"]));
+  check("Dec 13 and Dec 14 share no finds", !overlap(names["2026-12-13"], names["2026-12-14"]));
 
 
 
@@ -424,7 +445,8 @@ const LINES = {
   "2026-12-10": "Quiet breath. Watch the field unfold.",
   "2026-12-11": "No excuses. Breathe. Find all five.",
   "2026-12-12": "Breathe bold. Look bright. Claim all five.",
-  "2026-12-13": "Soft breath, warm eyes. Find all five."
+  "2026-12-13": "Soft breath, warm eyes. Find all five.",
+  "2026-12-14": "Still breath, steady gaze. The hidden appear."
 };
 for (const [day, line] of Object.entries(LINES)) {
   check(day + " has the exact daily line", man.days[day] && man.days[day].line === line);
@@ -434,7 +456,7 @@ check("dayLine falls back when a record has no line",
   H.dayLine({ line: "  " }) === "Breathe and look." &&
   H.dayLine(man.days["2026-11-24"]) === LINES["2026-11-24"]);
 check("a later missing day falls back to the last picture and its line",
-  H.dayLine(H.pickDay(man, "2026-12-14").rec) === LINES["2026-12-13"]);
+  H.dayLine(H.pickDay(man, "2026-12-15").rec) === LINES["2026-12-14"]);
 
 const ok = R.every(Boolean);
 console.log((ok ? "OK" : "NOT OK") + "  " + R.filter(Boolean).length + " passed, " + (R.length - R.filter(Boolean).length) + " failed");
