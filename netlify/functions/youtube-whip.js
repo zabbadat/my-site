@@ -72,6 +72,8 @@ function laneSession(lane, path) {
   if (lane === "prove" && !/^\/prove\//.test(path)) return "";
   return path;
 }
+// Netlify hands non-text bodies (application/sdp, the WHIP offer) to the function base64-encoded; the relay needs the plain text.
+function bodyOf(event) { const b = (event && event.body) || ""; return event && event.isBase64Encoded ? Buffer.from(b, "base64").toString("utf8") : b; }
 function basicAuth(user, pass) {
   if (!user && !pass) return "";
   return "Basic " + Buffer.from(String(user) + ":" + String(pass), "utf8").toString("base64");
@@ -137,12 +139,12 @@ async function handler(event) {
   if ((method === "PATCH" || method === "DELETE") && session) {
     if (!cfg.configured) return reply(200, { configured: false, error: "Relay is not configured" }, cors);
     const target = relayOrigin(cfg.url) + session;
-    return proxy(event, cfg, method, target, event.body || "", ct || "application/trickle-ice-sdpfrag");
+    return proxy(event, cfg, method, target, bodyOf(event), ct || "application/trickle-ice-sdpfrag");
   }
 
-  if (method === "POST" && (ct.includes("application/sdp") || /^\s*v=0/i.test(String(event.body || "")))) {
+  if (method === "POST" && (ct.includes("application/sdp") || /^\s*v=0/i.test(String(bodyOf(event))))) {
     if (!cfg.configured) return reply(200, { configured: false, error: "Relay is not configured" }, cors);
-    return proxy(event, cfg, "POST", cfg.url, event.body || "", "application/sdp");
+    return proxy(event, cfg, "POST", cfg.url, bodyOf(event), "application/sdp");
   }
 
   if (method !== "POST") return reply(405, { error: "POST only, or PATCH/DELETE with a session", configured: false }, cors);
@@ -151,4 +153,4 @@ async function handler(event) {
   return reply(200, { configured: true, whipUrl: lane === "prove" ? "/.netlify/functions/youtube-whip?lane=prove" : "/.netlify/functions/youtube-whip" }, cors);
 }
 exports.handler = (event) => handler(event);
-exports._test = { handler, allowedOrigins, relayConfig, sessionPath, locationPathFromRelay, basicAuth, laneOf, laneSession, LANES };
+exports._test = { bodyOf, handler, allowedOrigins, relayConfig, sessionPath, locationPathFromRelay, basicAuth, laneOf, laneSession, LANES };
