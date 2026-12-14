@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Prove non-AI: Proof of any action | Zabbadat</title>
+  <link rel="canonical" href="https://www.zabbadat.com/prove">
+  <meta name="description" content="Proof of humanity, non-AI. Do any real action on camera with your Brand Profile Picture covering your face the whole time. Preview build.">
+  <meta name="theme-color" content="#0e1412">
+  <link rel="icon" href="/favicon.ico">
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 1.5rem auto; padding: 0 1.25rem; line-height: 1.5; color: #111; }
+    h1 { font-size: 1.6rem; margin: .2rem 0 .25rem; }
+    h2 { font-size: 1.1rem; margin: 1.2rem 0 .4rem; }
+    .sub { color: #444; margin-top: 0; }
+    :where(a):link, :where(a):visited { color: #2f6b55; }
+    .pfp-row { display: flex; align-items: center; gap: .55rem; min-height: 44px; margin: .2rem 0 .3rem; padding: .3rem 0; font-size: .95rem; color: #0e1412; user-select: none; -webkit-user-select: none; }
+    .pfp-row input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+    .pfp-row .pfp-sw { position: relative; flex: none; width: 2.4rem; height: 1.35rem; border-radius: 999px; background: #2a3833; box-shadow: inset 0 0 0 1px rgba(14,20,18,.35); }
+    .pfp-row .pfp-sw::after { content: ""; position: absolute; top: .15rem; left: .15rem; width: 1.05rem; height: 1.05rem; border-radius: 50%; background: #eef4f1; }
+    .pfp-row input:checked + .pfp-sw { background: linear-gradient(135deg,#C6FF00,#FF8A00,#E2553D); }
+    .pfp-row input:checked + .pfp-sw::after { transform: translateX(1.05rem); background: #0e1412; }
+    .pfp-row .pfp-lbl { font-weight: 600; letter-spacing: .02em; }
+    .pfp-row .pfp-hint { font-size: .78rem; opacity: .7; min-width: 0; flex: 1 1 8rem; }
+    .brand { display: flex; align-items: center; gap: .5rem; min-height: 44px; font-weight: 600; margin: 0 0 .75rem; color: #111; text-decoration: none; }
+    .brand img { display: block; background: #0e1412; border-radius: 50%; padding: 2px; }
+    .preview-tag { display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .06em; background: #0e1412; color: #c6ff00; border-radius: 999px; padding: .15rem .6rem; }
+    label { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; margin: .2rem 1rem .2rem 0; }
+    .stage { position: relative; background: #0b0d1a; border-radius: 14px; overflow: hidden; aspect-ratio: 16 / 9; }
+    .stage canvas, .stage video { display: block; width: 100%; height: 100%; object-fit: contain; background: #0b0d1a; }
+    .stage .tag { position: absolute; top: .6rem; left: .6rem; background: rgba(11,13,26,.8); color: #fff; font-size: .78rem; padding: .2rem .55rem; border-radius: 999px; }
+    .btns { display: flex; flex-wrap: wrap; gap: .6rem; margin: .9rem 0; align-items: center; }
+    button.btn { padding: .65rem 1.1rem; border-radius: 999px; background: linear-gradient(135deg,#C6FF00,#FF8A00,#E2553D); color: #0e1412; font-weight: 700; border: 0; cursor: pointer; font: inherit; font-weight: 700; }
+    button.btn:disabled { opacity: .45; cursor: not-allowed; }
+    .note { color: #333; min-height: 1.3em; margin: .2rem 0; }
+    .live-box { border: 2px solid #ff3b30; border-radius: 12px; padding: .7rem .9rem; margin: .6rem 0; }
+    .live-box code { font-size: 1.3rem; font-weight: 800; letter-spacing: .12em; }
+    .small { font-size: .85rem; color: #444; }
+    .warn { background: #fff7e6; border-left: 4px solid #ff8a00; padding: .5rem .8rem; border-radius: 6px; }
+    button.btn.ghost{background:#fff;border:2px solid #0e1412}
+    a.btn{display:inline-block;padding:.65rem 1.1rem;border-radius:999px;font-weight:700;text-decoration:none;color:#0e1412;background:#fff;border:2px solid #0e1412}
+    footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #ddd; font-size: .85rem; color: #444; }
+    .arcade-strip{display:flex;align-items:stretch;justify-content:center;gap:1.2rem;width:100%;box-sizing:border-box;padding:.45rem .75rem;background:#080612;border-bottom:2px solid #3a2a7a;box-shadow:0 0 18px rgba(120,80,255,.35), inset 0 0 18px rgba(0,0,0,.45);color:#ffe14d;font-family:"Press Start 2P",ui-monospace,"Courier New",monospace;text-align:center;pointer-events:none;z-index:4;border-radius:14px 14px 0 0}
+    .arcade-strip[hidden]{display:none}
+    .arcade-strip .arcade-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:6.5rem}
+    .arcade-strip .arcade-num{display:block;font-size:48px;line-height:1.25;letter-spacing:1px;color:#7dff7d;font-variant-numeric:tabular-nums}
+    .arcade-strip .arcade-lbl{display:block;margin-top:.25rem;font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;color:#ffe14d;text-shadow:0 0 8px rgba(255,225,77,.7)}
+    .arcade-crisp-on{position:relative;display:block;min-height:1em;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}
+    .arcade-src{position:absolute!important;left:0;top:0;width:1px;height:1px;overflow:hidden!important;clip-path:inset(50%);font-size:0!important;opacity:0!important;pointer-events:none}
+    .arcade-crisp-on>svg.arcade-crisp{position:absolute;pointer-events:none;display:block;overflow:visible}
+    button.btn.ghost{background:#fff;border:2px solid #0e1412}
+    /* full screen: fixed overlay (.cam-fs), same pattern as the site's other camera screens */
+    .prove-wrap:not(.cam-fs){display:none}
+    .prove-wrap.cam-fs{position:fixed!important;inset:0;z-index:9999;margin:0;max-width:none;width:100%;height:100%;background:#000;display:flex;flex-direction:column;color:#fff}
+    .prove-wrap.cam-fs .arcade-strip{flex:0 0 auto;border-radius:0;padding-top:calc(.45rem + env(safe-area-inset-top,0px))}
+    .prove-wrap.cam-fs .stage{flex:1 1 auto;min-height:0;border-radius:0;aspect-ratio:auto}
+    .prove-wrap.cam-fs .prove-controls{flex:0 0 auto;background:#080612;padding:.3rem .7rem calc(.4rem + env(safe-area-inset-bottom,0px))}
+    .prove-wrap.cam-fs .prove-controls .btns{margin:.3rem 0;justify-content:center}
+    .prove-wrap.cam-fs .note{color:#ddd;text-align:center;margin:.1rem 0}
+    .prove-wrap.cam-fs .live-box{border-color:#ff3b30;color:#fff;margin:.3rem 0;padding:.4rem .6rem}
+    .prove-wrap.cam-fs .live-box a{color:#c6ff00;word-break:break-all}
+    .prove-wrap.cam-fs .small{color:#ccc}
+    .prove-wrap.cam-fs label{color:#fff;margin:.1rem 0;min-height:36px;font-size:.88rem}
+    .prove-label{margin:0;padding:.3rem .8rem;text-align:center;font-size:1rem;font-weight:700;color:#c6ff00;background:#080612}
+    .prove-consent{display:flex;justify-content:center;text-align:left}
+    html.prove-fs, html.prove-fs body{overflow:hidden}
+    .prove-tag{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.06em;background:#0e1412;color:#c6ff00;border-radius:999px;padding:.15rem .6rem}
+  </style>
+</head>
+<body>
+  <a class="brand" href="/"><img src="/zd-v2-mark.svg" width="32" height="32" alt=""><span>Zabbadat<sup style="font-size:0.5em">™</sup></span></a>
+  <main>
+  <div style="text-align:center"><span class="prove-tag">PREVIEW</span></div>
+  <section id="proofHost">
+    <h1 id="proofTitle">Proof of humanity, non-AI</h1>
+    <p class="sub">Proof of any action</p>
+    <p>Do any real action on camera, fishing, setting up a camera, cooking, building, anything. Your Brand Profile Picture covers your face the whole time, so the proof is the human movement and the brand is the face.</p>
+    <p id="coverNote" class="note small"></p>
+    <div class="btns"><button type="button" class="btn" id="proofCamBtn">Press prove non-AI</button></div>
+    <p id="camNote" class="note small">Opens your camera full screen. Nothing is sent anywhere until you tick the consent box and tap Go live.</p>
+    <!-- Session: goes full screen (same .cam-fs fixed pattern as the other camera screens) -->
+    <div id="proveWrap" class="prove-wrap">
+      <div id="proveStrip" class="arcade-strip" hidden><div class="arcade-cell"><span class="arcade-num" id="proveClock">00:00</span><span class="arcade-lbl">Proof time</span></div></div>
+      <p class="prove-label" id="proveLabel">Show any real action</p>
+      <div class="stage"><canvas id="proofOut" width="1280" height="720" aria-label="Your covered stream, exactly as viewers see it"></canvas><span class="tag" id="proofTrack">Camera off</span></div>
+      <div class="prove-controls">
+        <label class="prove-consent" for="proofConsent"><input type="checkbox" id="proofConsent"> I'm 18 or older, I choose to go live, and I understand anyone with the link can watch. Only I am in frame.</label>
+        <div class="btns">
+          <button type="button" class="btn" id="proofLiveBtn" disabled>Go live</button>
+          <button type="button" class="btn ghost" id="proveMuteBtn" hidden aria-pressed="false">Mute</button>
+          <button type="button" class="btn ghost" id="proveStopBtn" hidden>Stop</button>
+          <button type="button" class="btn ghost cam-fs-exit" id="proveFsBtn" hidden>Exit full screen</button>
+        </div>
+        <p id="liveNote" class="note"></p>
+        <div id="proofLiveBox" class="live-box" hidden>
+          <div>Stream code <code id="proofCode"></code> &middot; <span id="proofViewers">0 viewers</span></div>
+          <div class="small">Watch link: <a id="proofLink" href="/prove.html" target="_blank" rel="noopener">/prove.html</a> <button type="button" id="proofCopy">Copy</button></div>
+        </div>
+      </div>
+    </div>
+    <p class="small">One person per stream: the face cover follows one person. If the tracker loses you, the whole picture is replaced until it finds you again. Nothing is recorded or stored by Zabbadat; video goes straight from your device to viewers. Move at your own pace and stop if anything hurts or you feel dizzy. This is not medical treatment.</p>
+  </section>
+
+  <section id="proofWatch" hidden>
+    <h2>Watching a proof of any action <code id="proofWatchCode"></code></h2>
+    <div class="stage"><video id="proofWatchVid" autoplay playsinline muted></video></div>
+    <p id="watchNote" class="note">Connecting&hellip;</p>
+    <div class="btns"><button type="button" class="btn" onclick="var v=document.getElementById('proofWatchVid');v.muted=!v.muted;this.textContent=v.muted?'Turn sound on':'Mute';">Turn sound on</button>
+      <a id="proofReport" href="mailto:zabbadat@gmail.com">Report this stream</a></div>
+    <p class="small">The streamer's face is covered on their device before the video is sent. Faces are never shown here.</p>
+  </section>
+  </main>
+  <footer><p>© 2026 Zabbadat<sup style="font-size:0.5em">™</sup> · www.zabbadat.com · Preview build.</p></footer>
+  <script src="/pfp.js"></script>
+  <script src="/bpp.js"></script>
+  <script src="/zabba-live.js"></script>
+  <script src="/prove-stream.js"></script>
+  <script src="/arcade-crisp.js"></script>
+  <script>
+    // Opened from the home "Press prove non-AI" section (?start=1): open the full-screen camera right away. Opening the camera sends nothing anywhere.
+    document.addEventListener("DOMContentLoaded", function () { if (/[?&]start=1\b/.test(location.search) && !/[?&]watch=/.test(location.search) && window.ZabProve) setTimeout(function () { window.ZabProve.startCamera(); }, 0); });
+  </script>
+  <script type="module">
+    // Same Firebase project and session as the home page (sign-in persists in this browser). Used for the Brand Profile
+    // Picture (bppPics/{uid}, read-only here, same listeners as the home card: bpp.js feeds ZabPfp.setPicture) and for Firestore
+    // signaling (proofLive/*, only after Go live). The Google photo is never the cover. If Firebase can't load, the preview still works; going live needs it.
+    const firebaseConfig = { apiKey: "AIzaSyAFUns8hTulLfXvgvL4enUWRjwZCqUWqY4", authDomain: "www.zabbadat.com", projectId: "zabbadat-5f132",
+      storageBucket: "zabbadat-5f132.firebasestorage.app", messagingSenderId: "918223497843", appId: "1:918223497843:web:5d9bd1c2ce1b125b905806" };
+    try {
+      const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js");
+      const { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js");
+      const fs = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js");
+      const app = initializeApp(firebaseConfig), auth = getAuth(app);
+      await setPersistence(auth, browserLocalPersistence).catch(() => {});
+      const db = fs.getFirestore(app);
+      window.ZabProve.setFirestore({ db, auth, doc: fs.doc, collection: fs.collection, query: fs.query, where: fs.where, setDoc: fs.setDoc, updateDoc: fs.updateDoc,
+        onSnapshot: fs.onSnapshot, serverTimestamp: fs.serverTimestamp, arrayUnion: fs.arrayUnion, Timestamp: fs.Timestamp });
+      const bppFs = {
+        watchConfig: (cb) => fs.onSnapshot(fs.doc(db, "config", "bpp"), (d) => cb(d.exists() ? d.data() : null), () => cb(null)),
+        watchMember: (uid, cb) => fs.onSnapshot(fs.doc(db, "members", uid), (d) => cb(d.exists() ? d.data() : null), () => cb(null)),
+        watchChoice: (uid, cb) => fs.onSnapshot(fs.doc(db, "bppPics", uid), (d) => cb(d.exists() ? d.data() : null), () => {}),
+        watchPics: (uid, cb) => fs.onSnapshot(fs.collection(db, "bppPics", uid, "pics"), (snap) => cb(snap.docs.map((d) => ({ id: d.id, data: d.data().data, hidden: d.data().hidden === true, at: d.data().at && d.data().at.toMillis ? d.data().at.toMillis() : 0 }))), () => {})
+      };
+      onAuthStateChanged(auth, (u) => {
+        if (window.ZabPfp && window.ZabPfp.setUser) window.ZabPfp.setUser(u);
+        try { if (window.ZabBpp && window.ZabBpp.onUser) window.ZabBpp.onUser(u, bppFs); } catch (e) {}
+        window.ZabProve.setUser(u);
+      });
+    } catch (e) { console.warn("Prove: Firebase unavailable", e); }
+  </script>
+</body>
+</html>

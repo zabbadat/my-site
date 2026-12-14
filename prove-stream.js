@@ -1,0 +1,408 @@
+/* Prove non-AI: Proof of any action (staged Dec 14, 2026; not live). The home "Press prove non-AI" section opens this: a full-screen
+ * camera where the visitor does ANY real action (fishing, setting up a camera, cooking, building) with their face covered the whole
+ * time by their Brand Profile Picture (or the Zabbadat logo). Derived from the Pona prototype (proof-stream.js, branch feat/proof-of-any-action),
+ * which stays untouched. Dropped from the Pona build: action chips, Today's ideas, record/share, and the YouTube mode (the YouTube lane stays off).
+ *
+ * Privacy model (fail closed):
+ * - The raw camera never leaves the device and is never shown. A detached <video> feeds a snapshot canvas; the pose model
+ *   runs on THAT snapshot, and the output canvas draws that same snapshot plus the cover placed from its own keypoints.
+ *   Only the output canvas (canvas.captureStream) is sent to viewers.
+ * - No confident person, an untrusted face point, the tracker loading or failing, a stale frame, or a hidden tab:
+ *   the WHOLE frame is replaced by an opaque card (cover picture + "Face hidden").
+ * - Single person only: MoveNet Lightning tracks one body.
+ *
+ * Transport (unchanged from Pona): zabba-live.js (WebRTC mesh, TURN via /.netlify/functions/turn-creds), seat "0" only.
+ * Signaling: Firestore proofLive/{code} (+ casters/0, peers/{pid}); rules are in firestore.rules (staged, not published).
+ * ?sig=local on localhost uses a BroadcastChannel adapter instead (two tabs of one browser) so nothing leaves the machine.
+ * Going live happens ONLY when the visitor ticks consent and taps Go live; opening the camera sends nothing anywhere.
+ * Browser: window.ZabProve. Node: require("./prove-stream.js").
+ */
+(function (root) {
+  "use strict";
+  var isNode = typeof module !== "undefined" && module.exports && typeof require === "function";
+  var PF = isNode ? require("./pfp.js") : (root && root.ZabPfp);
+  function lib() { return PF || (root && root.ZabPfp) || null; }
+  var P = { pad: 1.15, faceScore: 0.15, faceK: 0.95, lockFrames: 2, shrinkK: 0.04, staleMs: 700, fps: 24, maxW: 1280, logo: "/zd-square.png" };
+  var CODE_LEN = 5, ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  var ACTIONS = [{ id: "any", label: "Any real action" }];
+  var COVERS = ["bpp", "logo"]; // Brand Profile Picture pick, else the built-in Zabbadat logo (never the Google/X photo)
+  var FACE = /^(nose|left_eye|right_eye|left_ear|right_ear)$/;
+  function actionLabel() { return "Any real action"; }
+  function genCode(rand) { var s = "", r = rand || Math.random; for (var i = 0; i < CODE_LEN; i++) s += ALPHABET[Math.floor(r() * ALPHABET.length) % ALPHABET.length]; return s; }
+  function isValidCode(s) { if (typeof s !== "string" || s.length !== CODE_LEN) return false; for (var i = 0; i < s.length; i++) if (ALPHABET.indexOf(s[i]) < 0) return false; return true; }
+  function watchCodeFromUrl(search) { var m = /[?&]watch=([A-Za-z0-9]+)/.exec(search || ""); var c = m ? m[1].toUpperCase() : ""; return isValidCode(c) ? c : ""; }
+  function watchLink(code, origin) { return (origin || "https://www.zabbadat.com") + "/prove.html?watch=" + code; }
+
+  // Cover circle (video px, unmirrored) for one pose, or null = blanket the frame.
+  function coverFor(kps, w, h) {
+    var L = lib(); if (!L || !L.coverFromPose || !kps || !kps.length) return null;
+    var c = null; try { c = L.coverFromPose(kps, w, h); } catch (e) { c = null; }
+    if (!c || !(c.r > 0) || !isFinite(c.x) || !isFinite(c.y)) return null;
+    var r = c.r * P.pad;
+    var face = []; for (var i = 0; i < kps.length; i++) { var k = kps[i]; if (k && FACE.test(k.name || "") && isFinite(k.x) && isFinite(k.y) && (k.score == null || k.score >= P.faceScore)) face.push(k); }
+    if (face.length) {
+      var by = {}; face.forEach(function (k) { by[k.name] = k; });
+      var d = function (a, b) { return Math.hypot(a.x - b.x, a.y - b.y); };
+      var headW = 0;
+      if (by.left_ear && by.right_ear) headW = d(by.left_ear, by.right_ear);
+      if (by.left_eye && by.right_eye) headW = Math.max(headW, d(by.left_eye, by.right_eye) * 2.6);
+      var cx = 0, cy = 0; face.forEach(function (k) { cx += k.x; cy += k.y; }); cx /= face.length; cy /= face.length;
+      var spread = 0; face.forEach(function (k) { spread = Math.max(spread, d(k, { x: cx, y: cy })); });
+      headW = Math.max(headW, spread * 2.4, 0.06 * Math.min(w, h));
+      // a face disc of radius faceK x head width around the face centre (forehead, chin, hair) must sit inside the cover
+      r = Math.max(r, d({ x: cx, y: cy }, c) + headW * P.faceK);
+      face.forEach(function (k) { r = Math.max(r, d(k, c) + headW * 0.5); });
+    }
+    return { x: c.x, y: c.y, r: r, src: c.src || "" };
+  }
+  // Lock gate: null -> blanket at once; a fresh lock must hold lockFrames frames; radius grows now, shrinks slowly.
+  function createGate(opts) {
+    var o = Object.assign({}, P, opts || {}), good = 0, cur = null;
+    return {
+      step: function (c) {
+        if (!c) { good = 0; cur = null; return { mode: "blanket" }; }
+        good += 1;
+        if (good < o.lockFrames) return { mode: "blanket", confirming: true };
+        var r = cur ? Math.max(c.r, cur.r * (1 - o.shrinkK)) : c.r;
+        cur = { x: c.x, y: c.y, r: r, src: c.src };
+        return { mode: "cover", c: cur };
+      },
+      reset: function () { good = 0; cur = null; }
+    };
+  }
+  // Cover source = the same one every other Zabbadat camera uses: pfp.js pictureSrc() (the member's Brand Profile Picture
+  // pick, set by bpp.js through ZabPfp.setPicture) and, when there is no pick or the pick fails, the built-in Zabbadat
+  // logo. The Google/X account photo is never used. Never a bare face.
+  function okPic(u) { return typeof u === "string" && (/^\/[A-Za-z0-9._\/-]+\.(png|webp|jpe?g)$/.test(u) || /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(u)); }
+  function coverChoice(user, picSrc) {
+    if (user && okPic(picSrc) && picSrc !== P.logo) return { kind: "bpp", url: picSrc };
+    return { kind: "logo", url: P.logo };
+  }
+  function fmtClock(ms) { var s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, p = function (n) { return (n < 10 ? "0" : "") + n; }; return (h ? h + ":" + p(m) : p(m)) + ":" + p(s % 60); }
+
+  // ---- signaling adapters (zabba-live.js caster / viewer interface) ----
+  function firestoreSig(F) { // F: { db, auth, doc, collection, query, where, setDoc, updateDoc, onSnapshot, serverTimestamp, arrayUnion, Timestamp }
+    var toMs = function (v) { return v && typeof v.toMillis === "function" ? v.toMillis() : (typeof v === "number" ? v : null); };
+    return {
+      ts: function () { return F.serverTimestamp(); }, append: function (x) { return F.arrayUnion(x); }, toMs: toMs,
+      setRoot: function (code, d) { return F.setDoc(F.doc(F.db, "proofLive", code), Object.assign({}, d, { createdAt: F.serverTimestamp(), expireAt: F.Timestamp.fromMillis(d.expireAt) })); },
+      setCaster: function (code, seat, d) { return F.setDoc(F.doc(F.db, "proofLive", code, "casters", seat), d); },
+      watchCaster: function (code, seat, cb) { return F.onSnapshot(F.doc(F.db, "proofLive", code, "casters", seat), function (d) { cb(d.exists() ? d.data() : null); }, function () { cb(null); }); },
+      watchPeers: function (code, seat, sid, cb) { return F.onSnapshot(F.query(F.collection(F.db, "proofLive", code, "peers"), F.where("seat", "==", seat), F.where("sid", "==", sid)), function (qs) { cb(qs.docs.map(function (d) { return { id: d.id, data: d.data() }; })); }, function () {}); },
+      createPeer: function (code, pid, d) { return F.setDoc(F.doc(F.db, "proofLive", code, "peers", pid), Object.assign({}, d, { by: F.auth && F.auth.currentUser ? F.auth.currentUser.uid : null, expireAt: F.Timestamp.fromMillis(d.expireAt) })); },
+      watchPeer: function (code, pid, cb) { return F.onSnapshot(F.doc(F.db, "proofLive", code, "peers", pid), function (d) { cb(d.exists() ? d.data() : null); }, function () {}); },
+      updatePeer: function (code, pid, p) { return F.updateDoc(F.doc(F.db, "proofLive", code, "peers", pid), p); }
+      // no deletePeer (site rule: no client-side deletes); peers expire via a TTL policy on expireAt
+    };
+  }
+  // Same-browser signaling over BroadcastChannel (local testing only: two tabs of one browser). Same doc model.
+  function localSig(name, BC) {
+    var Ch = BC || (root && root.BroadcastChannel); if (!Ch) throw new Error("No BroadcastChannel");
+    var bc = new Ch(name || "zab-proof-local"), docs = {}, subs = [];
+    var TS = { __ts: 1 };
+    function notify(path) { subs.slice().forEach(function (s) { if (s.test(path)) setTimeout(function () { if (!s.dead) s.fire(); }, 0); }); }
+    function apply(op) {
+      var d = op.kind === "set" ? {} : Object.assign({}, docs[op.path] || {});
+      Object.keys(op.data).forEach(function (k) { var v = op.data[k];
+        if (v && typeof v === "object" && v.__app !== undefined) { var a = (d[k] || []).slice(); if (a.indexOf(v.__app) < 0) a.push(v.__app); v = a; }
+        d[k] = v; });
+      docs[op.path] = d; notify(op.path);
+    }
+    function resolve(data) { var o = {}; Object.keys(data).forEach(function (k) { o[k] = data[k] === TS ? Date.now() : data[k]; }); return o; }
+    function write(kind, path, data) { var op = { kind: kind, path: path, data: resolve(data) }; apply(op); bc.postMessage(op); return Promise.resolve(); }
+    bc.onmessage = function (e) { var m = e.data || {};
+      if (m.hello) { bc.postMessage({ dump: docs }); return; }
+      if (m.dump) { Object.keys(m.dump).forEach(function (p) { if (!(p in docs)) { docs[p] = m.dump[p]; notify(p); } }); return; }
+      if (m.kind) apply(m); };
+    bc.postMessage({ hello: 1 });
+    function sub(test, fire) { var s = { test: test, fire: fire, dead: false }; subs.push(s); setTimeout(function () { if (!s.dead) fire(); }, 0); return function () { s.dead = true; subs = subs.filter(function (x) { return x !== s; }); }; }
+    var cp = function (code, seat) { return "proofLive/" + code + "/casters/" + seat; }, pp = function (code, pid) { return "proofLive/" + code + "/peers/" + pid; };
+    return {
+      local: true, _docs: docs,
+      ts: function () { return TS; }, append: function (x) { return { __app: x }; }, toMs: function (v) { return typeof v === "number" ? v : null; },
+      setRoot: function (code, d) { return write("set", "proofLive/" + code, Object.assign({}, d, { createdAt: TS })); },
+      setCaster: function (code, seat, d) { return write("set", cp(code, seat), d); },
+      watchCaster: function (code, seat, cb) { var p = cp(code, seat); return sub(function (x) { return x === p; }, function () { cb(docs[p] || null); }); },
+      watchPeers: function (code, seat, sid, cb) { var pre = "proofLive/" + code + "/peers/"; return sub(function (x) { return x.indexOf(pre) === 0; }, function () {
+        cb(Object.keys(docs).filter(function (k) { return k.indexOf(pre) === 0 && docs[k].seat === seat && docs[k].sid === sid; }).map(function (k) { return { id: k.slice(pre.length), data: docs[k] }; })); }); },
+      createPeer: function (code, pid, d) { return write("set", pp(code, pid), d); },
+      watchPeer: function (code, pid, cb) { var p = pp(code, pid); return sub(function (x) { return x === p; }, function () { cb(docs[p] || null); }); },
+      updatePeer: function (code, pid, patch) { return write("update", pp(code, pid), patch); },
+      close: function () { try { bc.close(); } catch (e) {} }
+    };
+  }
+
+  var api = { P: P, ACTIONS: ACTIONS, COVERS: COVERS, CODE_LEN: CODE_LEN, actionLabel: actionLabel, genCode: genCode, isValidCode: isValidCode,
+    watchCodeFromUrl: watchCodeFromUrl, watchLink: watchLink, coverFor: coverFor, createGate: createGate, coverChoice: coverChoice, okPic: okPic, fmtClock: fmtClock,
+    firestoreSig: firestoreSig, localSig: localSig, etStamp: etStamp };
+  if (isNode) module.exports = api;
+
+  // ===================================== browser side =====================================
+  var doc = root && root.document;
+  if (!doc) return;
+  root.ZabProve = api;
+  var $ = function (id) { return doc.getElementById(id); };
+  var S = { user: null, F: null, sig: null, action: "move", prompt: "", coverImg: null, coverKind: "logo", coverOk: false,
+    raw: null, vid: null, snap: null, out: null, outStream: null, running: false, gate: createGate(), det: null, detP: null, detErr: "",
+    lastPoseT: 0, mode: "blanket", frames: { cover: 0, blanket: 0 }, caster: null, code: "", liveAt: 0, viewers: 0, viewer: null, muted: false };
+  api._state = S;
+
+  // -- pose engine: same libraries and self-hosted MoveNet Lightning v4 as index.html (WebGL, then WASM, then CPU) --
+  var CAM_SCRIPTS = [
+    "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-core@4.22.0/dist/tf-core.min.js",
+    "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-converter@4.22.0/dist/tf-converter.min.js",
+    "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-webgl@4.22.0/dist/tf-backend-webgl.min.js",
+    "https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js"
+  ];
+  var WASM_DIR = "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-wasm@4.22.0/dist/", CPU_SRC = "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-cpu@4.22.0/dist/tf-backend-cpu.min.js";
+  function loadScript(src) { return new Promise(function (ok, bad) { var el = doc.createElement("script"); el.src = src; el.async = false; el.onload = ok; el.onerror = function () { bad(new Error("Failed to load " + src)); }; doc.head.appendChild(el); }); }
+  async function pickBackend() {
+    var tf = root.tf;
+    try { if ((await tf.setBackend("webgl")) && tf.getBackend() === "webgl") { await tf.ready(); return; } } catch (e) {}
+    try { if (!(tf.findBackendFactory && tf.findBackendFactory("wasm"))) await loadScript(WASM_DIR + "tf-backend-wasm.min.js"); if (tf.wasm && tf.wasm.setWasmPaths) tf.wasm.setWasmPaths(WASM_DIR);
+      if ((await tf.setBackend("wasm")) && tf.getBackend() === "wasm") { await tf.ready(); return; } } catch (e) {}
+    try { if (!(tf.findBackendFactory && tf.findBackendFactory("cpu"))) await loadScript(CPU_SRC); if ((await tf.setBackend("cpu")) && tf.getBackend() === "cpu") { await tf.ready(); return; } } catch (e) {}
+    throw new Error("Face tracking can't run in this browser (no WebGL or WebAssembly). Try Chrome or Safari.");
+  }
+  function ensureDetector() {
+    if (S.det) return Promise.resolve(S.det);
+    if (!S.detP) S.detP = (async function () {
+      for (var i = 0; i < CAM_SCRIPTS.length; i++) if (!(i === 3 ? root.poseDetection : i === 0 ? root.tf : null)) await loadScript(CAM_SCRIPTS[i]);
+      await pickBackend();
+      var pd = root.poseDetection, o = function (url) { return Object.assign({ modelType: pd.movenet.modelType.SINGLEPOSE_LIGHTNING, enableSmoothing: false }, url ? { modelUrl: url } : {}); };
+      var det; try { det = await pd.createDetector(pd.SupportedModels.MoveNet, o("/models/movenet-lightning-4/model.json")); } catch (e) { det = await pd.createDetector(pd.SupportedModels.MoveNet, o(null)); }
+      var L = lib(); if (L && L.warmDetector) await L.warmDetector(det);
+      S.det = det; return det;
+    })().catch(function (e) { S.detP = null; S.detErr = (e && e.message) || "Face tracker failed to load."; throw e; });
+    return S.detP;
+  }
+
+  // -- cover picture --
+  function setCoverImage(url, kind) {
+    S.coverOk = false; S.coverKind = kind;
+    var im = new Image(); if (!/^data:|^blob:|^\//.test(url)) im.crossOrigin = "anonymous"; // a remote PFP must be CORS-clean or the canvas can't be streamed
+    im.decoding = "async";
+    im.onload = function () { if (S.coverImg !== im) return; S.coverOk = true; paintCoverNote(); };
+    im.onerror = function () { if (S.coverImg !== im) return; if (kind !== "logo") { note("coverNote", "Couldn't load that picture for the stream, so the Zabbadat logo covers your face instead."); setCoverImage(P.logo, "logo"); } };
+    S.coverImg = im; im.src = url;
+  }
+  // Eastern time stamp for the burned-in start label, e.g. "Dec 14, 2026, 4:51:09 PM ET".
+  function etStamp(ms, withSec) {
+    try { return new Date(ms).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", second: withSec ? "2-digit" : undefined }) + " ET"; }
+    catch (e) { return new Date(ms).toISOString().replace("T", " ").slice(0, 16) + " UTC"; }
+  }
+  function pictureNow() { var L = lib(); try { return L && L.pictureSrc ? L.pictureSrc() : ""; } catch (e) { return ""; } }
+  function applyCover() { var c = coverChoice(S.user, pictureNow()); setCoverImage(c.url, c.kind); paintCoverNote(); }
+  function paintCoverNote() {
+    var t = S.coverKind === "bpp" ? "Your Brand Profile Picture covers your face." : (S.user ? "The Zabbadat logo covers your face until you pick a Brand Profile Picture." : "The Zabbadat logo covers your face. Sign in to use your Brand Profile Picture.");
+    note("coverNote", t);
+  }
+
+  // -- drawing --
+  function drawCoverDisc(x, c, img, ok, kind) {
+    x.save(); x.beginPath(); x.arc(c.x, c.y, c.r, 0, Math.PI * 2); x.closePath(); x.clip();
+    x.fillStyle = "#0b0d1a"; x.fillRect(c.x - c.r - 2, c.y - c.r - 2, 2 * c.r + 4, 2 * c.r + 4); // opaque backing: nothing under the cover shows through
+    if (img && ok) { var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, s = (2 * c.r) / Math.min(iw, ih); x.drawImage(img, c.x - iw * s / 2, c.y - ih * s / 2, iw * s, ih * s); }
+    else { var g = x.createLinearGradient(c.x - c.r, c.y - c.r, c.x + c.r, c.y + c.r); g.addColorStop(0, "#c6ff00"); g.addColorStop(1, "#ff8a00"); x.fillStyle = g; x.fillRect(c.x - c.r, c.y - c.r, 2 * c.r, 2 * c.r); }
+    x.restore();
+    x.beginPath(); x.arc(c.x, c.y, c.r, 0, Math.PI * 2); x.lineWidth = Math.max(2, c.r * 0.04); x.strokeStyle = "rgba(255,255,255,.9)"; x.stroke();
+  }
+  function fitText(x, t, room) { if (x.measureText(t).width <= room) return t; while (t.length > 1 && x.measureText(t + "\u2026").width > room) t = t.slice(0, -1); return t + "\u2026"; }
+  function drawBar(x, w, h) {
+    var fs = Math.max(12, Math.round(h * 0.03)), bh = fs * 2.2, y = h - bh;
+    x.fillStyle = "rgba(11,13,26,.78)"; x.fillRect(0, y, w, bh);
+    x.textBaseline = "middle"; x.font = "700 " + fs + "px Outfit, system-ui, sans-serif"; x.textAlign = "left";
+    var lx = fs * 0.8;
+    if (S.startAt) { if (S.liveAt) { x.fillStyle = "#ff3b30"; x.beginPath(); x.arc(lx + fs * 0.35, y + bh / 2, fs * 0.35, 0, Math.PI * 2); x.fill(); lx += fs; }
+      var ct = (S.liveAt ? "LIVE " : "") + fmtClock(Date.now() - S.startAt); x.fillStyle = "#7dff7d"; x.fillText(ct, lx, y + bh / 2); lx += x.measureText(ct).width + fs; }
+    x.fillStyle = "#c6ff00"; x.fillText("PROOF OF HUMANITY \u00B7 NON-AI", lx, y + bh / 2); lx += x.measureText("PROOF OF HUMANITY \u00B7 NON-AI").width + fs * 0.6;
+    var right = "zabbadat.com", rw = x.measureText(right).width, lab = "\u00B7 PROOF OF ANY ACTION", room = w - fs * 0.8 - rw - fs * 1.2 - lx;
+    x.fillStyle = "#fff"; x.fillText(fitText(x, lab, room), lx, y + bh / 2);
+    x.textAlign = "right"; x.fillStyle = "rgba(255,255,255,.85)"; x.fillText(right, w - fs * 0.8, y + bh / 2);
+  }
+  function drawStamp(x, w, h) {
+    var fs = Math.max(11, Math.round(h * 0.024)), t = "Started " + S.startStamp, pad = fs * 0.5;
+    x.font = "600 " + fs + "px Outfit, system-ui, sans-serif"; var tw = x.measureText(t).width;
+    x.fillStyle = "rgba(11,13,26,.72)"; x.fillRect(w - tw - pad * 3, pad, tw + pad * 2, fs * 1.6);
+    x.fillStyle = "#fff"; x.textAlign = "right"; x.textBaseline = "middle"; x.fillText(t, w - pad * 2, pad + fs * 0.8);
+  }
+  function drawBlanket(x, w, h, why) {
+    var g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#0b0d1a"); g.addColorStop(1, "#12261b"); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    var r = Math.min(w, h) * 0.2; drawCoverDisc(x, { x: w / 2, y: h * 0.42, r: r }, S.coverImg, S.coverOk, S.coverKind);
+    var fs = Math.max(14, Math.round(h * 0.04)); x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fff"; x.font = "700 " + fs + "px Outfit, system-ui, sans-serif";
+    x.fillText("Face hidden", w / 2, h * 0.42 + r + fs * 1.3);
+    x.font = "400 " + Math.round(fs * 0.62) + "px Outfit, system-ui, sans-serif"; x.fillStyle = "rgba(255,255,255,.8)";
+    x.fillText(why || "Breathe in, step back into frame. The picture returns once your face is covered.", w / 2, h * 0.42 + r + fs * 2.5);
+  }
+  function compose(mode, c, why) {
+    var o = S.out, x = o.getContext("2d"), w = o.width, h = o.height;
+    if (mode === "cover" && c) { x.drawImage(S.snap, 0, 0, w, h); drawCoverDisc(x, c, S.coverImg, S.coverOk, S.coverKind); }
+    else drawBlanket(x, w, h, why);
+    drawBar(x, w, h); if (S.startAt) drawStamp(x, w, h); S.mode = mode; S.frames[mode === "cover" ? "cover" : "blanket"] += 1;
+    var st = $("proofTrack"); if (st) st.textContent = mode === "cover" ? "Face covered and tracking" : (why ? why : "Face hidden: finding you");
+    if (root.__proofFrameHook) try { root.__proofFrameHook(mode, c); } catch (e) {}
+  }
+  function sizeTo(vw, vh) { var k = vw > P.maxW ? P.maxW / vw : 1, w = Math.round(vw * k), h = Math.round(vh * k); [S.snap, S.out].forEach(function (cv) { if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }); return k; }
+
+  // -- the loop: snapshot -> pose on that snapshot -> cover drawn on that snapshot --
+  async function loop() {
+    var raf = root.requestAnimationFrame ? root.requestAnimationFrame.bind(root) : function (f) { return setTimeout(f, 33); };
+    while (S.running) {
+      var v = S.vid;
+      if (doc.hidden) { S.gate.reset(); if (S.out.width) compose("blanket", null, "Paused while this tab is in the background."); await new Promise(function (r) { setTimeout(r, 250); }); continue; }
+      if (!(v && v.readyState >= 2 && v.videoWidth > 0)) { if (S.out.width) compose("blanket", null, "Starting camera\u2026"); await new Promise(raf); continue; }
+      var k = sizeTo(v.videoWidth, v.videoHeight), w = S.snap.width, h = S.snap.height;
+      S.snap.getContext("2d").drawImage(v, 0, 0, w, h);
+      var det = S.det, kps = null, t0 = Date.now(), why = "";
+      if (!det) { ensureDetector().catch(function () {}); why = S.detErr || "Loading face tracking\u2026 your face stays hidden until it locks."; }
+      else { try { var poses = await det.estimatePoses(S.snap, { flipHorizontal: false }); kps = poses && poses[0] && poses[0].keypoints; } catch (e) { kps = null; why = "Face tracking hiccup: face hidden."; } }
+      if (!S.running) break;
+      var stale = Date.now() - t0 > P.staleMs; // the model took too long: this pose may not match what is about to show
+      var c = kps && !stale ? coverFor(kps, w, h) : null;
+      var st = S.gate.step(c);
+      compose(st.mode, st.c, st.mode === "cover" ? "" : why);
+      S.lastPoseT = Date.now();
+      await new Promise(raf);
+    }
+  }
+
+  // -- Prove session view: full screen (.cam-fs, the site's fixed full-screen pattern), arcade count-up clock, wake lock --
+  function setFs(on) {
+    var w = $("proveWrap"); if (!w) return; S.fs = !!on;
+    w.classList.toggle("cam-fs", S.fs); doc.documentElement.classList.toggle("prove-fs", S.fs);
+    var b = $("proveFsBtn"); if (b) { b.hidden = !S.running; b.textContent = S.fs ? "Exit full screen" : "Full screen"; }
+  }
+  function tickClock() { var el = $("proveClock"); if (el && S.startAt) { var t = fmtClock(Date.now() - S.startAt); if (el.dataset.arcadeText !== t && el.textContent !== t) el.textContent = t; } }
+  function wake(on) {
+    try { if (on && root.navigator.wakeLock && !S.wl) root.navigator.wakeLock.request("screen").then(function (l) { S.wl = l; }, function () {});
+      if (!on && S.wl) { S.wl.release(); S.wl = null; } } catch (e) {}
+  }
+  // -- camera --
+  async function startCamera() {
+    if (S.running) return;
+    note("camNote", "Opening your camera\u2026");
+    // Same as the other camera sessions: full screen in the tap, with the cover (the whole frame masked, the Brand Profile
+    // Picture large in the middle) on screen from the first frame, before any camera picture exists.
+    S.out = $("proofOut"); S.out.width = 1280; S.out.height = 720; S.muted = false; setFs(true);
+    compose("blanket", null, "Opening your camera\u2026 your face stays hidden until it locks.");
+    try {
+      S.raw = await root.navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" }, audio: true });
+    } catch (e) { setFs(false); try { var o0 = S.out; o0.getContext("2d").clearRect(0, 0, o0.width, o0.height); } catch (x) {} note("camNote", "Camera blocked or unavailable. Allow camera access and try again."); return; }
+    var v = doc.createElement("video"); v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.srcObject = new root.MediaStream(S.raw.getVideoTracks()); // detached: the raw picture is never put on the page
+    S.vid = v; try { await v.play(); } catch (e) {}
+    S.snap = doc.createElement("canvas");
+    S.out.width = 1280; S.out.height = 720; S.gate.reset(); S.running = true;
+    compose("blanket", null, "Loading face tracking\u2026 your face stays hidden until it locks.");
+    var vt = S.out.captureStream(P.fps).getVideoTracks()[0];
+    S.outStream = new root.MediaStream([vt].concat(S.raw.getAudioTracks()));
+    ensureDetector().catch(function () {});
+    loop();
+    S.startAt = Date.now(); S.startStamp = etStamp(S.startAt, true); var strip = $("proveStrip"); if (strip) strip.hidden = false; tickClock(); clearInterval(S.clockT); S.clockT = setInterval(tickClock, 250);
+    wake(true); setFs(true);
+    note("camNote", "Camera on. This preview is exactly what viewers see.");
+    paintButtons();
+  }
+  async function stopAll() {
+        await goOffline();
+    S.running = false;
+    try { S.raw && S.raw.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    try { S.outStream && S.outStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    S.raw = S.outStream = null; S.vid = null;
+    clearInterval(S.clockT); S.startAt = 0; var el = $("proveClock"); if (el) el.textContent = "00:00"; var strip = $("proveStrip"); if (strip) strip.hidden = true;
+    wake(false); setFs(false);
+    var o = S.out; if (o) { var x = o.getContext("2d"); x.clearRect(0, 0, o.width, o.height); }
+    note("camNote", "Camera off."); paintButtons();
+  }
+
+  // -- going live --
+  function signalingFor() {
+    if (S.sig) return S.sig;
+    var host = root.location && root.location.hostname, wantLocal = /[?&]sig=local\b/.test((root.location && root.location.search) || "") && /^(localhost|127\.0\.0\.1)$/.test(host || "");
+    if (wantLocal) S.sig = localSig("zab-proof-local");
+    else if (S.F) S.sig = firestoreSig(S.F);
+    return S.sig;
+  }
+  async function goLive() {
+    if (!S.running || S.caster) return;
+    var ok = $("proofConsent"); if (ok && !ok.checked) { note("liveNote", S.fs ? "To go live, tick the consent box first." : "Tick the consent box first."); return; }
+    var sig = signalingFor(), ZL = root.ZabbaLive;
+    if (!sig || !ZL || !root.RTCPeerConnection) { note("liveNote", "Live streaming isn't available in this browser."); return; }
+    if (!sig.local && !(S.user && S.user.uid)) { note("liveNote", "Sign in on the home page to go live. You can keep previewing here."); return; }
+    var uid = (S.user && S.user.uid) || "local";
+    var code = genCode();
+    note("liveNote", "Going live\u2026");
+    try {
+      await sig.setRoot(code, { uid: uid, action: "any", cover: S.coverKind, expireAt: Date.now() + 12 * 3600000 });
+      S.caster = ZL.caster(sig, { onViewers: function (n) { S.viewers = n; paintLive(); } });
+      await S.caster.start({ code: code, seat: 0, uid: uid, stream: S.outStream, facing: "user", muted: S.muted });
+      S.code = code; S.liveAt = Date.now(); paintLive(); paintButtons();
+    } catch (e) { S.caster = null; note("liveNote", "Couldn't go live: " + ((e && e.message) || "try again") + "."); }
+  }
+  async function goOffline() { var c = S.caster; S.caster = null; S.liveAt = 0; S.code = ""; S.viewers = 0; if (c) { try { await c.stop(); } catch (e) {} } paintLive(); paintButtons(); }
+  function paintLive() {
+    var box = $("proofLiveBox"); if (!box) return;
+    box.hidden = !S.code;
+    if (S.code) {
+      var origin = (root.location && /^https?:/.test(root.location.protocol)) ? root.location.origin : "https://www.zabbadat.com";
+      var link = origin + "/prove.html" + "?watch=" + S.code + (S.sig && S.sig.local ? "&sig=local" : "");
+      $("proofCode").textContent = S.code; var a = $("proofLink"); a.href = link; a.textContent = link;
+      $("proofViewers").textContent = S.viewers === 1 ? "1 viewer" : S.viewers + " viewers";
+      note("liveNote", "You're live. Anyone with the link can watch. Your face stays covered.");
+    } else note("liveNote", "");
+  }
+  function setMuted(m) {
+    S.muted = !!m;
+    try { if (S.raw) S.raw.getAudioTracks().forEach(function (t) { t.enabled = !S.muted; }); } catch (e) {}
+    try { if (S.caster && S.caster.setMuted) S.caster.setMuted(S.muted); } catch (e) {}
+    paintButtons();
+  }
+  function paintButtons() {
+    var cam = $("proofCamBtn"), live = $("proofLiveBtn");
+    if (cam) cam.textContent = S.running ? "Stop camera" : "Press prove non-AI";
+    if (live) { live.disabled = !S.running; live.textContent = S.caster ? "End stream" : "Go live"; }
+    var mu = $("proveMuteBtn"); if (mu) { mu.hidden = !S.running; mu.textContent = S.muted ? "Unmute" : "Mute"; mu.setAttribute("aria-pressed", S.muted ? "true" : "false"); }
+    var stop = $("proveStopBtn"); if (stop) stop.hidden = !S.running;
+    var fb = $("proveFsBtn"); if (fb) { fb.hidden = !S.running; fb.textContent = S.fs ? "Exit full screen" : "Full screen"; }
+  }
+  function note(id, t) { var el = $(id); if (el) el.textContent = t || ""; }
+
+  // -- viewer --
+  function startViewer(code) {
+    var sig = signalingFor(), ZL = root.ZabbaLive, v = $("proofWatchVid");
+    $("proofWatchCode").textContent = code;
+    if (!sig || !ZL || !root.RTCPeerConnection) { note("watchNote", "Live video isn't available in this browser."); return; }
+    S.viewer = ZL.viewer(sig, { by: S.user ? S.user.uid : null,
+      // zabba-live hands over one MediaStream per track (video and voice arrive separately): merge them into one stream
+      onStream: function (seat, st) { if (seat !== 0) return;
+        if (!st) { v.srcObject = null; S.watchStream = null; return; }
+        var ms = S.watchStream || (S.watchStream = new root.MediaStream());
+        (st.getTracks ? st.getTracks() : []).forEach(function (t) { ms.getTracks().forEach(function (o) { if (o.kind === t.kind && o !== t) ms.removeTrack(o); }); if (ms.getTracks().indexOf(t) < 0) ms.addTrack(t); });
+        if (v.srcObject !== ms) v.srcObject = ms; var p = v.play(); if (p && p.catch) p.catch(function () {}); },
+      onState: function (seat, s) { if (seat !== 0) return; note("watchNote", { offline: "Not live right now. This page connects when the stream starts.", connecting: "Connecting\u2026", live: "Live", full: "This stream is full right now.", failed: "Couldn't connect. Retrying\u2026" }[s] || s); } });
+    S.viewer.watch(code);
+    var repEl = $("proofReport"); if (repEl) repEl.href = "mailto:zabbadat@gmail.com?subject=" + encodeURIComponent("Report prove stream " + code);
+  }
+
+  // -- wiring --
+  api.setUser = function (u) { S.user = u && u.uid ? u : null; applyCover(); };
+  api.setFirestore = function (F) { S.F = F; };
+  api.startCamera = startCamera; api.stopAll = stopAll; api.goLive = goLive; api.goOffline = goOffline; api.ensureDetector = ensureDetector;
+  function wire() {
+    var code = watchCodeFromUrl(root.location && root.location.search);
+    var host = $("proofHost"), watch = $("proofWatch");
+    if (code) { if (host) host.hidden = true; if (watch) watch.hidden = false; setTimeout(function () { startViewer(code); }, 0); return; }
+    applyCover();
+    var mu = $("proveMuteBtn"); if (mu) mu.addEventListener("click", function () { setMuted(!S.muted); });
+    try { var L0 = lib(); if (L0 && L0.onPicture) L0.onPicture(function () { applyCover(); }); } catch (e) {}
+    var cam = $("proofCamBtn"); if (cam) cam.addEventListener("click", function () { if (S.running) stopAll(); else startCamera(); });
+    var sb = $("proveStopBtn"); if (sb) sb.addEventListener("click", function () { stopAll(); });
+    var fb = $("proveFsBtn"); if (fb) fb.addEventListener("click", function () { setFs(!S.fs); });
+    doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && S.fs) setFs(false); });
+    doc.addEventListener("visibilitychange", function () { if (!doc.hidden && S.running) wake(true); });
+    var live = $("proofLiveBtn"); if (live) live.addEventListener("click", function () { if (S.caster) goOffline(); else goLive(); });
+    var cp = $("proofCopy"); if (cp) cp.addEventListener("click", function () { var t = $("proofLink").href; try { root.navigator.clipboard.writeText(t); note("liveNote", "Link copied."); } catch (e) {} });
+    root.addEventListener("pagehide", function () { if (S.caster) S.caster.stop(); });
+    paintButtons();
+  }
+  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", wire); else wire();
+})(typeof window !== "undefined" ? window : (typeof global !== "undefined" ? global : this));

@@ -931,6 +931,61 @@ service cloud.firestore {
       }
     }
 
+    // ---- Prove non-AI: Proof of any action (prove-stream.js; DRAFT, NOT PUBLISHED, staged Dec 14 2026; ported from the Pona draft). ----
+    // proofLive/{code}: one stream session. Public read (a viewer needs the code only). Created by the signed-in streamer;
+    // only that streamer updates it; no delete (TTL policy on expireAt cleans up). casters/0 and peers/{pid} mirror the
+    // Live tab signaling above, with "the streamer" = proofLive/{code}.uid instead of a match seat.
+    match /proofLive/{code} {
+      function pr() { return request.resource.data; }
+      allow read: if true;
+      allow create: if request.auth != null && code.matches('^[A-HJ-NP-Z2-9]{5}$')
+        && pr().keys().hasOnly(['uid','action','cover','createdAt','expireAt']) && pr().keys().hasAll(['uid','action','cover','createdAt','expireAt'])
+        && pr().uid == request.auth.uid && pr().action in ['any'] && pr().cover in ['bpp','logo']
+        && pr().createdAt == request.time && pr().expireAt is timestamp && pr().expireAt > request.time && pr().expireAt <= request.time + duration.value(12, 'h');
+      allow update: if request.auth != null && resource.data.uid == request.auth.uid
+        && pr().diff(resource.data).affectedKeys().hasOnly(['action','cover'])
+        && pr().action in ['any'] && pr().cover in ['bpp','logo'];
+      allow delete: if false;
+      function pl() { return get(/databases/$(database)/documents/proofLive/$(code)).data; }
+      function isStreamer() { return request.auth != null && pl().uid == request.auth.uid; }
+      match /casters/{seat} {
+        allow read: if true;
+        allow create, update: if seat == '0' && isStreamer()
+          && request.resource.data.keys().hasOnly(['uid','live','sid','facing','updatedAt'])
+          && request.resource.data.keys().hasAll(['uid','live','sid','facing','updatedAt'])
+          && request.resource.data.uid == request.auth.uid && request.resource.data.live is bool
+          && request.resource.data.sid is string && request.resource.data.sid.matches('^[A-Za-z0-9]{12}$')
+          && request.resource.data.facing in ['environment', 'user'] && request.resource.data.updatedAt == request.time;
+        allow delete: if false;
+      }
+      match /peers/{pid} {
+        function pn() { return request.resource.data; }
+        function po() { return resource.data; }
+        function pkeys() { return ['seat','sid','offer','vIce','answer','cIce','full','by','createdAt','updatedAt','expireAt']; }
+        function sdpOk(x) { return x is string && x.size() >= 10 && x.size() <= 20000 && x.matches('(?s)v=0.*'); }
+        function lastOk(n) { return n[n.size() - 1] is string && n[n.size() - 1].size() >= 2 && n[n.size() - 1].size() <= 600; }
+        function appendOk(n, o) { return n is list && n.size() <= 30 && (n.size() == o.size() ? n == o
+          : (n.size() == o.size() + 1 && lastOk(n) && (o.size() == 0 || n[0:o.size()] == o))); }
+        function viewerUid() { return request.auth == null ? null : request.auth.uid; }
+        allow get: if true;
+        allow list: if isStreamer();
+        allow create: if pid.matches('^[A-Za-z0-9]{20}$') && pn().keys().hasOnly(pkeys()) && pn().keys().hasAll(pkeys())
+          && pl().expireAt > request.time && pn().seat == 0
+          && get(/databases/$(database)/documents/proofLive/$(code)/casters/0).data.live == true
+          && get(/databases/$(database)/documents/proofLive/$(code)/casters/0).data.sid == pn().sid
+          && sdpOk(pn().offer) && pn().vIce == [] && pn().answer == '' && pn().cIce == [] && pn().full == false
+          && pn().by == viewerUid() && pn().createdAt == request.time && pn().updatedAt == request.time
+          && pn().expireAt is timestamp && pn().expireAt > request.time && pn().expireAt <= request.time + duration.value(3, 'h');
+        allow update: if pn().keys().hasOnly(pkeys()) && pn().keys().hasAll(pkeys()) && pn().updatedAt == request.time
+          && ((pn().diff(po()).affectedKeys().hasOnly(['vIce','updatedAt']) && (po().by == null || po().by == viewerUid())
+                && appendOk(pn().vIce, po().vIce))
+            || (pn().diff(po()).affectedKeys().hasOnly(['answer','cIce','full','updatedAt']) && isStreamer()
+                && (pn().answer == po().answer || (po().answer == '' && sdpOk(pn().answer)))
+                && pn().full is bool && appendOk(pn().cIce, po().cIce)));
+        allow delete: if false;
+      }
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }
