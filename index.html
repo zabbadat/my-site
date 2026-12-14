@@ -2895,7 +2895,7 @@ nav > #ztBadge.zt-badge:not(:has(.zt-name)):hover,nav > #ztBadge.zt-badge:not(:h
 .zh-title + .home-dict{padding-top:.75rem}
 .zh-proof-row{display:flex;align-items:center;justify-content:center;gap:clamp(.9rem,3.2vw,2.4rem);padding:1.1rem 8% .5rem;background:#0b0f0e}
 @media (max-width:700px){.zh-proof-row{padding-left:6%;padding-right:6%}}
-.zh-proof-pic{flex:none;display:flex;flex-direction:column;align-items:center;gap:.4rem;width:clamp(112px,24vw,230px);padding:0;border:0;background:none;color:inherit;font:inherit;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
+.zh-proof-pic{flex:none;display:flex;flex-direction:column;align-items:center;gap:.4rem;width:clamp(112px,24vw,230px);box-sizing:border-box;padding:8px;border:0;background:none;color:inherit;font:inherit;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
 .zh-proof-pic img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:50%;background:#0b0d1a;box-shadow:0 0 0 3px rgba(255,255,255,.85),0 0 0 7px rgba(198,255,0,.35)}
 .zh-proof-pic:focus-visible{outline:2px solid var(--pink-2,#ff2e93);outline-offset:6px;border-radius:12px}
 .zh-proof-cap{font-size:.72rem;letter-spacing:.04em;opacity:.7}
@@ -5253,7 +5253,7 @@ function beginPushClock() {
   if ($("pushViolFlag")) $("pushViolFlag").hidden = true;
   if ($("pushViol")) $("pushViol").textContent = "0";
   pushState.running = true;
-  typeof prHitReset === "function" && prHitReset(pushMode === "challenge" ? "challenge" : "pushups"); if (pushMode === "long") typeof prHitReset === "function" && prHitReset("tut"); // "New PR hit." once per set
+  if (typeof prHitReset === "function") { prHitReset("pushups"); prHitReset("tut"); if (pushMode === "challenge") prHitReset("challenge"); } // "New PR hit." once per set: every set start re-arms push-ups and TUT (sets mode saves a TUT time too), challenge only in challenge mode
   if (typeof pushLoadClock !== "undefined" && pushLoadClock) pushLoadClock.reset();
   pushState.startedAt = Date.now();
   if (typeof pushSetEnd !== "undefined" && pushSetEnd) pushSetEnd.reset(performance.now()); // end-of-set watch starts with the clock

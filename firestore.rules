@@ -931,7 +931,7 @@ service cloud.firestore {
       }
     }
 
-    // ---- Prove non-AI: Proof of any action (prove-stream.js; DRAFT, NOT PUBLISHED, staged Dec 14 2026; ported from the Pona draft). ----
+    // ---- Prove non-AI: Proof of any action (prove-stream.js; published Dec 14 2026). ----
     // proofLive/{code}: one stream session. Public read (a viewer needs the code only). Created by the signed-in streamer;
     // only that streamer updates it; no delete (TTL policy on expireAt cleans up). casters/0 and peers/{pid} mirror the
     // Live tab signaling above, with "the streamer" = proofLive/{code}.uid instead of a match seat.

@@ -61,9 +61,8 @@
     .prove-wrap.cam-fs .live-box{border-color:#ff3b30;color:#fff;margin:.3rem 0;padding:.4rem .6rem}
     .prove-wrap.cam-fs .live-box a{color:#c6ff00;word-break:break-all}
     .prove-wrap.cam-fs .small{color:#ccc}
-    .prove-wrap.cam-fs label{color:#fff;margin:.1rem 0;min-height:36px;font-size:.88rem}
-    .prove-label{margin:0;padding:.3rem .8rem;text-align:center;font-size:1rem;font-weight:700;color:#c6ff00;background:#080612}
-    .prove-consent{display:flex;justify-content:center;text-align:left}
+        .prove-label{margin:0;padding:.3rem .8rem;text-align:center;font-size:1rem;font-weight:700;color:#c6ff00;background:#080612}
+    .prove-consent{margin:.2rem 0;text-align:center;font-size:.8rem}
     html.prove-fs, html.prove-fs body{overflow:hidden}
     .prove-tag{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.06em;background:#0e1412;color:#c6ff00;border-radius:999px;padding:.15rem .6rem}
   </style>
@@ -78,14 +77,14 @@
     <p>Do any real action on camera, fishing, setting up a camera, cooking, building, anything. Your Brand Profile Picture covers your face the whole time, so the proof is the human movement and the brand is the face.</p>
     <p id="coverNote" class="note small"></p>
     <div class="btns"><button type="button" class="btn" id="proofCamBtn">Press prove non-AI</button></div>
-    <p id="camNote" class="note small">Opens your camera full screen. Nothing is sent anywhere until you tick the consent box and tap Go live.</p>
+    <p id="camNote" class="note small">Opens your camera full screen. Nothing is sent anywhere until you are signed in and go live.</p>
     <!-- Session: goes full screen (same .cam-fs fixed pattern as the other camera screens) -->
     <div id="proveWrap" class="prove-wrap">
       <div id="proveStrip" class="arcade-strip" hidden><div class="arcade-cell"><span class="arcade-num" id="proveClock">00:00</span><span class="arcade-lbl">Proof time</span></div></div>
       <p class="prove-label" id="proveLabel">Show any real action</p>
       <div class="stage"><canvas id="proofOut" width="1280" height="720" aria-label="Your covered stream, exactly as viewers see it"></canvas><span class="tag" id="proofTrack">Camera off</span></div>
       <div class="prove-controls">
-        <label class="prove-consent" for="proofConsent"><input type="checkbox" id="proofConsent"> I'm 18 or older, I choose to go live, and I understand anyone with the link can watch. Only I am in frame.</label>
+        <p class="prove-consent small" id="proveConsentLine" hidden>Going live lets anyone with the link watch. By tapping Go live you confirm you are 18 or older. Only you in frame. Your face stays covered.</p>
         <div class="btns">
           <button type="button" class="btn" id="proofLiveBtn" disabled>Go live</button>
           <button type="button" class="btn ghost" id="proveMuteBtn" hidden aria-pressed="false">Mute</button>

@@ -12,6 +12,14 @@
 //   LIVE_WHIP_USER                publish user (optional if the URL already has userinfo)
 //   LIVE_WHIP_PASSWORD            publish password (optional if the URL already has userinfo)
 // Aliases: LIVE_WHIP_PUBLISH_USER / LIVE_WHIP_PUBLISH_PASSWORD
+//
+// Lanes (?lane=, default washers). Only "washers" and "prove" are allowed; anything else is refused.
+//   washers (default, no ?lane): exactly the env and behavior above, unchanged.
+//   prove (Prove non-AI: Proof of any action, own relay path and own env), its own env only, no fallback:
+//     LIVE_WHIP_URL_PROVE          e.g. http://live.zabbadat.com:8889/prove/whip
+//     LIVE_WHIP_USER_PROVE         publish user for the relay's prove path
+//     LIVE_WHIP_PASSWORD_PROVE     publish password for the relay's prove path
+//   The prove lane only talks to a /prove/ path on the relay (ingest URL and sessions).
 // The YouTube stream key stays on the relay. This function never reads it.
 const ORIGINS = ["https://zabbadat.com", "https://www.zabbadat.com", "capacitor://localhost", "https://localhost"];
 function allowedOrigins() {
@@ -29,10 +37,20 @@ const reply = (statusCode, obj, origin, extra) => ({ statusCode, body: typeof ob
   origin ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "POST, PATCH, DELETE, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization", "Access-Control-Expose-Headers": "Location", "Access-Control-Max-Age": "600" } : {},
   extra || {}) });
 
-function relayConfig() {
-  let url = String(process.env.LIVE_WHIP_URL || "").trim();
-  let user = String(process.env.LIVE_WHIP_USER || process.env.LIVE_WHIP_PUBLISH_USER || "").trim();
-  let pass = String(process.env.LIVE_WHIP_PASSWORD || process.env.LIVE_WHIP_PUBLISH_PASSWORD || "").trim();
+const LANES = ["washers", "prove"];
+// "" for a refused lane. Missing / empty lane means washers (the original behavior).
+function laneOf(event) {
+  const raw = (event && event.queryStringParameters && event.queryStringParameters.lane);
+  if (raw == null || raw === "") return "washers";
+  const l = String(raw).trim().toLowerCase();
+  return LANES.includes(l) ? l : "";
+}
+function relayConfig(lane) {
+  const prove = lane === "prove";
+  const env = process.env;
+  let url = String((prove ? env.LIVE_WHIP_URL_PROVE : env.LIVE_WHIP_URL) || "").trim();
+  let user = String((prove ? env.LIVE_WHIP_USER_PROVE : (env.LIVE_WHIP_USER || env.LIVE_WHIP_PUBLISH_USER)) || "").trim();
+  let pass = String((prove ? env.LIVE_WHIP_PASSWORD_PROVE : (env.LIVE_WHIP_PASSWORD || env.LIVE_WHIP_PUBLISH_PASSWORD)) || "").trim();
   if (url) {
     try {
       const u = new URL(url);
@@ -45,7 +63,14 @@ function relayConfig() {
       }
     } catch (e) {}
   }
-  return { url, user, pass, configured: !!url };
+  // The prove lane must point at the relay's /prove/ path, never another lane's ingest.
+  if (prove && url) { try { if (!/^\/prove\//.test(new URL(url).pathname)) url = ""; } catch (e) { url = ""; } }
+  return { url, user, pass, configured: !!url, lane: prove ? "prove" : "washers" };
+}
+function laneSession(lane, path) {
+  if (!path) return "";
+  if (lane === "prove" && !/^\/prove\//.test(path)) return "";
+  return path;
 }
 function basicAuth(user, pass) {
   if (!user && !pass) return "";
@@ -64,10 +89,10 @@ function sessionPath(raw) {
 function relayOrigin(whipUrl) {
   try { const u = new URL(whipUrl); return u.origin; } catch (e) { return ""; }
 }
-function clientLocation(event, path) {
+function clientLocation(event, path, lane) {
   const proto = header(event.headers, "x-forwarded-proto") || "https";
   const host = header(event.headers, "host") || "www.zabbadat.com";
-  return `${proto}://${host}/.netlify/functions/youtube-whip?session=${encodeURIComponent(path)}`;
+  return `${proto}://${host}/.netlify/functions/youtube-whip?${lane === "prove" ? "lane=prove&" : ""}session=${encodeURIComponent(path)}`;
 }
 function locationPathFromRelay(location, whipUrl) {
   if (!location) return "";
@@ -91,7 +116,7 @@ async function proxy(event, cfg, method, targetUrl, body, contentType) {
   const loc = r.headers.get("location") || r.headers.get("Location") || "";
   const path = locationPathFromRelay(loc, cfg.url);
   const extra = {};
-  if (path) extra.Location = clientLocation(event, path);
+  if (path) extra.Location = clientLocation(event, path, cfg.lane);
   const ct = (r.headers.get("content-type") || "").toLowerCase();
   const asSdp = ct.includes("application/sdp") || /^v=0/i.test(text);
   return reply(r.status, asSdp || method === "DELETE" ? text : (text || "{}"), originOf(event) && allowedOrigins().includes(originOf(event)) ? originOf(event) : "", extra);
@@ -102,9 +127,11 @@ async function handler(event) {
   const cors = okOrigin ? origin : "";
   if (event.httpMethod === "OPTIONS") return reply(okOrigin ? 204 : 403, okOrigin ? {} : { configured: false }, cors);
   if (!okOrigin) return reply(403, { configured: false }, "");
-  const cfg = relayConfig();
+  const lane = laneOf(event);
+  if (!lane) return reply(400, { error: "Unknown lane (washers or prove only)", configured: false }, cors);
+  const cfg = relayConfig(lane);
   const ct = header(event.headers, "content-type").toLowerCase();
-  const session = sessionPath((event.queryStringParameters || {}).session);
+  const session = laneSession(lane, sessionPath((event.queryStringParameters || {}).session));
   const method = event.httpMethod;
 
   if ((method === "PATCH" || method === "DELETE") && session) {
@@ -121,7 +148,7 @@ async function handler(event) {
   if (method !== "POST") return reply(405, { error: "POST only, or PATCH/DELETE with a session", configured: false }, cors);
   // Status probe (JSON). Never include user, password, or a pre-authenticated ingest URL.
   if (!cfg.configured) return reply(200, { configured: false }, cors);
-  return reply(200, { configured: true, whipUrl: "/.netlify/functions/youtube-whip" }, cors);
+  return reply(200, { configured: true, whipUrl: lane === "prove" ? "/.netlify/functions/youtube-whip?lane=prove" : "/.netlify/functions/youtube-whip" }, cors);
 }
 exports.handler = (event) => handler(event);
-exports._test = { handler, allowedOrigins, relayConfig, sessionPath, locationPathFromRelay, basicAuth };
+exports._test = { handler, allowedOrigins, relayConfig, sessionPath, locationPathFromRelay, basicAuth, laneOf, laneSession, LANES };

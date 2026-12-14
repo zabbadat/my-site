@@ -1,7 +1,6 @@
-/* Prove non-AI: Proof of any action (staged Dec 14, 2026; not live). The home "Press prove non-AI" section opens this: a full-screen
+/* Prove non-AI: Proof of any action. The home "Press prove non-AI" section opens this: a full-screen
  * camera where the visitor does ANY real action (fishing, setting up a camera, cooking, building) with their face covered the whole
- * time by their Brand Profile Picture (or the Zabbadat logo). Derived from the Pona prototype (proof-stream.js, branch feat/proof-of-any-action),
- * which stays untouched. Dropped from the Pona build: action chips, Today's ideas, record/share, and the YouTube mode (the YouTube lane stays off).
+ * time by their Brand Profile Picture (or the Zabbadat logo). Any real action, one live stream: no action chips, no recording, no sharing.
  *
  * Privacy model (fail closed):
  * - The raw camera never leaves the device and is never shown. A detached <video> feeds a snapshot canvas; the pose model
@@ -11,10 +10,12 @@
  *   the WHOLE frame is replaced by an opaque card (cover picture + "Face hidden").
  * - Single person only: MoveNet Lightning tracks one body.
  *
- * Transport (unchanged from Pona): zabba-live.js (WebRTC mesh, TURN via /.netlify/functions/turn-creds), seat "0" only.
- * Signaling: Firestore proofLive/{code} (+ casters/0, peers/{pid}); rules are in firestore.rules (staged, not published).
+ * Transport: zabba-live.js (WebRTC mesh, TURN via /.netlify/functions/turn-creds), seat "0" only.
+ * Signaling: Firestore proofLive/{code} (+ casters/0, peers/{pid}); rules are in firestore.rules (proofLive block).
  * ?sig=local on localhost uses a BroadcastChannel adapter instead (two tabs of one browser) so nothing leaves the machine.
- * Going live happens ONLY when the visitor ticks consent and taps Go live; opening the camera sends nothing anywhere.
+ * Relay: the same covered canvas is also published over WHIP through the youtube-whip Netlify function (lane=prove) to the relay's own MediaMTX path /prove
+ * (own credentials, own env; never the washers path). The relay forwards to YouTube only if a key file exists on the droplet (off by default).
+ * Going live happens only when the visitor is signed in and taps Go live (or has gone live before and consent is remembered): opening the camera sends nothing anywhere.
  * Browser: window.ZabProve. Node: require("./prove-stream.js").
  */
 (function (root) {
@@ -279,15 +280,17 @@
   }
   // -- camera --
   async function startCamera() {
-    if (S.running) return;
+    if (S.running || S.starting) return; S.starting = true; // starting guard: a double tap can't open two cameras or streams
     note("camNote", "Opening your camera\u2026");
     // Same as the other camera sessions: full screen in the tap, with the cover (the whole frame masked, the Brand Profile
     // Picture large in the middle) on screen from the first frame, before any camera picture exists.
     S.out = $("proofOut"); S.out.width = 1280; S.out.height = 720; S.muted = false; setFs(true);
     compose("blanket", null, "Opening your camera\u2026 your face stays hidden until it locks.");
     try {
-      S.raw = await root.navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" }, audio: true });
-    } catch (e) { setFs(false); try { var o0 = S.out; o0.getContext("2d").clearRect(0, 0, o0.width, o0.height); } catch (x) {} note("camNote", "Camera blocked or unavailable. Allow camera access and try again."); return; }
+      var vc = { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" };
+      try { S.raw = await root.navigator.mediaDevices.getUserMedia({ video: vc, audio: true }); }
+      catch (e0) { if (e0 && /NotAllowed|Permission|NotFound|Overconstrained/i.test(e0.name || "")) S.raw = await root.navigator.mediaDevices.getUserMedia({ video: vc, audio: false }); else throw e0; } // mic denied or missing: video-only
+    } catch (e) { S.starting = false; setFs(false); try { var o0 = S.out; o0.getContext("2d").clearRect(0, 0, o0.width, o0.height); } catch (x) {} note("camNote", "Camera blocked or unavailable. Allow camera access and try again."); return; }
     var v = doc.createElement("video"); v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.srcObject = new root.MediaStream(S.raw.getVideoTracks()); // detached: the raw picture is never put on the page
     S.vid = v; try { await v.play(); } catch (e) {}
     S.snap = doc.createElement("canvas");
@@ -300,7 +303,7 @@
     S.startAt = Date.now(); S.startStamp = etStamp(S.startAt, true); var strip = $("proveStrip"); if (strip) strip.hidden = false; tickClock(); clearInterval(S.clockT); S.clockT = setInterval(tickClock, 250);
     wake(true); setFs(true);
     note("camNote", "Camera on. This preview is exactly what viewers see.");
-    paintButtons();
+    S.starting = false; S.autoTried = false; paintButtons(); paintConsent(); maybeAutoLive();
   }
   async function stopAll() {
         await goOffline();
@@ -322,26 +325,64 @@
     else if (S.F) S.sig = firestoreSig(S.F);
     return S.sig;
   }
+  // consent: one line above Go live; tapping Go live confirms it, remembered per account on this device so the next press goes live at once
+  function consentKey() { return "zd-prove-consent-" + ((S.user && S.user.uid) || "local"); }
+  function hasConsent() { try { return root.localStorage.getItem(consentKey()) === "1"; } catch (e) { return false; } }
+  function giveConsent() { try { root.localStorage.setItem(consentKey(), "1"); } catch (e) {} paintConsent(); }
+  function paintConsent() { var l = $("proveConsentLine"); if (l) l.hidden = !!(hasConsent() || S.caster || S.whip); }
+  // relay publish (WHIP via the youtube-whip function, lane=prove; the function never returns a user, password or key)
+  var WHIP_FN = "/.netlify/functions/youtube-whip?lane=prove";
+  function whipProbe() { return root.fetch(WHIP_FN, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).then(function (r) { return r.ok ? r.json() : { configured: false }; }).catch(function () { return { configured: false }; }); }
+  function waitIce(pc) { if (pc.iceGatheringState === "complete") return Promise.resolve(); return new Promise(function (ok) { var to = setTimeout(ok, 2500); pc.onicegatheringstatechange = function () { if (pc.iceGatheringState === "complete") { clearTimeout(to); ok(); } }; }); }
+  async function startWhip(stream, whipUrl) {
+    var pc = new root.RTCPeerConnection({ iceServers: [{ urls: "stun:stun.cloudflare.com:3478" }, { urls: "stun:stun.l.google.com:19302" }] });
+    stream.getTracks().forEach(function (t) { pc.addTransceiver(t, { direction: "sendonly", streams: [stream] }); });
+    try {
+      var offer = await pc.createOffer(); await pc.setLocalDescription(offer); await waitIce(pc);
+      var r = await root.fetch(whipUrl, { method: "POST", headers: { "Content-Type": "application/sdp" }, body: (pc.localDescription && pc.localDescription.sdp) || offer.sdp });
+      if (!r.ok) throw new Error("Relay returned " + r.status);
+      var ans = await r.text(); if (!/^v=0/.test(ans)) throw new Error("The relay isn't connected yet.");
+      await pc.setRemoteDescription({ type: "answer", sdp: ans });
+      return { pc: pc, session: r.headers.get("Location") || "" };
+    } catch (e) { try { pc.close(); } catch (x) {} throw e; }
+  }
+  async function goRelay() {
+    if (S.whip || !S.outStream || !root.RTCPeerConnection) return false;
+    var cfg = await whipProbe(); if (!cfg || !cfg.configured) { S.relayNote = "relay not set up"; return false; }
+    try { S.whip = await startWhip(S.outStream, cfg.whipUrl || WHIP_FN); S.relayNote = "relay on"; return true; } catch (e) { S.whip = null; S.relayNote = (e && e.message) || "relay failed"; return false; }
+  }
+  async function stopRelay() {
+    var y = S.whip; S.whip = null; if (!y) return;
+    try { y.pc.close(); } catch (e) {}
+    if (y.session) { try { await root.fetch(y.session, { method: "DELETE" }); } catch (e) {} }
+  }
   async function goLive() {
-    if (!S.running || S.caster) return;
-    var ok = $("proofConsent"); if (ok && !ok.checked) { note("liveNote", S.fs ? "To go live, tick the consent box first." : "Tick the consent box first."); return; }
+    if (!S.running || S.liveBusy || S.caster || S.whip) return;
     var sig = signalingFor(), ZL = root.ZabbaLive;
-    if (!sig || !ZL || !root.RTCPeerConnection) { note("liveNote", "Live streaming isn't available in this browser."); return; }
-    if (!sig.local && !(S.user && S.user.uid)) { note("liveNote", "Sign in on the home page to go live. You can keep previewing here."); return; }
-    var uid = (S.user && S.user.uid) || "local";
-    var code = genCode();
+    if (!(S.user && S.user.uid) && !(sig && sig.local)) { note("liveNote", "Sign in on the home page to go live. You can keep previewing here."); return; }
+    S.liveBusy = true; giveConsent(); // starting guard: a double tap can't open two streams
+    var uid = (S.user && S.user.uid) || "local", code = genCode(), p2p = false;
     note("liveNote", "Going live\u2026");
     try {
-      await sig.setRoot(code, { uid: uid, action: "any", cover: S.coverKind, expireAt: Date.now() + 12 * 3600000 });
-      S.caster = ZL.caster(sig, { onViewers: function (n) { S.viewers = n; paintLive(); } });
-      await S.caster.start({ code: code, seat: 0, uid: uid, stream: S.outStream, facing: "user", muted: S.muted });
-      S.code = code; S.liveAt = Date.now(); paintLive(); paintButtons();
-    } catch (e) { S.caster = null; note("liveNote", "Couldn't go live: " + ((e && e.message) || "try again") + "."); }
+      if (sig && ZL && root.RTCPeerConnection) {
+        try {
+          await sig.setRoot(code, { uid: uid, action: "any", cover: S.coverKind, expireAt: Date.now() + 12 * 3600000 });
+          S.caster = ZL.caster(sig, { onViewers: function (n) { S.viewers = n; paintLive(); } });
+          await S.caster.start({ code: code, seat: 0, uid: uid, stream: S.outStream, facing: "user", muted: S.muted });
+          S.code = code; p2p = true;
+        } catch (e) { S.caster = null; S.code = ""; S.p2pErr = (e && e.code === "permission-denied") ? "permission" : ((e && e.message) || "failed"); }
+      }
+      var relay = await goRelay();
+      if (p2p || relay) { S.liveAt = Date.now(); paintLive(); }
+      else note("liveNote", "Couldn't go live: " + (S.p2pErr === "permission" ? "permission was denied for the watch link" : (S.p2pErr || S.relayNote || "try again")) + ".");
+    } finally { S.liveBusy = false; paintButtons(); paintConsent(); }
   }
-  async function goOffline() { var c = S.caster; S.caster = null; S.liveAt = 0; S.code = ""; S.viewers = 0; if (c) { try { await c.stop(); } catch (e) {} } paintLive(); paintButtons(); }
+  async function goOffline() { var c = S.caster; S.caster = null; S.liveAt = 0; S.code = ""; S.viewers = 0; if (c) { try { await c.stop(); } catch (e) {} } await stopRelay(); paintLive(); paintButtons(); paintConsent(); }
+  function maybeAutoLive() { if (S.running && !S.autoTried && S.user && S.user.uid && hasConsent()) { S.autoTried = true; goLive(); } }
   function paintLive() {
     var box = $("proofLiveBox"); if (!box) return;
     box.hidden = !S.code;
+    if (!S.code && S.whip) { note("liveNote", "You're live. Your face stays covered."); return; }
     if (S.code) {
       var origin = (root.location && /^https?:/.test(root.location.protocol)) ? root.location.origin : "https://www.zabbadat.com";
       var link = origin + "/prove.html" + "?watch=" + S.code + (S.sig && S.sig.local ? "&sig=local" : "");
@@ -359,7 +400,7 @@
   function paintButtons() {
     var cam = $("proofCamBtn"), live = $("proofLiveBtn");
     if (cam) cam.textContent = S.running ? "Stop camera" : "Press prove non-AI";
-    if (live) { live.disabled = !S.running; live.textContent = S.caster ? "End stream" : "Go live"; }
+    if (live) { live.disabled = !S.running; live.textContent = (S.caster || S.whip) ? "End stream" : "Go live"; }
     var mu = $("proveMuteBtn"); if (mu) { mu.hidden = !S.running; mu.textContent = S.muted ? "Unmute" : "Mute"; mu.setAttribute("aria-pressed", S.muted ? "true" : "false"); }
     var stop = $("proveStopBtn"); if (stop) stop.hidden = !S.running;
     var fb = $("proveFsBtn"); if (fb) { fb.hidden = !S.running; fb.textContent = S.fs ? "Exit full screen" : "Full screen"; }
@@ -384,7 +425,7 @@
   }
 
   // -- wiring --
-  api.setUser = function (u) { S.user = u && u.uid ? u : null; applyCover(); };
+  api.setUser = function (u) { S.user = u && u.uid ? u : null; applyCover(); paintConsent(); maybeAutoLive(); };
   api.setFirestore = function (F) { S.F = F; };
   api.startCamera = startCamera; api.stopAll = stopAll; api.goLive = goLive; api.goOffline = goOffline; api.ensureDetector = ensureDetector;
   function wire() {
@@ -399,9 +440,9 @@
     var fb = $("proveFsBtn"); if (fb) fb.addEventListener("click", function () { setFs(!S.fs); });
     doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && S.fs) setFs(false); });
     doc.addEventListener("visibilitychange", function () { if (!doc.hidden && S.running) wake(true); });
-    var live = $("proofLiveBtn"); if (live) live.addEventListener("click", function () { if (S.caster) goOffline(); else goLive(); });
+    var live = $("proofLiveBtn"); if (live) live.addEventListener("click", function () { if (S.caster || S.whip) goOffline(); else goLive(); });
     var cp = $("proofCopy"); if (cp) cp.addEventListener("click", function () { var t = $("proofLink").href; try { root.navigator.clipboard.writeText(t); note("liveNote", "Link copied."); } catch (e) {} });
-    root.addEventListener("pagehide", function () { if (S.caster) S.caster.stop(); });
+    root.addEventListener("pagehide", function () { if (S.caster) S.caster.stop(); if (S.whip) { try { S.whip.pc.close(); } catch (e) {} if (S.whip.session) { try { root.fetch(S.whip.session, { method: "DELETE", keepalive: true }); } catch (e) {} } } });
     paintButtons();
   }
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", wire); else wire();
