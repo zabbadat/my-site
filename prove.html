@@ -54,21 +54,34 @@
     .prove-wrap:not(.cam-fs){display:none}
     /* iOS Safari: a percent-height canvas inside a flex item resolves to auto and collapses to a small 16:9 box, so the canvas is absolutely positioned over the stage (same as the other camera screens' video) */
     .prove-wrap.cam-fs{position:fixed!important;inset:0;z-index:9999;margin:0;max-width:none;background:#000;display:flex;flex-direction:column;color:#fff;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;box-sizing:border-box}
-    .prove-wrap.cam-fs .stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+    .prove-wrap.cam-fs .stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;background:#000}
     .stage .tag{z-index:2}
     .prove-wrap.cam-fs .stage .tag{top:calc(4.2rem + env(safe-area-inset-top,0px));left:.6rem}
     .prove-exit{display:none}
-    .prove-wrap.cam-fs .prove-exit:not([hidden]){display:inline-flex;align-items:center;justify-content:center;position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:10;min-height:44px;min-width:44px;padding:.5rem 1rem;border-radius:999px;border:2px solid rgba(255,255,255,.9);background:rgba(8,12,10,.75);color:#fff;font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    .prove-wrap.cam-fs .prove-exit:not([hidden]){display:inline-flex;align-items:center;justify-content:center;position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:10;min-height:44px;min-width:44px;padding:.45rem 1rem;border-radius:999px;border:2px solid rgba(255,255,255,.85);background:rgba(8,12,10,.5);color:#f2f5f3;font:inherit;font-size:.95rem;font-weight:700;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     .prove-wrap.cam-fs .arcade-strip{position:absolute;top:0;left:0;right:0;z-index:3;flex:none;border-radius:0;padding:.3rem .6rem 0;padding-top:calc(.3rem + env(safe-area-inset-top,0px));background:linear-gradient(to bottom,rgba(8,6,18,.85),rgba(8,6,18,.35) 80%,transparent);border-bottom:0;box-shadow:none;pointer-events:none}
     .prove-wrap.cam-fs .arcade-strip .arcade-num{font-size:30px}
     .prove-wrap.cam-fs .prove-label{display:none}
-    .prove-wrap.cam-fs .stage{position:relative;flex:1 1 auto;min-height:0;border-radius:0;aspect-ratio:auto}
-    .prove-wrap.cam-fs .prove-controls{flex:0 0 auto;background:#080612;padding:.3rem .7rem calc(.4rem + env(safe-area-inset-bottom,0px))}
-    .prove-wrap.cam-fs .prove-controls .btns{margin:.3rem 0;justify-content:center}
-    .prove-wrap.cam-fs .note{color:#ddd;text-align:center;margin:.1rem 0}
-    .prove-wrap.cam-fs .live-box{border-color:#ff3b30;color:#fff;margin:.3rem 0;padding:.4rem .6rem}
+    /* the stage fills the whole viewport (behind the clock strip and the pills); the canvas covers it edge to edge */
+    .prove-wrap.cam-fs .stage{position:absolute;inset:0;z-index:0;border-radius:0;aspect-ratio:auto;background:#000}
+    /* controls float over the video as small translucent pills along the bottom (like the other camera screens' End / More); the container itself takes no taps */
+    .prove-wrap.cam-fs .prove-controls{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 calc(10px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(10px + env(safe-area-inset-left,0px));background:none;pointer-events:none;box-sizing:border-box}
+    .prove-wrap.cam-fs .prove-controls>*{pointer-events:auto;max-width:100%;box-sizing:border-box}
+    .prove-wrap.cam-fs .prove-controls .btns{margin:0;gap:8px;justify-content:center;pointer-events:none}
+    .prove-wrap.cam-fs .prove-controls .btns>*{pointer-events:auto}
+    .prove-wrap.cam-fs .prove-controls button.btn{min-height:44px;padding:.4rem 1rem;font-size:.95rem;border-radius:999px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+    .prove-wrap.cam-fs .prove-controls button.btn:not(:disabled){background:rgba(198,255,0,.88)}
+    .prove-wrap.cam-fs .prove-controls button.btn:disabled{background:rgba(198,255,0,.4);color:rgba(14,20,18,.75);opacity:1}
+    .prove-wrap.cam-fs .prove-controls button.btn.ghost{background:rgba(8,12,10,.5);color:#f2f5f3;border:2px solid rgba(255,255,255,.85)}
+    .prove-wrap.cam-fs .prove-consent{margin:0;padding:.3rem .7rem;border-radius:12px;background:rgba(8,12,10,.55);color:#f2f5f3;font-size:.72rem;line-height:1.3;text-align:center;max-width:34rem;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+    .prove-wrap.cam-fs .note{margin:0;padding:.2rem .7rem;border-radius:999px;background:rgba(8,12,10,.55);color:#f2f5f3;font-size:.78rem;text-align:center;min-height:0}
+    .prove-wrap.cam-fs .note:empty{display:none}
+    .prove-wrap.cam-fs .live-box{margin:0;padding:.35rem .7rem;border:2px solid #ff3b30;border-radius:12px;background:rgba(8,12,10,.6);color:#fff;font-size:.8rem;text-align:center;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+    .prove-wrap.cam-fs .live-box[hidden]{display:none}
+    .prove-wrap.cam-fs .live-box code{font-size:1.05rem}
     .prove-wrap.cam-fs .live-box a{color:#c6ff00;word-break:break-all}
-    .prove-wrap.cam-fs .small{color:#ccc}
+    .prove-wrap.cam-fs .live-box button{min-height:44px;min-width:44px}
+    .prove-wrap.cam-fs .small{color:#f2f5f3}
         .prove-label{margin:0;padding:.3rem .8rem;text-align:center;font-size:1rem;font-weight:700;color:#c6ff00;background:#080612}
     .prove-consent{margin:.2rem 0;text-align:center;font-size:.8rem}
     html.prove-fs, html.prove-fs body{overflow:hidden}
