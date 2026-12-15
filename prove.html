@@ -84,6 +84,20 @@
     .prove-wrap.cam-fs .small{color:#f2f5f3}
         .prove-label{margin:0;padding:.3rem .8rem;text-align:center;font-size:1rem;font-weight:700;color:#c6ff00;background:#080612}
     .prove-consent{margin:.2rem 0;text-align:center;font-size:.8rem}
+    /* cover picture picker: a small pill (thumbnail + the one sentence) that opens a bottom sheet of choices */
+    .cover-pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;max-width:100%;box-sizing:border-box;padding:.2rem .9rem .2rem .25rem;border-radius:999px;border:2px solid #0e1412;background:#fff;color:#0e1412;font:inherit;font-size:.9rem;font-weight:600;line-height:1.2;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    .cover-thumb{flex:none;display:block;width:36px;height:36px;border-radius:50%;object-fit:cover;background:#0b0d1a}
+    .cover-pick{margin:.4rem 0}
+    .cover-sheet{position:fixed;left:0;right:0;bottom:0;z-index:10001;box-sizing:border-box;max-height:70vh;max-height:70dvh;overflow:auto;padding:.8rem calc(12px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));background:rgba(8,12,10,.94);color:#f2f5f3;border-top:2px solid rgba(255,255,255,.85);border-radius:16px 16px 0 0;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+    .cover-sheet[hidden]{display:none}
+    .cover-sheet h2{margin:0 0 .6rem;font-size:1rem;line-height:1.25;color:#f2f5f3}
+    .cover-grid{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 .6rem}
+    .cover-choice{flex:none;width:64px;height:64px;min-width:44px;min-height:44px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:#0b0d1a;cursor:pointer;overflow:hidden;touch-action:manipulation}
+    .cover-choice img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+    .cover-choice.is-sel{border-color:#c6ff00;box-shadow:0 0 0 2px #c6ff00}
+    .cover-sheet .btns{margin:.4rem 0}
+    .cover-sheet .note{color:#f2f5f3;margin:.2rem 0}
+    .prove-wrap.cam-fs .cover-pill{border:2px solid rgba(255,255,255,.85);background:rgba(8,12,10,.55);color:#f2f5f3;font-size:.78rem;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
     html.prove-fs, html.prove-fs body{overflow:hidden}
     .prove-tag{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.06em;background:#0e1412;color:#c6ff00;border-radius:999px;padding:.15rem .6rem}
   </style>
@@ -97,6 +111,7 @@
     <p class="sub">Proof of any action</p>
     <p>Do any real action on camera, fishing, setting up a camera, cooking, building, anything. Your Brand Profile Picture covers your face the whole time, so the proof is the human movement and the brand is the face.</p>
     <p id="coverNote" class="note small"></p>
+    <div class="cover-pick"><button type="button" class="cover-pill" id="coverPillPage" data-cover-open data-cover-aria aria-haspopup="dialog" aria-expanded="false"><img class="cover-thumb" src="/zd-square.png" alt="" width="36" height="36"><span data-cover-label>Choose the picture that covers your face.</span></button></div>
     <div class="btns"><button type="button" class="btn" id="proofCamBtn">Press prove non-AI</button></div>
     <p id="camNote" class="note small">Opens your camera full screen. Nothing is sent anywhere until you are signed in and go live.</p>
     <!-- Session: goes full screen (same .cam-fs fixed pattern as the other camera screens) -->
@@ -106,6 +121,7 @@
       <p class="prove-label" id="proveLabel">Show any real action</p>
       <div class="stage"><canvas id="proofOut" width="1280" height="720" aria-label="Your covered stream, exactly as viewers see it"></canvas><span class="tag" id="proofTrack">Camera off</span></div>
       <div class="prove-controls">
+        <button type="button" class="cover-pill" id="coverPillLive" data-cover-open data-cover-aria aria-haspopup="dialog" aria-expanded="false"><img class="cover-thumb" src="/zd-square.png" alt="" width="36" height="36"><span data-cover-label>Choose the picture that covers your face.</span></button>
         <p class="prove-consent small" id="proveConsentLine" hidden>Going live lets anyone with the link watch. By tapping Go live you confirm you are 18 or older. Only you in frame. Your face stays covered.</p>
         <div class="btns">
           <button type="button" class="btn" id="proofLiveBtn" disabled>Go live</button>
@@ -118,6 +134,16 @@
           <div class="small">Watch link: <a id="proofLink" href="/prove.html" target="_blank" rel="noopener">/prove.html</a> <button type="button" id="proofCopy">Copy</button></div>
         </div>
       </div>
+    </div>
+    <div id="coverSheet" class="cover-sheet" role="dialog" aria-label="Choose the picture that covers your face." data-cover-aria hidden>
+      <h2 data-cover-label>Choose the picture that covers your face.</h2>
+      <div id="coverGrid" class="cover-grid" role="group" aria-label="Choose the picture that covers your face." data-cover-aria></div>
+      <div class="btns">
+        <button type="button" class="btn ghost" id="coverUpload" hidden>Upload photo</button>
+        <input id="coverFile" type="file" accept="image/*,.heic,.heif" hidden>
+        <button type="button" class="btn" id="coverDone">Done</button>
+      </div>
+      <p class="note" id="bppStatus" aria-live="polite"></p>
     </div>
     <p class="small">One person per stream: the face cover follows one person. If the tracker loses you, the whole picture is replaced until it finds you again. Nothing is recorded or stored by Zabbadat; video goes straight from your device to viewers. Move at your own pace and stop if anything hurts or you feel dizzy. This is not medical treatment.</p>
   </section>
@@ -136,6 +162,7 @@
   <script src="/bpp.js"></script>
   <script src="/zabba-live.js"></script>
   <script src="/prove-stream.js"></script>
+  <script src="/prove-cover.js"></script>
   <script src="/arcade-crisp.js"></script>
   <script>
     // Opened from the home "Press prove non-AI" section (?start=1): open the full-screen camera right away. Opening the camera sends nothing anywhere.
@@ -143,7 +170,7 @@
   </script>
   <script type="module">
     // Same Firebase project and session as the home page (sign-in persists in this browser). Used for the Brand Profile
-    // Picture (bppPics/{uid}, read-only here, same listeners as the home card: bpp.js feeds ZabPfp.setPicture) and for Firestore
+    // Picture (bppPics/{uid}: same listeners as the home card: bpp.js feeds ZabPfp.setPicture) and for Firestore
     // signaling (proofLive/*, only after Go live). The Google photo is never the cover. If Firebase can't load, the preview still works; going live needs it.
     const firebaseConfig = { apiKey: "AIzaSyAFUns8hTulLfXvgvL4enUWRjwZCqUWqY4", authDomain: "www.zabbadat.com", projectId: "zabbadat-5f132",
       storageBucket: "zabbadat-5f132.firebasestorage.app", messagingSenderId: "918223497843", appId: "1:918223497843:web:5d9bd1c2ce1b125b905806" };
@@ -160,12 +187,37 @@
         watchConfig: (cb) => fs.onSnapshot(fs.doc(db, "config", "bpp"), (d) => cb(d.exists() ? d.data() : null), () => cb(null)),
         watchMember: (uid, cb) => fs.onSnapshot(fs.doc(db, "members", uid), (d) => cb(d.exists() ? d.data() : null), () => cb(null)),
         watchChoice: (uid, cb) => fs.onSnapshot(fs.doc(db, "bppPics", uid), (d) => cb(d.exists() ? d.data() : null), () => {}),
-        watchPics: (uid, cb) => fs.onSnapshot(fs.collection(db, "bppPics", uid, "pics"), (snap) => cb(snap.docs.map((d) => ({ id: d.id, data: d.data().data, hidden: d.data().hidden === true, at: d.data().at && d.data().at.toMillis ? d.data().at.toMillis() : 0 }))), () => {})
+        watchPics: (uid, cb) => fs.onSnapshot(fs.collection(db, "bppPics", uid, "pics"), (snap) => cb(snap.docs.map((d) => ({ id: d.id, data: d.data().data, hidden: d.data().hidden === true, at: d.data().at && d.data().at.toMillis ? d.data().at.toMillis() : 0 }))), () => {}),
+        // Writes: the same three the home page uses (verbatim from index.html), so the picture chosen in the cover picker is saved to the same bppPics/{uid} (published rules: own doc only)
+        setChoice: (uid, choice) => fs.runTransaction(db, async (tx) => {
+          const pref = fs.doc(db, "bppPics", uid), p = await tx.get(pref);
+          if (p.exists()) tx.set(pref, { choice, updatedAt: fs.serverTimestamp() }, { merge: true });
+          else tx.set(pref, { choice, updatedAt: fs.serverTimestamp(), n: 0 });
+        }),
+        putPic: (uid, id, data) => fs.runTransaction(db, async (tx) => {
+          const pref = fs.doc(db, "bppPics", uid), cref = fs.doc(db, "bppPics", uid, "pics", id);
+          const p = await tx.get(pref), c = await tx.get(cref);
+          let n = p.exists() && typeof p.data().n === "number" ? p.data().n : 0;
+          if (!c.exists()) { if (n >= 6) throw new Error("You can keep 6 pictures."); n += 1; }
+          if (p.exists()) tx.set(pref, { n, updatedAt: fs.serverTimestamp() }, { merge: true });
+          else tx.set(pref, { choice: id, updatedAt: fs.serverTimestamp(), n });
+          tx.set(cref, { data, at: fs.serverTimestamp() });
+        }),
+        delPic: (uid, id) => fs.runTransaction(db, async (tx) => {
+          const pref = fs.doc(db, "bppPics", uid), cref = fs.doc(db, "bppPics", uid, "pics", id);
+          const p = await tx.get(pref), c = await tx.get(cref);
+          const had = typeof c.exists === "function" ? c.exists() : !!c.exists;
+          if (had && c.data() && c.data().hidden === true) throw new Error("That picture can't be removed here.");
+          if (had) tx.delete(cref);
+          const n = Math.max(0, (p.exists() && typeof p.data().n === "number" ? p.data().n : 1) - (had ? 1 : 0));
+          if (p.exists()) { const parent = { n, updatedAt: fs.serverTimestamp() }; if (p.data() && p.data().choice === id) parent.choice = "zd"; tx.set(pref, parent, { merge: true }); }
+        })
       };
       onAuthStateChanged(auth, (u) => {
         if (window.ZabPfp && window.ZabPfp.setUser) window.ZabPfp.setUser(u);
         try { if (window.ZabBpp && window.ZabBpp.onUser) window.ZabBpp.onUser(u, bppFs); } catch (e) {}
         window.ZabProve.setUser(u);
+        try { if (window.ZabCover) window.ZabCover.afterUser(u); } catch (e) {}
       });
     } catch (e) { console.warn("Prove: Firebase unavailable", e); }
   </script>

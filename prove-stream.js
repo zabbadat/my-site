@@ -75,8 +75,10 @@
   // pick, set by bpp.js through ZabPfp.setPicture) and, when there is no pick or the pick fails, the built-in Zabbadat
   // logo. The Google/X account photo is never used. Never a bare face.
   function okPic(u) { return typeof u === "string" && (/^\/[A-Za-z0-9._\/-]+\.(png|webp|jpe?g)$/.test(u) || /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(u)); }
+  // Signed out: only the built-in pictures (bpp.js PRESETS, kept on this device by prove-cover.js) can cover; an upload or any other source needs a signed-in member.
+  var GUEST_PICS = ["/zd-v2-icon-512.png", "/za-honey-tile.png"];
   function coverChoice(user, picSrc) {
-    if (user && okPic(picSrc) && picSrc !== P.logo) return { kind: "bpp", url: picSrc };
+    if ((user || GUEST_PICS.indexOf(picSrc) >= 0) && okPic(picSrc) && picSrc !== P.logo) return { kind: "bpp", url: picSrc };
     return { kind: "logo", url: P.logo };
   }
   function fmtClock(ms) { var s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, p = function (n) { return (n < 10 ? "0" : "") + n; }; return (h ? h + ":" + p(m) : p(m)) + ":" + p(s % 60); }
