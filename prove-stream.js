@@ -290,7 +290,7 @@
     try {
       var SG = root.SignInGate;
       if (SG && doc && doc.body) {
-        if (!S.signGate) S.signGate = SG.createSignInGate({ document: doc, storage: null, isSignedIn: signedIn, onSignIn: function () { try { root.location.href = "/#play"; } catch (e) {} } });
+        if (!S.signGate) S.signGate = SG.createSignInGate({ document: doc, storage: null, isSignedIn: signedIn, providers: ["google", "apple"], onProvider: function (name) { try { root.location.href = "/?zab_signin=" + encodeURIComponent(name) + "#play"; } catch (e) {} }, onSignIn: function () { try { root.location.href = "/#play"; } catch (e) {} } });
         S.signGate.requireSignIn("prove", null, { camera: true });
       }
     } catch (e) {}

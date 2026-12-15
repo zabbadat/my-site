@@ -1096,7 +1096,7 @@ body:has(#zmGame.cam-fs) #sessionStrip,body:has(#zmLiveSlot.cam-fs) #sessionStri
 @media (prefers-reduced-motion: reduce) {
   #prHitToast { transition: none; }
 }
-</style> <link rel="icon" type="image/png" href="/zd-v2-icon-512.png"><link rel="apple-touch-icon" href="/zd-v2-icon-1024.png">
+</style> <link rel="stylesheet" href="/auth-buttons.css"><link rel="icon" type="image/png" href="/zd-v2-icon-512.png"><link rel="apple-touch-icon" href="/zd-v2-icon-1024.png">
 <style id="palette">
 /* Electric lime + hot pink palette */
 :root{--accent:#C6FF00;--accent-2:#FF3CAC;--lime:#C6FF00;--lime-2:#B8FF2E;--pink:#FF2E93;--pink-2:#FF3CAC;--grad:linear-gradient(135deg,#C6FF00,#FF8A00,#FF2E93);}
@@ -2097,7 +2097,8 @@ try{
         <div class="note" id="tutLifetime" hidden style="margin:.2rem 0 0;color:var(--accent);font-weight:700">TUT sets completed: <span id="tutLifetimeN" style="color:var(--accent-2)">0</span></div>
         <div class="note" style="margin:0">Google or X sign-in keeps your board name consistent.</div>
       </div>
-      <button class="btn" id="signInBtn" type="button">Sign in with Google</button>
+      <button class="btn zd-sso" id="signInBtn" type="button">Sign in with Google</button>
+      <button class="btn zd-sso zd-apple" id="signInAppleBtn" type="button" aria-label="Sign in with Apple"><img class="zd-apple-logo" src="/apple-logo-white.svg" alt="" width="12" height="15" aria-hidden="true"><span>Sign in with Apple</span></button>
       <button class="btn ghost" id="signInXBtn" type="button">Sign in with X</button>
       <button class="btn ghost" id="signOutBtn" type="button" hidden>Sign out</button>
       <button class="btn danger" id="deleteAcctBtn" type="button" aria-controls="deleteAcctPanel" aria-expanded="false">Delete my account</button>
@@ -3589,6 +3590,7 @@ html.proof-fs-open,html.proof-fs-open body{overflow:hidden}
   <script src="/walk-session.js"></script>
   <script src="/wake-lock.js"></script>
   <script src="/signin-gate.js"></script>
+  <script src="/apple-auth.js"></script>
   <script src="/live-walk.js"></script>
   <script src="/members.js"></script>
   <script src="/bpp.js"></script>
@@ -3857,7 +3859,7 @@ const configured = firebaseConfig.apiKey !== "PASTE_API_KEY";
 const state = { score: 0, steps: 0, running: false, startedAt: 0, elapsed: 0, tick: null, finished: false };
 let currentUser = null;
 // Shared sign-in gate (signin-gate.js) for every Start button; Sign in jumps to the sign-in box in #play.
-const signGate = window.SignInGate ? window.SignInGate.createSignInGate({ document, storage: (() => { try { return window.sessionStorage; } catch (e) { return null; } })(), isSignedIn: () => !!currentUser,
+const signGate = window.SignInGate ? window.SignInGate.createSignInGate({ document, storage: (() => { try { return window.sessionStorage; } catch (e) { return null; } })(), isSignedIn: () => !!currentUser, providers: ["google", "apple"], onProvider: (name) => { if (window.zabSignIn) window.zabSignIn.start(name); },
   onSignIn: () => { const b = document.getElementById("signInBtn"), s = document.getElementById("play"); if (s && s.scrollIntoView) s.scrollIntoView({ behavior: "smooth", block: "start" }); if (b && b.focus) setTimeout(() => b.focus(), 300); } }) : null;
 function requireSignIn(feature, startFn, opts) { return signGate ? signGate.requireSignIn(feature, startFn, opts) : !!currentUser || !!(opts && opts.practice && !opts.camera); }
 // Camera hard gate (owner Dec 14): signing in is the minimum to be on camera. Camera features call requireSignIn(feature, null, { camera: true }): no Practice, no remembered bypass; at every start button AND inside the camera-opening functions.
@@ -6484,7 +6486,7 @@ if (WS && daily && $("walkAllBtn") && $("dailyWalkBtn")) {
 }
 const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js");
 const {
-  getAuth, GoogleAuthProvider,TwitterAuthProvider, signInWithPopup, signInWithRedirect,
+  getAuth, GoogleAuthProvider,TwitterAuthProvider, OAuthProvider, signInWithPopup, signInWithRedirect,
       signInWithCredential, getRedirectResult, signOut, onAuthStateChanged,
       createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, updateProfile,
       setPersistence, browserLocalPersistence
@@ -6714,6 +6716,7 @@ function showUser(user) {
     if (!$("player").value.trim()) $("player").value = displayNameOf(user);
     $("signInBtn").hidden = true;
     $("signInXBtn").hidden = true;
+    $("signInAppleBtn").hidden = true;
     $("emailAuth").hidden = true;
     $("playSignInLead").hidden = true;
     $("signOutBtn").hidden = false;
@@ -6740,6 +6743,7 @@ function showUser(user) {
     $("player").disabled = true;
     $("signInBtn").hidden = false;
     $("signInXBtn").hidden = false;
+    $("signInAppleBtn").hidden = false;
     $("emailAuth").hidden = false;
     $("playSignInLead").hidden = false;
     $("signOutBtn").hidden = true;
@@ -6913,6 +6917,30 @@ $("signInXBtn").onclick = async () => {
     showSignInError(e, "X sign-in");
   }
 };
+// Sign in with Apple (apple-auth.js): OAuthProvider("apple.com"), scopes email + name. Phones/iPad/app: same-tab redirect; desktop: popup,
+// with a redirect fallback when the popup is blocked. A page-load start (the gate on another page sent us here) has no tap, so it redirects.
+async function startAppleSignIn(fromLoad) {
+  try {
+    const r = await window.ZabApple.start({ auth, sdk: { OAuthProvider, signInWithPopup, signInWithRedirect }, nav: navigator, forceRedirect: !!fromLoad });
+    if (r && r.user) setStatus("Signed in with Apple.");
+  } catch (e) { showSignInError(e, "Apple sign-in"); }
+}
+$("signInAppleBtn").onclick = () => { startAppleSignIn(false); };
+// The "Please sign in" popup (signin-gate.js) offers Google and Apple directly; prove.html and the other pages send the visitor here with
+// ?zab_signin=google|apple, which starts that sign-in once the page knows nobody is signed in.
+window.zabSignIn = { start: (name) => { if (name === "apple") startAppleSignIn(false); else { try { startPhoneGoogle(); } catch (e) { showSignInError(e, "Google sign-in"); } } } };
+(async () => {
+  const q = new URLSearchParams(location.search), want = q.get("zab_signin");
+  if (!want) return;
+  q.delete("zab_signin");
+  try { history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q.toString() : "") + location.hash); } catch (e) {}
+  try { if (typeof auth.authStateReady === "function") await auth.authStateReady(); } catch (e) {}
+  if (auth.currentUser) return;
+  if (want === "apple") startAppleSignIn(true);
+  else if (want === "google") { try { startPhoneGoogle(); } catch (e) { showSignInError(e, "Google sign-in"); } }
+})();
+// A same-tab redirect (Apple on phones, X fallback) finishes here; errors show on the sign-in note.
+getRedirectResult(auth).catch((e) => { showSignInError(e, "Sign-in"); });
 let eaMode = "signup";
 function eaShow(msg, good) { const m = $("eaMsg"); m.hidden = !msg; m.textContent = msg || ""; m.className = "note " + (good ? "ok" : "err"); }
 function eaSetMode(mode) {

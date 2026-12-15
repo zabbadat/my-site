@@ -7,6 +7,7 @@ const FIREBASE_HOST = "zabbadat-5f132.firebaseapp.com";
 const JWT = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
 const ID_FIELD = "id_" + "tok" + "en";
 const HANDOFF_FIELD = "zab_gis";
+export const APPLE_ISSUER = "https://appleid.apple.com";
 const CSRF_FIELD = "g_csrf_" + "tok" + "en";
 
 export function cookieValue(header, name) {
@@ -63,6 +64,9 @@ export function acceptGooglePost(bodyText, cookieHeader, clientId, nowMs) {
   const fields = fieldsFromBody(bodyText);
   if (!fields) return { action: "proxy" };
   const cred = fields.cred;
+  // Sign in with Apple (Firebase OAuth, response_mode=form_post to this same handler): an error post (user cancelled) that carries a Firebase
+  // state is not a Google response, so it goes to the Firebase helper. The phone Google flow sends no state (the app flow sends zab_app).
+  if (fields.err && !(cred && JWT.test(cred)) && fields.state && fields.state !== APP_STATE) return { action: "proxy" };
   if (fields.err && !(cred && JWT.test(cred))) {
     return { action: "error", message: "Google sign-in failed: " + fields.err };
   }
@@ -74,6 +78,8 @@ export function acceptGooglePost(bodyText, cookieHeader, clientId, nowMs) {
   try { payload = jwtPayload(cred); } catch (e) {
     return { action: "error", message: "Google sign-in failed: the Google response could not be read." };
   }
+  // Apple's identity credential (aud com.zabbadat.web) arrives in the same field name; Firebase finishes that sign-in, so proxy it untouched.
+  if (payload.iss === APPLE_ISSUER) return { action: "proxy" };
   const aud = payload.aud;
   const audOk = aud === clientId || (Array.isArray(aud) && aud.indexOf(clientId) !== -1);
   const issOk = payload.iss === "https://accounts.google.com" || payload.iss === "accounts.google.com";

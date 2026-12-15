@@ -7,7 +7,7 @@ const R = []; const check = (n, ok, why) => { console.log(`${ok ? "PASS" : "FAIL
 check("delete button sits right after Sign out in the who box", /id="signOutBtn" type="button" hidden>Sign out<\/button>\s*<button class="btn danger" id="deleteAcctBtn"/.test(html));
 check("delete button and panel hide while signed out (Sign out hidden)", html.includes("#signOutBtn[hidden] ~ #deleteAcctBtn, #signOutBtn[hidden] ~ #deleteAcctPanel { display: none !important; }"));
 check("panel starts hidden and links /delete-account", /id="deleteAcctPanel"[^>]*hidden>/.test(html) && /deleteAcctPanel[\s\S]{0,1200}href="\/delete-account"/.test(html));
-check("sign-in buttons unchanged", html.includes('<button class="btn" id="signInBtn" type="button">Sign in with Google</button>') && html.includes('<button class="btn ghost" id="signInXBtn" type="button">Sign in with X</button>'));
+check("sign-in buttons unchanged", html.includes('<button class="btn zd-sso" id="signInBtn" type="button">Sign in with Google</button>') && html.includes('<button class="btn ghost" id="signInXBtn" type="button">Sign in with X</button>'));
 check("showUser does not mention the delete controls", !/deleteAcct/.test(html.slice(html.indexOf("function showUser(user)"), html.indexOf("const GOOGLE_CLIENT_ID"))));
 // One exception (Dec 6, BPP): the member removing one of their OWN uploaded pictures (bppFs.delPic, bppPics/{uid}/pics/{id};
 // rules: owner only). Account and every other Firestore delete stay off the client.
