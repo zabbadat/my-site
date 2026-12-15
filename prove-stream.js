@@ -145,7 +145,7 @@
   var $ = function (id) { return doc.getElementById(id); };
   var S = { user: null, F: null, sig: null, action: "move", prompt: "", coverImg: null, coverKind: "logo", coverOk: false,
     raw: null, vid: null, snap: null, out: null, outStream: null, running: false, gate: createGate(), det: null, detP: null, detErr: "",
-    lastPoseT: 0, mode: "blanket", frames: { cover: 0, blanket: 0 }, caster: null, code: "", liveAt: 0, viewers: 0, viewer: null, muted: false };
+    lastPoseT: 0, mode: "blanket", frames: { cover: 0, blanket: 0 }, caster: null, code: "", liveAt: 0, viewers: 0, viewer: null, muted: false, gen: 0 };
   api._state = S;
 
   // -- pose engine: same libraries and self-hosted MoveNet Lightning v4 as index.html (WebGL, then WASM, then CPU) --
@@ -210,7 +210,7 @@
   }
   function fitText(x, t, room) { if (x.measureText(t).width <= room) return t; while (t.length > 1 && x.measureText(t + "\u2026").width > room) t = t.slice(0, -1); return t + "\u2026"; }
   function drawBar(x, w, h) {
-    var fs = Math.max(12, Math.round(h * 0.03)), bh = fs * 2.2, y = h - bh;
+    var fs = Math.max(12, Math.round(Math.min(h, w * 0.5625) * 0.03)), bh = fs * 2.2, y = h - bh; // type size follows the narrow side, so an upright frame is not oversized
     x.fillStyle = "rgba(11,13,26,.78)"; x.fillRect(0, y, w, bh);
     x.textBaseline = "middle"; x.font = "700 " + fs + "px Outfit, system-ui, sans-serif"; x.textAlign = "left";
     var lx = fs * 0.8;
@@ -222,7 +222,7 @@
     x.textAlign = "right"; x.fillStyle = "rgba(255,255,255,.85)"; x.fillText(right, w - fs * 0.8, y + bh / 2);
   }
   function drawStamp(x, w, h) {
-    var fs = Math.max(11, Math.round(h * 0.024)), t = "Started " + S.startStamp, pad = fs * 0.5;
+    var fs = Math.max(11, Math.round(Math.min(h, w * 0.5625) * 0.024)), t = "Started " + S.startStamp, pad = fs * 0.5;
     x.font = "600 " + fs + "px Outfit, system-ui, sans-serif"; var tw = x.measureText(t).width;
     x.fillStyle = "rgba(11,13,26,.72)"; x.fillRect(w - tw - pad * 3, pad, tw + pad * 2, fs * 1.6);
     x.fillStyle = "#fff"; x.textAlign = "right"; x.textBaseline = "middle"; x.fillText(t, w - pad * 2, pad + fs * 0.8);
@@ -230,10 +230,10 @@
   function drawBlanket(x, w, h, why) {
     var g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#0b0d1a"); g.addColorStop(1, "#12261b"); x.fillStyle = g; x.fillRect(0, 0, w, h);
     var r = Math.min(w, h) * 0.2; drawCoverDisc(x, { x: w / 2, y: h * 0.42, r: r }, S.coverImg, S.coverOk, S.coverKind);
-    var fs = Math.max(14, Math.round(h * 0.04)); x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fff"; x.font = "700 " + fs + "px Outfit, system-ui, sans-serif";
+    var fs = Math.max(14, Math.round(Math.min(h, w * 0.5625) * 0.04)); x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fff"; x.font = "700 " + fs + "px Outfit, system-ui, sans-serif";
     x.fillText("Face hidden", w / 2, h * 0.42 + r + fs * 1.3);
     x.font = "400 " + Math.round(fs * 0.62) + "px Outfit, system-ui, sans-serif"; x.fillStyle = "rgba(255,255,255,.8)";
-    x.fillText(why || "Breathe in, step back into frame. The picture returns once your face is covered.", w / 2, h * 0.42 + r + fs * 2.5);
+    x.fillText(fitText(x, why || "Breathe in, step back into frame. The picture returns once your face is covered.", w * 0.92), w / 2, h * 0.42 + r + fs * 2.5);
   }
   function compose(mode, c, why) {
     var o = S.out, x = o.getContext("2d"), w = o.width, h = o.height;
@@ -271,8 +271,10 @@
   function setFs(on) {
     var w = $("proveWrap"); if (!w) return; S.fs = !!on;
     w.classList.toggle("cam-fs", S.fs); doc.documentElement.classList.toggle("prove-fs", S.fs);
-    var b = $("proveFsBtn"); if (b) { b.hidden = !S.running; b.textContent = S.fs ? "Exit full screen" : "Full screen"; }
+    var x = $("proveExitX"); if (x) x.hidden = !S.fs;
   }
+  // Leaving never waits on the network: every await that can stall is capped, and the screen is restored before any of them.
+  function capped(p, ms) { return new Promise(function (ok) { var done = false, fin = function () { if (!done) { done = true; clearTimeout(t); ok(); } }, t = setTimeout(fin, ms); Promise.resolve(p).then(fin, fin); }); }
   function tickClock() { var el = $("proveClock"); if (el && S.startAt) { var t = fmtClock(Date.now() - S.startAt); if (el.dataset.arcadeText !== t && el.textContent !== t) el.textContent = t; } }
   function wake(on) {
     try { if (on && root.navigator.wakeLock && !S.wl) root.navigator.wakeLock.request("screen").then(function (l) { S.wl = l; }, function () {});
@@ -280,21 +282,25 @@
   }
   // -- camera --
   async function startCamera() {
-    if (S.running || S.starting) return; S.starting = true; // starting guard: a double tap can't open two cameras or streams
+    if (S.running || S.starting) return; S.starting = true; var gen = ++S.gen; // starting guard: a double tap can't open two cameras or streams
     note("camNote", "Opening your camera\u2026");
     // Same as the other camera sessions: full screen in the tap, with the cover (the whole frame masked, the Brand Profile
     // Picture large in the middle) on screen from the first frame, before any camera picture exists.
-    S.out = $("proofOut"); S.out.width = 1280; S.out.height = 720; S.muted = false; setFs(true);
+    var OW = root.innerHeight > root.innerWidth ? 720 : 1280, OH = OW === 720 ? 1280 : 720; // upright phone: an upright frame
+    S.out = $("proofOut"); S.out.width = OW; S.out.height = OH; S.muted = false; setFs(true);
     compose("blanket", null, "Opening your camera\u2026 your face stays hidden until it locks.");
     try {
-      var vc = { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" };
+      var portrait = !!(root.innerHeight > root.innerWidth); // upright phone: ask for an upright picture so the stream fills the screen instead of a small landscape band in the middle
+      var vc = portrait ? { width: { ideal: 720 }, height: { ideal: 1280 }, facingMode: "user" } : { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" };
       try { S.raw = await root.navigator.mediaDevices.getUserMedia({ video: vc, audio: true }); }
       catch (e0) { if (e0 && /NotAllowed|Permission|NotFound|Overconstrained/i.test(e0.name || "")) S.raw = await root.navigator.mediaDevices.getUserMedia({ video: vc, audio: false }); else throw e0; } // mic denied or missing: video-only
-    } catch (e) { S.starting = false; setFs(false); try { var o0 = S.out; o0.getContext("2d").clearRect(0, 0, o0.width, o0.height); } catch (x) {} note("camNote", "Camera blocked or unavailable. Allow camera access and try again."); return; }
+    } catch (e) { if (gen !== S.gen) return; S.starting = false; setFs(false); try { var o0 = S.out; o0.getContext("2d").clearRect(0, 0, o0.width, o0.height); } catch (x) {} note("camNote", "Camera blocked or unavailable. Allow camera access and try again."); return; }
+    if (gen !== S.gen) { try { S.raw && S.raw.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} S.raw = null; return; } // left while the camera was still opening
     var v = doc.createElement("video"); v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.srcObject = new root.MediaStream(S.raw.getVideoTracks()); // detached: the raw picture is never put on the page
     S.vid = v; try { await v.play(); } catch (e) {}
+    if (gen !== S.gen) { try { S.raw && S.raw.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} S.raw = null; S.vid = null; return; }
     S.snap = doc.createElement("canvas");
-    S.out.width = 1280; S.out.height = 720; S.gate.reset(); S.running = true;
+    S.out.width = OW; S.out.height = OH; S.gate.reset(); S.running = true;
     compose("blanket", null, "Loading face tracking\u2026 your face stays hidden until it locks.");
     var vt = S.out.captureStream(P.fps).getVideoTracks()[0];
     S.outStream = new root.MediaStream([vt].concat(S.raw.getAudioTracks()));
@@ -305,18 +311,18 @@
     note("camNote", "Camera on. This preview is exactly what viewers see.");
     S.starting = false; S.autoTried = false; paintButtons(); paintConsent(); maybeAutoLive();
   }
+  // Instant exit: the screen, the camera and the clock are put back first (nothing awaited), then the stream is ended with capped waits.
   async function stopAll() {
-        await goOffline();
-    S.running = false;
+    S.gen++; S.starting = false; S.liveBusy = false; S.running = false;
     try { S.raw && S.raw.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
     try { S.outStream && S.outStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
     S.raw = S.outStream = null; S.vid = null;
     clearInterval(S.clockT); S.startAt = 0; var el = $("proveClock"); if (el) el.textContent = "00:00"; var strip = $("proveStrip"); if (strip) strip.hidden = true;
     wake(false); setFs(false);
-    var o = S.out; if (o) { var x = o.getContext("2d"); x.clearRect(0, 0, o.width, o.height); }
+    var o = S.out; if (o) { try { var x = o.getContext("2d"); x.clearRect(0, 0, o.width, o.height); } catch (e) {} }
     note("camNote", "Camera off."); paintButtons();
+    await goOffline();
   }
-
   // -- going live --
   function signalingFor() {
     if (S.sig) return S.sig;
@@ -332,52 +338,55 @@
   function paintConsent() { var l = $("proveConsentLine"); if (l) l.hidden = !!(hasConsent() || S.caster || S.whip); }
   // relay publish (WHIP via the youtube-whip function, lane=prove; the function never returns a user, password or key)
   var WHIP_FN = "/.netlify/functions/youtube-whip?lane=prove";
-  function whipProbe() { return root.fetch(WHIP_FN, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).then(function (r) { return r.ok ? r.json() : { configured: false }; }).catch(function () { return { configured: false }; }); }
+  function whipProbe() { var ac = root.AbortController ? new root.AbortController() : null; if (ac) setTimeout(function () { try { ac.abort(); } catch (e) {} }, 8000); return root.fetch(WHIP_FN, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}", signal: ac ? ac.signal : undefined }).then(function (r) { return r.ok ? r.json() : { configured: false }; }).catch(function () { return { configured: false }; }); }
   function waitIce(pc) { if (pc.iceGatheringState === "complete") return Promise.resolve(); return new Promise(function (ok) { var to = setTimeout(ok, 2500); pc.onicegatheringstatechange = function () { if (pc.iceGatheringState === "complete") { clearTimeout(to); ok(); } }; }); }
   async function startWhip(stream, whipUrl) {
     var pc = new root.RTCPeerConnection({ iceServers: [{ urls: "stun:stun.cloudflare.com:3478" }, { urls: "stun:stun.l.google.com:19302" }] });
     stream.getTracks().forEach(function (t) { pc.addTransceiver(t, { direction: "sendonly", streams: [stream] }); });
     try {
       var offer = await pc.createOffer(); await pc.setLocalDescription(offer); await waitIce(pc);
-      var r = await root.fetch(whipUrl, { method: "POST", headers: { "Content-Type": "application/sdp" }, body: (pc.localDescription && pc.localDescription.sdp) || offer.sdp });
+      var ac = root.AbortController ? new root.AbortController() : null, to = ac ? setTimeout(function () { try { ac.abort(); } catch (e) {} }, 12000) : 0;
+      var r = await root.fetch(whipUrl, { method: "POST", headers: { "Content-Type": "application/sdp" }, body: (pc.localDescription && pc.localDescription.sdp) || offer.sdp, signal: ac ? ac.signal : undefined }); clearTimeout(to);
       if (!r.ok) throw new Error("Relay returned " + r.status);
       var ans = await r.text(); if (!/^v=0/.test(ans)) throw new Error("The relay isn't connected yet.");
       await pc.setRemoteDescription({ type: "answer", sdp: ans });
       return { pc: pc, session: r.headers.get("Location") || "" };
     } catch (e) { try { pc.close(); } catch (x) {} throw e; }
   }
-  async function goRelay() {
+  async function goRelay(gen) {
     if (S.whip || !S.outStream || !root.RTCPeerConnection) return false;
     var cfg = await whipProbe(); if (!cfg || !cfg.configured) { S.relayNote = "relay not set up"; return false; }
-    try { S.whip = await startWhip(S.outStream, cfg.whipUrl || WHIP_FN); S.relayNote = "relay on"; return true; } catch (e) { S.whip = null; S.relayNote = (e && e.message) || "relay failed"; return false; }
+    try { var w = await startWhip(S.outStream, cfg.whipUrl || WHIP_FN); if (gen !== S.gen) { try { w.pc.close(); } catch (x) {} if (w.session) { try { root.fetch(w.session, { method: "DELETE", keepalive: true }).catch(function () {}); } catch (x) {} } return false; } S.whip = w; S.relayNote = "relay on"; return true; } catch (e) { S.whip = null; S.relayNote = (e && e.message) || "relay failed"; return false; }
   }
   async function stopRelay() {
     var y = S.whip; S.whip = null; if (!y) return;
     try { y.pc.close(); } catch (e) {}
-    if (y.session) { try { await root.fetch(y.session, { method: "DELETE" }); } catch (e) {} }
+    if (y.session) { try { root.fetch(y.session, { method: "DELETE", keepalive: true }).catch(function () {}); } catch (e) {} } // not awaited: leaving never waits on the relay
   }
   async function goLive() {
     if (!S.running || S.liveBusy || S.caster || S.whip) return;
     var sig = signalingFor(), ZL = root.ZabbaLive;
     if (!(S.user && S.user.uid) && !(sig && sig.local)) { note("liveNote", "Sign in on the home page to go live. You can keep previewing here."); return; }
-    S.liveBusy = true; giveConsent(); // starting guard: a double tap can't open two streams
+    S.liveBusy = true; var gen = S.gen; giveConsent(); // starting guard: a double tap can't open two streams
     var uid = (S.user && S.user.uid) || "local", code = genCode(), p2p = false;
     note("liveNote", "Going live\u2026");
     try {
       if (sig && ZL && root.RTCPeerConnection) {
         try {
           await sig.setRoot(code, { uid: uid, action: "any", cover: S.coverKind, expireAt: Date.now() + 12 * 3600000 });
-          S.caster = ZL.caster(sig, { onViewers: function (n) { S.viewers = n; paintLive(); } });
-          await S.caster.start({ code: code, seat: 0, uid: uid, stream: S.outStream, facing: "user", muted: S.muted });
+          if (gen !== S.gen) return; // left while signaling was opening
+          var cst = ZL.caster(sig, { onViewers: function (n) { S.viewers = n; paintLive(); } }); S.caster = cst;
+          await cst.start({ code: code, seat: 0, uid: uid, stream: S.outStream, facing: "user", muted: S.muted });
+          if (gen !== S.gen) { capped((async function () { return cst.stop(); })(), 3000); if (S.caster === cst) S.caster = null; return; }
           S.code = code; p2p = true;
         } catch (e) { S.caster = null; S.code = ""; S.p2pErr = (e && e.code === "permission-denied") ? "permission" : ((e && e.message) || "failed"); }
       }
-      var relay = await goRelay();
+      var relay = await goRelay(gen); if (gen !== S.gen) return;
       if (p2p || relay) { S.liveAt = Date.now(); paintLive(); }
       else note("liveNote", "Couldn't go live: " + (S.p2pErr === "permission" ? "permission was denied for the watch link" : (S.p2pErr || S.relayNote || "try again")) + ".");
-    } finally { S.liveBusy = false; paintButtons(); paintConsent(); }
+    } finally { if (gen === S.gen) S.liveBusy = false; paintButtons(); paintConsent(); }
   }
-  async function goOffline() { var c = S.caster; S.caster = null; S.liveAt = 0; S.code = ""; S.viewers = 0; if (c) { try { await c.stop(); } catch (e) {} } await stopRelay(); paintLive(); paintButtons(); paintConsent(); }
+  async function goOffline() { var c = S.caster; S.caster = null; S.liveAt = 0; S.code = ""; S.viewers = 0; if (c) await capped((async function () { return c.stop(); })(), 3000); await stopRelay(); paintLive(); paintButtons(); paintConsent(); }
   function maybeAutoLive() { if (S.running && !S.autoTried && S.user && S.user.uid && hasConsent()) { S.autoTried = true; goLive(); } }
   function paintLive() {
     var box = $("proofLiveBox"); if (!box) return;
@@ -403,7 +412,6 @@
     if (live) { live.disabled = !S.running; live.textContent = (S.caster || S.whip) ? "End stream" : "Go live"; }
     var mu = $("proveMuteBtn"); if (mu) { mu.hidden = !S.running; mu.textContent = S.muted ? "Unmute" : "Mute"; mu.setAttribute("aria-pressed", S.muted ? "true" : "false"); }
     var stop = $("proveStopBtn"); if (stop) stop.hidden = !S.running;
-    var fb = $("proveFsBtn"); if (fb) { fb.hidden = !S.running; fb.textContent = S.fs ? "Exit full screen" : "Full screen"; }
   }
   function note(id, t) { var el = $(id); if (el) el.textContent = t || ""; }
 
@@ -437,12 +445,12 @@
     try { var L0 = lib(); if (L0 && L0.onPicture) L0.onPicture(function () { applyCover(); }); } catch (e) {}
     var cam = $("proofCamBtn"); if (cam) cam.addEventListener("click", function () { if (S.running) stopAll(); else startCamera(); });
     var sb = $("proveStopBtn"); if (sb) sb.addEventListener("click", function () { stopAll(); });
-    var fb = $("proveFsBtn"); if (fb) fb.addEventListener("click", function () { setFs(!S.fs); });
-    doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && S.fs) setFs(false); });
+    var xb = $("proveExitX"); if (xb) xb.addEventListener("click", function () { stopAll(); }); // always-visible exit: stops the camera and the stream and restores the page
+    doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && S.fs) stopAll(); });
     doc.addEventListener("visibilitychange", function () { if (!doc.hidden && S.running) wake(true); });
     var live = $("proofLiveBtn"); if (live) live.addEventListener("click", function () { if (S.caster || S.whip) goOffline(); else goLive(); });
     var cp = $("proofCopy"); if (cp) cp.addEventListener("click", function () { var t = $("proofLink").href; try { root.navigator.clipboard.writeText(t); note("liveNote", "Link copied."); } catch (e) {} });
-    root.addEventListener("pagehide", function () { if (S.caster) S.caster.stop(); if (S.whip) { try { S.whip.pc.close(); } catch (e) {} if (S.whip.session) { try { root.fetch(S.whip.session, { method: "DELETE", keepalive: true }); } catch (e) {} } } });
+    root.addEventListener("pagehide", function () { try { S.raw && S.raw.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} if (S.caster) S.caster.stop(); if (S.whip) { try { S.whip.pc.close(); } catch (e) {} if (S.whip.session) { try { root.fetch(S.whip.session, { method: "DELETE", keepalive: true }); } catch (e) {} } } });
     paintButtons();
   }
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", wire); else wire();

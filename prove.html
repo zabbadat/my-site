@@ -52,9 +52,17 @@
     button.btn.ghost{background:#fff;border:2px solid #0e1412}
     /* full screen: fixed overlay (.cam-fs), same pattern as the site's other camera screens */
     .prove-wrap:not(.cam-fs){display:none}
-    .prove-wrap.cam-fs{position:fixed!important;inset:0;z-index:9999;margin:0;max-width:none;width:100%;height:100%;background:#000;display:flex;flex-direction:column;color:#fff}
-    .prove-wrap.cam-fs .arcade-strip{flex:0 0 auto;border-radius:0;padding-top:calc(.45rem + env(safe-area-inset-top,0px))}
-    .prove-wrap.cam-fs .stage{flex:1 1 auto;min-height:0;border-radius:0;aspect-ratio:auto}
+    /* iOS Safari: a percent-height canvas inside a flex item resolves to auto and collapses to a small 16:9 box, so the canvas is absolutely positioned over the stage (same as the other camera screens' video) */
+    .prove-wrap.cam-fs{position:fixed!important;inset:0;z-index:9999;margin:0;max-width:none;background:#000;display:flex;flex-direction:column;color:#fff;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;box-sizing:border-box}
+    .prove-wrap.cam-fs .stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+    .stage .tag{z-index:2}
+    .prove-wrap.cam-fs .stage .tag{top:calc(4.2rem + env(safe-area-inset-top,0px));left:.6rem}
+    .prove-exit{display:none}
+    .prove-wrap.cam-fs .prove-exit:not([hidden]){display:inline-flex;align-items:center;justify-content:center;position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:10;min-height:44px;min-width:44px;padding:.5rem 1rem;border-radius:999px;border:2px solid rgba(255,255,255,.9);background:rgba(8,12,10,.75);color:#fff;font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    .prove-wrap.cam-fs .arcade-strip{position:absolute;top:0;left:0;right:0;z-index:3;flex:none;border-radius:0;padding:.3rem .6rem 0;padding-top:calc(.3rem + env(safe-area-inset-top,0px));background:linear-gradient(to bottom,rgba(8,6,18,.85),rgba(8,6,18,.35) 80%,transparent);border-bottom:0;box-shadow:none;pointer-events:none}
+    .prove-wrap.cam-fs .arcade-strip .arcade-num{font-size:30px}
+    .prove-wrap.cam-fs .prove-label{display:none}
+    .prove-wrap.cam-fs .stage{position:relative;flex:1 1 auto;min-height:0;border-radius:0;aspect-ratio:auto}
     .prove-wrap.cam-fs .prove-controls{flex:0 0 auto;background:#080612;padding:.3rem .7rem calc(.4rem + env(safe-area-inset-bottom,0px))}
     .prove-wrap.cam-fs .prove-controls .btns{margin:.3rem 0;justify-content:center}
     .prove-wrap.cam-fs .note{color:#ddd;text-align:center;margin:.1rem 0}
@@ -80,6 +88,7 @@
     <p id="camNote" class="note small">Opens your camera full screen. Nothing is sent anywhere until you are signed in and go live.</p>
     <!-- Session: goes full screen (same .cam-fs fixed pattern as the other camera screens) -->
     <div id="proveWrap" class="prove-wrap">
+      <button type="button" class="prove-exit" id="proveExitX" hidden aria-label="Exit: stop the camera and the stream">&#10005; Exit</button>
       <div id="proveStrip" class="arcade-strip" hidden><div class="arcade-cell"><span class="arcade-num" id="proveClock">00:00</span><span class="arcade-lbl">Proof time</span></div></div>
       <p class="prove-label" id="proveLabel">Show any real action</p>
       <div class="stage"><canvas id="proofOut" width="1280" height="720" aria-label="Your covered stream, exactly as viewers see it"></canvas><span class="tag" id="proofTrack">Camera off</span></div>
@@ -88,8 +97,7 @@
         <div class="btns">
           <button type="button" class="btn" id="proofLiveBtn" disabled>Go live</button>
           <button type="button" class="btn ghost" id="proveMuteBtn" hidden aria-pressed="false">Mute</button>
-          <button type="button" class="btn ghost" id="proveStopBtn" hidden>Stop</button>
-          <button type="button" class="btn ghost cam-fs-exit" id="proveFsBtn" hidden>Exit full screen</button>
+          <button type="button" class="btn ghost" id="proveStopBtn" hidden>Stop and exit</button>
         </div>
         <p id="liveNote" class="note"></p>
         <div id="proofLiveBox" class="live-box" hidden>
