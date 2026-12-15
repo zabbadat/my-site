@@ -180,7 +180,8 @@
     var H = host();
     if (st.running || st.starting) return;
     if (!H || !SQ || !SS) { status("Loading… try again in a moment."); return; }
-    if (!H.requireSignIn("squats", start, { practice: true })) return;
+    if (!H.user || !H.user()) { if (H.requireSignIn) H.requireSignIn("squats", null, { camera: true }); return; } // camera hard gate (Dec 14): signed in or no camera; no Practice
+    if (!H.requireSignIn("squats", null, { camera: true })) return;
     if (H.wake) H.wake.start().catch(function () {}); // inside the tap
     H.unlockGetSet(); // iOS: unlock speech inside the tap
     var my = ++st.seq, live = function () { return my === st.seq; };

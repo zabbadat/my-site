@@ -55,6 +55,7 @@ async function ensurePose() { log.push("pose-start"); await new Promise((r) => s
 function resetPoseBaseline() {}
 function poseTick() { log.push("tick"); }
 function stopCamTracks(s) { if (s && s.getTracks) s.getTracks().forEach((t) => t.stop()); }
+function requireSignIn() { return true; } // signed-in stub: the camera hard gate is covered in camera-signin-gate.test.js
 const CAM_CONSTRAINTS = { video: true, audio: false };
 function camErrorText(e) { return String(e && e.message || e); }
 `;

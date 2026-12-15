@@ -129,10 +129,10 @@ const STATUS = { sets: "Set on. The camera counts each full rep.", long: "Sessio
   { const e = env(); e.$("pushStartBtn").onclick(); await e.advance(11000); e.run("pushState.running = false; stopCam(); sessionTrack.reset();");
     const n = SAID(e).length, t0 = e.now(); e.$("pushStartBtn").onclick(); await e.advance(11000);
     check("after leaving the exercise (session reset): full intro", words(e, n) === FULL("pushups", t0)); }
-  /* signed out -> practice start is also a first set that commits */
-  { const e = env({ signedIn: false }); e.$("pushStartBtn").onclick(); e.run("signedIn = true; practiceCb();"); await e.advance(11000);
+  /* signed out -> sign in -> start is also a first set that commits (no Practice path any more) */
+  { const e = env({ signedIn: false }); e.$("pushStartBtn").onclick(); e.run("signedIn = true;"); e.$("pushStartBtn").onclick(); await e.advance(11000);
     e.run("pushState.running = false; stopCam();"); const n = SAID(e).length, t0 = e.now(); e.$("pushStartBtn").onclick(); await e.advance(7700);
-    check("practice start counts as the first set: restart uses the go-cue", words(e, n) === QUICK(t0)); }
+    check("sign-in start counts as the first set: restart uses the go-cue", words(e, n) === QUICK(t0)); }
   // ---- plank: first full, restart + later holds quick; exercise switch fresh
   { const e = env(); e.$("plankCamBtn").onclick(); await e.advance(11000);
     check("plank: first start of a session has the full intro (no countdown: the clock starts on detected form)", words(e) === FULLP(0) && e.run("plankLoop") === true);

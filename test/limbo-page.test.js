@@ -43,7 +43,7 @@ const sayBlock = (pg.match(/var SAY = \{[\s\S]*?\n  \};/) || [""])[0];
 check("every spoken line comes from the owner's prompt list (LB.PROMPT), no other wording", sayBlock && !/"[A-Za-z][^"]*"/.test(sayBlock.replace(/\/\/[^\n]*/g, "").replace(/"\."/g, "")), sayBlock);
 check("calibration prompt 'Stand tall, face the camera' (sayAndWait, 1.5 s minimum)", /place: P\.calibrate \+ "\."/.test(pg) && /sayAndWait\(SAY\.place, \{ minMs: 1500/.test(pg));
 check("set end speaks 'Done.' on the hold time; no 'Set over' / fail lines", /if \(done\) speakDone\(claim\)/.test(pg) && !/Set over|stood_up/.test(pg));
-check("practice only: no Firestore save, no ZAB award, no sign-in gate", !/H\.save\(|H\.award\(|requireSignIn/.test(pg));
+check("no Firestore save and no ZAB award from the page; camera hard gate only (signed in, no Practice)", !/H\.save\(|H\.award\(/.test(pg) && /H\.requireSignIn\("limbo", null, \{ camera: true \}\)/.test(pg) && !/practice/.test(pg.slice(pg.indexOf("H.requireSignIn"), pg.indexOf("H.requireSignIn") + 200)));
 check("push-session.js only read (createGiveUpWatch), never patched", /ZSS\.createGiveUpWatch\(/.test(lg) && !/ZSS\.[A-Za-z]+ =/.test(lg));
 check("spelling: Zabbadat / Gyatt on screen, never Gyot in the page source", !/Gyot/.test(pg + sect) && !/Zabadat|Zabbadatt/.test(pg + sect));
 check("owner's flow order: spoken setup (lean, fit) with the short description on the camera -> standing check (line at mid-neck) -> countdown -> 'Squat under the line' -> 'Hold'",

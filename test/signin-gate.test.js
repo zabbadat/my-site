@@ -22,17 +22,18 @@ function mkGate(signed) { const doc = fakeDoc(), st = store(), signIns = []; let
 const INV = [
   ["Start live walk (dailyWalkBtn)", 'requireSignIn("walk", () => $("dailyWalkBtn").onclick(), { practice: true })', true, 2],
   ["washers Start game (startBtn)", 'requireSignIn("washers", () => $("startBtn").onclick(), { practice: true })', true, 1],
-  ["push-up single Start set / Start challenge (startPush)", 'requireSignIn("pushups", () => startPush(), { practice: true })', true, 1],
-  ["plank camera (startPlankCam)", 'requireSignIn("plank", () => startPlankCam(), { practice: true })', true, 1],
+  ["push-up single Start set / Start challenge (startPush + openCam), hard camera gate", 'requireSignIn("pushups", null, { camera: true })', false, 2, true],
+  ["plank camera (startPlankCam + startNativePlank), hard camera gate", 'requireSignIn("plank", null, { camera: true })', false, 2, true],
+  ["home Press prove non-AI (proveBtn), hard camera gate", 'requireSignIn("prove", null, { camera: true })', false, 1, true],
   ["plank battle create/join/ready", 'requireSignIn("plank battle")', false, 3],
-  ["TUT battle create/join/ready/camera", 'requireSignIn("tut battle")', false, 4],
+  ["TUT battle create/join/ready/camera (+ tbCamOn)", 'requireSignIn("tut battle")', false, 5],
 ];
-for (const [name, snip, practice, n] of INV) {
+for (const [name, snip, practice, n, camera] of INV) {
   const c = html.split(snip).length - 1;
   check(`static: ${name} routed through requireSignIn (${c}/${n})`, c === n);
   for (const signed of [false, true]) {
     const t = mkGate(signed); let calls = 0; const start = () => { calls++; };
-    const go = () => { if (t.g.requireSignIn(snip.match(/"([^"]+)"/)[1], practice ? start : undefined, practice ? { practice: true } : undefined)) start(); };
+    const go = () => { if (t.g.requireSignIn(snip.match(/"([^"]+)"/)[1], practice ? start : undefined, practice ? { practice: true } : camera ? { camera: true } : undefined)) start(); };
     go();
     if (signed) { check(`${name}: signed in -> no prompt, start called`, !t.g.isOpen() && calls === 1); continue; }
     const dlg = t.doc.find("signGate");
@@ -43,7 +44,7 @@ for (const [name, snip, practice, n] of INV) {
       go(); check(`${name}: Practice remembered in sessionStorage, no re-prompt`, calls === 2 && !t.g.isOpen() && t.st.m[G.KEY + snip.match(/"([^"]+)"/)[1]] === "1"); }
     else check(`${name}: battle -> no Practice option`, !pr && !!t.doc.find("signGateCancel"));
     // Sign in route
-    const t2 = mkGate(false); t2.g.requireSignIn("x", start, { practice }); t2.doc.find("signGateSignIn").onclick();
+    const t2 = mkGate(false); t2.g.requireSignIn("x", practice ? start : null, practice ? { practice } : camera ? { camera: true } : undefined); t2.doc.find("signGateSignIn").onclick();
     check(`${name}: Sign in button routes to sign-in, start not called`, t2.signIns[0] === "x" && !t2.g.isOpen() && calls === (practice ? 2 : 0));
   }
 }

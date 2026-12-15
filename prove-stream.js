@@ -147,7 +147,7 @@
   var $ = function (id) { return doc.getElementById(id); };
   var S = { user: null, F: null, sig: null, action: "move", prompt: "", coverImg: null, coverKind: "logo", coverOk: false,
     raw: null, vid: null, snap: null, out: null, outStream: null, running: false, gate: createGate(), det: null, detP: null, detErr: "",
-    lastPoseT: 0, mode: "blanket", frames: { cover: 0, blanket: 0 }, caster: null, code: "", liveAt: 0, viewers: 0, viewer: null, muted: false, gen: 0 };
+    lastPoseT: 0, mode: "blanket", frames: { cover: 0, blanket: 0 }, caster: null, code: "", liveAt: 0, viewers: 0, viewer: null, muted: false, gen: 0, authKnown: false, wantCam: false, authT: 0, signGate: null };
   api._state = S;
 
   // -- pose engine: same libraries and self-hosted MoveNet Lightning v4 as index.html (WebGL, then WASM, then CPU) --
@@ -282,9 +282,28 @@
     try { if (on && root.navigator.wakeLock && !S.wl) root.navigator.wakeLock.request("screen").then(function (l) { S.wl = l; }, function () {});
       if (!on && S.wl) { S.wl.release(); S.wl = null; } } catch (e) {}
   }
-  // -- camera --
+  // -- camera hard gate (owner Dec 14): signing in (Google or email) is the minimum to be on camera, not only to go live. No Practice, no preview. --
+  var GATE_NOTE = "Sign in on the home page to use the camera.";
+  function signedIn() { return !!(S.user && S.user.uid); }
+  function showGate() { // the shared "Please sign in" dialog (signin-gate.js, no Practice for a camera feature) when it is loaded, plus the plain note
+    note("camNote", GATE_NOTE);
+    try {
+      var SG = root.SignInGate;
+      if (SG && doc && doc.body) {
+        if (!S.signGate) S.signGate = SG.createSignInGate({ document: doc, storage: null, isSignedIn: signedIn, onSignIn: function () { try { root.location.href = "/#play"; } catch (e) {} } });
+        S.signGate.requireSignIn("prove", null, { camera: true });
+      }
+    } catch (e) {}
+  }
   async function startCamera() {
-    if (S.running || S.starting) return; S.starting = true; var gen = ++S.gen; // starting guard: a double tap can't open two cameras or streams
+    if (S.running || S.starting) return false;
+    if (!S.authKnown) { // the sign-in state is still loading (a signed-in visitor on a direct ?start=1 link): wait for it, never open the camera on a guess
+      S.wantCam = true; note("camNote", "Checking sign-in\u2026"); clearTimeout(S.authT);
+      S.authT = setTimeout(function () { if (S.wantCam && !S.authKnown) { S.wantCam = false; showGate(); } }, 8000);
+      return false;
+    }
+    if (!signedIn()) { showGate(); return false; }
+    S.starting = true; var gen = ++S.gen; // starting guard: a double tap can't open two cameras or streams
     note("camNote", "Opening your camera\u2026");
     // Same as the other camera sessions: full screen in the tap, with the cover (the whole frame masked, the Brand Profile
     // Picture large in the middle) on screen from the first frame, before any camera picture exists.
@@ -368,7 +387,7 @@
   async function goLive() {
     if (!S.running || S.liveBusy || S.caster || S.whip) return;
     var sig = signalingFor(), ZL = root.ZabbaLive;
-    if (!(S.user && S.user.uid) && !(sig && sig.local)) { note("liveNote", "Sign in on the home page to go live. You can keep previewing here."); return; }
+    if (!(S.user && S.user.uid) && !(sig && sig.local)) { note("liveNote", "Sign in on the home page to go live."); return; }
     S.liveBusy = true; var gen = S.gen; giveConsent(); // starting guard: a double tap can't open two streams
     var uid = (S.user && S.user.uid) || "local", code = genCode(), p2p = false;
     note("liveNote", "Going live\u2026");
@@ -435,7 +454,12 @@
   }
 
   // -- wiring --
-  api.setUser = function (u) { S.user = u && u.uid ? u : null; applyCover(); paintConsent(); maybeAutoLive(); };
+  api.setUser = function (u) {
+    var was = signedIn(); S.user = u && u.uid ? u : null; S.authKnown = true; applyCover(); paintConsent();
+    if (S.wantCam) { S.wantCam = false; clearTimeout(S.authT); if (signedIn()) startCamera(); else showGate(); } // a direct ?start=1 link waited for this
+    else if (was && !signedIn() && (S.running || S.starting)) stopAll(); // signed out while on camera: the camera and the stream stop
+    maybeAutoLive();
+  };
   api.setFirestore = function (F) { S.F = F; };
   api.startCamera = startCamera; api.stopAll = stopAll; api.goLive = goLive; api.goOffline = goOffline; api.ensureDetector = ensureDetector;
   function wire() {

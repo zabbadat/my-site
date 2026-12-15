@@ -93,5 +93,18 @@
   <script src="/pose-vision.js"></script>
   <script src="/mirror21.js"></script>
   <script src="/mirror21-page.js"></script>
+  <script type="module">
+    // Camera hard gate (Dec 14): same Firebase session as the home page. Start does nothing until a signed-in uid is here.
+    window.ZabM21Auth = { known: false, uid: null };
+    const firebaseConfig = { apiKey: "AIzaSyAFUns8hTulLfXvgvL4enUWRjwZCqUWqY4", authDomain: "www.zabbadat.com", projectId: "zabbadat-5f132",
+      storageBucket: "zabbadat-5f132.firebasestorage.app", messagingSenderId: "918223497843", appId: "1:918223497843:web:5d9bd1c2ce1b125b905806" };
+    try {
+      const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js");
+      const { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js");
+      const auth = getAuth(initializeApp(firebaseConfig));
+      await setPersistence(auth, browserLocalPersistence).catch(() => {});
+      onAuthStateChanged(auth, (u) => { window.ZabM21Auth = { known: true, uid: u && u.uid ? u.uid : null }; });
+    } catch (e) { window.ZabM21Auth = { known: true, uid: null }; }
+  </script>
 </body>
 </html>

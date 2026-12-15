@@ -99,6 +99,8 @@
     .cover-sheet .note{color:#f2f5f3;margin:.2rem 0}
     .prove-wrap.cam-fs .cover-pill{border:2px solid rgba(255,255,255,.85);background:rgba(8,12,10,.55);color:#f2f5f3;font-size:.78rem;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
     html.prove-fs, html.prove-fs body{overflow:hidden}
+    /* Camera hard gate (Dec 14): the same "Please sign in" dialog as the home page (signin-gate.js), shown instead of the camera when signed out. */
+    .sign-gate{position:fixed;inset:0;z-index:1000;background:rgba(5,8,7,.72);display:flex;align-items:center;justify-content:center;padding:1rem}.sign-gate-box{max-width:22rem;width:100%;background:#0e1412;border:1px solid #ff2e93;border-radius:16px;padding:1.2rem;color:#eaffd0;box-shadow:0 0 0 1px #b6ff3b inset}.sign-gate-box h2{margin:0 0 .4rem;color:#b6ff3b}.sign-gate-box .row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
     .prove-tag{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.06em;background:#0e1412;color:#c6ff00;border-radius:999px;padding:.15rem .6rem}
   </style>
 </head>
@@ -113,7 +115,7 @@
     <p id="coverNote" class="note small"></p>
     <div class="cover-pick"><button type="button" class="cover-pill" id="coverPillPage" data-cover-open data-cover-aria aria-haspopup="dialog" aria-expanded="false"><img class="cover-thumb" src="/zd-square.png" alt="" width="36" height="36"><span data-cover-label>Choose the picture that covers your face.</span></button></div>
     <div class="btns"><button type="button" class="btn" id="proofCamBtn">Press prove non-AI</button></div>
-    <p id="camNote" class="note small">Opens your camera full screen. Nothing is sent anywhere until you are signed in and go live.</p>
+    <p id="camNote" class="note small">Sign in to open your camera full screen. Nothing is sent anywhere until you go live.</p>
     <!-- Session: goes full screen (same .cam-fs fixed pattern as the other camera screens) -->
     <div id="proveWrap" class="prove-wrap">
       <button type="button" class="prove-exit" id="proveExitX" hidden aria-label="Exit: stop the camera and the stream">&#10005; Exit</button>
@@ -159,6 +161,7 @@
   </main>
   <footer><p>© 2026 Zabbadat<sup style="font-size:0.5em">™</sup> · www.zabbadat.com · Preview build.</p></footer>
   <script src="/pfp.js"></script>
+  <script src="/signin-gate.js"></script>
   <script src="/bpp.js"></script>
   <script src="/zabba-live.js"></script>
   <script src="/prove-stream.js"></script>
@@ -219,7 +222,7 @@
         window.ZabProve.setUser(u);
         try { if (window.ZabCover) window.ZabCover.afterUser(u); } catch (e) {}
       });
-    } catch (e) { console.warn("Prove: Firebase unavailable", e); }
+    } catch (e) { console.warn("Prove: Firebase unavailable", e); try { window.ZabProve.setUser(null); } catch (e2) {} } // no sign-in state means no camera: the sign-in prompt, never a preview
   </script>
 </body>
 </html>

@@ -3859,7 +3859,8 @@ let currentUser = null;
 // Shared sign-in gate (signin-gate.js) for every Start button; Sign in jumps to the sign-in box in #play.
 const signGate = window.SignInGate ? window.SignInGate.createSignInGate({ document, storage: (() => { try { return window.sessionStorage; } catch (e) { return null; } })(), isSignedIn: () => !!currentUser,
   onSignIn: () => { const b = document.getElementById("signInBtn"), s = document.getElementById("play"); if (s && s.scrollIntoView) s.scrollIntoView({ behavior: "smooth", block: "start" }); if (b && b.focus) setTimeout(() => b.focus(), 300); } }) : null;
-function requireSignIn(feature, startFn, opts) { return signGate ? signGate.requireSignIn(feature, startFn, opts) : !!currentUser || !!(opts && opts.practice); }
+function requireSignIn(feature, startFn, opts) { return signGate ? signGate.requireSignIn(feature, startFn, opts) : !!currentUser || !!(opts && opts.practice && !opts.camera); }
+// Camera hard gate (owner Dec 14): signing in is the minimum to be on camera. Camera features call requireSignIn(feature, null, { camera: true }): no Practice, no remembered bypass; at every start button AND inside the camera-opening functions.
 const WASHERS_HOLD_MS = 600; // pocket-game hold to unlock / end
 let pocketOn = false; // washers game lock (main Start button)
 let walkLockOn = false; // live walk lock (steps section), independent of pocketOn
@@ -4951,7 +4952,7 @@ if ($("tileSets")) $("tileSets").onclick = (e) => heroGo("sets", e);
 // Home "Press prove non-AI" section (below the profile picture + proof row, above the definition): NOT push-up specific. It opens the general any-action proof (prove.html):
 // a full-screen camera with the Brand Profile Picture / logo face cover forced on and a "Show any real action" label, then Go live through the existing stream path
 // (zabba-live.js, proofLive signaling). Signed-out: the same sign-in gate (Sign in, or Practice = camera preview only; going live still needs an account).
-if ($("proveBtn")) $("proveBtn").onclick = () => { const go = () => { location.href = "/prove.html?start=1"; }; if (!requireSignIn("prove", go, { practice: true })) return; go(); };
+if ($("proveBtn")) $("proveBtn").onclick = () => { const go = () => { location.href = "/prove.html?start=1"; }; if (!requireSignIn("prove", null, { camera: true })) return; go(); };
 // Home profile picture + proof row: the picture is the visitor's Brand Profile Picture pick (pfp.js pictureSrc(), fed by bpp.js) or the Zabbadat logo. Tap = full-screen view
 // with the "Proof of humanity, non-AI" statement overlaid (role=dialog; Close button, Esc and tap-outside close; focus goes to Close and returns to the picture).
 (function proofPicInit() {
@@ -5207,7 +5208,7 @@ async function startPush() {
   if (pushState.finished) freshPushSet(); // a finished set never blocks Start: begin a clean set, no Reset tap
   else if (typeof clearPushPrompts === "function") clearPushPrompts(); // before this tap's own coaching line is spoken
 
-  if (!requireSignIn("pushups", () => startPush(), { practice: true })) return;
+  if (!requireSignIn("pushups", null, { camera: true })) return;
   const native = typeof window !== "undefined" && !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()); // app only: camera first (iOS prompt); browsers keep the original order
   if (pushWake) pushWake.start().catch(() => {}); // inside the tap, before any await or timer
   unlockGetSet(); // iOS: silent utterance inside the tap so the coaching lines and countdown can speak
@@ -5629,6 +5630,7 @@ function stopCoolingCamIfAny() {
   try { if (window.ZabbadatCoolingBox && typeof window.ZabbadatCoolingBox.stopCam === "function") window.ZabbadatCoolingBox.stopCam(); } catch (e) {}
 }
 async function openCam() {
+  if (!requireSignIn("pushups", null, { camera: true })) return false; // defense in depth: no camera for a signed-out visitor, whoever calls this
   const native = typeof window !== "undefined" && !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()); // app only: camera first (iOS prompt); browsers keep the original order
   if (!native) { // browser: unchanged (dffac32)
     if (camOn && poseLoopOn) return true; // already running: never a second stream or loop
@@ -6021,7 +6023,7 @@ function newPlankHold() {
 async function startPlankCam() {
   if (plankLoop || plankStarting) return; // idempotent: a running or starting camera ignores the tap
   try { if (typeof stopCoolingCamIfAny === "function") stopCoolingCamIfAny(); } catch (e) {}
-  if (!requireSignIn("plank", () => startPlankCam(), { practice: true })) return;
+  if (!requireSignIn("plank", null, { camera: true })) return;
   const native = typeof window !== "undefined" && !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()); // app only: camera first (iOS prompt); browsers keep the original order
   if (plankWake) plankWake.start().catch(() => {}); // inside the tap, before any await or timer
   unlockGetSet(); // iOS: silent utterance inside the tap so the coaching lines and countdown can speak
@@ -6126,7 +6128,7 @@ function nativePlankResult(res, startedAt, now) { // never more time than the na
 }
 async function startNativePlank(P) {
   if (nativePlankBusy || plankLoop || plankStarting) return;
-  if (!requireSignIn("plank", () => startNativePlank(P), { practice: true })) return; // same gate as startPlankCam
+  if (!requireSignIn("plank", null, { camera: true })) return; // same gate as startPlankCam
   unlockGetSet(); // inside the tap: the page speaks "Set complete" after a failure end, as with the site camera
   if (camOn) stopCam();
   if (pushStarting) cancelPushStart();
@@ -6185,8 +6187,9 @@ window.ZabSquatHost = {
   pr: (move, value) => prUpdate(move, value) // silent personal records (signed in only), zab-pr.js
 };
 // Cooling box camera: same shared helpers as squat-page.js (CAM_CONSTRAINTS, attachCam, stopCamTracks).
-// Reuses the shared camera helpers; no sign-in; cooling-box.js owns Fullscreen API + .cam-fs fallback on #coolingWrap.
+// Reuses the shared camera helpers; the camera mode needs sign-in (Dec 14); cooling-box.js owns Fullscreen API + .cam-fs fallback on #coolingWrap.
 window.ZabCoolingHost = {
+  user: () => currentUser, requireSignIn: (f, fn, o) => requireSignIn(f, fn, o), // camera hard gate (cooling-box.js): no camera for a signed-out visitor
   ensurePose: () => ensurePushPose(),
   attachCam, stopCamTracks, camErrorText, isNativeApp, CAM_CONSTRAINTS,
   unlock: () => { if (typeof unlockGetSet === "function") unlockGetSet(); },
@@ -7230,6 +7233,7 @@ function tbGoLive(r) {
   tbStat(tbStream ? "Go! Keep repping." : "Camera is off: turn it on to stay in the battle.");
 }
 async function tbCamOn(placed) {
+  if (!requireSignIn("tut battle")) return; // defense in depth: no camera for a signed-out visitor (battles need an account)
   try { if (typeof stopCoolingCamIfAny === "function") stopCoolingCamIfAny(); } catch (e) {}
   const native = typeof window !== "undefined" && !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()); // app only: camera first (iOS prompt); browsers keep the original order
   const my = tbCamOn.seq = (tbCamOn.seq || 0) + 1, current = () => my === tbCamOn.seq; // each tap / tbCamOff bumps it: a double tap or a stop while opening never leaves a second stream
@@ -7395,6 +7399,7 @@ async function glbPose() {
   if (glbLoop) requestAnimationFrame(() => glbPose());
 }
 async function glbCamOn() {
+  if (!requireSignIn("limbo battle")) return; // defense in depth: no camera for a signed-out visitor (battles need an account)
   try { if (typeof stopCoolingCamIfAny === "function") stopCoolingCamIfAny(); } catch (e) {}
   try {
     $("glbCamWrap").hidden = false;

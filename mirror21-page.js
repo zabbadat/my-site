@@ -224,7 +224,11 @@
     paintScore();
   }
 
+  // Camera hard gate (owner Dec 14): signing in is the minimum to be on camera. The page module in mirror21-test.html fills window.ZabM21Auth
+  // from the same Firebase session as the home page; without a signed-in uid the camera is never requested.
+  function signedIn() { var A = window.ZabM21Auth; return !!(A && A.uid); }
   function start() {
+    if (!signedIn()) { var n0 = $("m21Note"); if (n0) n0.textContent = window.ZabM21Auth && window.ZabM21Auth.known ? "Sign in on the home page to use the camera." : "Checking sign-in… tap Start again in a moment."; return; }
     var st = sess.state();
     if (stream && (st.running || st.done)) return;
     register();

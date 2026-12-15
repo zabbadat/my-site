@@ -69,7 +69,7 @@ function env(native) {
   ctx.window = ctx; if (native) ctx.Capacitor = { isNativePlatform: () => true };
   vm.createContext(ctx);
   const STUBS = `let camOn = false, poseLoopOn = false, camStream = null, poseLoopId = 0, pushStarting = false, camWake = null, pushState = { running: false, finished: false };
-let tbStream = null, tbLoop = false, tbCounter = null, tbCoaching = false;
+let tbStream = null, tbLoop = false, tbCounter = null, tbCoaching = false; function requireSignIn() { return true; }
 async function loadCamLibs() {} async function ensurePose() {} function poseTick() {} function resetPoseBaseline() {} function camExitFs() {} function setCamStatus() {}
 function endPushOnCameraStop() {} function cancelPushStart() {} function syncPushStartBtn() {} function camFs() {}
 function showPositioning() { return Promise.resolve(true); } window.ZabbadatPush = { createCounter: () => ({}) }; function tbPose() {} function tbPaint() {}`;

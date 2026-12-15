@@ -36,8 +36,8 @@ check("startPlankCam: getUserMedia before loadCamLibs and ensurePose", first(pla
 check("startPlankCam: preview (#plankWrap) shown before loadCamLibs", first(plankSrc, "showCamBox(\"plankWrap\"", "loadCamLibs") || first(plankSrc, '$("plankWrap").hidden = false', "loadCamLibs"));
 check("tbCamOn: getUserMedia before loadCamLibs and ensurePose", first(tbSrc, "getUserMedia", "loadCamLibs") && first(tbSrc, "getUserMedia", "ensurePose"));
 check("tbCamOn: preview (#tbCamWrap) shown before loadCamLibs", first(tbSrc, "showCamBox(\"tbCamWrap\"", "loadCamLibs") || first(tbSrc, '$("tbCamWrap").hidden = false', "loadCamLibs"));
-check("startPush still runs the sign-in gate (practice allowed) before openCam", /requireSignIn\("pushups", \(\) => startPush\(\), \{ practice: true \}\)/.test(startPushSrc) && startPushSrc.indexOf("requireSignIn") < startPushSrc.indexOf("openCam"));
-check("startPlankCam still runs the sign-in gate (practice allowed) before getUserMedia", /requireSignIn\("plank", \(\) => startPlankCam\(\), \{ practice: true \}\)/.test(plankSrc) && plankSrc.indexOf("requireSignIn") < plankSrc.indexOf("getUserMedia"));
+check("startPush runs the camera sign-in gate (hard: no practice) before openCam", /requireSignIn\("pushups", null, \{ camera: true \}\)/.test(startPushSrc) && !/practice/.test(startPushSrc.slice(0, startPushSrc.indexOf("openCam"))) && startPushSrc.indexOf("requireSignIn") < startPushSrc.indexOf("openCam"));
+check("startPlankCam runs the camera sign-in gate (hard: no practice) before getUserMedia", /requireSignIn\("plank", null, \{ camera: true \}\)/.test(plankSrc) && plankSrc.indexOf("requireSignIn") < plankSrc.indexOf("getUserMedia"));
 check("TUT battle camera tap still requires sign-in before tbCamOn", /requireSignIn\("tut battle"\)/.test(tbClick) && tbClick.indexOf("requireSignIn") < tbClick.indexOf("tbCamOn"));
 check("idle prefetch of cam libs is installed and called", /function prefetchCamLibs\(\)/.test(html) && /requestIdleCallback/.test(fnSrc("prefetchCamLibs")) && /prefetchCamLibs\(\);/.test(html));
 check("NotAllowedError copy points at Settings > ZabbaDat", html.includes("Camera blocked. Enable Camera in Settings > ZabbaDat."));
@@ -89,7 +89,7 @@ function tbPose() {} function tbPaint() { log.push("paint"); }
 (async () => {
   // ---- openCam order + preview
   { const e = env(); const p = e.run("openCam()"); await e.flush(); const ok = await p;
-    check("openCam: getUserMedia then play/preview then libs then pose", e.log.join(",") === "camWake:start,camera,play:camVid,libs,pose,tick" && ok === true);
+    check("openCam: getUserMedia then play/preview then libs then pose", e.log.join(",") === "gate:pushups,camWake:start,camera,play:camVid,libs,pose,tick" && ok === true); // gate: the camera-opening function re-checks sign-in itself (Dec 14 hard gate)
     check("openCam: #camWrap unhidden and stream attached", e.$("camWrap").hidden === false && e.$("camStopBtn").hidden === false && e.$("camVid").srcObject != null && e.run("camOn") === true);
   }
   { const e = env({ camBlocked: true }); const ok = await e.run("openCam()"); await e.flush();

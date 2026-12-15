@@ -21,7 +21,7 @@ function env({ capacitor, signedIn = true, gate = true, now = 1_000_000 } = {}) 
     plankLoop: false, plankStarting: false, plankSaved: false, plankSessionStartedAt: 0, plankHold: null,
     camOn: false, pushStarting: false, currentUser: signedIn ? { uid: "u1" } : null, PLANK_BEST_KEY: "zabbadat-plank-best", ZT: {},
     Date: Object.assign(function FakeDate() { return new Date(clock.now); }, { now: () => clock.now }), Number, Math, JSON, String, Promise, Error,
-    requireSignIn: (f, fn, o) => { log.push("gate:" + f + ":" + !!(o && o.practice)); return gate; },
+    requireSignIn: (f, fn, o) => { log.push("gate:" + f + ":" + (o && o.camera ? "camera" : o && o.practice ? "practice" : "plain")); return gate; },
     unlockGetSet: () => log.push("unlock"), stopCam: () => log.push("stopCam"), cancelPushStart: () => log.push("cancelPush"),
     sessionPlan: () => "fresh", sessionCommit: (k) => log.push("commit:" + k), sessionTouch() {},
     startPlankCam: () => { log.push("siteCam"); return Promise.resolve(); }, stopPlankCam: () => log.push("stopSiteCam"), cancelPlankStart: () => log.push("cancelSite"),
@@ -59,7 +59,7 @@ const tick = () => new Promise((r) => setImmediate(r));
   // App with the plugin: native screen, same save path
   { const p = plugin(() => { return Promise.resolve({ ms: 42000, reason: "sag", engine: "vision-2d" }); });
     const c = env({ capacitor: app(p) }); const pr = c.click(); c.clock.now += 60000; await pr; await tick(); await tick();
-    check("app + plugin: same sign-in gate as the site camera (plank, practice allowed), speech unlocked in the tap", c.log[0] === "gate:plank:true" && c.log[1] === "unlock");
+    check("app + plugin: same sign-in gate as the site camera (plank, hard camera gate: no practice), speech unlocked in the tap", c.log[0] === "gate:plank:camera" && c.log[1] === "unlock");
     check("app + plugin: native screen opened once with { restart }", p.calls.length === 1 && p.calls[0].restart === false && !c.log.includes("siteCam"));
     check("result saved through plankEnded: best + local rows + sets board + Plank House board", c.store["zabbadat-plank-best"] === "42000" && c.localPlanks().length === 1 && c.log.includes("daily:42000") && c.log.includes("recordHold:42000"));
     check("board record carries the native session start; ZAB awarded via the server-checked awardZab(\"plank\", id)", c.log.includes("board:42000:1000000") && c.log.includes("award:plank:id1"));

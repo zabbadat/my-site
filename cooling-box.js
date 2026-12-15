@@ -829,10 +829,18 @@
       } catch (e) {}
       if (id === camLoopId && root.requestAnimationFrame) root.requestAnimationFrame(function () { tickCam(id); });
     }
+    // Camera hard gate: true only for a signed-in member; otherwise the shared "Please sign in" dialog (no Practice) and false.
+    function camSignedIn() {
+      var H = host();
+      if (H && H.user && H.user()) return true;
+      try { if (H && H.requireSignIn) H.requireSignIn("sitkari", null, { camera: true }); } catch (e) {}
+      return false;
+    }
     async function startCoolingCam() {
       var H = host();
       var my = ++camSeq;
       if (!H || !H.attachCam || !vid || !wrap) return false;
+      if (!camSignedIn()) return false; // defense in depth: no camera for a signed-out visitor, whoever calls this
       if (!root.navigator || !root.navigator.mediaDevices || !root.navigator.mediaDevices.getUserMedia) return false;
       try {
         if (H.stopOtherCams) H.stopOtherCams();
@@ -1344,6 +1352,7 @@
       }
     }
     function startSession(mode) {
+      if (mode === "camera" && !camSignedIn()) return; // camera hard gate (Dec 14): the camera mode needs a signed-in member; no Practice. The solo (no camera) mode is unchanged.
       unlockAudio();
       unlockSpeech();
       var b = ensure();

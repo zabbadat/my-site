@@ -92,8 +92,9 @@ const STATUS = { sets: "Set on. The camera counts each full rep.", long: "Sessio
   // ---- signed out
   { const e = env({ signedIn: false }); e.$("pushStartBtn").onclick(); await e.advance(12000);
     check("signed out: prompt shown, nothing starts (no wake, speech, camera, clock)", e.log.join(",") === "gate:pushups,prompt");
-    e.run("signedIn = true; practiceCb();"); await e.advance(11000);
-    check("signed out -> practice: same flow starts the clock", e.log.includes("pushWake:start") && e.log.includes("camera") && e.log.includes("say:" + LINE) && e.run("pushState.running") === true); }
+    check("signed out: no Practice callback is offered (hard camera gate)", e.run("practiceCb") === null && !e.log.includes("camera"));
+    e.run("signedIn = true;"); e.$("pushStartBtn").onclick(); await e.advance(11000);
+    check("signed out -> signs in -> Start: same flow starts the clock", e.log.includes("pushWake:start") && e.log.includes("camera") && e.log.includes("say:" + LINE) && e.run("pushState.running") === true); }
   // ---- camera blocked
   { const e = env({ camBlocked: true }); e.$("pushStartBtn").onclick(); await e.advance(2500);
     check("camera blocked: 'Camera or pose blocked.', no countdown, no clock, wakes released", e.$("pushStatus").textContent === "Camera or pose blocked." && !e.log.includes("say:" + LINE) && !e.log.includes("clock") && e.run("pushWake.held") === false && e.run("camWake.held") === false && e.$("pushStartBtn").disabled === false); }

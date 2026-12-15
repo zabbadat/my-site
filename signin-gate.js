@@ -1,16 +1,21 @@
-// Shared sign-in gate for every Start button. requireSignIn(feature, startFn, { practice }) returns true when the
-// caller may start right now (signed in, or a remembered Practice choice for that feature). Otherwise it shows the
+// Shared sign-in gate for every Start button. requireSignIn(feature, startFn, { practice, camera }) returns true when the
+// caller may start right now (signed in, or a remembered Practice choice for a non-camera feature). Otherwise it shows the
 // "Please sign in" dialog and returns false; the caller must not start.
-// Practice memory: per feature, in sessionStorage ("zd-practice:<feature>"), so a signed-out solo player is asked
-// once per feature per tab session. Battles never get a Practice option (they need an account).
+// CAMERA features ({ camera: true }, Dec 14 owner): a hard gate. Signing in (Google or email) is the minimum to be on camera, so
+// there is never a Practice button and a remembered practice choice (sessionStorage "zd-practice:<feature>") is ignored, even a stale one.
+// Practice memory (non-camera features only, i.e. the live walk and the Washers game): per feature, in sessionStorage
+// ("zd-practice:<feature>"), so a signed-out solo player is asked once per feature per tab session. Battles never get a Practice option.
 // Practice runs startFn synchronously inside the Practice click, so it is a fresh user gesture (wake lock, iOS
-// motion permission, camera).
+// motion permission).
 (function (root) {
   const KEY = "zd-practice:";
+  const CAMERA_FEATURES = ["prove", "pushups", "plank", "squats", "limbo", "sitkari", "mirror21"];
   function createSignInGate(o) {
     const doc = o.document, store = o.storage || null;
     let open = null; // { feature, el, prevFocus }
     const remembered = (f) => { try { return !!store && store.getItem(KEY + f) === "1"; } catch (e) { return false; } };
+    // Stale remembered practice for a camera feature (set before the hard gate existed) is dropped, never honoured.
+    CAMERA_FEATURES.forEach((f) => { try { if (store && store.removeItem) store.removeItem(KEY + f); } catch (e) {} });
     const remember = (f) => { try { if (store) store.setItem(KEY + f, "1"); } catch (e) {} };
     function close() {
       if (!open) return;
@@ -23,7 +28,7 @@
       const b = doc.createElement("button"); b.type = "button"; b.className = cls; b.id = id; b.textContent = text;
       b.onclick = fn; return b;
     }
-    function show(feature, startFn, practice) {
+    function show(feature, startFn, practice, camera) {
       close();
       const back = doc.createElement("div"); back.id = "signGate"; back.className = "sign-gate";
       const box = doc.createElement("div"); box.className = "sign-gate-box";
@@ -31,7 +36,7 @@
       box.setAttribute("aria-labelledby", "signGateTitle"); box.setAttribute("aria-describedby", "signGateText");
       const h = doc.createElement("h2"); h.id = "signGateTitle"; h.textContent = "Please sign in";
       const p = doc.createElement("p"); p.id = "signGateText";
-      p.textContent = practice ? "Sign in to save your sets, steps and ZAB." : "Sign in to play a battle. Battles need an account so both players see each other.";
+      p.textContent = practice || camera ? "Sign in to save your sets, steps and ZAB." : "Sign in to play a battle. Battles need an account so both players see each other.";
       if (doc.defaultView && doc.defaultView.ZabCurrency) doc.defaultView.ZabCurrency.ring(p);
       const row = doc.createElement("div"); row.className = "row";
       const sign = btn("btn", "signGateSignIn", "Sign in", () => { close(); if (o.onSignIn) o.onSignIn(feature); });
@@ -47,15 +52,16 @@
       if (sign.focus) try { sign.focus(); } catch (e) {}
     }
     function requireSignIn(feature, startFn, opts) {
-      const practice = !!(opts && opts.practice) && typeof startFn === "function";
+      const camera = !!(opts && opts.camera);
+      const practice = !camera && !!(opts && opts.practice) && typeof startFn === "function"; // camera: never a Practice option
       if (o.isSignedIn()) return true;
       if (practice && remembered(feature)) return true;
-      show(feature, startFn, practice);
+      show(feature, startFn, practice, camera);
       return false;
     }
     return { requireSignIn, close, isOpen: () => !!open, openFeature: () => (open ? open.feature : null), remembered };
   }
-  const api = { createSignInGate, KEY };
+  const api = { createSignInGate, KEY, CAMERA_FEATURES };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.SignInGate = api;
 })(typeof window !== "undefined" ? window : null);

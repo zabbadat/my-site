@@ -391,6 +391,7 @@
     status("No photo taken. You can upload one instead.");
   }
   function startSnap() {
+    if (!S.user) { status("Sign in to use the camera."); return; } // camera hard gate (Dec 14): no camera for a signed-out visitor
     openPicker();
     if (!(root.navigator && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function")) {
       status("No camera on this device. You can upload a photo instead.");

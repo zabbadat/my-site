@@ -277,6 +277,7 @@
     var H = host();
     if (st.running || st.starting) return;
     if (!H || !LB) { status("Loading… try again in a moment."); return; }
+    if (!H.user || !H.user()) { if (H.requireSignIn) H.requireSignIn("limbo", null, { camera: true }); return; } // camera hard gate (Dec 14): signed in or no camera
     try { var SP = window.ZabSquatPage, s0 = SP && SP.state ? SP.state() : null; if (s0 && (s0.running || s0.starting)) SP.end(); } catch (e) {}
     if (H.wake) H.wake.start().catch(function () {}); // inside the tap
     if (H.unlockGetSet) H.unlockGetSet(); // iOS: unlock speech inside the tap
