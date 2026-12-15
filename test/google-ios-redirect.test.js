@@ -46,12 +46,12 @@ check("Google uses the same-tab credential flow", /startPhoneGoogle\(\)/.test(bt
 check("a Google start failure is shown", /showSignInError\(e, "Google sign-in"\)/.test(btn));
 
 const xbtn = html.slice(html.indexOf('$("signInXBtn").onclick'), html.indexOf("let eaMode"));
-check("a closed X popup is shown", /showSignInError\(e, "X sign-in"\)/.test(xbtn) && !/return;\s*\}\s*setStatus\("X sign-in failed/.test(xbtn));
+check("a closed X popup is shown", /authFailed\(e, \{ provider: "x" \}, "X sign-in"\)/.test(xbtn) && !/return;\s*\}\s*setStatus\("X sign-in failed/.test(xbtn));
 
 const back = html.slice(html.indexOf("getRedirectResult(auth)"), html.indexOf("let dailySyncOff"));
 check("no pending redirect stays quiet", /if \(!\(res && res\.user\)\) return;/.test(back));
-check("Google redirect success is not labeled as X", /res\.providerId === "twitter\.com" \? "Signed in with X\." : "Signed in with Google\."/.test(back));
-check("getRedirectResult errors call showSignInError", /\.catch\(\(e\) => \{ showSignInError\(e\); \}\)/.test(back));
+check("Google redirect success is not labeled as X", /res\.providerId === "twitter\.com" \? "Signed in with X\." : res\.providerId === "apple\.com" \? "Signed in with Apple\." : "Signed in with Google\."/.test(back));
+check("getRedirectResult errors are shown (authFailed starts an account merge for a second provider, otherwise it calls showSignInError)", /\.catch\(\(e\) => \{ authFailed\(e, \{\}, "Sign-in"\); \}\)/.test(html) && /async function authFailed\(e, ctx, label\) \{[\s\S]{0,260}if \(!r\.handled\) showSignInError\(e, label\);/.test(html));
 check("authDomain stays the site host", /authDomain: "www\.zabbadat\.com"/.test(html));
 
 const closed = show({ code: "auth/popup-closed-by-user", message: "The popup has been closed by the user before finalizing the operation." }, "Google sign-in", { text: "" }, { className: "note", textContent: "Live board is on." });

@@ -48,6 +48,7 @@ function createFirebase() {
     credential: (email, password) => cred("password", { email, password, oauth: false }),
     credentialWithLink: (email, link) => cred("password", { email, link, oauth: false })
   };
+  const flags = { strictEmailLink: false }; // true: signInWithEmailLink for an email that already has another provider fails like a project without automatic account joining
   const sdk = {
     OAuthProvider: class extends OAuthProvider { constructor(id) { super(id); } }, GoogleAuthProvider, TwitterAuthProvider, EmailAuthProvider,
     async signInWithPopup(a, p) { calls.push(["signInWithPopup", p.providerId]); const i = idp[p.providerId]; if (!i) throw err("auth/popup-closed-by-user"); return signInCred(cred(p.providerId, { oauth: true, sub: i.sub, email: i.email })); },
@@ -59,7 +60,8 @@ function createFirebase() {
     async sendSignInLinkToEmail(a, email, settings) { calls.push(["sendSignInLinkToEmail", email, settings]); const code = "oob" + Object.keys(links).length; links[code] = lc(email); sdk.lastLink = "https://www.zabbadat.com/?apiKey=k&oobCode=" + code + "&mode=signIn&lang=en"; },
     isSignInWithEmailLink(a, href) { calls.push(["isSignInWithEmailLink"]); return /[?&]oobCode=/.test(href) && /[?&]mode=signIn/.test(href); },
     async signInWithEmailLink(a, email, href) { calls.push(["signInWithEmailLink", email]); const code = (href.match(/oobCode=([^&]+)/) || [])[1]; if (!(code in links)) throw err("auth/invalid-action-code"); if (links[code] !== lc(email)) throw err("auth/invalid-email");
-      delete links[code]; let u = byEmail(email); if (!u) u = newUser(EmailAuthProvider.credentialWithLink(email, href)); else addProvider(u, EmailAuthProvider.credentialWithLink(email, href)); setUser(u); return { user: auth.currentUser }; },
+      let u = byEmail(email); if (u && flags.strictEmailLink && !u.providers.some((p) => p.providerId === "password")) throw err("auth/account-exists-with-different-credential", { customData: { email: lc(email) } });
+      delete links[code]; if (!u) u = newUser(EmailAuthProvider.credentialWithLink(email, href)); else addProvider(u, EmailAuthProvider.credentialWithLink(email, href)); setUser(u); return { user: auth.currentUser }; },
     async linkWithCredential(user, c) { calls.push(["linkWithCredential", c.providerId, user.uid]);
       const u = users.find((x) => x.uid === user.uid); if (!u) throw err("auth/requires-recent-login");
       if (hasProvider(u, c)) throw err("auth/provider-already-linked");
@@ -70,7 +72,7 @@ function createFirebase() {
     async signOut() { setUser(null); }
   };
   const onAuthStateChanged = (a, cb) => { listeners.push(cb); return () => { const i = listeners.indexOf(cb); if (i >= 0) listeners.splice(i, 1); }; };
-  return { auth, sdk, users, calls, idp, onAuthStateChanged, setUser, byEmail, err,
+  return { auth, sdk, users, calls, idp, flags, onAuthStateChanged, setUser, byEmail, err,
     seedUser(email, providerId, o) { const u = { uid: "uid" + nextUid++, email, providers: [{ providerId, sub: (o && o.sub) || undefined }], displayName: (o && o.name) || null, password: o && o.password }; users.push(u); return u; } };
 }
 module.exports = { createFirebase, err };

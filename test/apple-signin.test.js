@@ -84,8 +84,8 @@ check("desktop Mac Safari and Windows Chrome use the popup", !A.usesRedirect(UA.
   check("closing the popup is a quiet cancel, not an error", r.cancelled === true && !r.user); }
 { const s = mkSdk({ signInWithPopup: async () => { throw Object.assign(new Error("x"), { code: "auth/account-exists-with-different-credential" }); } }); let thrown = null; try { await A.start({ auth: {}, sdk: s, nav: UA.win }); } catch (e) { thrown = e; }
   check("other errors (account exists with a different credential) are rethrown to the caller", thrown && thrown.code === "auth/account-exists-with-different-credential"); }
-check("home page wires the Apple button, Apple start and the redirect result", /\$\("signInAppleBtn"\)\.onclick = \(\) => \{ startAppleSignIn\(false\); \};/.test(html) && /window\.ZabApple\.start\(\{ auth, sdk: \{ OAuthProvider, signInWithPopup, signInWithRedirect \}, nav: navigator/.test(html) && /getRedirectResult\(auth\)\.catch/.test(html));
-check("Apple errors show on the sign-in note", /showSignInError\(e, "Apple sign-in"\)/.test(html));
+check("home page wires the Apple button, Apple start and the redirect result", /\$\("signInAppleBtn"\)\.onclick = \(\) => \{ startAppleSignIn\(false\); \};/.test(html) && /window\.ZabApple\.start\(\{ auth, sdk: \{ OAuthProvider, signInWithPopup, signInWithRedirect \}, nav: navigator/.test(html) && /getRedirectResult\(auth\)\s*\.then/.test(html) && /res\.providerId === "apple\.com" \? "Signed in with Apple\."/.test(html));
+check("Apple errors show on the sign-in note", /authFailed\(e, \{ provider: "apple" \}, "Apple sign-in"\)/.test(html));
 
 // ---------- 5. edge function: Apple's form_post must reach Firebase ----------
 {

@@ -2090,6 +2090,7 @@ try{
     <h2>Play pitch and post solo Zabba washers</h2>
     <p class="lead" id="playSignInLead">Sign in to post. You can still practice a game without signing in; it stays on this device only.</p>
       <p class="note" id="cloudStatus" aria-live="polite">Play on this device. Sign in to post to the live board.</p>
+    <div class="note" id="linkNotice" role="status" aria-live="polite" hidden><p id="linkNoticeText" style="margin:0 0 .5rem"></p><button class="btn ghost" id="linkNoticeCancel" type="button">Cancel</button></div>
     <div class="who" id="who">
       <div>
         <strong id="whoName">Not signed in</strong>
@@ -3600,6 +3601,7 @@ html.proof-fs-open,html.proof-fs-open body{overflow:hidden}
   <script src="/signin-gate.js"></script>
   <script src="/apple-auth.js"></script>
   <script src="/email-link.js"></script>
+  <script src="/auth-merge.js"></script>
   <script src="/live-walk.js"></script>
   <script src="/members.js"></script>
   <script src="/bpp.js"></script>
@@ -6495,7 +6497,7 @@ if (WS && daily && $("walkAllBtn") && $("dailyWalkBtn")) {
 }
 const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js");
 const {
-  getAuth, GoogleAuthProvider,TwitterAuthProvider, OAuthProvider, sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, signInWithPopup, signInWithRedirect,
+  getAuth, GoogleAuthProvider,TwitterAuthProvider, OAuthProvider, EmailAuthProvider, linkWithCredential, fetchSignInMethodsForEmail, sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, signInWithPopup, signInWithRedirect,
       signInWithCredential, getRedirectResult, signOut, onAuthStateChanged,
       createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, updateProfile,
       setPersistence, browserLocalPersistence
@@ -6549,6 +6551,32 @@ const bppFs = {
 writeLiveWalk = async (rec) => { if (!auth.currentUser) return; await setDoc(doc(db, "liveWalk", auth.currentUser.uid), { ...rec, updatedAt: serverTimestamp() }); };
 const provider = new GoogleAuthProvider();
 const xProvider = new TwitterAuthProvider();
+// Account merging (auth-merge.js): a second provider for an email that already has an account never makes a duplicate user. The failed credential is
+// kept as pending, the person signs in the way they did before (every method is offered in the #play box), and linkWithCredential(user, pending)
+// attaches it to that same uid, so saved data (zabBpp:<uid>, bppPics, stream and proofLive settings) stays put.
+function paintLinkNotice(n) {
+  const box = $("linkNotice"); if (!box) return;
+  if (n.kind === "wrong-password") return; // the form's own message shows it; the explanation above stays
+  if (!n.message) { box.hidden = true; return; }
+  box.hidden = false; $("linkNoticeText").textContent = n.message;
+  box.className = "note" + (n.kind === "linked" ? " ok" : n.kind === "needs-reauth" || n.kind === "cleared" ? "" : " err");
+  $("linkNoticeCancel").hidden = !n.canCancel;
+  if (n.kind === "needs-reauth") {
+    try { eaSetMode("signin"); } catch (e) { /* the email form is not set up yet; it is filled in right after it exists */ }
+    if ($("eaEmail")) $("eaEmail").value = n.email || "";
+    const s = $("play"); if (s && s.scrollIntoView) s.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+const merger = window.ZabAuthMerge.createMerger({
+  auth, storage: (() => { try { return window.sessionStorage; } catch (e) { return null; } })(), ui: { notice: paintLinkNotice },
+  sdk: { OAuthProvider, GoogleAuthProvider, TwitterAuthProvider, EmailAuthProvider, linkWithCredential, fetchSignInMethodsForEmail }
+});
+// Every provider failure goes through here: a "second provider, same email" failure starts the merge; anything else is shown as before.
+async function authFailed(e, ctx, label) {
+  let r = { handled: false };
+  try { r = await merger.handleError(e, ctx); } catch (x) { r = { handled: false }; }
+  if (!r.handled) showSignInError(e, label);
+}
 
 saveRemote = async (record) => {
   if (!auth.currentUser) throw new Error("Sign in required");
@@ -6873,7 +6901,7 @@ async function applyPhoneGoogleCred(cred, err, missing) {
     try {
       await signInWithCredential(auth, GoogleAuthProvider.credential(c));
       if (auth.currentUser) { showUser(auth.currentUser); zabOnUser(auth.currentUser); }
-    } catch (ex) { showSignInError(ex, "Google sign-in"); }
+    } catch (ex) { authFailed(ex, { provider: "google", credential: GoogleAuthProvider.credential(c) }, "Google sign-in"); }
   }
 }
 async function consumePhoneGoogleReturn() {
@@ -6924,7 +6952,7 @@ $("signInXBtn").onclick = async () => {
       catch (err) { showSignInError(err, "X sign-in"); }
       return;
     }
-    showSignInError(e, "X sign-in");
+    authFailed(e, { provider: "x" }, "X sign-in");
   }
 };
 // Sign in with Apple (apple-auth.js): OAuthProvider("apple.com"), scopes email + name. Phones/iPad/app: same-tab redirect; desktop: popup,
@@ -6933,7 +6961,7 @@ async function startAppleSignIn(fromLoad) {
   try {
     const r = await window.ZabApple.start({ auth, sdk: { OAuthProvider, signInWithPopup, signInWithRedirect }, nav: navigator, forceRedirect: !!fromLoad });
     if (r && r.user) setStatus("Signed in with Apple.");
-  } catch (e) { showSignInError(e, "Apple sign-in"); }
+  } catch (e) { authFailed(e, { provider: "apple" }, "Apple sign-in"); }
 }
 $("signInAppleBtn").onclick = () => { startAppleSignIn(false); };
 // The "Please sign in" popup (signin-gate.js) offers Google and Apple directly; prove.html and the other pages send the visitor here with
@@ -6950,8 +6978,9 @@ window.zabSignIn = { start: (name) => { if (name === "apple") startAppleSignIn(f
   else if (want === "google") { try { startPhoneGoogle(); } catch (e) { showSignInError(e, "Google sign-in"); } }
 })();
 // A same-tab redirect (Apple on phones, X fallback) finishes here; errors show on the sign-in note.
-getRedirectResult(auth).catch((e) => { showSignInError(e, "Sign-in"); });
+$("linkNoticeCancel").onclick = () => { merger.cancel(); };
 let eaMode = "signup";
+{ const lp = merger.pending(); if (lp) { try { eaSetMode("signin"); } catch (e) {} if ($("eaEmail") && !$("eaEmail").value) $("eaEmail").value = lp.email; } } // a merge restored after a same-tab sign-in redirect
 function eaShow(msg, good) { const m = $("eaMsg"); m.hidden = !msg; m.textContent = msg || ""; m.className = "note " + (good ? "ok" : "err"); }
 function eaSetMode(mode) {
   eaMode = mode; const up = mode === "signup";
@@ -6987,7 +7016,12 @@ $("emailAuth").onsubmit = async (ev) => {
       await signInWithEmailAndPassword(auth, f.email, f.password);
     }
     $("eaPw").value = ""; $("eaConfirm").value = "";
-  } catch (e) { eaShow(EA.friendlyError(e)); }
+  } catch (e) {
+    // Same email, another way in (Google/Apple/X account): link this password to it after they sign in the old way, no duplicate. A wrong password while re-signing in changes nothing and keeps the pending link for a retry.
+    if (eaMode === "signup" && e && e.code === "auth/email-already-in-use") { const m = await merger.handleError(e, { provider: "password", email: f.email, password: f.password }); if (m.handled) return; }
+    if (eaMode === "signin" && merger.pending()) { eaShow(merger.reauthFailed(e, "That password")); return; }
+    eaShow(EA.friendlyError(e));
+  }
   finally { $("eaSubmit").disabled = false; }
 };
 // Passwordless email link (email-link.js): "Email me a sign-in link" sends sendSignInLinkToEmail (url https://www.zabbadat.com/, handleCodeInApp)
@@ -7013,6 +7047,7 @@ async function finishEmailLink(email) {
     setStatus("Signed in with your email link."); const s = $("play"); if (s && s.scrollIntoView) s.scrollIntoView({ block: "start" });
     return;
   }
+  if (r.error && r.error.code === "auth/account-exists-with-different-credential") { const m = await merger.handleError(r.error, { provider: "emaillink", email: r.email, link: location.href }); if (m.handled) { EL.cleanUrl(location, history); $("linkEmailAsk").hidden = true; return; } }
   if (r.dead) { EL.cleanUrl(location, history); $("linkEmailAsk").hidden = true; eaShow(r.message); const s = $("play"); if (s && s.scrollIntoView) s.scrollIntoView({ block: "start" }); return; }
   $("linkEmailAsk").hidden = false; linkAskShow(r.message);
 }
@@ -8451,9 +8486,9 @@ if (document.getElementById("deleteAcctBtn")) {
 getRedirectResult(auth)
   .then((res) => {
     if (!(res && res.user)) return;
-    setStatus(res.providerId === "twitter.com" ? "Signed in with X." : "Signed in with Google.");
+    setStatus(res.providerId === "twitter.com" ? "Signed in with X." : res.providerId === "apple.com" ? "Signed in with Apple." : "Signed in with Google.");
   })
-  .catch((e) => { showSignInError(e); });
+  .catch((e) => { authFailed(e, {}, "Sign-in"); });
 let dailySyncOff = null, liveWalkOff = null;
 // Today's dailySteps doc (Eastern day). Re-run at Eastern midnight so the listener never stays on yesterday's doc.
 function dailyDocSub(u) {
@@ -8466,7 +8501,7 @@ function dailyDocSub(u) {
     postDaily(true);
   }, () => {});
 }
-onAuthStateChanged(auth, (u) => { showUser(u); zabOnUser(u); if (dailySyncOff) { dailySyncOff(); dailySyncOff = null; } if (liveWalkOff) { liveWalkOff(); liveWalkOff = null; } liveRemote = null; paintLiveRemote(); if (u && LW && WS) { liveWalkOff = onSnapshot(doc(db, "liveWalk", u.uid), (d) => { const x = d.exists() ? d.data() : null; liveRemote = x ? { d: x, u: x.updatedAt && x.updatedAt.toMillis ? x.updatedAt.toMillis() : 0, rx: Date.now() } : null; paintLiveRemote(); }, () => {}); } if (u && daily && DS) { daily.checkDay(); dailyDocSub(u); } if (!u && tbCodeCur) tbExit(); if (!u) { if (battleOff) battleOff(); battleOff = null; battleRoom = null; battleCode = null; paintBattle(); } else { resumeBattle(u); paintBattle(); tbResume(u); } tbPaint(); if (!u && glbCodeCur) glbExit(); else if (u) glbResume(u); glbPaint(); if (typeof loadGlbRecord === "function") loadGlbRecord(); if (typeof loadBattleRecord === "function") loadBattleRecord(); if (typeof paintPushTutRecord === "function") paintPushTutRecord(); if (window.ZabLimboPage && window.ZabLimboPage.paintRecord) window.ZabLimboPage.paintRecord(); if (!u && wbCodeCur) wbExit(); else if (u) wbResume(u); if (!u && waCodeCur) waExit(); else if (u) waResume(u); wbPaint(); bbOnUser(u); renderPush(); if (window.ZabbaMembers) window.ZabbaMembers.onUser(u, { watch: (uid, cb) => onSnapshot(doc(db, "members", uid), (d) => cb(d.exists() ? d.data() : null), () => cb(null)) }); });
+onAuthStateChanged(auth, (u) => { showUser(u); zabOnUser(u); if (dailySyncOff) { dailySyncOff(); dailySyncOff = null; } if (liveWalkOff) { liveWalkOff(); liveWalkOff = null; } liveRemote = null; paintLiveRemote(); if (u && LW && WS) { liveWalkOff = onSnapshot(doc(db, "liveWalk", u.uid), (d) => { const x = d.exists() ? d.data() : null; liveRemote = x ? { d: x, u: x.updatedAt && x.updatedAt.toMillis ? x.updatedAt.toMillis() : 0, rx: Date.now() } : null; paintLiveRemote(); }, () => {}); } if (u && daily && DS) { daily.checkDay(); dailyDocSub(u); } if (!u && tbCodeCur) tbExit(); if (!u) { if (battleOff) battleOff(); battleOff = null; battleRoom = null; battleCode = null; paintBattle(); } else { resumeBattle(u); paintBattle(); tbResume(u); } tbPaint(); if (!u && glbCodeCur) glbExit(); else if (u) glbResume(u); glbPaint(); if (typeof loadGlbRecord === "function") loadGlbRecord(); if (typeof loadBattleRecord === "function") loadBattleRecord(); if (typeof paintPushTutRecord === "function") paintPushTutRecord(); if (window.ZabLimboPage && window.ZabLimboPage.paintRecord) window.ZabLimboPage.paintRecord(); if (!u && wbCodeCur) wbExit(); else if (u) wbResume(u); if (!u && waCodeCur) waExit(); else if (u) waResume(u); wbPaint(); bbOnUser(u); renderPush(); if (window.ZabbaMembers) window.ZabbaMembers.onUser(u, { watch: (uid, cb) => onSnapshot(doc(db, "members", uid), (d) => cb(d.exists() ? d.data() : null), () => cb(null)) }); merger.onSignedIn(u).catch(() => {}); /* a pending account merge finishes the moment the person is in as the existing account */ });
 onAuthStateChanged(auth, () => { if (typeof paintSectionRecords === "function") paintSectionRecords(); }); // after showUser sets currentUser: sign in / out shows or hides the written PR lines
 /* ---- Zabba Washers Live Match (zabba-match.js): remote 1v1, real washers on camera, each player scores their own pack of 3,
    turns alternate with a 45 s clock, first to 21. Shared doc matches/{code}; both phones follow it with onSnapshot. ---- */
