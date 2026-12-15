@@ -19,9 +19,9 @@ for (const [name, D, L, x0] of [["landscape 640x480", LAND, 450, 90], ["portrait
   check(`${name}: framing ok for a side-on plank`, P.frameGuide(body(L, 0, { x0, y0 }), D).ok);
   let r = run(seq(0, 8000, (t) => body(L, 0, { x0, y0, j: jit(t) })), D);
   check(`${name}: good plank starts and keeps the clock`, r.phase === "holding" && r.ms > 6000);
-  r = run(seq(0, 3000, (t) => body(L, 0, { x0, y0, j: jit(t) })).concat(seq(3000, 6000, (t) => body(L, 0.15, { x0, y0, j: jit(t) }))), D);
+  r = run(seq(0, 3000, (t) => body(L, 0, { x0, y0, j: jit(t) })).concat(seq(3000, 10000, (t) => body(L, 0.15, { x0, y0, j: jit(t) }))), D);
   check(`${name}: sagging hips end the hold`, r.ended && r.reason === "sag");
-  r = run(seq(0, 3000, (t) => body(L, 0, { x0, y0, j: jit(t) })).concat(seq(3000, 6000, (t) => body(L, -0.15, { x0, y0, j: jit(t) }))), D);
+  r = run(seq(0, 3000, (t) => body(L, 0, { x0, y0, j: jit(t) })).concat(seq(3000, 10000, (t) => body(L, -0.15, { x0, y0, j: jit(t) }))), D);
   check(`${name}: piked hips end the hold`, r.ended && r.reason === "pike");
 }
 // Same pose, same verdict, regardless of frame orientation and size (body-length normalised).
@@ -41,7 +41,7 @@ check("framing: landscape, ankle missing -> ok via knee (same fallback as portra
 check("framing: portrait, knee missing too -> whole body message", P.frameGuide(na(380, 0, { x0: 50 }).filter((p) => p.name !== "left_knee"), PORT).issue === "whole");
 let r = run(seq(0, 8000, (t) => na(380, 0, { x0: 50, j: jit(t) })), PORT);
 check("hold: portrait without ankles runs the clock", r.phase === "holding" && r.ms > 6000);
-r = run(seq(0, 3000, (t) => na(380, 0, { x0: 50, j: jit(t) })).concat(seq(3000, 6000, (t) => na(380, 0.15, { x0: 50, j: jit(t) }))), PORT);
+r = run(seq(0, 3000, (t) => na(380, 0, { x0: 50, j: jit(t) })).concat(seq(3000, 10000, (t) => na(380, 0.15, { x0: 50, j: jit(t) }))), PORT);
 check("hold: portrait without ankles, sag ends the hold", r.ended && r.reason === "sag");
 // Lower keypoint confidence in a tall frame (smaller person).
 r = run(seq(0, 8000, (t) => body(380, 0, { x0: 50, j: jit(t), score: 0.28 })), PORT);

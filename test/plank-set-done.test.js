@@ -32,12 +32,12 @@ function env() {
 const says = (c) => c.log.filter((x) => x.startsWith("say:"));
 
 const cases = [
-  ["bad form: hips sag", seq(0, 5000, jitter).concat(seq(5000, 8000, () => sag)), "sag"],
-  ["bad form: hips pike", seq(0, 5000, jitter).concat(seq(5000, 8000, () => pike)), "pike"],
-  ["knees down", seq(0, 5000, jitter).concat(seq(5000, 8000, () => knees)), "knees"],
-  ["stood up", seq(0, 5000, jitter).concat(seq(5000, 8000, () => stand)), "standing"],
-  ["body left the frame", seq(0, 5000, jitter).concat(seq(5000, 8000, () => [])), "left_frame"],
-  ["collapsed to the floor", seq(0, 5000, jitter).concat(seq(5000, 8000, () => K({ left_shoulder: [205, 348], left_elbow: [250, 341], left_wrist: [200, 340], left_hip: [345, 335], left_knee: [440, 330], left_ankle: [535, 330] }))), "collapse"],
+  ["bad form: hips sag", seq(0, 5000, jitter).concat(seq(5000, 11000, () => sag)), "sag"],
+  ["bad form: hips pike", seq(0, 5000, jitter).concat(seq(5000, 11000, () => pike)), "pike"],
+  ["knees down", seq(0, 5000, jitter).concat(seq(5000, 11000, () => knees)), "knees"],
+  ["stood up", seq(0, 5000, jitter).concat(seq(5000, 11000, () => stand)), "standing"],
+  ["body left the frame", seq(0, 5000, jitter).concat(seq(5000, 11000, () => [])), "left_frame"],
+  ["collapsed to the floor", seq(0, 5000, jitter).concat(seq(5000, 11000, () => K({ left_shoulder: [205, 348], left_elbow: [250, 341], left_wrist: [200, 340], left_hip: [345, 335], left_knee: [440, 330], left_ankle: [535, 330] }))), "collapse"],
 ];
 for (const [name, frames, reason] of cases) {
   const { r } = hold(frames); const c = env();

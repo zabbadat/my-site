@@ -29,9 +29,15 @@
     readyGraceMs: 250,  // a bad stretch shorter than this does not reset the ready countdown
     cue: false,         // true: when ready is satisfied the hold goes ready -> "cue" (the page then speaks Three / Two / One / Hold) -> begin(t) starts the clock
     cueMaxMs: 8000,     // safety: the clock starts by itself this long after the cue phase began (speech stuck / never ended)
-    badMs: 2500,        // bad form longer than this ends the hold
-    missMs: 2000,       // body missing longer than this ends the hold
-    gapMs: 500,         // a dropout shorter than this does not restart the bad-form window (noisy tracking cannot hide a real break)
+    badMs: 5000,        // bad form longer than this ends the hold (Dec 14 false ends at ~30 s and ~60 s: 2500 -> 5000)
+    missMs: 4000,       // body missing longer than this ends the hold (2000 -> 4000)
+    gapMs: 1000,        // a dropout shorter than this does not restart the bad-form window (noisy tracking cannot hide a real break) (500 -> 1000)
+    okGraceMs: 400,     // a break window survives good-looking frames shorter than this (give-up watch; was 150)
+    badRatio: 0.8,      // a break window ends the hold only when at least this share of its frames were bad (was 0.75)
+    minBadFrames: 6,    // ...and at least this many bad frames were actually seen (sparse frames after a stall are not a verdict)
+    chainMs: 2500,      // kneel/stand then leave the frame: the kneel/stand stretch must have lasted this long (give-up watch default 1400 ms)
+    chainLeaveMs: 1500, // ...and the leave must last this long (give-up watch default 450 ms)
+    stallMs: 800,       // a gap between two frames longer than this (camera/speech/CPU stall) is not evidence: only stallMs of it counts toward any end window
     collapseFrac: 0.04, // holding only: shoulder at or below elbow height (gap < this x body length, elbow confidently seen) = collapsed to the floor
     liveWindowMs: 8000, // liveness window
     frozenTol: 0.0003,  // max per-frame motion (fraction of body length) that counts as "frozen"
@@ -255,11 +261,11 @@
   //   runs it is information only and can never end the hold.
   function createPlankHold(opts) {
     var o = merge(opts), live = createLiveness(o), pf = createPlankFilter(o), S = sessionFns(), h;
-    var giveUp = S && S.createGiveUpWatch ? S.createGiveUpWatch({ kneelMs: o.badMs, leaveMs: o.missMs, neverSeenMs: o.missMs, minFrames: 1, badRatio: 0.75, gapMs: o.gapMs, okGraceMs: 150, leaveReason: "left_frame" }) : null;
+    var giveUp = S && S.createGiveUpWatch ? S.createGiveUpWatch({ kneelMs: o.badMs, leaveMs: o.missMs, neverSeenMs: o.missMs, chainMs: o.chainMs, chainLeaveMs: o.chainLeaveMs, minFrames: o.minBadFrames, badRatio: o.badRatio, gapMs: o.gapMs, okGraceMs: o.okGraceMs, leaveReason: "left_frame" }) : null;
     function reset() {
       live.reset(); pf.reset(); if (giveUp) giveUp.reset();
       h = { phase: "ready", goodSince: null, readyBadSince: null, startT: null, badSince: null, badType: null, missSince: null, ms: 0, reason: null, lastT: null,
-            cueAt: null, cueSeq: 0, cueBadSince: null, wasOk: false, fr: { ok: false, issue: null, msg: "" }, frIssue: null, frIssueSince: null, frClearSince: null };
+            cueAt: null, cueSeq: 0, cueBadSince: null, wasOk: false, skew: 0, skews: [], prevHoldT: null, badN: 0, fr: { ok: false, issue: null, msg: "" }, frIssue: null, frIssueSince: null, frClearSince: null };
     }
     reset();
     function end(t, reason, creditT) { h.phase = "ended"; h.reason = reason; h.ms = Math.max(0, Math.round((creditT != null ? creditT : t) - h.startT)); }
@@ -281,7 +287,7 @@
     // The clock starts here (cue mode): called by the page right after the lock-in countdown has been spoken.
     function begin(t) {
       if (h.phase !== "cue") return false;
-      h.phase = "holding"; h.startT = t; h.ms = 0; h.badSince = null; h.missSince = null; live.reset(); if (giveUp) giveUp.reset(t);
+      h.phase = "holding"; h.startT = t; h.ms = 0; h.badSince = null; h.missSince = null; h.skew = 0; h.skews = []; h.prevHoldT = null; h.badN = 0; live.reset(); if (giveUp) giveUp.reset(t);
       return true;
     }
     function update(kps, t, dims) {
@@ -308,7 +314,7 @@
           if (h.goodSince == null) h.goodSince = t;
           if (t - h.goodSince >= o.readyMs) {
             if (o.cue) { h.phase = "cue"; h.cueAt = t; h.cueSeq += 1; h.cueBadSince = null; } // lock-in: cue first, count after begin()
-            else { h.phase = "holding"; h.startT = t; live.reset(); if (giveUp) giveUp.reset(t); }
+            else { h.phase = "holding"; h.startT = t; h.skew = 0; h.skews = []; h.prevHoldT = null; h.badN = 0; live.reset(); if (giveUp) giveUp.reset(t); }
           }
         } else if (h.goodSince != null) {
           // one noisy frame must not throw away the countdown: only a bad stretch longer than readyGraceMs does
@@ -320,21 +326,28 @@
       // holding (framing is never consulted here)
       // Collapse (holding only, so the start gate is unchanged): the shoulder has dropped to elbow height, i.e. lying on the floor.
       if (f === "ok" && c.side) { var cs = pt(fk, c.side + "_shoulder", o.minScore), ce = pt(fk, c.side + "_elbow", o.minScore), cl = bodyLen(fk); if (cs && ce && cl > 0 && ce.y - cs.y < o.collapseFrac * cl) f = "collapse"; }
+      // Stall guard: every end window below runs on tv, "evidence time". A gap between two frames longer than stallMs (the
+      // camera froze, speech/CPU hogged the page, the tab was throttled) is not evidence of anything: only stallMs of it counts,
+      // so two frames either side of a stall can never end a hold. h.ms (credited time) stays on the real clock.
+      var dtH = h.prevHoldT != null ? t - h.prevHoldT : 0; h.prevHoldT = t;
+      if (dtH > o.stallMs) { h.skew += dtH - o.stallMs; h.skews.push({ tv: t - h.skew, skew: h.skew }); }
+      var tv = t - h.skew;
+      function real(v) { var sk = 0; for (var i = 0; i < h.skews.length; i++) if (h.skews[i].tv <= v) sk = h.skews[i].skew; return v + sk; }
       if (giveUp) {
-        var gu = giveUp.update({ t: t, seen: f !== "missing", kneel: f === "knees", stand: f === "standing" });
-        if (gu) { end(t, gu, giveUp.failedAt()); return out(f); }
+        var gu = giveUp.update({ t: tv, seen: f !== "missing", kneel: f === "knees", stand: f === "standing" });
+        if (gu) { var gat = giveUp.failedAt(); end(t, gu, gat != null ? Math.min(t, real(gat)) : null); return out(f); }
       }
       if (f === "missing") {
-        if (h.missSince == null) h.missSince = t;
-        if (t - h.missSince >= o.gapMs) h.badSince = null; // only a real gap restarts the bad-form window
-        if (!giveUp && t - h.missSince >= o.missMs) { end(t, "left_frame", h.missSince); return out(f); }
+        if (h.missSince == null) h.missSince = tv;
+        if (tv - h.missSince >= o.gapMs) { h.badSince = null; h.badN = 0; } // only a real gap restarts the bad-form window
+        if (!giveUp && tv - h.missSince >= o.missMs) { end(t, "left_frame", Math.min(t, real(h.missSince))); return out(f); }
       } else {
         h.missSince = null;
-        if (f === "ok") { h.badSince = null; h.badType = null; }
+        if (f === "ok") { h.badSince = null; h.badType = null; h.badN = 0; }
         else {
-          if (h.badSince == null) h.badSince = t;
-          h.badType = f;
-          if (t - h.badSince >= o.badMs) { end(t, f, h.badSince); return out(f); }
+          if (h.badSince == null) { h.badSince = tv; h.badN = 0; }
+          h.badType = f; h.badN += 1;
+          if (tv - h.badSince >= o.badMs && h.badN >= o.minBadFrames) { end(t, f, Math.min(t, real(h.badSince))); return out(f); }
         }
         // Liveness still runs on RAW points (for the detector / tests) but never ends the hold: a real still
         // plank is nearly motionless, so after liveWindowMs (~8 s) it used to end as "frozen" or "repeat".

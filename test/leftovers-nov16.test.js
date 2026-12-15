@@ -28,7 +28,7 @@ const frontHipNearHands = (t, jitter) => SY.frontKps(false).map((k) => {
   }
   // side-on knees-down still ends the plank (the fix does not blind plank to real kneels)
   const h = PS.createPlankHold(); let reason = null;
-  for (let t = 0; t <= 9000; t += 33) { const p = t < 4000 ? SY.POSE.top : SY.lerp(SY.POSE.top, SY.POSE.knees, Math.min(1, (t - 4000) / 400)); const r = h.update(SY.kpsOf(p), t, { w: 640, h: 480 }); if (r.ended) { reason = r.reason; break; } }
+  for (let t = 0; t <= 13000; t += 33) { const p = t < 4000 ? SY.POSE.top : SY.lerp(SY.POSE.top, SY.POSE.knees, Math.min(1, (t - 4000) / 400)); const r = h.update(SY.kpsOf(p), t, { w: 640, h: 480 }); if (r.ended) { reason = r.reason; break; } }
   check(`side-on knees down still ends the plank hold (${reason})`, reason === "knees");
 }
 

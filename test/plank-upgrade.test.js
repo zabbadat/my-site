@@ -22,7 +22,7 @@ const D = { w: 640, h: 480 };
 
 // ---- thresholds pinned (deliberate: replaces the old bodyAngle 160)
 const PL = P.PLANK;
-check("defaults: sag 0.08 start / 0.10 keep, pike 0.10 / 0.12, ready 1500, bad 2500, miss 2000, grace 250, filter on", PL.sagStart === 0.08 && PL.sagKeep === 0.10 && PL.pikeStart === 0.10 && PL.pikeKeep === 0.12 && PL.readyMs === 1500 && PL.badMs === 2500 && PL.missMs === 2000 && PL.gapMs === 500 && PL.kneeAngle === 140 && PL.readyGraceMs === 250 && PL.filter === true && PL.bodyAngle === undefined);
+check("defaults: sag 0.08 start / 0.10 keep, pike 0.10 / 0.12, ready 1500, bad 5000, miss 4000, grace 250, filter on", PL.sagStart === 0.08 && PL.sagKeep === 0.10 && PL.pikeStart === 0.10 && PL.pikeKeep === 0.12 && PL.readyMs === 1500 && PL.badMs === 5000 && PL.missMs === 4000 && PL.gapMs === 1000 && PL.okGraceMs === 400 && PL.badRatio === 0.8 && PL.minBadFrames === 6 && PL.stallMs === 800 && PL.chainMs === 2500 && PL.chainLeaveMs === 1500 && PL.kneeAngle === 140 && PL.readyGraceMs === 250 && PL.filter === true && PL.bodyAngle === undefined);
 check("tolerances sit between a camera-realistic start and a still-strict hold (0.07-0.13)", [PL.sagStart, PL.sagKeep, PL.pikeStart, PL.pikeKeep].every((v) => v > 0.07 && v < 0.13) && PL.sagStart <= PL.sagKeep && PL.pikeStart <= PL.pikeKeep);
 
 // ---- sag / pike scale with body length
@@ -43,8 +43,8 @@ let r = run(seq(0, 6000, () => sagMid), {}, D);
 check("hold: a hip steadily at 0.09 never arms the ready start", r.phase === "ready" && r.frame === "sag");
 r = run(seq(0, 2000, jit(300)).concat(seq(2000, 12000, (t) => body(300, 0.09, { j: Math.sin(t / 37) * 1.5 + Math.cos(t / 91) }))), {}, D);
 check("hold: once holding, the same 0.09 sag is tolerated (keep limit)", r.phase === "holding" && r.ms > 9000);
-r = run(seq(0, 2000, jit(300)).concat(seq(2000, 2400, () => body(300, 0.15)), seq(2400, 5000, () => sagMid)), {}, D);
-check("hold: after a real sag, 0.09 is not good again (must get back under 0.08): ends after 1 s", r.ended && r.reason === "sag");
+r = run(seq(0, 2000, jit(300)).concat(seq(2000, 2400, () => body(300, 0.15)), seq(2400, 9000, () => sagMid)), {}, D);
+check("hold: after a real sag, 0.09 is not good again (must get back under 0.08): ends after the 5 s grace", r.ended && r.reason === "sag");
 r = run(seq(0, 2000, jit(300)).concat(seq(2000, 2400, () => body(300, 0.15)), seq(2400, 5000, () => body(300, 0.03))), {}, D);
 check("hold: sag shorter than 1 s then back under 0.08: keeps going", r.phase === "holding");
 check("regression: ok / knees / standing / missing / low confidence", (() => {
