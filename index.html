@@ -2095,7 +2095,7 @@ try{
         <strong id="whoName">Not signed in</strong>
         <div class="note" id="zabBalanceRow" hidden style="margin:.2rem 0 0;color:var(--accent);font-weight:700">Balance: <span id="zabaBal" style="color:var(--accent-2)">0</span> <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></div>
         <div class="note" id="tutLifetime" hidden style="margin:.2rem 0 0;color:var(--accent);font-weight:700">TUT sets completed: <span id="tutLifetimeN" style="color:var(--accent-2)">0</span></div>
-        <div class="note" style="margin:0">Google or X sign-in keeps your board name consistent.</div>
+        <div class="note" style="margin:0">Google, Apple or X sign-in keeps your board name consistent.</div>
       </div>
       <button class="btn zd-sso" id="signInBtn" type="button">Sign in with Google</button>
       <button class="btn zd-sso zd-apple" id="signInAppleBtn" type="button" aria-label="Sign in with Apple"><img class="zd-apple-logo" src="/apple-logo-white.svg" alt="" width="12" height="15" aria-hidden="true"><span>Sign in with Apple</span></button>
@@ -2116,7 +2116,15 @@ try{
       <div id="eaConfirmRow"><label for="eaConfirm">Confirm password</label><input id="eaConfirm" type="password" autocomplete="new-password"></div>
       <p class="note err" id="eaMsg" role="alert" hidden></p>
       <div class="row"><button class="btn" id="eaSubmit" type="submit">Create account</button></div>
+      <p class="note" style="margin:.6rem 0 0">No password? <button class="btn ghost" id="eaLinkBtn" type="button">Email me a sign-in link</button></p>
       <p class="note"><a href="#" id="eaToggle">Already have an account? Sign in</a> <span id="eaForgotWrap" hidden>· <a href="#" id="eaForgot">Forgot password?</a></span></p>
+    </form>
+    <form class="email-auth" id="linkEmailAsk" novalidate hidden>
+      <p class="note" style="margin:0 0 .2rem"><strong>Finish signing in</strong></p>
+      <p class="note" id="linkEmailAskNote">Confirm the email address you asked for the sign-in link with.</p>
+      <label for="linkEmailAskInput">Email</label><input id="linkEmailAskInput" type="email" autocomplete="email">
+      <p class="note err" id="linkEmailAskMsg" role="alert" hidden></p>
+      <div class="row"><button class="btn" id="linkEmailAskBtn" type="submit">Finish signing in</button></div>
     </form>
     <label for="player">Board name</label>
     <input id="player" type="text" placeholder="Sign in, then pick a board name" maxlength="20" disabled>
@@ -3591,6 +3599,7 @@ html.proof-fs-open,html.proof-fs-open body{overflow:hidden}
   <script src="/wake-lock.js"></script>
   <script src="/signin-gate.js"></script>
   <script src="/apple-auth.js"></script>
+  <script src="/email-link.js"></script>
   <script src="/live-walk.js"></script>
   <script src="/members.js"></script>
   <script src="/bpp.js"></script>
@@ -6486,7 +6495,7 @@ if (WS && daily && $("walkAllBtn") && $("dailyWalkBtn")) {
 }
 const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js");
 const {
-  getAuth, GoogleAuthProvider,TwitterAuthProvider, OAuthProvider, signInWithPopup, signInWithRedirect,
+  getAuth, GoogleAuthProvider,TwitterAuthProvider, OAuthProvider, sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, signInWithPopup, signInWithRedirect,
       signInWithCredential, getRedirectResult, signOut, onAuthStateChanged,
       createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, updateProfile,
       setPersistence, browserLocalPersistence
@@ -6718,6 +6727,7 @@ function showUser(user) {
     $("signInXBtn").hidden = true;
     $("signInAppleBtn").hidden = true;
     $("emailAuth").hidden = true;
+    $("linkEmailAsk").hidden = true;
     $("playSignInLead").hidden = true;
     $("signOutBtn").hidden = false;
     const screen = user.reloadUserInfo && user.reloadUserInfo.screenName;
@@ -6980,6 +6990,40 @@ $("emailAuth").onsubmit = async (ev) => {
   } catch (e) { eaShow(EA.friendlyError(e)); }
   finally { $("eaSubmit").disabled = false; }
 };
+// Passwordless email link (email-link.js): "Email me a sign-in link" sends sendSignInLinkToEmail (url https://www.zabbadat.com/, handleCodeInApp)
+// and remembers the address in localStorage. Opening the link lands here: isSignInWithEmailLink, then signInWithEmailLink. A link opened on another
+// device has no remembered address, so the page asks for it first; the link's one-time parameters are removed from the URL afterwards.
+const emailLinkSdk = { sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink };
+$("eaLinkBtn").onclick = async () => {
+  const email = $("eaEmail").value.trim(), bad = window.ZabbaEmailAuth.validate("reset", { email });
+  if (bad) return eaShow(bad);
+  $("eaLinkBtn").disabled = true; eaShow("");
+  const r = await window.ZabEmailLink.send({ auth, sdk: emailLinkSdk, storage: localStorage, email });
+  $("eaLinkBtn").disabled = false;
+  if (r.sent) eaShow("We emailed a sign-in link to " + r.email + ". Open it on this device to sign in.", true); else eaShow(r.error);
+};
+function linkAskShow(msg) { const m = $("linkEmailAskMsg"); m.hidden = !msg; m.textContent = msg || ""; }
+async function finishEmailLink(email) {
+  const EL = window.ZabEmailLink;
+  const r = await EL.finish({ auth, sdk: emailLinkSdk, storage: localStorage, href: location.href, email });
+  if (r.status === "need-email") { $("linkEmailAsk").hidden = false; linkAskShow(""); const s = $("play"); if (s && s.scrollIntoView) s.scrollIntoView({ block: "start" }); setTimeout(() => $("linkEmailAskInput").focus(), 100); return; }
+  if (r.status === "ok") {
+    EL.cleanUrl(location, history); $("linkEmailAsk").hidden = true;
+    if (auth.currentUser) { showUser(auth.currentUser); zabOnUser(auth.currentUser); }
+    setStatus("Signed in with your email link."); const s = $("play"); if (s && s.scrollIntoView) s.scrollIntoView({ block: "start" });
+    return;
+  }
+  if (r.dead) { EL.cleanUrl(location, history); $("linkEmailAsk").hidden = true; eaShow(r.message); const s = $("play"); if (s && s.scrollIntoView) s.scrollIntoView({ block: "start" }); return; }
+  $("linkEmailAsk").hidden = false; linkAskShow(r.message);
+}
+$("linkEmailAsk").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const email = $("linkEmailAskInput").value.trim();
+  if (!window.ZabEmailLink.valid(email)) return linkAskShow("Please enter a valid email address.");
+  $("linkEmailAskBtn").disabled = true; linkAskShow("");
+  try { await finishEmailLink(email); } finally { $("linkEmailAskBtn").disabled = false; }
+};
+if (window.ZabEmailLink.isLink({ auth, sdk: emailLinkSdk, href: location.href })) finishEmailLink("");
 // ---- Plank Battles (step 1: rooms + synced countdown) ----
 const BR = window.ZabbaBattles;
 const battleFs = {

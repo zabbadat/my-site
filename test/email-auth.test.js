@@ -10,7 +10,7 @@ check("short pw", /6/.test(A.validate("signup", { ...ok, password: "12345", conf
 check("mismatch", /match/.test(A.validate("signup", { ...ok, confirm: "secret2" })));
 check("signin no name/confirm", A.validate("signin", { email: "a@b.co", password: "secret1" }) === "");
 check("reset only email", A.validate("reset", { email: "a@b.co" }) === "");
-check("op not allowed", A.friendlyError({ code: "auth/operation-not-allowed" }) === "Email sign-up isn't enabled yet. Please use Google or X for now.");
+check("op not allowed: no stale 'not enabled yet' text (Email/Password and the email link are on)", A.friendlyError({ code: "auth/operation-not-allowed" }) === "That way of signing in isn't available right now. Please try Google, Apple or X." && !/enabled yet/.test(A.friendlyError({ code: "auth/operation-not-allowed" })));
 for (const c of ["email-already-in-use", "weak-password", "invalid-email", "wrong-password", "invalid-credential"])
   check("msg " + c, !/went wrong/.test(A.friendlyError({ code: "auth/" + c })));
 check("unknown", /went wrong/.test(A.friendlyError({})));

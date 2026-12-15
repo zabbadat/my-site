@@ -31,7 +31,7 @@ check("the Apple look: black background, white text and logo, no per-button size
 check("the .btn base the Google button already uses has the same radius and font size as the pair rule", /\.btn \{[^}]*border-radius: 999px[^}]*font-size: \.95rem/.test(html) && /padding: \.85rem 1\.5rem/.test(html));
 check("both pages link auth-buttons.css", /rel="stylesheet" href="\/auth-buttons\.css"/.test(html) && /rel="stylesheet" href="\/auth-buttons\.css"/.test(proveHtml));
 check("the hidden attribute still hides the buttons once signed in (display:inline-flex must not override it) and showUser toggles Apple with Google and X", /\.zd-sso\[hidden\]\{display:none!important\}/.test(css) && /\$\("signInAppleBtn"\)\.hidden = true;/.test(html) && /\$\("signInAppleBtn"\)\.hidden = false;/.test(html));
-check("index.html loads apple-auth.js and imports OAuthProvider from the Firebase auth module", /<script src="\/apple-auth\.js">/.test(html) && /GoogleAuthProvider,TwitterAuthProvider, OAuthProvider, signInWithPopup/.test(html));
+check("index.html loads apple-auth.js and imports OAuthProvider from the Firebase auth module", /<script src="\/apple-auth\.js">/.test(html) && /GoogleAuthProvider,TwitterAuthProvider, OAuthProvider, [^\n]*signInWithPopup/.test(html));
 
 // ---------- 3. the sign-in popup (gate) ----------
 {
