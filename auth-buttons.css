@@ -1,11 +1,11 @@
 /* Matched pair of sign-in buttons (Google + Apple), used on the home page #play box and in the "Please sign in" popup (signin-gate.js),
    on index.html and prove.html. Same height, radius, padding, font size and gap for both, so they sit as a pair.
    Apple button per the Human Interface Guidelines: black background, official white Apple logo on the left, text "Sign in with Apple". */
-.btn.zd-sso{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;box-sizing:border-box;min-height:48px;padding:.85rem 1.5rem;border:1px solid transparent;border-radius:999px;font-size:.95rem;font-weight:700;line-height:1.2;font-family:inherit;text-decoration:none;cursor:pointer}
+.btn.zd-sso{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;box-sizing:border-box;min-height:48px;min-width:13rem;padding:.85rem 1.5rem;border:1px solid transparent;border-radius:999px;font-size:.95rem;font-weight:700;line-height:1.2;font-family:inherit;text-decoration:none;cursor:pointer}
 .btn.zd-sso[hidden]{display:none!important}
 .btn.zd-sso.zd-apple:not(.ghost):not(.danger){background:#000!important;color:#fff!important;border-color:rgba(255,255,255,.6)!important;box-shadow:none}
 .btn.zd-sso.zd-apple:not(.ghost):not(.danger):hover,.btn.zd-sso.zd-apple:not(.ghost):not(.danger):focus-visible{background:#000!important;color:#fff!important;border-color:#fff!important}
-.zd-apple-logo{display:block;flex:none;width:auto;height:1.2em}
+.btn.zd-sso .zd-apple-logo{display:block!important;flex:none;width:auto!important;height:1.2em!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
 .sign-gate-box .zd-sso-stack{display:flex;flex-direction:column;gap:.6rem;margin-top:.8rem}
 .sign-gate-box .zd-sso-stack .btn.zd-sso{width:100%}
 .sign-gate-box .zd-more{margin-top:.2rem}
