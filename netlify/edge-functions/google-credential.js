@@ -215,6 +215,43 @@ export async function proxyToFirebase(request) {
   return withAuthStateBackup(res);
 }
 
+// Sign in with Apple, direct return (Dec 15, apple-auth.js): the homepage sends the visitor to Apple with state "zab_apple.<random>" and
+// Apple form_posts code + identity credential (+ user, first time only) here. Firebase's redirect helper is not involved (its
+// sessionStorage does not survive this cross-site POST on iPhone Safari). Hand the credential to the homepage, which checks state and
+// nonce and signs in there (Firebase credential sign-in). Firebase-started Apple posts (other states) still go to the Firebase proxy.
+export const APPLE_STATE_PREFIX = "zab_apple.";
+export const APPLE_RETURN_STORE = "zabba-apple-return";
+export function appleDirectReturn(bodyText) {
+  const raw = String(bodyText || "").trim();
+  if (!raw || raw.charAt(0) === "{") return null;
+  let q;
+  try { q = new URLSearchParams(raw); } catch (e) { return null; }
+  const state = q.get("state") || "";
+  if (state.indexOf(APPLE_STATE_PREFIX) !== 0 || !/^zab_apple\.[A-Za-z0-9_-]{8,128}$/.test(state)) return null;
+  const out = new URLSearchParams();
+  const err = q.get("error") || "";
+  const tok = q.get(ID_FIELD) || "";
+  if (err) out.set("zab_apple_err", err);
+  else if (!JWT.test(tok)) out.set("zab_apple_err", "no credential was returned");
+  else {
+    let iss = "";
+    try { iss = jwtPayload(tok).iss; } catch (e) { iss = ""; }
+    if (iss !== APPLE_ISSUER) out.set("zab_apple_err", "Apple returned a credential this site cannot use.");
+    else {
+      out.set("zab_apple", tok);
+      const user = q.get("user");
+      if (user && user.length < 2000) out.set("zab_apple_user", user);
+    }
+  }
+  out.set("zab_apple_state", state);
+  return { hash: out.toString() };
+}
+export function appleHandOffHtml(hash) {
+  const stored = "#" + hash;
+  const dest = "/?zab_ain=1#" + hash;
+  return "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"referrer\" content=\"no-referrer\"><title>Signing in</title></head><body style=\"background:#0e1412;color:#e8efe9;font-family:system-ui,sans-serif\"><p style=\"padding:1.5rem\">Signing in with Apple…</p><script>try{sessionStorage.setItem(" + JSON.stringify(APPLE_RETURN_STORE) + "," + JSON.stringify(stored) + ");}catch(e){}location.replace(" + JSON.stringify(dest) + ");<\/script></body></html>";
+}
+
 export async function handleAuthRequest(request, deps) {
   const url = new URL(request.url);
   if (url.pathname !== "/__/auth/handler") return deps.proxy(request);
@@ -225,6 +262,8 @@ export async function handleAuthRequest(request, deps) {
   }
   if (route === "query-cred" || route === "post") {
     const body = route === "post" ? await request.clone().text() : url.search.replace(/^\?/, "");
+    const apple = route === "post" ? appleDirectReturn(body) : null;
+    if (apple) return htmlResponse(appleHandOffHtml(apple.hash), 200);
     const decision = acceptGooglePost(body, request.headers.get("cookie"), deps.clientId, deps.now());
     if (isAppReturn(body)) {
       if (decision.action === "error") return appHandOffResponse(errorHash(decision.message));

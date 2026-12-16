@@ -6942,6 +6942,37 @@ async function consumePhoneGoogleReturn() {
 }
 phoneGoogleGate.ready = true;
 await consumePhoneGoogleReturn();
+// Sign in with Apple, direct return (Dec 15, apple-auth.js + the edge handler): /?zab_ain=1#zab_apple=<credential>&zab_apple_state=...
+// State and nonce are checked against what this browser saved before leaving for Apple, then Firebase signs in with the credential.
+const APPLE_RETURN_STORE = "zabba-apple-return";
+async function consumeAppleReturn() {
+  const A = window.ZabApple;
+  if (!A || !A.readReturn) return;
+  let saved = "";
+  try { saved = sessionStorage.getItem(APPLE_RETURN_STORE) || ""; } catch (e) {}
+  const back = A.readReturn(PHONE_GIS_HASH) || A.readReturn(saved) || A.readReturn(location.hash);
+  const cameBack = /(?:^|[?&])zab_ain=1(?:&|$)/.test(PHONE_GIS_SEARCH || location.search || "");
+  if (!back && !cameBack) return;
+  try { sessionStorage.removeItem(APPLE_RETURN_STORE); } catch (e) {}
+  const q = new URLSearchParams(location.search); q.delete("zab_ain");
+  try { history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q.toString() : "")); } catch (e) {}
+  let store = null; try { store = window.localStorage; } catch (e) {}
+  const pending = A.readPending(store, Date.now());
+  A.clearPending(store);
+  if (!back) { showSignInError({ message: "no credential was returned" }, "Apple sign-in"); return; }
+  const d = await A.checkReturn(back, pending, window.crypto, Date.now());
+  if (d.action === "cancelled") { setStatus("Apple sign-in cancelled."); return; }
+  if (d.action !== "sign-in") { showSignInError({ message: d.message || "try again" }, "Apple sign-in"); return; }
+  const credential = new OAuthProvider("apple.com").credential({ ["id" + "Tok" + "en"]: d.cred, rawNonce: d.rawNonce });
+  try {
+    await signInWithCredential(auth, credential);
+    const u = auth.currentUser;
+    if (u && d.name && !u.displayName) { try { await updateProfile(u, { displayName: d.name }); } catch (e) {} }
+    if (auth.currentUser) { showUser(auth.currentUser); zabOnUser(auth.currentUser); }
+    setStatus("Signed in with Apple.");
+  } catch (ex) { authFailed(ex, { provider: "apple", credential: credential }, "Apple sign-in"); }
+}
+await consumeAppleReturn();
 function showSignInError(e, label) {
   const msg = (label || "Sign-in") + " failed: " + ((e && (e.message || e.code)) || "try again");
   setStatus(msg);
@@ -6978,9 +7009,15 @@ $("signInXBtn").onclick = async () => {
 };
 // Sign in with Apple (apple-auth.js): OAuthProvider("apple.com"), scopes email + name. Phones/iPad/app: same-tab redirect; desktop: popup,
 // with a redirect fallback when the popup is blocked. A page-load start (the gate on another page sent us here) has no tap, so it redirects.
+// Phones, page-load starts and a blocked desktop popup: go to Apple directly (state + nonce saved here), not through Firebase's redirect helper.
+async function startAppleDirect() {
+  let store = null; try { store = window.localStorage; } catch (e) {}
+  const d = await window.ZabApple.prepareDirect({ crypto: window.crypto, storage: store });
+  location.assign(d.url);
+}
 async function startAppleSignIn(fromLoad) {
   try {
-    const r = await window.ZabApple.start({ auth, sdk: { OAuthProvider, signInWithPopup, signInWithRedirect }, nav: navigator, forceRedirect: !!fromLoad });
+    const r = await window.ZabApple.start({ auth, sdk: { OAuthProvider, signInWithPopup, signInWithRedirect }, nav: navigator, forceRedirect: !!fromLoad, direct: startAppleDirect });
     if (r && r.user) setStatus("Signed in with Apple.");
   } catch (e) { authFailed(e, { provider: "apple" }, "Apple sign-in"); }
 }
