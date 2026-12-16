@@ -159,18 +159,60 @@ export function handOffResponse(decision) {
   return null;
 }
 
+// Apple/Google redirect + popup returns (Dec 15): iPhone Safari can drop the handler page's sessionStorage on the
+// cross-site form_post back from Apple, so Firebase stops on a blank white page: "Unable to process request due to missing
+// initial state". The same thing broke phone Google sign-in on Nov 7. The Firebase handler HTML gets a small script, placed
+// just before it initializes, that mirrors the firebase:* sessionStorage keys into same-origin localStorage and, on a
+// form_post return (POST_BODY filled in) where sessionStorage lost firebase:oauthHelperState, puts them back first.
+export const AUTH_STATE_BACKUP_KEY = "zabAuthHelperState";
+export function authStateBackupScript() {
+  return '/*zab-auth-state*/(function(){try{' +
+    'var K="' + AUTH_STATE_BACKUP_KEY + '",TTL=900000,ss=window.sessionStorage,ls=window.localStorage;' +
+    'var isFb=function(k){return typeof k==="string"&&k.indexOf("firebase:")===0};' +
+    'var snap=function(){var o={},n=0;for(var i=0;i<ss.length;i++){var k=ss.key(i);if(isFb(k)){o[k]=ss.getItem(k);n++;}}return n?o:null;};' +
+    'var save=function(){try{var o=snap();if(o&&o["firebase:oauthHelperState"])ls.setItem(K,JSON.stringify({t:Date.now(),s:o}));}catch(e){}};' +
+    'var pb=window.POST_BODY,isReturn=typeof pb==="string"&&pb.length>0&&pb!=="{{POST_BODY}}";' +
+    'if(isReturn&&!ss.getItem("firebase:oauthHelperState")){try{var b=JSON.parse(ls.getItem(K)||"null");' +
+    'if(b&&b.s&&b.s["firebase:oauthHelperState"]&&Date.now()-b.t<TTL){for(var k in b.s){if(isFb(k)&&ss.getItem(k)===null)ss.setItem(k,b.s[k]);}}}catch(e){}}' +
+    'try{var P=Object.getPrototypeOf(ss)||Storage.prototype,os=P.setItem;' +
+    'P.setItem=function(k,v){os.call(this,k,v);if(this===ss&&isFb(k))save();};}catch(e){}' +
+    'save();window.addEventListener("pagehide",save);document.addEventListener("visibilitychange",save);' +
+    '}catch(e){}})();\n';
+}
+export async function withAuthStateBackup(response) {
+  try {
+    if (!response || response.status !== 200) return response;
+    const ct = response.headers.get("content-type") || "";
+    if (ct.indexOf("text/html") < 0) return response;
+    const html = await response.text();
+    const marker = "fireauth.oauthhelper.widget.initialize()";
+    const at = html.indexOf(marker);
+    const headers = new Headers(response.headers);
+    headers.delete("content-encoding");
+    headers.delete("content-length");
+    headers.delete("etag");
+    const out = at < 0 || html.indexOf("/*zab-auth-state*/") >= 0 ? html : html.slice(0, at) + authStateBackupScript() + html.slice(at);
+    return new Response(out, { status: response.status, statusText: response.statusText, headers: headers });
+  } catch (e) {
+    return response;
+  }
+}
+
 export async function proxyToFirebase(request) {
   const url = new URL(request.url);
   url.protocol = "https:";
   url.hostname = FIREBASE_HOST;
   const headers = new Headers(request.headers);
   headers.delete("host");
-  return fetch(url, {
+  headers.delete("accept-encoding");
+  const res = await fetch(url, {
     method: request.method,
     headers: headers,
-    body: request.method === "GET" || request.method === "HEAD" ? undefined : request.body,
+    // Buffered (not streamed) so the Apple form_post body is re-sent whole to the Firebase helper.
+    body: request.method === "GET" || request.method === "HEAD" ? undefined : await request.arrayBuffer(),
     redirect: "manual"
   });
+  return withAuthStateBackup(res);
 }
 
 export async function handleAuthRequest(request, deps) {
