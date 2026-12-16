@@ -69,6 +69,8 @@
     /* controls float over the video as small translucent pills along the bottom (like the other camera screens' End / More); the container itself takes no taps */
     .prove-wrap.cam-fs .prove-controls{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 calc(10px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(10px + env(safe-area-inset-left,0px));background:none;pointer-events:none;box-sizing:border-box}
     .prove-wrap.cam-fs .prove-controls>*{pointer-events:auto;max-width:100%;box-sizing:border-box}
+    /* Dec 16: on phones the Netlify deploy badge (fixed bottom-right, about 64px tall) covered 'Stop and exit'. Lift our bottom pills clear of it; the badge itself is untouched and stays visible. */
+    @media (max-width:699px){.prove-wrap.cam-fs .prove-controls{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}}
     .prove-wrap.cam-fs .prove-controls .btns{margin:0;gap:8px;justify-content:center;pointer-events:none}
     .prove-wrap.cam-fs .prove-controls .btns>*{pointer-events:auto}
     .prove-wrap.cam-fs .prove-controls button.btn{min-height:44px;padding:.4rem 1rem;font-size:.95rem;border-radius:999px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
@@ -116,7 +118,7 @@
   <section id="proofHost">
     <h1 id="proofTitle">Proof of humanity over AI</h1>
     <p class="sub">Proof of any action</p>
-    <p>Do any real action on camera, fishing, setting up a camera, cooking, building, anything. Your Brand Profile Picture covers your face the whole time, so the proof is the human movement and the brand is the face.</p>
+    <p>Go live doing any real action while promoting your selected brand. Your profile picture covers your face.</p>
     <p id="coverNote" class="note small"></p>
     <div class="cover-pick"><button type="button" class="cover-pill" id="coverPillPage" data-cover-open data-cover-aria aria-haspopup="dialog" aria-expanded="false"><img class="cover-thumb" src="/zd-square.png" alt="" width="36" height="36"><span data-cover-label>Choose the picture that covers your face.</span></button></div>
     <div class="btns"><button type="button" class="btn" id="proofCamBtn">Prove it non-robot</button></div>
