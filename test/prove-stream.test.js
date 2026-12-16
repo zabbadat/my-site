@@ -10,13 +10,36 @@ function body(cx, cy, s = 1, faceScore = 0.9) {
     K("left_shoulder", cx - 75 * s, cy + 95 * s), K("right_shoulder", cx + 75 * s, cy + 95 * s), K("left_hip", cx - 55 * s, cy + 260 * s), K("right_hip", cx + 55 * s, cy + 260 * s)];
 }
 const inside = (c, k, m = 0) => Math.hypot(k.x - c.x, k.y - c.y) + m <= c.r;
-let allIn = true, n = 0;
+let allIn = true, small = true, n = 0;
 for (const s of [0.5, 1, 1.6]) for (let cx = 120; cx <= 1160; cx += 130) for (let cy = 120; cy <= 420; cy += 75) {
   const kps = body(cx, cy, s), c = PS.coverFor(kps, 1280, 720); n++;
   if (!c) { allIn = false; continue; }
-  for (const k of kps.slice(0, 5)) if (!inside(c, k, 60 * s * 0.5)) allIn = false;
+  for (const k of kps.slice(0, 5)) if (!inside(c, k)) allIn = false;
+  if (2 * c.r > 0.5 * 720) small = false;
 }
-check("cover holds every face point + half a head width (" + n + " poses)", allIn);
+check("cover holds every face point (" + n + " poses)", allIn);
+check("selfie-size logo: on the synthetic front-facing poses the logo diameter is at most half the shorter frame side", small);
+// Dec 15 (owner 10:38 PM ET): the prove logo popped up too large in selfie mode. Real MoveNet keypoints from the fake-camera clips.
+{
+  const portrait = [K("nose", 209, 248, .49), K("left_eye", 295, 197, .70), K("right_eye", 206, 198, .59), K("left_ear", 487, 273, .69), K("right_ear", 231, 232, .43), K("left_shoulder", 657, 547, .62), K("right_shoulder", 52, 583, .69), K("left_hip", 552, 1251, .65), K("right_hip", 157, 1271, .41)];
+  const land = [K("nose", 261, 94, .63), K("left_eye", 295, 74, .84), K("right_eye", 260, 74, .90), K("left_ear", 363, 101, .72), K("right_ear", 274, 87, .60), K("left_shoulder", 443, 212, .90), K("right_shoulder", 200, 212, .80), K("left_hip", 385, 484, .68), K("right_hip", 226, 476, .77)];
+  const side = [K("nose", 150, 656, .61), K("left_eye", 152, 629, .56), K("right_eye", 151, 630, .57), K("left_ear", 210, 580, .75), K("right_ear", 211, 577, .70), K("left_shoulder", 314, 608, .69), K("right_shoulder", 316, 609, .67), K("left_hip", 670, 766, .63), K("right_hip", 665, 758, .51)];
+  const cp = PS.coverFor(portrait, 720, 1280), cl = PS.coverFor(land, 640, 480), cs = PS.coverFor(side, 720, 1280);
+  check("portrait selfie (720x1280): logo diameter at most 55% of the frame width (was ~1080 px, wider than the frame; now ~" + Math.round(2 * cp.r) + " px)", 2 * cp.r <= 0.55 * 720, JSON.stringify(cp));
+  check("portrait selfie: the logo still covers the eyes, nose and the visible ear", [0, 1, 2, 3].every((i) => inside(cp, portrait[i])), JSON.stringify(cp));
+  check("landscape (640x480): logo diameter at most 35% of the frame height (was ~400 px; now ~" + Math.round(2 * cl.r) + " px) and covers eyes, nose and ears", 2 * cl.r <= 0.35 * 480 && [0, 1, 2, 3, 4].every((i) => inside(cl, land[i])), JSON.stringify(cl));
+  check("side-on push-up in an upright frame: logo covers eyes, nose and ears and its diameter is at most 30% of the frame width (now ~" + Math.round(2 * cs.r) + " px)", [0, 1, 2, 3, 4].every((i) => inside(cs, side[i])) && 2 * cs.r <= 0.3 * 720, JSON.stringify(cs));
+  const stray = portrait.map((k) => k.name === "left_ear" ? K("left_ear", 700, 1200, .6) : k), cst = PS.coverFor(stray, 720, 1280);
+  check("a stray ear far off the head does not inflate the logo", 2 * cst.r <= 0.55 * 720 && inside(cst, stray[0]), JSON.stringify(cst));
+  const noEyes = portrait.map((k) => /eye/.test(k.name) ? Object.assign({}, k, { score: 0.1 }) : k), cn = PS.coverFor(noEyes, 720, 1280);
+  check("eyes not confident: the older cover sizing still applies (a cover is returned)", !!cn && cn.r > 0);
+}
+{
+  const js = fs.readFileSync(path.join(__dirname, "..", "prove-stream.js"), "utf8"), html = fs.readFileSync(path.join(__dirname, "..", "prove.html"), "utf8");
+  check("prove camera banner reads proof human non-AI (owner Dec 15) and no longer PROOF OF HUMANITY NON-AI", js.includes('x.fillText("proof human non-AI"') && !js.includes("PROOF OF HUMANITY \u00B7 NON-AI"));
+  check("blanket card (loading / lost tracking) logo radius is 0.10 x the shorter side (was 0.20)", js.includes("var r = Math.min(w, h) * 0.1; drawCoverDisc"));
+  check("prove picker wording stays exactly: Choose the picture that covers your face.", html.includes(">Choose the picture that covers your face.</span>") && !new RegExp("po" + "na", "i").test(js + html));
+}
 check("no keypoints -> no cover (blanket)", PS.coverFor([], 1280, 720) === null && PS.coverFor(null, 1280, 720) === null);
 check("all keypoints low confidence -> no cover (blanket)", PS.coverFor(body(640, 300, 1, 0.05).map((k) => Object.assign({}, k, { score: 0.05 })), 1280, 720) === null);
 const g = PS.createGate({ lockFrames: 2 }); const c1 = { x: 100, y: 100, r: 80 };

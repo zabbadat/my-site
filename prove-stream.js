@@ -23,7 +23,7 @@
   var isNode = typeof module !== "undefined" && module.exports && typeof require === "function";
   var PF = isNode ? require("./pfp.js") : (root && root.ZabPfp);
   function lib() { return PF || (root && root.ZabPfp) || null; }
-  var P = { pad: 1.15, faceScore: 0.15, faceK: 0.95, lockFrames: 2, shrinkK: 0.04, staleMs: 700, fps: 24, maxW: 1280, logo: "/zd-square.png" };
+  var P = { pad: 1.15, faceScore: 0.15, faceK: 0.95, lockFrames: 2, shrinkK: 0.04, staleMs: 700, fps: 24, maxW: 1280, logo: "/zd-square.png", fitScore: 0.3, fitFar: 3.6, fitPad: 0.3, fitTop: 0.9, fitChin: 0.8 };
   var CODE_LEN = 5, ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   var ACTIONS = [{ id: "any", label: "Any real action" }];
   var COVERS = ["bpp", "logo"]; // Brand Profile Picture pick, else the built-in Zabbadat logo (never the Google/X photo)
@@ -39,7 +39,7 @@
     var L = lib(); if (!L || !L.coverFromPose || !kps || !kps.length) return null;
     var c = null; try { c = L.coverFromPose(kps, w, h); } catch (e) { c = null; }
     if (!c || !(c.r > 0) || !isFinite(c.x) || !isFinite(c.y)) return null;
-    var r = c.r * P.pad;
+    var r = c.r * P.pad, x0 = c.x, y0 = c.y;
     var face = []; for (var i = 0; i < kps.length; i++) { var k = kps[i]; if (k && FACE.test(k.name || "") && isFinite(k.x) && isFinite(k.y) && (k.score == null || k.score >= P.faceScore)) face.push(k); }
     if (face.length) {
       var by = {}; face.forEach(function (k) { by[k.name] = k; });
@@ -54,7 +54,35 @@
       r = Math.max(r, d({ x: cx, y: cy }, c) + headW * P.faceK);
       face.forEach(function (k) { r = Math.max(r, d(k, c) + headW * 0.5); });
     }
-    return { x: c.x, y: c.y, r: r, src: c.src || "" };
+    // Selfie-size logo (owner Dec 15, 10:38 PM ET: the logo popped up too large and blocked the selfie view). When the eyes give a
+    // trustworthy head size, the logo is a head-sized disc on the face: it still covers the face (eyes, nose, ears, forehead, chin),
+    // but no longer grows to the shoulder-width "logo head" of pfp.js or to a stray ear / face point far from the eyes.
+    var fit = faceFit(kps, w, h);
+    if (fit && fit.r < r) { x0 = fit.x; y0 = fit.y; r = fit.r; }
+    return { x: x0, y: y0, r: r, src: c.src || "" };
+  }
+  // Head-sized cover from the face points (owner Dec 15: selfie logo too large). Null when the eyes are not both confident,
+  // so the older sizing stays for those frames. The scale is the eye spread, or the nose-to-eye drop when the eyes overlap (profile).
+  // A face point far off the head (a stray detection) is ignored. The disc is centred on the kept face points and reaches
+  // the forehead above the eyes and the chin below the nose, plus a small margin.
+  function faceFit(kps, w, h) {
+    var by = {}; for (var i = 0; i < kps.length; i++) if (kps[i] && kps[i].name) by[kps[i].name] = kps[i];
+    var good = function (k) { return k && isFinite(k.x) && isFinite(k.y) && (k.score == null || k.score >= P.fitScore); };
+    var le = by.left_eye, re = by.right_eye; if (!good(le) || !good(re)) return null;
+    var d = function (a, b) { return Math.hypot(a.x - b.x, a.y - b.y); };
+    var ex = (le.x + re.x) / 2, ey = (le.y + re.y) / 2, nose = good(by.nose) ? by.nose : null;
+    var unit = d(le, re), nd = nose ? d(nose, { x: ex, y: ey }) : 0;
+    if (nose && unit < nd * 1.2) unit = nd * 1.5; // profile
+    if (!(unit > 2)) return null;
+    var E = { x: ex, y: ey }, pts = [le, re]; if (nose) pts.push(nose);
+    [by.left_ear, by.right_ear].forEach(function (e) { if (good(e) && d(e, E) <= unit * P.fitFar) pts.push(e); });
+    var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+    pts.forEach(function (k) { x1 = Math.min(x1, k.x); y1 = Math.min(y1, k.y); x2 = Math.max(x2, k.x); y2 = Math.max(y2, k.y); });
+    var cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, C = { x: cx, y: cy }, r = unit * 0.9;
+    pts.forEach(function (k) { r = Math.max(r, d(k, C) + unit * P.fitPad); });
+    r = Math.max(r, d({ x: cx, y: ey - unit * P.fitTop }, C), d({ x: cx, y: (nose ? Math.max(nose.y, y2) : y2) + unit * P.fitChin }, C));
+    r = Math.max(r, Math.min(w, h) * 0.04);
+    return { x: cx, y: cy, r: r };
   }
   // Lock gate: null -> blanket at once; a fresh lock must hold lockFrames frames; radius grows now, shrinks slowly.
   function createGate(opts) {
@@ -218,7 +246,7 @@
     var lx = fs * 0.8;
     if (S.startAt) { if (S.liveAt) { x.fillStyle = "#ff3b30"; x.beginPath(); x.arc(lx + fs * 0.35, y + bh / 2, fs * 0.35, 0, Math.PI * 2); x.fill(); lx += fs; }
       var ct = (S.liveAt ? "LIVE " : "") + fmtClock(Date.now() - S.startAt); x.fillStyle = "#7dff7d"; x.fillText(ct, lx, y + bh / 2); lx += x.measureText(ct).width + fs; }
-    x.fillStyle = "#c6ff00"; x.fillText("PROOF OF HUMANITY \u00B7 NON-AI", lx, y + bh / 2); lx += x.measureText("PROOF OF HUMANITY \u00B7 NON-AI").width + fs * 0.6;
+    x.fillStyle = "#c6ff00"; x.fillText("proof human non-AI", lx, y + bh / 2); lx += x.measureText("proof human non-AI").width + fs * 0.6;
     var right = "zabbadat.com", rw = x.measureText(right).width, lab = "\u00B7 PROOF OF ANY ACTION", room = w - fs * 0.8 - rw - fs * 1.2 - lx;
     x.fillStyle = "#fff"; x.fillText(fitText(x, lab, room), lx, y + bh / 2);
     x.textAlign = "right"; x.fillStyle = "rgba(255,255,255,.85)"; x.fillText(right, w - fs * 0.8, y + bh / 2);
@@ -231,7 +259,7 @@
   }
   function drawBlanket(x, w, h, why) {
     var g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#0b0d1a"); g.addColorStop(1, "#12261b"); x.fillStyle = g; x.fillRect(0, 0, w, h);
-    var r = Math.min(w, h) * 0.2; drawCoverDisc(x, { x: w / 2, y: h * 0.42, r: r }, S.coverImg, S.coverOk, S.coverKind);
+    var r = Math.min(w, h) * 0.1; drawCoverDisc(x, { x: w / 2, y: h * 0.42, r: r }, S.coverImg, S.coverOk, S.coverKind);
     var fs = Math.max(14, Math.round(Math.min(h, w * 0.5625) * 0.04)); x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fff"; x.font = "700 " + fs + "px Outfit, system-ui, sans-serif";
     x.fillText("Face hidden", w / 2, h * 0.42 + r + fs * 1.3);
     x.font = "400 " + Math.round(fs * 0.62) + "px Outfit, system-ui, sans-serif"; x.fillStyle = "rgba(255,255,255,.8)";
@@ -343,6 +371,18 @@
     var o = S.out; if (o) { try { var x = o.getContext("2d"); x.clearRect(0, 0, o.width, o.height); } catch (e) {} }
     note("camNote", "Camera off."); paintButtons();
     await goOffline();
+    leaveToHome(); // owner Dec 15: leaving the camera goes home, not back to the bare /prove.html?start=1 page
+  }
+  // Where leaving the prove camera lands: home. Back in history when this page was opened from the same site (the home button),
+  // otherwise replace this page with "/". Never on the viewer (?watch=) page. Any failure falls back to location.href = "/".
+  function leaveToHome() {
+    try {
+      if (watchCodeFromUrl(root.location.search)) return false;
+      var ref = "", same = false;
+      try { ref = doc.referrer || ""; same = !!ref && new URL(ref, root.location.href).origin === root.location.origin; } catch (e) { same = false; }
+      if (same && root.history && root.history.length > 1) { root.history.back(); return true; }
+      root.location.replace("/"); return true;
+    } catch (e) { try { root.location.href = "/"; } catch (e2) {} return true; }
   }
   // -- going live --
   function signalingFor() {
