@@ -1,4 +1,4 @@
-/* Prove non-AI: Proof of any action. The home "Press prove non-AI" section opens this: a full-screen
+/* Prove non-AI: Proof of any action. The home "Prove it non-robot" section opens this: a full-screen
  * camera where the visitor does ANY real action (fishing, setting up a camera, cooking, building) with their face covered the whole
  * time by their Brand Profile Picture (or the Zabbadat logo). Any real action, one live stream: no action chips, no recording, no sharing.
  *
@@ -429,7 +429,7 @@
   }
   function paintButtons() {
     var cam = $("proofCamBtn"), live = $("proofLiveBtn");
-    if (cam) cam.textContent = S.running ? "Stop camera" : "Press prove non-AI";
+    if (cam) cam.textContent = S.running ? "Stop camera" : "Prove it non-robot";
     if (live) { live.disabled = !S.running; live.textContent = (S.caster || S.whip) ? "End stream" : "Go live"; }
     var mu = $("proveMuteBtn"); if (mu) { mu.hidden = !S.running; mu.textContent = S.muted ? "Unmute" : "Mute"; mu.setAttribute("aria-pressed", S.muted ? "true" : "false"); }
     var stop = $("proveStopBtn"); if (stop) stop.hidden = !S.running;
