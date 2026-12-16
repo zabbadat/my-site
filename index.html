@@ -3000,12 +3000,6 @@ html.proof-fs-open,html.proof-fs-open body{overflow:hidden}
 /* Honeycomb sheet (owner Dec 16, design review, owner go): one seamless flat-top hex tile (~72px across, lit from the top left, slight bevel) behind the cream hero and brand profile room, and the dark variant behind the definition and its Prove it non-AI row. Plain CSS + one small SVG each; no canvas, WebGL or JS. Desktop drifts a few px with scroll via a CSS scroll-driven animation; still on phones, coarse pointers and reduced motion. Off (plain backgrounds) while any camera, fullscreen view or the proof picture is open. */
 #proofRow.zh-proof-row,#proveSection.zh-prove-section,#bppRoom{background-image:url(/honeycomb-light.svg);background-repeat:repeat;background-size:72px 62.35px;background-position:0 0;background-attachment:scroll}
 #homeDictBlock.home-dict-block{background-color:#0b0f0e;background-image:url(/honeycomb-dark.svg);background-repeat:repeat;background-size:72px 62.35px;background-position:0 0;background-attachment:scroll}
-@media (min-width:700px) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-@supports (animation-timeline:scroll()){
-@keyframes zabHoneyDrift{from{background-position:0 0}to{background-position:0 -48px}}
-#proofRow.zh-proof-row,#proveSection.zh-prove-section,#bppRoom,#homeDictBlock.home-dict-block{animation:zabHoneyDrift linear both;animation-timeline:scroll(root)}
-}
-}
 html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap:not([hidden])),:has(#coolingWrap:not([hidden])),:has(#tbCamWrap:not([hidden])),:has(#glbCamWrap:not([hidden])),:has(#zmCamWrap:not([hidden])),:has(#bppSnap:not([hidden])),:has(.cam-fs),:has(:fullscreen),:has(#proofFs:not([hidden])),:has(#todays-hide.th-fs),.zab-solo-cam-fs,.zab-cooling-fs,.th-fs-on,.proof-fs-open) :is(#proofRow.zh-proof-row,#proveSection.zh-prove-section,#bppRoom,#homeDictBlock.home-dict-block){background-image:none;animation:none}
 
 /* Dec 16 batch (owner): honeycomb more prominent + 3D (SVG tiles), hero text scrim, definition cream plate with black lettering, plain-text hero line, tagline "Go live, grow your hive.", bee / hive nods. */
@@ -9225,6 +9219,41 @@ onAuthStateChanged(auth, boardsOnUser); // after every boardSnap above is regist
   },{threshold:0.25,rootMargin:"0px 0px -6% 0px"});
   els.forEach(function(el){ io.observe(el); });
 })();
+</script>
+<style id="honeycombSitewide">
+/* Dec 16 (owner 3:22-3:28 PM): bolder honeycomb, site-wide. Grok Build geometry: flat-top hex, 80px point to point, tile 120 x 69.28, opaque strokes. One cell size and one origin everywhere; no drift, no fixed attachment.
+   dark sections: bold flat hex (#E08A2E 2.4 + #FFC27A 1.6 highlight) on html.
+   major white blocks (#proofRow, #proveSection, #bppRoom, light subpages): heavier 3D emboss (shadow #8A4510 5.4 offset 2.2,2.8; lit edge #E8C48A 2.6; main #A8530F 3.6).
+   minor white areas (the cream definition plate .home-dict-plate, text on solid cream chips): Grok Build light tile (shadow #A35C14 3.4, light edge #C99555 2, main #C46A1A 2.6).
+   Phase: each light block sets --hx/--hy to minus its document offset so its tile lines up with the html tile. */
+html{background-color:#0b100e;background-image:url(/honeycomb-dark-bold.svg);background-repeat:repeat;background-size:120px 69.28px;background-position:0 0;background-attachment:scroll}
+body{background-color:transparent}
+#playEarn10k,.home-art,.home-line,.zh-hero,#zhTitle,#hiveTransition,#homeDictBlock.home-dict-block,section.washers,section#tut-board{background-color:transparent;background-image:none}
+section.hero,#approach,#board,#cooling-box,#todays-hide,#push,#squats,#plank,#steps,#battles-hub,#tutbattles,#za-honey,#corporate,#membership,#play{background-image:none}
+#homeDictBlock.home-dict-block{padding:32px 5% 36px}
+#proofRow.zh-proof-row,#proveSection.zh-prove-section,#bppRoom{background-color:#F7F1E6;background-image:url(/honeycomb-light-major.svg);background-repeat:repeat;background-size:120px 69.28px;background-position:var(--hx,0px) var(--hy,0px);background-attachment:scroll;animation:none}
+/* washout: remove the cream radial scrims and cream text halos; solid cream chips behind type only */
+#proofRow.zh-proof-row::before,#proveSection.zh-prove-section::before{content:none;background:none}
+.zh-proof-cap,#bppRoom .bpp-room-lead{text-shadow:none}
+.zh-proof-text,.bpp-room-copy{width:fit-content;max-width:100%}
+.zh-proof-text{margin-left:auto;margin-right:auto}
+#proveSection .zh-hero-dict-row,#proveSection .zh-prove-hint{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}
+.zh-proof-head,.zh-proof-sub,.zh-proof-cap,#proveSection .zh-hero-dict-text,#proveSection .zh-prove-hint,#heroHiveNod,#bppRoomTitle,#bppRoom .bpp-room-lead{background-color:#F7F1E6;background-image:none;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:.04em .32em;border-radius:.28em;box-shadow:0 0 0 3px #F7F1E6}
+.zh-proof-cap{display:inline-block}
+#heroHiveNod{width:fit-content;margin-left:auto;margin-right:auto}
+/* minor white: the cream definition plate gets Grok Build's lighter emboss tile (phase-aligned); its paragraphs sit on solid cream chips so the definition stays readable */
+.home-dict-plate{background-color:#F7F1E6;background-image:url(/honeycomb-light-minor.svg);background-repeat:repeat;background-size:120px 69.28px;background-position:var(--hx,0px) var(--hy,0px);background-attachment:scroll;padding:2.6rem 1.9rem 2.6rem}
+#homeDictBlock .home-dict-plate>p{width:fit-content;max-width:100%;background-color:#F7F1E6;border-radius:.28em;box-shadow:0 0 0 3px #F7F1E6}
+#homeDictBlock .home-dict-plate>.home-dict-head,#homeDictBlock .home-dict-plate>.home-dict-brand{margin-left:auto;margin-right:auto}
+#homeDictBlock .home-dict-plate>.home-dict{margin-top:1.6rem}
+#homeDictBlock .home-dict-plate>.home-dict-tagline{margin-top:1.8rem}
+.zh-proof-cap{display:inline-block}
+html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap:not([hidden])),:has(#coolingWrap:not([hidden])),:has(#tbCamWrap:not([hidden])),:has(#glbCamWrap:not([hidden])),:has(#zmCamWrap:not([hidden])),:has(#bppSnap:not([hidden])),:has(.cam-fs),:has(:fullscreen),:has(#proofFs:not([hidden])),:has(#todays-hide.th-fs),.zab-solo-cam-fs,.zab-cooling-fs,.th-fs-on,.proof-fs-open){background-image:none;animation:none}
+html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap:not([hidden])),:has(#coolingWrap:not([hidden])),:has(#tbCamWrap:not([hidden])),:has(#glbCamWrap:not([hidden])),:has(#zmCamWrap:not([hidden])),:has(#bppSnap:not([hidden])),:has(.cam-fs),:has(:fullscreen),:has(#proofFs:not([hidden])),:has(#todays-hide.th-fs),.zab-solo-cam-fs,.zab-cooling-fs,.th-fs-on,.proof-fs-open) body{background-color:#0e1412}
+html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap:not([hidden])),:has(#coolingWrap:not([hidden])),:has(#tbCamWrap:not([hidden])),:has(#glbCamWrap:not([hidden])),:has(#zmCamWrap:not([hidden])),:has(#bppSnap:not([hidden])),:has(.cam-fs),:has(:fullscreen),:has(#proofFs:not([hidden])),:has(#todays-hide.th-fs),.zab-solo-cam-fs,.zab-cooling-fs,.th-fs-on,.proof-fs-open) :is(#proofRow.zh-proof-row,#proveSection.zh-prove-section,#bppRoom){background-image:none}
+</style>
+<script id="honeycombPhase">
+(function(){function a(){document.querySelectorAll("#proofRow,#proveSection,#bppRoom,.home-dict-plate,.zh-proof-sub,.zh-proof-cap,#proveSection .zh-hero-dict-text,#proveSection .zh-prove-hint,#heroHiveNod,#bppRoomTitle,#bppRoom .bpp-room-lead").forEach(function(el){var r=el.getBoundingClientRect();if(!r.width&&!r.height)return;el.style.setProperty("--hx",(-(r.left+window.scrollX)).toFixed(2)+"px");el.style.setProperty("--hy",(-(r.top+window.scrollY)).toFixed(2)+"px");});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",a);else a();window.addEventListener("load",a);window.addEventListener("resize",a);})();
 </script>
 </body>
 </html>

@@ -113,12 +113,6 @@
 /* Honeycomb sheet, dark variant (owner Dec 16): shown while idle; off once the camera opens (html.prove-fs) and in the watch view. Still on phones, coarse pointers and reduced motion; desktop drifts a few px with scroll. */
 html{background-color:#0e1412;background-image:url(/honeycomb-dark.svg);background-repeat:repeat;background-size:72px 62.35px;background-position:0 0;background-attachment:scroll}
 body{background:transparent}
-@media (min-width:700px) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-@supports (animation-timeline:scroll()){
-@keyframes zabHoneyDrift{from{background-position:0 0}to{background-position:0 -48px}}
-html{animation:zabHoneyDrift linear both;animation-timeline:scroll(root)}
-}
-}
 html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:fullscreen)){background-image:none;animation:none}
 html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:fullscreen)) body{background:#0e1412}
 .footer-hive{margin:.5rem 0 0;color:#F7F1E6;font-weight:600;text-align:center}
@@ -245,5 +239,15 @@ html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:
       });
     } catch (e) { console.warn("Prove: Firebase unavailable", e); try { window.ZabProve.setUser(null); } catch (e2) {} } // no sign-in state means no camera: the sign-in prompt, never a preview
   </script>
+<style id="honeycombSitewide">
+/* Dec 16 (owner): bold dark honeycomb while idle; off once the camera opens or in the watch view. */
+html{background-color:#0b100e;background-image:url(/honeycomb-dark-bold.svg);background-repeat:repeat;background-size:120px 69.28px;background-position:0 0;background-attachment:scroll}
+body{background:transparent}
+html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:fullscreen)){background-image:none;animation:none}
+html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:fullscreen)) body{background:#0e1412}
+main :is(h1,p){width:fit-content;max-width:100%;background:#0e1412;border-radius:.3em;box-shadow:0 0 0 3px #0e1412}
+main .back-home-row{background:none;box-shadow:none}
+.brand span{background:#0e1412;border-radius:.3em;padding:0 .2em}
+</style>
 </body>
 </html>
