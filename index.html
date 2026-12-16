@@ -1717,13 +1717,12 @@ try{
   </div>
   <section class="zh-prove-section" id="proveSection" aria-label="Prove it non-robot live stream">
     <button class="btn zh-prove" id="proveBtn" type="button" aria-label="press prove non-robot">press prove non-robot</button>
+    <p class="zh-hero-bpp-row"><button type="button" class="bpp-room-btn" id="bppSelectHereHero" aria-controls="bpp" aria-expanded="false">brand profile select here</button></p>
+    <p class="zh-hero-dict-row"><button type="button" class="btn home-dict-prove" id="proveDictBtn">The point is to prove non-AI</button></p>
     <p class="zh-prove-nonai" id="proveNonAi">Prove it non-AI</p>
-    <p class="zh-see-row"><button type="button" class="zh-see-proof" id="seeProofBtn" aria-haspopup="dialog" aria-controls="proofFs">See the proof</button></p>
     <p class="zh-prove-hint" id="proveHint">Go live doing any real action while promoting your selected brand. Your profile picture covers your face.</p>
   </section>
   <p class="home-dict" id="homeDict"><strong>Zabbadat</strong> <i>(brand noun)</i>: a movement of action excellence in health equity and gamified wellness, in which any activity counts, including push-ups, plank, squats, steps, breathing, Washers, and go live doing any real action while promoting your selected brand. Your profile picture covers your face. All actions are time under tension. Earn <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> rewards and rank on the TUTS.</p>
-
-  <p class="home-dict-prove-row" id="proveDictRow"><button type="button" class="btn home-dict-prove" id="proveDictBtn">Prove it non-AI</button></p>
 
   <section id="bppRoom" class="bpp-room" aria-labelledby="bppRoomTitle">
     <div class="bpp-room-inner">
@@ -2269,7 +2268,7 @@ try{
 /* Full-screen Sitkari camera (Fullscreen API + iOS Safari fixed-inset 100dvh fallback) */
 html.zab-cooling-fs,html.zab-cooling-fs body{overflow:hidden!important;overscroll-behavior:none!important}
 html.zab-cooling-fs #pinHead,html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .promo-banner,html.zab-cooling-fs #pfpProtectDef,html.zab-cooling-fs #playEarn10k,html.zab-cooling-fs #playEarnNutrition,html.zab-cooling-fs .home-art,html.zab-cooling-fs .home-line,html.zab-cooling-fs #bppRoom{display:none!important;visibility:hidden!important;pointer-events:none!important}
-html.zab-solo-cam-fs #proveDictRow,html.zab-cooling-fs #proveDictRow{display:none!important;visibility:hidden!important;pointer-events:none!important}
+
 #coolingWrap:fullscreen,#coolingWrap:-webkit-full-screen,#coolingWrap.cam-fs{position:fixed!important;inset:0;z-index:2147483000;max-width:none!important;width:100%;width:100vw;height:100vh;height:100dvh;height:100lvh;min-height:100vh;min-height:100dvh;margin:0!important;padding:0!important;background:#000;display:flex;flex-direction:column;align-items:stretch;justify-content:center;overflow:hidden}
 #coolingWrap:fullscreen #coolingStage,#coolingWrap:-webkit-full-screen #coolingStage,#coolingWrap.cam-fs #coolingStage{position:relative;flex:1 1 auto;min-height:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000}
 #coolingWrap:fullscreen #coolingVid,#coolingWrap:-webkit-full-screen #coolingVid,#coolingWrap.cam-fs #coolingVid{width:100%;height:100%;object-fit:contain;border-radius:0!important;background:#000}
@@ -2940,11 +2939,12 @@ nav > #ztBadge.zt-badge:not(:has(.zt-name)):hover,nav > #ztBadge.zt-badge:not(:h
 html.proof-fs-open,html.proof-fs-open body{overflow:hidden}
 .zh-prove-section{text-align:center;margin:0;padding:1.1rem 1rem .4rem;background:#0b0f0e}
 .zh-prove-section + .home-dict{margin-top:0;padding-top:.75rem;background:#0b0f0e}
-/* Dec 16: 'Prove it non-AI' button directly below the definition, above #bppRoom. Same filled mango pill as the hero prove button; same handler and sign-in gate as #proveBtn. */
-.home-dict-prove-row{margin:0;padding:.35rem 1rem 1.6rem;text-align:center;background:#0b0f0e}
-.home-dict-prove-row .btn.home-dict-prove,.home-dict-prove-row .btn.home-dict-prove:not(.ghost):not(.danger){display:inline-flex;align-items:center;justify-content:center;background:#FF5C2A!important;color:#fff!important;font-family:Figtree,Outfit,sans-serif;font-size:clamp(1.2rem,2.4vw,1.35rem);font-weight:700;border:0;border-radius:999px;outline:0;box-shadow:0 6px 20px rgba(255,92,42,.28);padding:1rem 2.3rem;min-height:3.5rem;cursor:pointer}
-.home-dict-prove-row .btn.home-dict-prove:hover{background:#E84E1F!important;color:#fff!important}
-.home-dict-prove-row .btn.home-dict-prove:focus-visible{outline:3px solid #F7F1E6;outline-offset:3px}
+/* Dec 16: 'The point is to prove non-AI' button (#proveDictBtn), moved from under the definition into the hero stack. Same filled mango pill as the hero prove button; same handler and sign-in gate as #proveBtn. */
+.zh-hero-dict-row,.zh-hero-bpp-row{margin:.75rem 0 0;text-align:center}
+
+.zh-hero-dict-row .btn.home-dict-prove,.zh-hero-dict-row .btn.home-dict-prove:not(.ghost):not(.danger){display:inline-flex;align-items:center;justify-content:center;background:#FF5C2A!important;color:#fff!important;font-family:Figtree,Outfit,sans-serif;font-size:clamp(1.2rem,2.4vw,1.35rem);font-weight:700;border:0;border-radius:999px;outline:0;box-shadow:0 6px 20px rgba(255,92,42,.28);padding:1rem 2.3rem;min-height:3.5rem;cursor:pointer}
+.zh-hero-dict-row .btn.home-dict-prove:hover{background:#E84E1F!important;color:#fff!important}
+.zh-hero-dict-row .btn.home-dict-prove:focus-visible{outline:3px solid #F7F1E6;outline-offset:3px}
 .zh-prove-section .zh-prove-hint{margin:.7rem auto 0;max-width:34rem;font-size:.95rem;line-height:1.4;opacity:.85}
 .zh-prove-section .zh-prove{font-family:Outfit,sans-serif;font-size:clamp(1.05rem,2.4vw,1.35rem);font-weight:800;padding:1rem 2.1rem;min-height:3.4rem;max-width:100%}
 /* Sunroom hero (owner Dec 15): cream, ink, one mango; Fraunces headline, Figtree text; calm, centered, room to breathe. Hero block only (#proofRow + #proveSection). */
@@ -2961,9 +2961,6 @@ html.proof-fs-open,html.proof-fs-open body{overflow:hidden}
 .zh-prove-section .btn.zh-prove,.zh-prove-section .btn.zh-prove:not(.ghost):not(.danger){background:#FF5C2A!important;color:#fff!important;font-family:Figtree,Outfit,sans-serif;font-size:clamp(1.2rem,2.4vw,1.35rem);font-weight:700;border:0;border-radius:999px;outline:0;box-shadow:0 6px 20px rgba(255,92,42,.28);padding:1rem 2.3rem;min-height:3.5rem;transition:transform .28s ease,box-shadow .28s ease}
 .zh-prove-section .btn.zh-prove:hover{background:#E84E1F!important;color:#fff!important;transform:translateY(-1px)}
 .zh-prove-section .btn.zh-prove:focus-visible{outline:3px solid #17202A;outline-offset:3px}
-.zh-prove-section .zh-see-row{margin:.7rem 0 0}
-.zh-prove-section .zh-see-proof,.zh-prove-section .zh-see-proof:hover{background:none!important;color:#1C6BFF!important;border:0;outline:0;box-shadow:none;padding:.6rem .9rem;min-height:44px;font-family:Figtree,Outfit,sans-serif;font-size:1.02rem;font-weight:600;text-decoration:underline;text-underline-offset:.22em;cursor:pointer}
-.zh-prove-section .zh-see-proof:focus-visible{outline:2px solid #1C6BFF;outline-offset:2px;border-radius:6px}
 .zh-prove-section .zh-prove-hint{color:#4a5360;opacity:1;font-family:Figtree,Outfit,sans-serif;margin-top:.5rem}
 /* Brand profile room (owner Dec 15): Sunroom cream, ink, one mango; Fraunces title, Figtree text. Wraps #bppSection. */
 #bppRoom{background:#F7F1E6;color:#17202A;padding:2.2rem 6% 2.4rem;font-family:Figtree,Outfit,sans-serif}
@@ -2973,9 +2970,9 @@ html.proof-fs-open,html.proof-fs-open body{overflow:hidden}
 #bppRoom .bpp-room-copy{min-width:0}
 #bppRoom #bppRoomTitle{margin:0 0 .5rem;font-family:Fraunces,'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:clamp(1.85rem,7vw,2.75rem);line-height:1.08;letter-spacing:-.01em;color:#17202A}
 #bppRoom .bpp-room-lead{margin:0 auto 1.1rem;max-width:30rem;font-size:clamp(1rem,2.4vw,1.15rem);line-height:1.5;color:#4a5360}
-#bppRoom .bpp-room-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.75rem 1.6rem;border-radius:999px;border:2px solid #FF5C2A;background:#FF5C2A;color:#fff;font-family:Figtree,Outfit,sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:.01em;cursor:pointer;transition:background .2s ease,color .2s ease}
-#bppRoom .bpp-room-btn:hover{background:#E84E1F;border-color:#E84E1F;color:#fff}
-#bppRoom .bpp-room-btn:focus-visible{outline:3px solid #1C6BFF;outline-offset:3px}
+:is(#bppRoom,#proveSection) .bpp-room-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.75rem 1.6rem;border-radius:999px;border:2px solid #FF5C2A;background:#FF5C2A;color:#fff;font-family:Figtree,Outfit,sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:.01em;cursor:pointer;transition:background .2s ease,color .2s ease}
+:is(#bppRoom,#proveSection) .bpp-room-btn:hover{background:#E84E1F;border-color:#E84E1F;color:#fff}
+:is(#bppRoom,#proveSection) .bpp-room-btn:focus-visible{outline:3px solid #1C6BFF;outline-offset:3px}
 #bppRoom #bppSection.bpp-section{padding:1.2rem 0 0}
 #bppRoom #bpp{background:#FFFCF7;color:#17202A;border:1px solid rgba(23,32,42,.12);border-radius:22px;box-shadow:0 12px 30px rgba(23,32,42,.08)}
 #bppRoom #bpp .bpp-lead,#bppRoom #bpp #bppOpen{display:none}
@@ -2985,7 +2982,6 @@ html.proof-fs-open,html.proof-fs-open body{overflow:hidden}
 .zh-proof-text .zh-proof-head{font-size:clamp(1.9rem,10.1vw,5.25rem);white-space:nowrap;text-wrap:nowrap}
 @media (max-width:700px){.zh-proof-row{padding-left:2%;padding-right:2%}.zh-proof-text{width:100%;max-width:none}}
 .zh-prove-section .zh-prove-nonai{margin:.85rem 0 0;font-family:Figtree,Outfit,sans-serif;font-weight:700;font-size:clamp(1.05rem,2.4vw,1.3rem);line-height:1.3;color:#17202A}
-.zh-prove-section .zh-prove-nonai + .zh-see-row{margin-top:.35rem}
 @media (prefers-reduced-motion:reduce){.zh-prove-section .btn.zh-prove{transition:none}.zh-prove-section .btn.zh-prove:hover{transform:none}}
 .zh-title .zh-sub{margin:.6rem 0 0;font-size:clamp(.72rem,3.6vw,1.3rem);line-height:1.4;color:rgba(235,240,236,.78)}
 .zh-title .eyebrow{font-size:4.62vw;letter-spacing:.12em;opacity:.95;margin-bottom:.5rem;white-space:nowrap;text-align:center;width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
@@ -5026,7 +5022,7 @@ if ($("tileSets")) $("tileSets").onclick = (e) => heroGo("sets", e);
 // a full-screen camera with the Brand Profile Picture / logo face cover forced on and a "Show any real action" label, then Go live through the existing stream path
 // (zabba-live.js, proofLive signaling). Signed-out: the same sign-in gate (Sign in, or Practice = camera preview only; going live still needs an account).
 if ($("proveBtn")) $("proveBtn").onclick = () => { const go = () => { location.href = "/prove.html?start=1"; }; if (!requireSignIn("prove", null, { camera: true })) return; go(); };
-// Dec 16: "Prove it non-AI" under the definition uses the very same handler (same sign-in-first gate, no bypass).
+// Dec 16: "The point is to prove non-AI" (#proveDictBtn, now in the hero stack) uses the very same handler (same sign-in-first gate, no bypass).
 if ($("proveDictBtn") && $("proveBtn")) $("proveDictBtn").onclick = $("proveBtn").onclick;
 // Home profile picture + proof row: the picture is the visitor's Brand Profile Picture pick (pfp.js pictureSrc(), fed by bpp.js) or the Zabbadat logo. Tap = full-screen view
 // with the "Proof of humanity over AI" statement overlaid (role=dialog; Close button, Esc and tap-outside close; focus goes to Close and returns to the picture).
@@ -5044,7 +5040,6 @@ if ($("proveDictBtn") && $("proveBtn")) $("proveDictBtn").onclick = $("proveBtn"
   function open() { sync(); back = document.activeElement; dlg.hidden = false; document.documentElement.classList.add("proof-fs-open"); document.addEventListener("keydown", onKey, true); closeB.focus(); }
   function close() { if (dlg.hidden) return; dlg.hidden = true; document.documentElement.classList.remove("proof-fs-open"); document.removeEventListener("keydown", onKey, true); try { (back && back.focus ? back : btn).focus(); } catch (e) {} back = null; }
   btn.addEventListener("click", open);
-  const see = $("seeProofBtn"); if (see) see.addEventListener("click", open); // "See the proof" link under the hero button: same full-screen view
   closeB.addEventListener("click", (e) => { e.stopPropagation(); close(); });
   dlg.addEventListener("click", (e) => { if (!e.target.closest || !e.target.closest(".proof-fs-fig")) close(); }); // tap outside the picture
 })();

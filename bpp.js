@@ -270,7 +270,7 @@
   function paint() {
     var card = $("bpp"); if (!card) return;
     card.hidden = !S.user; // signed out: no picker, no upload
-    try { var sb = $("bppSelectHere"); if (sb) sb.setAttribute("aria-expanded", S.user && S.open ? "true" : "false");
+    try { ["bppSelectHere", "bppSelectHereHero"].forEach(function (id) { var sb = $(id); if (sb) sb.setAttribute("aria-expanded", S.user && S.open ? "true" : "false"); });
       var ri = $("bppRoomImg"); if (ri) { var rs = ""; try { rs = (root.ZabPfp && root.ZabPfp.pictureSrc && root.ZabPfp.pictureSrc()) || ""; } catch (e) {} rs = rs || "/zd-square.png"; if (ri.getAttribute("src") !== rs) ri.src = rs; if (!ri._fb) { ri._fb = 1; ri.onerror = function () { if (ri.getAttribute("src") !== "/zd-square.png") ri.src = "/zd-square.png"; }; } } } catch (e) {}
     var wrap = $("bppSection"); if (wrap) wrap.hidden = !S.user; // signed out: the whole band is gone, no gap
     try { doc.body.classList.toggle("has-bpp", !!S.user); } catch (e) {}
@@ -472,7 +472,9 @@
       l.addEventListener("click", function () { openPicker(); });
     });
     // Brand profile room (owner Dec 15): "brand profile select here" opens the existing picker; signed out it uses the same sign-in path as #pfpDefBpp.
-    var selHere = $("bppSelectHere");
+    // Dec 16: the same handler serves #bppSelectHere (brand profile section) and the new #bppSelectHereHero in the hero.
+    ["bppSelectHere", "bppSelectHereHero"].forEach(function (selId) {
+    var selHere = $(selId);
     if (selHere && !selHere._bppOpen) {
       selHere._bppOpen = 1;
       selHere.addEventListener("click", function (e) {
@@ -496,6 +498,7 @@
         go($("bpp") || $("bppSection"), false);
       });
     }
+    });
     var defBpp = $("pfpDefBpp");
     if (defBpp && !defBpp._bppOpen) {
       defBpp._bppOpen = 1;
