@@ -21,7 +21,7 @@ const rows = [
   { date: "2026-10-21", name: "c", sets: 5, totalSec: 50 }, { date: "2026-10-20", name: "old", sets: 9, totalSec: 999 },
   { date: "2026-10-21", name: "zero", sets: 0, totalSec: 0 }];
 check("rank: today only, sets then time", D.rankDaily(rows, "2026-10-21").map((r) => r.name).join() === "c,b,a");
-check("localDateKey format", /^\d{4}-\d{2}-\d{2}$/.test(D.localDateKey(new Date(2026, 0, 5))) && D.localDateKey(new Date(2026, 0, 5)) === "2026-01-05");
+check("localDateKey format", /^\d{4}-\d{2}-\d{2}$/.test(D.localDateKey(new Date("2026-01-05T17:00:00Z"))) && D.localDateKey(new Date("2026-01-05T17:00:00Z")) === "2026-01-05");
 const rec = D.buildRecord({ name: "Z", xHandle: "zab", uid: "u1", date: "2026-10-21", sets: 2, totalSec: 45, bestSec: 30, sessionStartedAt: 1e12 });
 check("record valid + camera source", rec.source === "camera" && rec.xHandle === "@zab" && D.validateRecord(rec, "u1_2026-10-21").ok);
 check("wrong doc id rejected", !D.validateRecord(rec, "u2_2026-10-21").ok);

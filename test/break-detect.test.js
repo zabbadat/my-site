@@ -17,7 +17,12 @@ const SEEDS = [7, 11, 23, 42, 77, 101, 202, 303, 404, 505];
 // (Nov 29: before this, a detector change that let one run go longer re-rolled the noise of every later run).
 function* scenarioRuns(sd) { const n = SY.scenarios(sd).length; for (let i = 0; i < n; i++) yield SY.scenarios(sd * 1000 + i)[i]; }
 const FLOOR_ONLY_VIEWS = ["Sets", "TUT / 3:00 challenge"];
-const labelFor = (view, s) => (FLOOR_ONLY_VIEWS.includes(view) && /knees occluded/.test(s.name) ? "ok" : s.label);
+const labelFor = (view, s) => {
+  if (FLOOR_ONLY_VIEWS.includes(view) && /knees occluded/.test(s.name)) return "ok";
+  // Plank tolerates sag, pike, a hidden knee and a low-confidence knee. Only a blatant give-up ends it.
+  if (view.startsWith("Plank") && /hips sag|hips pike|knees occluded|low-confidence knees|partial left-knee/.test(s.name)) return "ok";
+  return s.label;
+};
 function viewsFor(SS, TB, PS) {
   return {
     "Sets": { kinds: ["push", "pushform"], make: () => { const w = SS.createFailureWatch(); w.reset(0); return (k, t, s) => w.update(k, t, (s && s.topWidth) || 0, { frameW: (s && s.dims && s.dims.w) || 640, atTop: false, reps: 2 }); } },
@@ -33,7 +38,7 @@ for (const [view, V] of Object.entries(VIEWS)) {
   for (const sd of SEEDS) for (const s of scenarioRuns(sd)) {
     if (!s.kinds.some((k) => V.kinds.includes(k))) continue;
     const f = V.make(); let hit = null;
-    for (let t = 0; t <= T; t += dt) { const r = f(s.frame(t), t, s); if (r) { hit = { t, r }; break; } }
+    for (let t = 0; t <= (view.startsWith("Plank") ? 22000 : T); t += dt) { const r = f(s.frame(t), t, s); if (r) { hit = { t, r }; break; } }
     if (labelFor(view, s) === "break") {
       if (hit && hit.t < s.onset) { early++; fps.push(s.name + " (before onset)"); }
       else if (hit && hit.t - s.onset <= (view.startsWith("Plank") ? Math.max(s.window || 0, PLANK_WINDOW) : (s.window || WINDOW))) { tp++; lat.push(hit.t - s.onset); }
@@ -70,7 +75,7 @@ function evaluate(SS, TB, PS) {
     for (const sd of SEEDS) for (const s of scenarioRuns(sd)) {
       if (!s.kinds.some((k) => V.kinds.includes(k))) continue;
       const f = V.make(); let hit = null;
-      for (let t = 0; t <= T; t += dt) { const r = f(s.frame(t), t, s); if (r) { hit = { t, r }; break; } }
+      for (let t = 0; t <= (view.startsWith("Plank") ? 22000 : T); t += dt) { const r = f(s.frame(t), t, s); if (r) { hit = { t, r }; break; } }
       if (labelFor(view, s) === "break") {
         if (hit && hit.t < s.onset) { early++; }
         else if (hit && hit.t - s.onset <= (view.startsWith("Plank") ? Math.max(s.window || 0, PLANK_WINDOW) : (s.window || WINDOW))) { tp++; lat.push(hit.t - s.onset); }

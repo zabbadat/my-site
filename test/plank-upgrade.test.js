@@ -44,7 +44,7 @@ check("hold: a hip steadily at 0.09 never arms the ready start", r.phase === "re
 r = run(seq(0, 2000, jit(300)).concat(seq(2000, 12000, (t) => body(300, 0.09, { j: Math.sin(t / 37) * 1.5 + Math.cos(t / 91) }))), {}, D);
 check("hold: once holding, the same 0.09 sag is tolerated (keep limit)", r.phase === "holding" && r.ms > 9000);
 r = run(seq(0, 2000, jit(300)).concat(seq(2000, 2400, () => body(300, 0.15)), seq(2400, 9000, () => sagMid)), {}, D);
-check("hold: after a real sag, 0.09 is not good again (must get back under 0.08): ends after the 5 s grace", r.ended && r.reason === "sag");
+check("hold: after a real sag, 0.09 is not good again (warns, and does not end the hold)", !r.ended && r.phase === "holding" && r.frame === "sag" && r.warning);
 r = run(seq(0, 2000, jit(300)).concat(seq(2000, 2400, () => body(300, 0.15)), seq(2400, 5000, () => body(300, 0.03))), {}, D);
 check("hold: sag shorter than 1 s then back under 0.08: keeps going", r.phase === "holding");
 check("regression: ok / knees / standing / missing / low confidence", (() => {

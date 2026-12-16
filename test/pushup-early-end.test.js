@@ -122,14 +122,11 @@ const every = (period, first) => (t) => (t < (first || 0) ? 0 : 1 + Math.floor((
 check("final end rules (Nov 29): knees, frame, collapse = hip sag 35 deg / 1.5 s only, lay-down give-up 5 s, standing, 15 s / 45 s timers; no elbows / pike-form / chest-only ends",
   SS.FAIL.endOn.knees && SS.FAIL.endOn.sag && SS.FAIL.endOn.left && SS.FAIL.endOn.upright && SS.FAIL.endOn.frame && SS.FAIL.endOn.layDown && !("elbows" in SS.FAIL.endOn) && !("form" in SS.FAIL.endOn) && !SS.FAIL.endOn.lifted &&
   SS.FAIL.sagDeg === 35 && SS.FAIL.sagMs === 1500 && !SS.VIEW.chestMs && SS.VIEW_CHEST.chestMs === 4000 && SS.LAY_DOWN.layMs === 5000 && SS.SET_END.stallMs === 15000 && SS.SET_END.setsIdleMs === 45000);
-// ---- plank hold rules unchanged: plank does not opt in to the push-up hidden-knee fold check ----
+// ---- plank no longer inherits the push-up hidden-knee guess ----
 {
-  const PL = require("../plank-session.js"), { execSync } = require("child_process"), os = require("os"), fs = require("fs"), path = require("path");
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "plank-70786fd-"));
-  for (const f of ["push-session.js", "plank-session.js", "push-counter.js"]) fs.writeFileSync(path.join(dir, f), execSync("git show 70786fd:" + f, { encoding: "utf8", cwd: path.join(__dirname, "..") }));
-  const OLD = require(path.join(dir, "plank-session.js"));
-  const frames = [P.top, P.knees, POSE.top, POSE.collapse, POSE.sag, POSE.pike, POSE.stand].flatMap((p) => [kpsOf(p, { noise: 0 }), dropJoints(kpsOf(p, { noise: 0 }), /_knee$/), setScore(kpsOf(p, { noise: 0 }), /_knee$/, 0.35)]);
-  check("plank: classifyPlank gives the same result as live 70786fd on every test pose (plank rules unchanged)", frames.every((k) => JSON.stringify(PL.classifyPlank(k)) === JSON.stringify(OLD.classifyPlank(k))));
-  check("plank: real kneel with hidden knees still reads knees", PL.classifyPlank(dropJoints(kpsOf(P.knees), /_knee$/)).frame === "knees");
+  const PL = require("../plank-session.js");
+  check("plank: a hidden knee is not classified as knees", PL.classifyPlank(dropJoints(kpsOf(P.knees, { noise: 0 }), /_knee$/)).frame !== "knees");
+  check("plank: a weak knee (0.25) on a straight body is not knees", PL.classifyPlank(setScore(kpsOf(P.top, { noise: 0 }), /_knee$/, 0.25)).frame !== "knees");
+  check("plank: a confident folded knee still reads knees", PL.classifyPlank(kpsOf(P.knees, { noise: 0 })).frame === "knees");
 }
 console.log(`\n${pass} passed, ${fail} failed`); if (fail) process.exit(1);

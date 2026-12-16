@@ -22,10 +22,10 @@ check("3.8 s of lost tracking at 30 s that comes back does not end the hold", !o
 o = run(seq(0, 60000, jitter).concat(seq(60000, 64500, () => knees), seq(64500, 80000, jitter)));
 check("4.5 s of knee-like frames at 60 s that clear does not end the hold", !o.ended && o.r.phase === "holding");
 // Real breaks still end, once the wider windows have passed.
-o = run(seq(0, 30000, jitter).concat(seq(30000, 40000, () => sag)));
-check("a real sag still ends the hold after about 5 s, credit rolled back to the start of the bad stretch", o.ended && o.ended.r.reason === "sag" && o.ended.t - 30000 >= 5000 && o.ended.t - 30000 <= 5200 && Math.abs(o.ended.r.ms - 28500) < 120);
+o = run(seq(0, 30000, jitter).concat(seq(30000, 60000, () => sag)));
+check("a 30s sag warns and does not end the hold", !o.ended && o.r.phase === "holding" && o.r.frame === "sag" && o.r.warning);
 o = run(seq(0, 30000, jitter).concat(seq(30000, 40000, () => [])));
-check("real lost tracking still ends after about 4 s (left_frame)", o.ended && o.ended.r.reason === "left_frame" && o.ended.t - 30000 >= 4000 && o.ended.t - 30000 <= 4300);
+check("real lost tracking ends after 8 s (left_frame), not at 4 s", o.ended && o.ended.r.reason === "left_frame" && o.ended.t - 30000 >= 8000 && o.ended.t - 30000 <= 8400);
 // Stall guard: a frozen camera / blocked page must not turn two frames into a verdict.
 o = run(seq(0, 30000, jitter).concat([[30033, sag]], [[36000, sag]], seq(36033, 50000, jitter)));
 check("two sag frames either side of a 6 s stall do not end the hold", !o.ended && o.r.phase === "holding");

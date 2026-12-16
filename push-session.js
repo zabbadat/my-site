@@ -84,6 +84,20 @@ var GUARD = { hiddenKneeFold: true, minScore: 0.4, kneeMin: 0.5, minFrames: 5, h
   // knees themselves on the floor line (a drop-to-knees can leave the hips high).
   function kneesFallback(hip, knRaw, anRaw, sh, fy, sw, o) {
     o = o || GUARD;
+    // Plank passes plankSafe and never uses the hidden/weak-knee branches below. A plank kneel is only a
+    // hip, knee and ankle each at or above kneeSure (default 0.5), folded past kneeAngle, with the knee on
+    // the wrist floor line. Push-ups omit plankSafe, so every branch under this guard is unchanged for them.
+    if (o.plankSafe === true) {
+      var gate = o.kneeSure != null ? o.kneeSure : 0.5;
+      var knOk = scored(knRaw, gate), anOk = scored(anRaw, gate);
+      if (!(hip && knOk && anOk && sh)) return false;
+      var aSafe = angle(hip, knOk, anOk);
+      if (!(aSafe != null && aSafe < (o.kneeAngle || 140))) return false;
+      if (fy == null) return false;
+      var scSafe = bodyScale(sh, hip, anOk, sw);
+      var floorSafe = o.floorFrac == null ? 0.12 : o.floorFrac;
+      return Math.abs(knOk.y - fy) <= floorSafe * scSafe;
+    }
     var weakMin = o.weakKneeMin == null ? 0.28 : o.weakKneeMin;
     var legMin = Math.max(o.minScore || 0, o.kneeMin == null ? 0 : o.kneeMin);
     var kn = scored(knRaw, legMin), knWeak = scored(knRaw, weakMin);

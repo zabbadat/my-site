@@ -3,16 +3,13 @@
  * - frameGuide: is the whole body (shoulder, hip, knee, ankle) in frame, side-on and roughly level? -> short message.
  *     Framing only delays the READY start; it never ends a running hold.
  *     Ankles missing or on the edge fall back to the shoulder-hip-knee line in any orientation.
- * - classifyPlank: one frame -> "ok" | "sag" | "pike" | "knees" | "standing" | "missing". Sag and pike are the hip's
- *     perpendicular offset from the shoulder-ankle line divided by that line's length (body length), each with a tight
- *     "start" limit and a looser "keep" limit (hysteresis: easier to keep good form than to regain it).
- * - createPlankFilter: One Euro filter (the one in push-counter.js) on the keypoints, scaled by body length.
- *     MoveNet's own smoothing is off for plank; form classification and framing read the FILTERED points.
- * - createLiveness: flags frozen (photo-like) or exactly repeating keypoints. Always reads the RAW points.
- *     Kept as a detector only: a running hold is not ended for frozen/repeat (a still live plank, and Apple
- *     Vision / stable MoveNet integer or sub-pixel-still keypoints, look the same as a photo after ~8 s).
- * - createPlankHold: ready check -> holding -> ended (with reason). A hold runs until a form break, leaving
- *     the frame for missMs, or Stop. There is no time cap (60 s is the ZAB payout mark only).
+ * - classifyPlank: one frame -> "ok" | "sag" | "pike" | "knees" | "standing" | "missing". The side is the one
+ *     with the higher summed score of shoulder, elbow, wrist, hip, knee, ankle. The far side never decides form.
+ *     Sag and pike are the hip's perpendicular offset from the shoulder-ankle line divided by that line's length.
+ * - createPlankHold: ready -> holding -> ended. Sag, pike, a slight knee bend, a weak or missing knee, and a
+ *     confidence dip only warn and pause the credited clock. The hold ends only on Stop, or on a blatant give-up
+ *     held for its window: knees on the floor (near side, confident, folded), shoulders and hips on the floor,
+ *     standing up, or the body gone. There is no time cap (60 s is the ZAB payout mark only).
  * - rankPlanks / bestOf: board ranking and personal best */
 (function (root) {
   "use strict";
@@ -22,23 +19,30 @@
     sagKeep: 0.10,      // ...but an already-good frame only turns sag beyond this (hysteresis)
     pikeStart: 0.10,    // hip above the line by more than this x body length = pike (when not already good)
     pikeKeep: 0.12,     // ...already-good frames only turn pike beyond this
-    kneeAngle: 140,     // hip-knee-ankle below this = resting on the knees
-    weakKneeMin: 0.28,  // occluded-knee fallback: a weaker knee is trusted only with a confident hip and floor corroboration
+    kneeAngle: 140,     // near-side hip-knee-ankle below this, knee on the floor, all three >= kneeSure, held kneesMs = knees-down END
+    kneeWarn: 155,      // near-side bend below this only warns (a wobble). It never ends the hold
+    kneeSure: 0.5,      // hip, knee and ankle must each be at least this confident before a kneel can end the hold
+    floorFrac: 0.12,    // knee is on the floor when it is within this x body length of the wrist line
+    collapseFloorFrac: 0.10, // shoulders AND hips each within this x body length of the wrist line = collapsed
+    kneesMs: 2000,      // blatant knees-down must last this long before the hold ends
+    collapseMs: 2000,   // blatant collapse must last this long before the hold ends
+    quitMs: 8000,       // standing up, or the body gone, must last this long before the hold ends
+    presentMin: 0.2,    // any joint at or above this means the body is still in frame (a dip is not "gone")
+    weakKneeMin: 0.28,  // legacy pin. Plank never treats a knee below kneeSure as knees-down
     flat: 1.0,          // shoulder->ankle rise must be <= flat * run (else standing/upright)
     readyMs: 1500,      // good plank (and good framing) before the clock starts
     readyGraceMs: 250,  // a bad stretch shorter than this does not reset the ready countdown
     cue: false,         // true: when ready is satisfied the hold goes ready -> "cue" (the page then speaks Three / Two / One / Hold) -> begin(t) starts the clock
     cueMaxMs: 8000,     // safety: the clock starts by itself this long after the cue phase began (speech stuck / never ended)
-    badMs: 5000,        // bad form longer than this ends the hold (Dec 14 false ends at ~30 s and ~60 s: 2500 -> 5000)
-    missMs: 4000,       // body missing longer than this ends the hold (2000 -> 4000)
-    gapMs: 1000,        // a dropout shorter than this does not restart the bad-form window (noisy tracking cannot hide a real break) (500 -> 1000)
+    badMs: 5000,        // legacy pin. Sag, pike and a knee wobble never end the hold (they warn). Surrender windows are kneesMs, collapseMs, quitMs
+    missMs: 4000,       // legacy pin. The body has to be gone for quitMs (8 s) before the hold ends
+    gapMs: 1000,        // a dropout shorter than this freezes a kneel/collapse window instead of wiping it (500 -> 1000)
     okGraceMs: 400,     // a break window survives good-looking frames shorter than this (give-up watch; was 150)
     badRatio: 0.8,      // a break window ends the hold only when at least this share of its frames were bad (was 0.75)
     minBadFrames: 6,    // ...and at least this many bad frames were actually seen (sparse frames after a stall are not a verdict)
     chainMs: 2500,      // kneel/stand then leave the frame: the kneel/stand stretch must have lasted this long (give-up watch default 1400 ms)
     chainLeaveMs: 1500, // ...and the leave must last this long (give-up watch default 450 ms)
     stallMs: 800,       // a gap between two frames longer than this (camera/speech/CPU stall) is not evidence: only stallMs of it counts toward any end window
-    collapseFrac: 0.04, // holding only: shoulder at or below elbow height (gap < this x body length, elbow confidently seen) = collapsed to the floor
     liveWindowMs: 8000, // liveness window
     frozenTol: 0.0003,  // max per-frame motion (fraction of body length) that counts as "frozen"
     repeatFrac: 0.9,    // share of frames in the window that exactly repeat an earlier frame
@@ -80,7 +84,7 @@
     return d ? Math.acos(Math.max(-1, Math.min(1, (v1x * v2x + v1y * v2y) / d))) * 180 / Math.PI : null;
   }
   function conf(kps, side) {
-    var s = 0; ["shoulder", "hip", "knee", "ankle"].forEach(function (j) { var p = pt(kps, side + "_" + j, 0); s += p && p.score != null ? p.score : (p ? 1 : 0); });
+    var s = 0; ["shoulder", "elbow", "wrist", "hip", "knee", "ankle"].forEach(function (j) { var p = pt(kps, side + "_" + j, 0); s += p && p.score != null ? p.score : (p ? 1 : 0); });
     return s;
   }
   function pickSide(kps) { return conf(kps, "left") >= conf(kps, "right") ? "left" : "right"; }
@@ -97,56 +101,67 @@
   // opts.keep = true when the previous frame was already "ok": the looser sagKeep / pikeKeep limits apply.
   // opts.kneeFallback = true (portrait frames): with the ankle out of frame, judge the shoulder-hip-knee line instead;
   // the hip offset is rescaled to full body length (shoulder-knee / kneeFrac) so the same sag/pike limits apply.
-  function sessionFns() {
-    try { if (typeof module !== "undefined" && module.exports && typeof require === "function") return require("./push-session.js"); } catch (e) {}
-    return root.ZabbadatSession || null;
-  }
-  function sideIsKnees(kps, side, o, S, sw, fy) {
-    var sh = pt(kps, side + "_shoulder", o.minScore), hip = pt(kps, side + "_hip", o.minScore),
-        an = pt(kps, side + "_ankle", o.minScore), kn = pt(kps, side + "_knee", o.minScore);
-    if (hip && kn && an) { var a = angle(hip, kn, an); if (a != null && a < o.kneeAngle) return true; }
-    if (S && S.kneesFallback && hip) {
-      var kf = { minScore: o.minScore, kneeMin: o.minScore, kneeAngle: o.kneeAngle, weakKneeMin: o.weakKneeMin, floorFrac: o.floorFrac, hipUpFrac: o.hipUpFrac, frontHipFrac: 0, frontSwFrac: 0 }; // plank is side-view: never end a hold for a front-facing hip drop
-      if (S.kneesFallback(hip, S.rawPt(kps, side + "_knee"), an, sh, fy, sw, kf)) return true;
-    }
-    return false;
-  }
   function classifyPlank(kps, opts) {
     var o = merge(opts);
     var side = pickSide(kps);
     var sh = pt(kps, side + "_shoulder", o.minScore), hip = pt(kps, side + "_hip", o.minScore),
         an = pt(kps, side + "_ankle", o.minScore), kn = pt(kps, side + "_knee", o.minScore);
-    // Either leg down counts as knees (partial-knee rest). Occluded / low-visibility knees use the same
-    // floor-line and front hip-drop fallbacks as push-ups. Start-gate sag/pike limits are unchanged.
-    var S = sessionFns();
-    var ls = pt(kps, "left_shoulder", o.minScore), rs = pt(kps, "right_shoulder", o.minScore);
-    var sw = ls && rs ? Math.hypot(ls.x - rs.x, ls.y - rs.y) : null;
-    var fy = S && S.floorY ? S.floorY(kps, o.minScore) : null;
-    if (sideIsKnees(kps, "left", o, S, sw, fy) || sideIsKnees(kps, "right", o, S, sw, fy)) return { frame: "knees", side: side, end: an ? "ankle" : "knee" };
+    // Near side only. A weak or missing knee is not "knees": the bend is read only when hip, knee and ankle
+    // all clear minScore. Ending on a kneel is a separate check (sureKnees) and needs a higher score plus the floor.
     if (sh && hip && !an && kn && o.kneeFallback) {
       var kr = Math.abs(kn.x - sh.x), kz = Math.abs(kn.y - sh.y);
       if (kz > o.flat * kr) return { frame: "standing", side: side, end: "knee" };
-      if (fy != null) {
-        var pLen = Math.hypot(kn.x - sh.x, kn.y - sh.y) / o.kneeFrac;
-        if (pLen > 0 && Math.abs(kn.y - fy) <= (o.floorFrac || 0.12) * pLen && kn.y - hip.y > 0.15 * pLen && fy - hip.y > 0.08 * pLen) {
-          return { frame: "knees", side: side, end: "knee" };
-        }
-      }
       var d0 = hipOffset(sh, hip, kn);
       return classifyDev(d0 == null ? null : d0 * o.kneeFrac, null, side, o, "knee");
     }
-    if (!sh || !hip || !an) return { frame: "missing" };
+    if (!sh || !hip || !an) return { frame: "missing", side: side };
     var run = Math.abs(an.x - sh.x), rise = Math.abs(an.y - sh.y);
     if (rise > o.flat * run) return { frame: "standing", side: side };
     var knee = kn ? angle(hip, kn, an) : null, dev = hipOffset(sh, hip, an);
     return classifyDev(dev, knee, side, o, "ankle");
   }
   function classifyDev(dev, knee, side, o, endJ) {
-    if (knee != null && knee < o.kneeAngle) return { frame: "knees", dev: dev, knee: knee, side: side, end: endJ };
+    if (knee != null && knee < o.kneeWarn) return { frame: "knees", dev: dev, knee: knee, side: side, end: endJ };
     var sagAt = o.keep ? o.sagKeep : o.sagStart, pikeAt = o.keep ? o.pikeKeep : o.pikeStart;
     if (dev != null && dev > sagAt) return { frame: "sag", dev: dev, knee: knee, side: side, end: endJ };
     if (dev != null && -dev > pikeAt) return { frame: "pike", dev: dev, knee: knee, side: side, end: endJ };
     return { frame: "ok", dev: dev, knee: knee, side: side, end: endJ };
+  }
+  function bodyPresent(kps, min) {
+    for (var i = 0; i < (kps || []).length; i++) {
+      var p = kps[i];
+      if (p && isFinite(p.x) && isFinite(p.y) && (p.score == null || p.score >= min)) return true;
+    }
+    return false;
+  }
+  function wristFloor(kps, min) {
+    var lw = pt(kps, "left_wrist", min), rw = pt(kps, "right_wrist", min);
+    if (lw && rw) return Math.max(lw.y, rw.y);
+    return lw ? lw.y : rw ? rw.y : null;
+  }
+  // Blatant kneel on the near side only: hip, knee and ankle each >= kneeSure, the leg folded (angle < kneeAngle),
+  // and the knee on the wrist floor line. A weak, missing, or far-side knee never qualifies.
+  function sureKnees(kps, side, o) {
+    var hip = pt(kps, side + "_hip", o.kneeSure), kn = pt(kps, side + "_knee", o.kneeSure), an = pt(kps, side + "_ankle", o.kneeSure);
+    if (!(hip && kn && an)) return false;
+    var a = angle(hip, kn, an);
+    if (!(a != null && a < o.kneeAngle)) return false;
+    var fy = wristFloor(kps, o.minScore), L = lenOf(kps, o);
+    return fy != null && L > 0 && Math.abs(kn.y - fy) <= o.floorFrac * L;
+  }
+  // Blatant collapse: the near shoulder AND near hip are both down at the wrist floor line.
+  // A far joint counts only when it is itself confident, so an occluded side cannot veto or cause this.
+  function sureCollapse(kps, side, o) {
+    var sh = pt(kps, side + "_shoulder", o.kneeSure), hip = pt(kps, side + "_hip", o.kneeSure);
+    var fy = wristFloor(kps, o.minScore), L = lenOf(kps, o);
+    if (!(sh && hip && fy != null && L > 0)) return false;
+    var lim = o.collapseFloorFrac * L;
+    if (Math.abs(sh.y - fy) > lim || Math.abs(hip.y - fy) > lim) return false;
+    var other = side === "left" ? "right" : "left";
+    var osh = pt(kps, other + "_shoulder", o.kneeSure), ohip = pt(kps, other + "_hip", o.kneeSure);
+    if (osh && Math.abs(osh.y - fy) > lim) return false;
+    if (ohip && Math.abs(ohip.y - fy) > lim) return false;
+    return true;
   }
 
   // Live framing guide (side view). dims = { w, h } of the video frame (optional). Returns
@@ -253,26 +268,23 @@
     return { update: update, reset: reset };
   }
 
-  // Hold state machine. update(kps, t, dims) -> { phase, ms, frame, countdownMs, reason, ended, framing }
-  //   kps  = RAW keypoints from the model (MoveNet enableSmoothing:false). They are filtered here for form + framing;
-  //          the liveness check gets the raw ones.
-  //   dims = { w, h } of the video frame (optional; enables the edge / portrait framing checks).
-  //   framing = { ok, issue, msg } (message debounced for display). Framing only gates the READY start; once the clock
-  //   runs it is information only and can never end the hold.
+  // Hold state machine. update(kps, t, dims) -> { phase, ms, frame, warning, countdownMs, reason, ended, framing, debug }
+  //   kps  = RAW keypoints (MoveNet enableSmoothing:false). Form reads the filtered points; liveness and the
+  //          debug scores read the raw ones. The far side is never asked.
+  // Sag, pike and a knee wobble warn and pause the credited clock. They do not end the hold.
+  // A blatant kneel, a full collapse, standing up, or the body gone ends it after that rule's window.
   function createPlankHold(opts) {
-    var o = merge(opts), live = createLiveness(o), pf = createPlankFilter(o), S = sessionFns(), h;
-    var giveUp = S && S.createGiveUpWatch ? S.createGiveUpWatch({ kneelMs: o.badMs, leaveMs: o.missMs, neverSeenMs: o.missMs, chainMs: o.chainMs, chainLeaveMs: o.chainLeaveMs, minFrames: o.minBadFrames, badRatio: o.badRatio, gapMs: o.gapMs, okGraceMs: o.okGraceMs, leaveReason: "left_frame" }) : null;
-    function reset() {
-      live.reset(); pf.reset(); if (giveUp) giveUp.reset();
-      h = { phase: "ready", goodSince: null, readyBadSince: null, startT: null, badSince: null, badType: null, missSince: null, ms: 0, reason: null, lastT: null,
-            cueAt: null, cueSeq: 0, cueBadSince: null, wasOk: false, skew: 0, skews: [], prevHoldT: null, badN: 0, fr: { ok: false, issue: null, msg: "" }, frIssue: null, frIssueSince: null, frClearSince: null };
+    var o = merge(opts), live = createLiveness(o), pf = createPlankFilter(o), h;
+    function fresh() {
+      return { phase: "ready", goodSince: null, readyBadSince: null, startT: null, ms: 0, msAcc: 0, creditT: null, crediting: false,
+        reason: null, lastT: null, prevT: null, cueAt: null, cueSeq: 0, cueBadSince: null, wasOk: false, warning: false,
+        kneesSince: null, collapseSince: null, quitSince: null, _raw: [], _side: null, _dev: null, _knee: null, _rule: null, _action: "none",
+        fr: { ok: false, issue: null, msg: "" }, frIssue: null, frIssueSince: null, frClearSince: null };
     }
+    function reset() { live.reset(); pf.reset(); h = fresh(); }
     reset();
-    function end(t, reason, creditT) { h.phase = "ended"; h.reason = reason; h.ms = Math.max(0, Math.round((creditT != null ? creditT : t) - h.startT)); }
-    function bodyLen(kps) {
-      return lenOf(kps, o);
-    }
-    // Debounced framing message: shows after frameShowMs of the same issue, clears after frameClearMs of none.
+    function end(reason) { h.phase = "ended"; h.reason = reason; h.ms = Math.max(0, Math.round(h.msAcc || 0)); h.warning = false; h._action = "end"; h._rule = reason; }
+    function bodyLen(kps) { return lenOf(kps, o); }
     function framing(g, t) {
       if (g.ok) {
         h.frIssue = null; h.frIssueSince = null;
@@ -284,28 +296,81 @@
         if (t - h.frIssueSince >= o.frameShowMs) h.fr = { ok: false, issue: g.issue, msg: g.msg };
       }
     }
-    // The clock starts here (cue mode): called by the page right after the lock-in countdown has been spoken.
     function begin(t) {
       if (h.phase !== "cue") return false;
-      h.phase = "holding"; h.startT = t; h.ms = 0; h.badSince = null; h.missSince = null; h.skew = 0; h.skews = []; h.prevHoldT = null; h.badN = 0; live.reset(); if (giveUp) giveUp.reset(t);
+      h.phase = "holding"; h.startT = t; h.ms = 0; h.msAcc = 0; h.creditT = t; h.crediting = true; h.warning = false;
+      h.kneesSince = null; h.collapseSince = null; h.quitSince = null; live.reset();
       return true;
+    }
+    function arm(since, win, dt) {
+      var s = since == null ? h.lastT : since;
+      if (since != null && dt > o.stallMs) s += dt - o.stallMs; // a frozen camera is not the user giving up
+      return { since: s, fire: h.lastT - s >= win };
     }
     function update(kps, t, dims) {
       var raw = kps || [], fk = pf.filter(raw, t), por = !!(dims && dims.h > dims.w && dims.w > 0);
-      var c = classifyPlank(fk, { keep: h.wasOk, sagStart: o.sagStart, sagKeep: o.sagKeep, pikeStart: o.pikeStart, pikeKeep: o.pikeKeep, minScore: por ? Math.min(o.minScore, o.portraitMinScore) : o.minScore, kneeAngle: o.kneeAngle, flat: o.flat, kneeFallback: true, kneeFrac: o.kneeFrac }), f = c.frame;
+      var gate = por ? Math.min(o.minScore, o.portraitMinScore) : o.minScore;
+      var c = classifyPlank(fk, { keep: h.wasOk, sagStart: o.sagStart, sagKeep: o.sagKeep, pikeStart: o.pikeStart, pikeKeep: o.pikeKeep, minScore: gate, kneeAngle: o.kneeAngle, kneeWarn: o.kneeWarn, flat: o.flat, kneeFallback: true, kneeFrac: o.kneeFrac }), f = c.frame;
       if (f !== "missing") h.wasOk = f === "ok";
       var g = frameGuide(fk, dims, o);
       framing(g, t);
-      h.lastT = t;
+      h.lastT = t; h._raw = raw; h._side = c.side || null; h._dev = c.dev != null ? c.dev : null; h._knee = c.knee != null ? c.knee : null;
       if (h.phase === "ended") return out(f);
+      var dt = h.prevT == null ? 0 : t - h.prevT; h.prevT = t;
+      var absent = !bodyPresent(raw, o.presentMin);
+      var kneel = !absent && c.side && sureKnees(fk, c.side, o);
+      var flat = !absent && !kneel && c.side && sureCollapse(fk, c.side, o);
+      var standOk = !absent && f === "standing";
+      var pause = false, fire = null;
+      // Surrender ends a running hold only. Before the clock starts, bad form just refuses to start.
+      if (h.phase !== "holding") { h._rule = null; h._action = "none"; h.warning = false; }
+      else {
+      // A one-frame dropout in the middle of a kneel or collapse does not wipe that window.
+      if (absent && dt <= o.gapMs && h.quitSince == null && (h.kneesSince != null || h.collapseSince != null)) {
+        if (h.kneesSince != null) h.kneesSince += dt;
+        if (h.collapseSince != null) h.collapseSince += dt;
+        f = h.kneesSince != null ? "knees" : "collapse";
+        pause = true; h._rule = f; h._action = "warn";
+      } else if (absent || standOk) {
+        h.kneesSince = null; h.collapseSince = null;
+        var q = arm(h.quitSince, o.quitMs, dt); h.quitSince = q.since;
+        if (q.fire) fire = absent ? "left_frame" : "standing";
+        f = absent ? "missing" : "standing";
+        pause = true; h._rule = f; h._action = "warn";
+      } else {
+        h.quitSince = null;
+        if (kneel) {
+          h.collapseSince = null;
+          var kn = arm(h.kneesSince, o.kneesMs, dt); h.kneesSince = kn.since;
+          if (kn.fire) fire = "knees";
+          f = "knees"; pause = true; h._rule = "knees"; h._action = "warn";
+        } else if (flat) {
+          h.kneesSince = null;
+          var col = arm(h.collapseSince, o.collapseMs, dt); h.collapseSince = col.since;
+          if (col.fire) fire = "collapse";
+          f = "collapse"; pause = true; h._rule = "collapse"; h._action = "warn";
+        } else {
+          h.kneesSince = null; h.collapseSince = null;
+          if (f === "sag" || f === "pike" || f === "knees") { pause = true; h._rule = f; h._action = "warn"; }
+          else if (f === "missing" && h.phase === "holding") { f = "ok"; h._rule = "low_confidence"; h._action = "none"; }
+          else { h._rule = null; h._action = "none"; }
+        }
+      }
+      h.warning = pause && !fire;
+      }
+      if (h.phase === "holding") {
+        if (h.creditT != null && h.crediting && t > h.creditT) h.msAcc += t - h.creditT;
+        h.creditT = t; h.ms = Math.round(h.msAcc);
+      }
+      if (fire) { end(fire); return out(f); }
       if (h.phase === "cue") {
-        // Waiting for the cue to be spoken. Still in alignment -> stay; a bad stretch longer than readyGraceMs drops back to ready.
         if (f === "ok" && g.ok) h.cueBadSince = null;
         else {
           if (h.cueBadSince == null) h.cueBadSince = t;
-          if (t - h.cueBadSince > o.readyGraceMs) { h.phase = "ready"; h.goodSince = null; h.readyBadSince = null; return out(f); }
+          if (t - h.cueBadSince > o.readyGraceMs) { h.phase = "ready"; h.goodSince = null; h.readyBadSince = null; h.crediting = false; return out(f); }
         }
         if (t - h.cueAt >= o.cueMaxMs) begin(t);
+        h.crediting = h.phase === "holding" && !pause;
         return out(f);
       }
       if (h.phase === "ready") {
@@ -313,56 +378,37 @@
           h.readyBadSince = null;
           if (h.goodSince == null) h.goodSince = t;
           if (t - h.goodSince >= o.readyMs) {
-            if (o.cue) { h.phase = "cue"; h.cueAt = t; h.cueSeq += 1; h.cueBadSince = null; } // lock-in: cue first, count after begin()
-            else { h.phase = "holding"; h.startT = t; h.skew = 0; h.skews = []; h.prevHoldT = null; h.badN = 0; live.reset(); if (giveUp) giveUp.reset(t); }
+            if (o.cue) { h.phase = "cue"; h.cueAt = t; h.cueSeq += 1; h.cueBadSince = null; }
+            else { h.phase = "holding"; h.startT = t; h.msAcc = 0; h.ms = 0; h.creditT = t; live.reset(); }
           }
         } else if (h.goodSince != null) {
-          // one noisy frame must not throw away the countdown: only a bad stretch longer than readyGraceMs does
           if (h.readyBadSince == null) h.readyBadSince = t;
           if (t - h.readyBadSince > o.readyGraceMs) { h.goodSince = null; h.readyBadSince = null; }
         }
+        h.crediting = h.phase === "holding" && !pause;
         return out(f);
       }
-      // holding (framing is never consulted here)
-      // Collapse (holding only, so the start gate is unchanged): the shoulder has dropped to elbow height, i.e. lying on the floor.
-      if (f === "ok" && c.side) { var cs = pt(fk, c.side + "_shoulder", o.minScore), ce = pt(fk, c.side + "_elbow", o.minScore), cl = bodyLen(fk); if (cs && ce && cl > 0 && ce.y - cs.y < o.collapseFrac * cl) f = "collapse"; }
-      // Stall guard: every end window below runs on tv, "evidence time". A gap between two frames longer than stallMs (the
-      // camera froze, speech/CPU hogged the page, the tab was throttled) is not evidence of anything: only stallMs of it counts,
-      // so two frames either side of a stall can never end a hold. h.ms (credited time) stays on the real clock.
-      var dtH = h.prevHoldT != null ? t - h.prevHoldT : 0; h.prevHoldT = t;
-      if (dtH > o.stallMs) { h.skew += dtH - o.stallMs; h.skews.push({ tv: t - h.skew, skew: h.skew }); }
-      var tv = t - h.skew;
-      function real(v) { var sk = 0; for (var i = 0; i < h.skews.length; i++) if (h.skews[i].tv <= v) sk = h.skews[i].skew; return v + sk; }
-      if (giveUp) {
-        var gu = giveUp.update({ t: tv, seen: f !== "missing", kneel: f === "knees", stand: f === "standing" });
-        if (gu) { var gat = giveUp.failedAt(); end(t, gu, gat != null ? Math.min(t, real(gat)) : null); return out(f); }
-      }
-      if (f === "missing") {
-        if (h.missSince == null) h.missSince = tv;
-        if (tv - h.missSince >= o.gapMs) { h.badSince = null; h.badN = 0; } // only a real gap restarts the bad-form window
-        if (!giveUp && tv - h.missSince >= o.missMs) { end(t, "left_frame", Math.min(t, real(h.missSince))); return out(f); }
-      } else {
-        h.missSince = null;
-        if (f === "ok") { h.badSince = null; h.badType = null; h.badN = 0; }
-        else {
-          if (h.badSince == null) { h.badSince = tv; h.badN = 0; }
-          h.badType = f; h.badN += 1;
-          if (tv - h.badSince >= o.badMs && h.badN >= o.minBadFrames) { end(t, f, Math.min(t, real(h.badSince))); return out(f); }
-        }
-        // Liveness still runs on RAW points (for the detector / tests) but never ends the hold: a real still
-        // plank is nearly motionless, so after liveWindowMs (~8 s) it used to end as "frozen" or "repeat".
-        // Crossing a stored personal record also never ends the hold. Only form failure or a manual Stop does.
-        live.update(raw, t, bodyLen(raw));
-      }
-      h.ms = Math.round(t - h.startT);
+      // Liveness still runs on RAW points but never ends the hold.
+      live.update(raw, t, bodyLen(raw));
+      h.crediting = !pause;
       return out(f);
     }
     function out(f) {
-      return { phase: h.phase, ms: h.ms, frame: f, ended: h.phase === "ended", reason: h.reason, cue: h.phase === "cue", cueSeq: h.cueSeq, framing: { ok: h.fr.ok, issue: h.fr.issue, msg: h.fr.msg },
+      var scores = {};
+      (h._raw || []).forEach(function (p) { if (p && p.name) scores[p.name] = p.score == null ? null : p.score; });
+      h.debug = { t: h.lastT, phase: h.phase, frame: f, rule: h.phase === "ended" ? h.reason : h._rule, action: h.phase === "ended" ? "end" : h._action,
+        side: h._side, hipDev: h._dev, knee: h._knee, scores: scores, warning: !!h.warning, ms: h.ms,
+        kneesFor: h.kneesSince != null && h.lastT != null ? Math.max(0, h.lastT - h.kneesSince) : 0,
+        collapseFor: h.collapseSince != null && h.lastT != null ? Math.max(0, h.lastT - h.collapseSince) : 0,
+        quitFor: h.quitSince != null && h.lastT != null ? Math.max(0, h.lastT - h.quitSince) : 0 };
+      return { phase: h.phase, ms: h.ms, frame: f, warning: !!h.warning, ended: h.phase === "ended", reason: h.reason, cue: h.phase === "cue", cueSeq: h.cueSeq, framing: { ok: h.fr.ok, issue: h.fr.issue, msg: h.fr.msg }, debug: h.debug,
         countdownMs: h.phase === "ready" && h.goodSince != null && h.lastT != null ? Math.max(0, o.readyMs - (h.lastT - h.goodSince)) : null };
     }
-    // Manual stop (button) ends the hold with credit up to now.
-    function stop(t) { if (h.phase === "holding") end(t, "stopped"); else if (h.phase === "ready" || h.phase === "cue") { h.phase = "ended"; h.reason = "stopped"; } return out(null); }
+    function stop(t) {
+      if (h.phase === "holding") { if (h.crediting && h.creditT != null && t > h.creditT) h.msAcc += t - h.creditT; h.creditT = t; end("stopped"); }
+      else if (h.phase === "ready" || h.phase === "cue") { h.phase = "ended"; h.reason = "stopped"; h._action = "end"; h._rule = "stopped"; }
+      return out(null);
+    }
     return { update: update, begin: begin, stop: stop, reset: reset, state: function () { return h; } };
   }
 

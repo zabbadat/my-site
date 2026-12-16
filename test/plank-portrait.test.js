@@ -20,9 +20,9 @@ for (const [name, D, L, x0] of [["landscape 640x480", LAND, 450, 90], ["portrait
   let r = run(seq(0, 8000, (t) => body(L, 0, { x0, y0, j: jit(t) })), D);
   check(`${name}: good plank starts and keeps the clock`, r.phase === "holding" && r.ms > 6000);
   r = run(seq(0, 3000, (t) => body(L, 0, { x0, y0, j: jit(t) })).concat(seq(3000, 10000, (t) => body(L, 0.15, { x0, y0, j: jit(t) }))), D);
-  check(`${name}: sagging hips end the hold`, r.ended && r.reason === "sag");
+  check(`${name}: sagging hips warn and do not end the hold`, !r.ended && r.phase === "holding" && r.frame === "sag" && r.warning);
   r = run(seq(0, 3000, (t) => body(L, 0, { x0, y0, j: jit(t) })).concat(seq(3000, 10000, (t) => body(L, -0.15, { x0, y0, j: jit(t) }))), D);
-  check(`${name}: piked hips end the hold`, r.ended && r.reason === "pike");
+  check(`${name}: piked hips warn and do not end the hold`, !r.ended && r.phase === "holding" && r.frame === "pike" && r.warning);
 }
 // Same pose, same verdict, regardless of frame orientation and size (body-length normalised).
 for (const dev of [0, 0.03, 0.09, -0.09]) {
@@ -42,7 +42,7 @@ check("framing: portrait, knee missing too -> whole body message", P.frameGuide(
 let r = run(seq(0, 8000, (t) => na(380, 0, { x0: 50, j: jit(t) })), PORT);
 check("hold: portrait without ankles runs the clock", r.phase === "holding" && r.ms > 6000);
 r = run(seq(0, 3000, (t) => na(380, 0, { x0: 50, j: jit(t) })).concat(seq(3000, 10000, (t) => na(380, 0.15, { x0: 50, j: jit(t) }))), PORT);
-check("hold: portrait without ankles, sag ends the hold", r.ended && r.reason === "sag");
+check("hold: portrait without ankles, sag warns and does not end", !r.ended && r.phase === "holding" && r.frame === "sag" && r.warning);
 // Lower keypoint confidence in a tall frame (smaller person).
 r = run(seq(0, 8000, (t) => body(380, 0, { x0: 50, j: jit(t), score: 0.28 })), PORT);
 check("hold: portrait accepts slightly lower confidence (0.28)", r.phase === "holding");

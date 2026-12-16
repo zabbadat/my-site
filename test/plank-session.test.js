@@ -9,7 +9,7 @@ const pose = (hipDy = 0, kneeDy = 0, j = 0) => K({
   left_hip: [300 - j, 310 + hipDy], left_knee: [400, 315 + kneeDy + hipDy / 2], left_ankle: [500 + j, 320]
 });
 const good = pose(), sag = pose(60), pike = pose(-70);
-const knees = K({ left_shoulder: [100, 300], left_hip: [300, 310], left_knee: [330, 400], left_ankle: [450, 400] });
+const knees = K({ left_shoulder: [100, 300], left_elbow: [105, 360], left_wrist: [110, 400], left_hip: [300, 310], left_knee: [330, 400], left_ankle: [450, 400] });
 const stand = K({ left_shoulder: [300, 50], left_hip: [300, 250], left_knee: [302, 350], left_ankle: [304, 450] });
 const jitter = (t) => pose(0, 0, Math.sin(t / 37) * 1.5 + Math.cos(t / 91));
 
@@ -33,19 +33,21 @@ check("ready check: a bad stretch longer than readyGraceMs (0.4 s) does restart 
 r = run(seq(0, 20000, jitter));
 check("good hold runs ~18.5s", r.phase === "holding" && Math.abs(r.ms - 18500) < 100);
 r = run(seq(0, 5000, jitter).concat(seq(5000, 5800, () => sag), seq(5800, 9000, jitter)));
-check("brief sag (<1s) neither pauses nor ends", r.phase === "holding" && r.ms > 7400);
+check("brief sag (<1s) pauses the credited clock and does not end", r.phase === "holding" && !r.ended && r.ms > 6000 && r.ms < 7500);
 r = run(seq(0, 5000, jitter).concat(seq(5000, 5500, () => []), seq(5500, 8000, jitter)));
-check("brief dropout (<1s) ignored", r.phase === "holding");
-r = run(seq(0, 5000, jitter).concat(seq(5000, 11000, () => sag)));
-check("sag >5s ends hold, reason sag", r.ended && r.reason === "sag" && Math.abs(r.ms - 3500) < 60);
-r = run(seq(0, 5000, jitter).concat(seq(5000, 11000, () => pike)));
-check("pike >5s ends hold", r.ended && r.reason === "pike");
+check("brief dropout (<1s) ignored", r.phase === "holding" && !r.ended);
+r = run(seq(0, 5000, jitter).concat(seq(5000, 36000, () => sag)));
+check("sag for 30s warns and does not end", !r.ended && r.phase === "holding" && r.frame === "sag" && r.warning);
+r = run(seq(0, 5000, jitter).concat(seq(5000, 36000, () => pike)));
+check("pike for 30s warns and does not end", !r.ended && r.phase === "holding" && r.frame === "pike" && r.warning);
 r = run(seq(0, 5000, jitter).concat(seq(5000, 11000, () => knees)));
-check("knees >5s ends hold", r.ended && r.reason === "knees");
+check("clear knees-down ends after the 2s window", r.ended && r.reason === "knees" && r.ms > 3000 && r.ms < 4200);
 r = run(seq(0, 5000, jitter).concat(seq(5000, 11000, () => [])));
-check("left frame >4s ends hold", r.ended && r.reason === "left_frame");
-r = run(seq(0, 5000, jitter).concat(seq(5000, 11000, () => stand)));
-check("stood up ends hold", r.ended && r.reason === "standing");
+check("left frame for 6s does not end yet", !r.ended && r.phase === "holding");
+r = run(seq(0, 5000, jitter).concat(seq(5000, 14000, () => [])));
+check("left frame for 8s ends hold", r.ended && r.reason === "left_frame");
+r = run(seq(0, 5000, jitter).concat(seq(5000, 14000, () => stand)));
+check("stood up for 8s ends hold", r.ended && r.reason === "standing");
 r = run(seq(0, 20000, () => good));
 check("frozen input (photo) does not end a hold (a still live plank looks the same)", r.phase === "holding" && !r.ended);
 const loop = seq(0, 1000, jitter).map((x) => x[1]);

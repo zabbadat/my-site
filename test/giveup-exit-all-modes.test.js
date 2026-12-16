@@ -174,16 +174,16 @@ for (const mode of ["sets", "long"]) {
     return ended;
   };
   const rK = runPlank((t) => (t < 3000 ? pTop(t) : pKneel()), 14000);
-  check("plank: kneel-down ends as knees", rK && rK.reason === "knees" && rK.t < 9000, JSON.stringify(rK));
-  const rW = runPlank((t) => (t < 3000 ? pTop(t) : []), 14000);
-  check("plank: walk-out ends as left_frame", rW && rW.reason === "left_frame" && rW.t < 7500, JSON.stringify(rW));
-  const rC = runPlank((t) => (t < 3000 ? pTop(t) : t < 3550 ? pKneel() : t < 3950 ? pStand() : []), 14000);
-  check("plank: kneel -> stand -> walk-out chain ends as knees (no timer reset)", rC && rC.reason === "knees" && rC.t < 6200, JSON.stringify(rC));
-  // Portrait plank with missing ankles: kneel drops knee to wrist line -> knees
+  check("plank: clear kneel-down ends as knees after 2s", rK && rK.reason === "knees" && rK.t >= 4800 && rK.t < 5600, JSON.stringify(rK));
+  const rW = runPlank((t) => (t < 3000 ? pTop(t) : []), 16000);
+  check("plank: walk-out ends as left_frame after 8s", rW && rW.reason === "left_frame" && rW.t >= 10800 && rW.t < 11600, JSON.stringify(rW));
+  const rC = runPlank((t) => (t < 3000 ? pTop(t) : t < 3550 ? pKneel() : t < 3950 ? pStand() : []), 16000);
+  check("plank: a short kneel does not end; stand then walk-out ends as left_frame after 8s", rC && rC.reason === "left_frame" && rC.t >= 11000 && rC.t < 12500, JSON.stringify(rC));
+  // No ankle: not enough evidence to call knees-down, so a portrait kneel only warns.
   const portPlank = K({ left_shoulder: [80, 320], left_hip: [240, 325], left_knee: [360, 330], left_wrist: [110, 410] });
   const portKneel = K({ left_shoulder: [80, 320], left_hip: [240, 330], left_knee: [280, 405], left_wrist: [110, 410] });
   const rPort = runPlank((t) => (t < 3000 ? portPlank : portKneel), 12000, { w: 480, h: 640 });
-  check("plank portrait (no ankles): kneel to wrist line ends as knees", rPort && rPort.reason === "knees", JSON.stringify(rPort));
+  check("plank portrait (no ankles): kneel cannot end the hold", rPort === null, JSON.stringify(rPort));
   const rOk = runPlank((t) => (t >= 3000 && t < 3700 ? [] : pTop(t)), 8000);
   check("plank: 700 ms occlusion does not end", rOk === null, JSON.stringify(rOk));
 }

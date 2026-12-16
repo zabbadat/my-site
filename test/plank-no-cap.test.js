@@ -54,20 +54,18 @@ const run = (fr, onFrame) => { const h = P.createPlankHold(); let r, ended = nul
   check("10 min hold: callouts every 15 s from the credited hold clock (about 39 to 40)", said.length >= 39 && said.length <= 40 && said[0] === "15 seconds" && said.every((t, i) => t === w((i + 1) * 15)));
   const stop = run(frames(0, 130000, jitter)).h.stop(130000);
   check("Stop after 2 min still ends it: reason stopped, time credited", stop.ended && stop.reason === "stopped" && stop.ms > 120000); }
-{ const fr = frames(0, 300000, jitter).concat(frames(300000, 306500, () => sag));
-  const { ended } = run(fr);
-  check("form failure at 5 min still ends the set (reason sag)", ended && ended.r.reason === "sag" && ended.r.ms > 295000 && ended.r.ms < 301000);
-  // grace window: sag for 5000 ms or more ends (Dec 14: was 2500); the credited time is rolled back to when the bad stretch began
-  const startBad = 300000; const e2 = ended.r.ms;
+{ const fr = frames(0, 300000, jitter).concat(frames(300000, 330000, () => sag));
+  const { r, ended } = run(fr);
+  check("a 30s sag at 5 min warns and does not end the set", !ended && r.phase === "holding" && r.frame === "sag" && r.warning);
   const base = run(frames(0, 300000, jitter)).r.ms;
-  check("grace window 5000 ms: ends about 5 s into the bad stretch with the credited time rolled back to its start", ended.t - startBad >= 5000 && ended.t - startBad <= 5100 && Math.abs(e2 - base) < 100); }
+  check("the sag pauses the credited clock (time stays at the good hold)", r.ms > base - 2500 && r.ms < base + 500); }
 { const fr = frames(0, 120000, jitter).concat(frames(120000, 120700, () => sag), frames(120700, 125000, jitter));
   const { r, ended } = run(fr);
-  check("grace window unchanged: a 0.7 s sag that is fixed in time does not end the set", !ended && r.phase === "holding"); }
-{ const { v, said } = voice(); let n = 0;
+  check("a 0.7 s sag that is fixed in time does not end the set", !ended && r.phase === "holding"); }
+{ const { v, said } = voice();
   const fr = frames(0, 70000, jitter).concat(frames(70000, 76000, () => sag));
-  run(fr, (r) => { if (r.phase === "holding") { v.tick(r.ms); } else if (r.ended && !n) { n = 1; v.end(); } });
-  check("spoken callouts stop when the hold ends and none run past the credited time", said.length === 4 && said[3] === "One minute"); }
+  run(fr, (r) => { if (r.phase === "holding") v.tick(r.ms); });
+  check("a sag after one minute does not end the hold and does not speak past the paused clock", said.length === 4 && said[3] === "One minute"); }
 
 // ---- page wiring
 const tick = html.slice(html.indexOf("async function plankTick"), html.indexOf("function newPlankHold"));

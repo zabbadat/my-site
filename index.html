@@ -6080,6 +6080,9 @@ function speakPlankStart() {
   if (rec) GS.plankSpeak(rec); // before the hold can begin (lock-in needs readyMs of proper form after this)
   GS.plankSpeak(PLANK_START_LINE);
 }
+function plankDebugOn() {
+  try { return typeof location !== "undefined" && /(?:[?&])plankdebug=1(?:&|$)/.test(location.search || ""); } catch (e) { return false; }
+}
 function plankOutlineSet(r) {
   const el = $("plankOutline"); if (!el) return;
   el.classList.toggle("ok", !!(r && r.framing && r.framing.ok));
@@ -6096,6 +6099,7 @@ async function plankTick(id = plankLoopId) {
     if (window.ZabPfp) window.ZabPfp.plankFrame(vid, kps, plankHold && plankHold.phase, tFrame); // PFP from camera open (also before the hold starts); visual only, never throws
     if (plankHold) {
       const r = plankHold.update(poses && poses[0] ? poses[0].keypoints : [], tFrame, { w: vid.videoWidth || 0, h: vid.videoHeight || 0 });
+      if (plankDebugOn() && r && r.debug) console.log("[plank]", r.debug);
       plankOutlineSet(r);
       plankCue(r);
       // Frozen/repeat (pose stillness) never ends a hold; neither does crossing a personal record (prUpdate runs only in plankEnded).

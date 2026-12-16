@@ -99,17 +99,23 @@ check("get-set: plank time voice has no end cap (marks past 60 s / 60 min)", G.P
   check("createLiveness still flags an exactly repeating raw loop as repeat (detector only)", hit === "repeat");
 }
 
-// ---- real breaks still end the set (credit rolled back to the start of the bad stretch)
-function breakCase(name, after, reason) {
-  const { ended } = run(seq(0, 5000, jitter).concat(seq(5000, 11500, after)));
-  check(`${name} >5 s still ends the hold (reason ${reason})`, ended && ended.reason === reason && ended.ms > 3300 && ended.ms < 5100);
+// ---- surrender ends; borderline form only warns
+function breakCase(name, after, reason, until) {
+  const { ended } = run(seq(0, 5000, jitter).concat(seq(5000, until || 9000, after)));
+  check(`${name} ends the hold (reason ${reason})`, ended && ended.reason === reason && ended.ms > 3000 && ended.ms < 4200);
 }
-breakCase("knees down", () => knees, "knees");
+breakCase("knees down", () => K({ left_shoulder: [100, 300], left_wrist: [110, 400], left_hip: [300, 310], left_knee: [330, 400], left_ankle: [450, 400] }), "knees");
 breakCase("collapse (flat on the floor)", () => SY.kpsOf(SY.POSE.collapse, { noise: 0 }), "collapse");
-breakCase("stood up", () => stand, "standing");
-breakCase("hips sag", () => sag, "sag");
-breakCase("hips pike", () => pike, "pike");
-breakCase("body left the frame", () => [], "left_frame");
+breakCase("stood up", () => stand, "standing", 14000);
+breakCase("body left the frame", () => [], "left_frame", 14000);
+{
+  const { r, ended } = run(seq(0, 5000, jitter).concat(seq(5000, 36000, () => sag)));
+  check("hips sag for 30s warns and does not end", !ended && r.phase === "holding" && r.frame === "sag" && r.warning);
+}
+{
+  const { r, ended } = run(seq(0, 5000, jitter).concat(seq(5000, 36000, () => pike)));
+  check("hips pike for 30s warns and does not end", !ended && r.phase === "holding" && r.frame === "pike" && r.warning);
+}
 {
   const { r, ended } = run(seq(0, 5000, jitter).concat(seq(5000, 5700, () => sag), seq(5700, 9000, jitter)));
   check("a brief real sag (<1 s) that is fixed does not end the set", !ended && r.phase === "holding");

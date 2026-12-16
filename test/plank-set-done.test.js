@@ -8,7 +8,7 @@ const K = (o, score = 0.9) => Object.entries(o).map(([name, [x, y]]) => ({ name,
 const pose = (hipDy = 0, j = 0) => K({ left_shoulder: [100 + j, 300], left_elbow: [105, 360], left_wrist: [110, 400], left_hip: [300 - j, 310 + hipDy], left_knee: [400, 315 + hipDy / 2], left_ankle: [500 + j, 320] });
 const jitter = (t) => pose(0, Math.sin(t / 37) * 1.5 + Math.cos(t / 91));
 const sag = pose(60), pike = pose(-70);
-const knees = K({ left_shoulder: [100, 300], left_hip: [300, 310], left_knee: [330, 400], left_ankle: [450, 400] });
+const knees = K({ left_shoulder: [100, 300], left_wrist: [110, 400], left_hip: [300, 310], left_knee: [330, 400], left_ankle: [450, 400] });
 const stand = K({ left_shoulder: [300, 50], left_hip: [300, 250], left_knee: [302, 350], left_ankle: [304, 450] });
 const seq = (from, to, f, dt = 33) => { const a = []; for (let t = from; t < to; t += dt) a.push([t, f(t)]); return a; };
 const hold = (frames) => { const h = P.createPlankHold(); let r; for (const [t, k] of frames) r = h.update(k, t); return { h, r }; };
@@ -31,12 +31,18 @@ function env() {
 }
 const says = (c) => c.log.filter((x) => x.startsWith("say:"));
 
+const warns = [
+  ["hips sag", seq(0, 5000, jitter).concat(seq(5000, 20000, () => sag)), "sag"],
+  ["hips pike", seq(0, 5000, jitter).concat(seq(5000, 20000, () => pike)), "pike"],
+];
+for (const [name, frames, frame] of warns) {
+  const { r } = hold(frames);
+  check(`${name}: warns and does not end the hold`, !r.ended && r.phase === "holding" && r.frame === frame && r.warning);
+}
 const cases = [
-  ["bad form: hips sag", seq(0, 5000, jitter).concat(seq(5000, 11000, () => sag)), "sag"],
-  ["bad form: hips pike", seq(0, 5000, jitter).concat(seq(5000, 11000, () => pike)), "pike"],
-  ["knees down", seq(0, 5000, jitter).concat(seq(5000, 11000, () => knees)), "knees"],
-  ["stood up", seq(0, 5000, jitter).concat(seq(5000, 11000, () => stand)), "standing"],
-  ["body left the frame", seq(0, 5000, jitter).concat(seq(5000, 11000, () => [])), "left_frame"],
+  ["knees down", seq(0, 5000, jitter).concat(seq(5000, 9000, () => knees)), "knees"],
+  ["stood up", seq(0, 5000, jitter).concat(seq(5000, 14000, () => stand)), "standing"],
+  ["body left the frame", seq(0, 5000, jitter).concat(seq(5000, 14000, () => [])), "left_frame"],
   ["collapsed to the floor", seq(0, 5000, jitter).concat(seq(5000, 11000, () => K({ left_shoulder: [205, 348], left_elbow: [250, 341], left_wrist: [200, 340], left_hip: [345, 335], left_knee: [440, 330], left_ankle: [535, 330] }))), "collapse"],
 ];
 for (const [name, frames, reason] of cases) {
