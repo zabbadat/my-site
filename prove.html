@@ -121,6 +121,7 @@ html{animation:zabHoneyDrift linear both;animation-timeline:scroll(root)}
 }
 html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:fullscreen)){background-image:none;animation:none}
 html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:fullscreen)) body{background:#0e1412}
+.footer-hive{margin:.5rem 0 0;color:#F7F1E6;font-weight:600;text-align:center}
 </style>
 </head>
 <body>
@@ -131,7 +132,7 @@ html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:
   <section id="proofHost">
     <h1 id="proofTitle">Proof of humanity over AI</h1>
     <p class="sub">Proof of any action</p>
-    <p>Go live doing any real action while promoting your selected brand. Your profile picture covers your face.</p>
+    <p id="proveTagline">Go live, grow your hive.</p>
     <p id="coverNote" class="note small"></p>
     <div class="cover-pick"><button type="button" class="cover-pill" id="coverPillPage" data-cover-open data-cover-aria aria-haspopup="dialog" aria-expanded="false"><img class="cover-thumb" src="/zd-square.png" alt="" width="36" height="36"><span data-cover-label>Choose the picture that covers your face.</span></button></div>
     <div class="btns"><button type="button" class="btn" id="proofCamBtn">Prove it non-robot</button></div>
@@ -179,7 +180,7 @@ html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:
     <p class="small">The streamer's face is covered on their device before the video is sent. Faces are never shown here.</p>
   </section>
   </main>
-  <footer><p>© 2026 Zabbadat<sup style="font-size:0.5em">™</sup> · www.zabbadat.com · Preview build.</p></footer>
+  <footer><p>© 2026 Zabbadat<sup style="font-size:0.5em">™</sup> · www.zabbadat.com · Preview build.</p><p class="footer-hive" id="footerHive">Go live, grow your hive.</p></footer>
   <script src="/pfp.js"></script>
   <script src="/signin-gate.js"></script>
   <script src="/bpp.js"></script>

@@ -99,6 +99,47 @@
       reset: function () { good = 0; cur = null; }
     };
   }
+  // Cover motion (owner Dec 16): the drawn logo used to change size by a few percent on almost every
+  // tracking frame (landmark noise in the face points that set the radius), which read as an erratic pulse.
+  // Now: a dead zone that ignores tiny changes (wider when the face fills the frame), a One Euro filter on x, y and r,
+  // and one gentle time-based sine breath, scale 1.00 -> 1.05 -> 1.00 over 3.5 s, drawn only outward so the face stays covered.
+  // Position and size filtering never shrink the cover below the tracked radius. prefers-reduced-motion: no breath.
+  function createCoverMotion(opts) {
+    var o = Object.assign({ periodMs: 3500, pulseAmp: 0.05, minCutoff: 1.0, beta: 0.04, dCutoff: 1.0, deadMin: 0.6, deadK: 0.012, deadRMin: 0.4, deadRK: 0.02, coverK: 0.06, closeR: 0.2, closeBoost: 1.8, snapK: 0.6, snapRK: 0.35 }, opts || {});
+    var st = null;
+    function alpha(cutoff, dt) { var tau = 1 / (2 * Math.PI * cutoff); return 1 / (1 + tau / dt); }
+    function euro(key, dkey, x, dt, minc) {
+      var dx = (x - st[key]) / dt;
+      var aD = alpha(o.dCutoff, dt);
+      st[dkey] = st[dkey] + aD * (dx - st[dkey]);
+      var a = alpha(minc + o.beta * Math.abs(st[dkey]), dt);
+      st[key] = st[key] + a * (x - st[key]);
+    }
+    return {
+      reset: function () { st = null; },
+      pulse: function (now, reduce) { if (reduce) return 1; var ph = ((now % o.periodMs) + o.periodMs) % o.periodMs / o.periodMs; return 1 + o.pulseAmp * 0.5 * (1 - Math.cos(2 * Math.PI * ph)); },
+      step: function (c, now, size, reduce) {
+        if (!c) { st = null; return null; }
+        now = +now || 0;
+        if (!st || now < st.t) { st = { x: c.x, y: c.y, r: c.r, ax: c.x, ay: c.y, ar: c.r, dx: 0, dy: 0, dr: 0, t: now }; }
+        else {
+          var dt = Math.max(0.004, Math.min(0.2, (now - st.t) / 1000)); st.t = now;
+          var close = size > 0 && c.r > size * o.closeR ? o.closeBoost : 1; // close range: face fills the frame
+          var jump = Math.hypot(c.x - st.x, c.y - st.y) > Math.max(c.r, st.r) * o.snapK || Math.abs(c.r - st.r) > Math.max(c.r, st.r) * o.snapRK;
+          if (jump) { st.x = c.x; st.y = c.y; st.r = c.r; st.ax = c.x; st.ay = c.y; st.ar = c.r; st.dx = st.dy = st.dr = 0; } // real movement / new lock: follow at once
+          else {
+            var dead = Math.max(o.deadMin, c.r * o.deadK) * close, deadR = Math.max(o.deadRMin, c.r * o.deadRK) * close;
+            if (Math.hypot(c.x - st.ax, c.y - st.ay) >= dead) { st.ax = c.x; st.ay = c.y; }
+            if (Math.abs(c.r - st.ar) >= deadR) { st.ar = c.r; }
+            var minc = o.minCutoff / close;
+            euro("x", "dx", st.ax, dt, minc); euro("y", "dy", st.ay, dt, minc); euro("r", "dr", st.ar, dt, minc);
+          }
+        }
+        var base = Math.max(st.r * (1 + o.coverK), c.r); // steady size just above the noise; never smaller than the tracked cover
+        return { x: st.x, y: st.y, r: base * this.pulse(now, reduce), src: c.src };
+      }
+    };
+  }
   // Cover source = the same one every other Zabbadat camera uses: pfp.js pictureSrc() (the member's Brand Profile Picture
   // pick, set by bpp.js through ZabPfp.setPicture) and, when there is no pick or the pick fails, the built-in Zabbadat
   // logo. The Google/X account photo is never used. Never a bare face.
@@ -164,7 +205,7 @@
   }
 
   var api = { P: P, ACTIONS: ACTIONS, COVERS: COVERS, CODE_LEN: CODE_LEN, actionLabel: actionLabel, genCode: genCode, isValidCode: isValidCode,
-    watchCodeFromUrl: watchCodeFromUrl, watchLink: watchLink, coverFor: coverFor, createGate: createGate, coverChoice: coverChoice, okPic: okPic, fmtClock: fmtClock,
+    watchCodeFromUrl: watchCodeFromUrl, watchLink: watchLink, coverFor: coverFor, createGate: createGate, createCoverMotion: createCoverMotion, coverChoice: coverChoice, okPic: okPic, fmtClock: fmtClock,
     firestoreSig: firestoreSig, localSig: localSig, etStamp: etStamp };
   if (isNode) module.exports = api;
 
@@ -280,7 +321,7 @@
     var raf = root.requestAnimationFrame ? root.requestAnimationFrame.bind(root) : function (f) { return setTimeout(f, 33); };
     while (S.running) {
       var v = S.vid;
-      if (doc.hidden) { S.gate.reset(); if (S.out.width) compose("blanket", null, "Paused while this tab is in the background."); await new Promise(function (r) { setTimeout(r, 250); }); continue; }
+      if (doc.hidden) { S.gate.reset(); if (S.motion) S.motion.reset(); if (S.out.width) compose("blanket", null, "Paused while this tab is in the background."); await new Promise(function (r) { setTimeout(r, 250); }); continue; }
       if (!(v && v.readyState >= 2 && v.videoWidth > 0)) { if (S.out.width) compose("blanket", null, "Starting camera\u2026"); await new Promise(raf); continue; }
       var k = sizeTo(v.videoWidth, v.videoHeight), w = S.snap.width, h = S.snap.height;
       S.snap.getContext("2d").drawImage(v, 0, 0, w, h);
@@ -291,7 +332,10 @@
       var stale = Date.now() - t0 > P.staleMs; // the model took too long: this pose may not match what is about to show
       var c = kps && !stale ? coverFor(kps, w, h) : null;
       var st = S.gate.step(c);
-      compose(st.mode, st.c, st.mode === "cover" ? "" : why);
+      var shown = st.c;
+      if (st.mode === "cover" && st.c) { if (!S.motion) S.motion = createCoverMotion(); var rm = false; try { rm = !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (eR) {} shown = S.motion.step(st.c, root.performance && root.performance.now ? root.performance.now() : Date.now(), Math.min(w, h), rm); }
+      else if (S.motion) S.motion.reset();
+      compose(st.mode, shown, st.mode === "cover" ? "" : why);
       S.lastPoseT = Date.now();
       await new Promise(raf);
     }
@@ -349,7 +393,7 @@
     S.vid = v; try { await v.play(); } catch (e) {}
     if (gen !== S.gen) { try { S.raw && S.raw.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} S.raw = null; S.vid = null; return; }
     S.snap = doc.createElement("canvas");
-    S.out.width = OW; S.out.height = OH; S.gate.reset(); S.running = true;
+    S.out.width = OW; S.out.height = OH; S.gate.reset(); if (S.motion) S.motion.reset(); S.running = true;
     compose("blanket", null, "Loading face tracking\u2026 your face stays hidden until it locks.");
     var vt = S.out.captureStream(P.fps).getVideoTracks()[0];
     S.outStream = new root.MediaStream([vt].concat(S.raw.getAudioTracks()));
@@ -378,9 +422,7 @@
   function leaveToHome() {
     try {
       if (watchCodeFromUrl(root.location.search)) return false;
-      var ref = "", same = false;
-      try { ref = doc.referrer || ""; same = !!ref && new URL(ref, root.location.href).origin === root.location.origin; } catch (e) { same = false; }
-      if (same && root.history && root.history.length > 1) { root.history.back(); return true; }
+      // Dec 16 (owner): always a fresh same-origin load of home; going back in history could land outside the app's allowed pages.
       root.location.replace("/"); return true;
     } catch (e) { try { root.location.href = "/"; } catch (e2) {} return true; }
   }

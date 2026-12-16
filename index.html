@@ -1718,11 +1718,17 @@ try{
   <section class="zh-prove-section" id="proveSection" aria-label="Prove it non-robot live stream">
     <button class="btn zh-prove" id="proveBtn" type="button" aria-label="press prove non-robot">press prove non-robot</button>
     <p class="zh-hero-bpp-row"><button type="button" class="bpp-room-btn" id="bppSelectHereHero" aria-controls="bpp" aria-expanded="false">brand profile select here</button></p>
-    <p class="zh-hero-dict-row"><button type="button" class="btn home-dict-prove" id="proveDictBtn">The point is to prove non-AI</button></p>
-    <p class="zh-prove-nonai" id="proveNonAi">Prove it non-AI</p>
-    <p class="zh-prove-hint" id="proveHint">Go live doing any real action while promoting your selected brand. Your profile picture covers your face.</p>
+    <p class="zh-hero-dict-row"><span class="zh-hero-dict-text" id="proveDictBtn">The point is to prove non-AI.</span></p>
+    <p class="zh-prove-hint" id="proveHint">Go live, grow your hive.</p>
+    <p class="zh-hive-nod" id="heroHiveNod"><svg class="zab-bee" viewBox="0 0 32 24" width="22" height="17" aria-hidden="true" focusable="false"><ellipse cx="12" cy="7" rx="5" ry="3" fill="#FFFDF7" fill-opacity=".85" stroke="#C4A574" stroke-width=".6" transform="rotate(-25 12 7)"/><ellipse cx="18.5" cy="6.5" rx="4.5" ry="2.8" fill="#FFFDF7" fill-opacity=".7" stroke="#C4A574" stroke-width=".6" transform="rotate(20 18.5 6.5)"/><ellipse cx="15" cy="14" rx="8" ry="5.2" fill="#F2B233" stroke="#3B2608" stroke-width="1"/><path d="M12.5 9.4v9.2M17 9.1v9.8" stroke="#3B2608" stroke-width="1.8"/><circle cx="24.2" cy="13.2" r="2.6" fill="#3B2608"/><path d="M7 14l-3.2.8" stroke="#3B2608" stroke-width="1.2" stroke-linecap="round"/><path d="M26.3 11.6l2-2.2M26.6 12.6l2.6-.6" stroke="#3B2608" stroke-width=".8" stroke-linecap="round"/></svg><span>Straight from the hive.</span></p>
   </section>
+  <div class="home-dict-block" id="homeDictBlock">
+    <div class="home-dict-plate">
+      <p class="home-dict-head" id="homeDictHead">The point is to prove non-AI.</p>
+      <p class="home-dict-brand" id="homeDictBrand">The point is to prove you're a brand or a hive.</p>
   <p class="home-dict" id="homeDict"><strong>Zabbadat</strong> <i>(brand noun)</i>: a movement of action excellence in health equity and gamified wellness, in which any activity counts, including push-ups, plank, squats, steps, breathing, Washers, and go live doing any real action while promoting your selected brand. Your profile picture covers your face. All actions are time under tension. Earn <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> rewards and rank on the TUTS.</p>
+    </div>
+  </div>
 
   <section id="bppRoom" class="bpp-room" aria-labelledby="bppRoomTitle">
     <div class="bpp-room-inner">
@@ -1776,6 +1782,8 @@ try{
     </div>
   </section>
   </section>
+
+  <p class="hive-transition" id="hiveTransition"><svg class="zab-bee" viewBox="0 0 32 24" width="22" height="17" aria-hidden="true" focusable="false"><ellipse cx="12" cy="7" rx="5" ry="3" fill="#FFFDF7" fill-opacity=".85" stroke="#C4A574" stroke-width=".6" transform="rotate(-25 12 7)"/><ellipse cx="18.5" cy="6.5" rx="4.5" ry="2.8" fill="#FFFDF7" fill-opacity=".7" stroke="#C4A574" stroke-width=".6" transform="rotate(20 18.5 6.5)"/><ellipse cx="15" cy="14" rx="8" ry="5.2" fill="#F2B233" stroke="#3B2608" stroke-width="1"/><path d="M12.5 9.4v9.2M17 9.1v9.8" stroke="#3B2608" stroke-width="1.8"/><circle cx="24.2" cy="13.2" r="2.6" fill="#3B2608"/><path d="M7 14l-3.2.8" stroke="#3B2608" stroke-width="1.2" stroke-linecap="round"/><path d="M26.3 11.6l2-2.2M26.6 12.6l2.6-.6" stroke="#3B2608" stroke-width=".8" stroke-linecap="round"/></svg><span>Go live, grow your hive.</span></p>
 
   <aside class="promo-banner" id="promoBanner" aria-label="Giveaway">
     <svg class="promo-fall" viewBox="0 0 410 146" width="410" height="146" aria-hidden="true" focusable="false">
@@ -2990,14 +2998,37 @@ html.proof-fs-open,html.proof-fs-open body{overflow:hidden}
 .zh-title .zh-logo-band > svg.zab-ring{display:block;flex:none;width:clamp(13px,4.16vw,35px);height:clamp(13px,4.16vw,35px);margin:0 calc(-1 * clamp(5px,1.9vw,26px))}
 /* Honeycomb sheet (owner Dec 16, design review, owner go): one seamless flat-top hex tile (~72px across, lit from the top left, slight bevel) behind the cream hero and brand profile room, and the dark variant behind the definition and its Prove it non-AI row. Plain CSS + one small SVG each; no canvas, WebGL or JS. Desktop drifts a few px with scroll via a CSS scroll-driven animation; still on phones, coarse pointers and reduced motion. Off (plain backgrounds) while any camera, fullscreen view or the proof picture is open. */
 #proofRow.zh-proof-row,#proveSection.zh-prove-section,#bppRoom{background-image:url(/honeycomb-light.svg);background-repeat:repeat;background-size:72px 62.35px;background-position:0 0;background-attachment:scroll}
-#homeDict.home-dict{background-image:url(/honeycomb-dark.svg);background-repeat:repeat;background-size:72px 62.35px;background-position:0 0;background-attachment:scroll}
+#homeDictBlock.home-dict-block{background-color:#0b0f0e;background-image:url(/honeycomb-dark.svg);background-repeat:repeat;background-size:72px 62.35px;background-position:0 0;background-attachment:scroll}
 @media (min-width:700px) and (pointer:fine) and (prefers-reduced-motion:no-preference){
 @supports (animation-timeline:scroll()){
 @keyframes zabHoneyDrift{from{background-position:0 0}to{background-position:0 -48px}}
-#proofRow.zh-proof-row,#proveSection.zh-prove-section,#bppRoom,#homeDict.home-dict{animation:zabHoneyDrift linear both;animation-timeline:scroll(root)}
+#proofRow.zh-proof-row,#proveSection.zh-prove-section,#bppRoom,#homeDictBlock.home-dict-block{animation:zabHoneyDrift linear both;animation-timeline:scroll(root)}
 }
 }
-html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap:not([hidden])),:has(#coolingWrap:not([hidden])),:has(#tbCamWrap:not([hidden])),:has(#glbCamWrap:not([hidden])),:has(#zmCamWrap:not([hidden])),:has(#bppSnap:not([hidden])),:has(.cam-fs),:has(:fullscreen),:has(#proofFs:not([hidden])),:has(#todays-hide.th-fs),.zab-solo-cam-fs,.zab-cooling-fs,.th-fs-on,.proof-fs-open) :is(#proofRow.zh-proof-row,#proveSection.zh-prove-section,#bppRoom,#homeDict.home-dict){background-image:none;animation:none}
+html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap:not([hidden])),:has(#coolingWrap:not([hidden])),:has(#tbCamWrap:not([hidden])),:has(#glbCamWrap:not([hidden])),:has(#zmCamWrap:not([hidden])),:has(#bppSnap:not([hidden])),:has(.cam-fs),:has(:fullscreen),:has(#proofFs:not([hidden])),:has(#todays-hide.th-fs),.zab-solo-cam-fs,.zab-cooling-fs,.th-fs-on,.proof-fs-open) :is(#proofRow.zh-proof-row,#proveSection.zh-prove-section,#bppRoom,#homeDictBlock.home-dict-block){background-image:none;animation:none}
+
+/* Dec 16 batch (owner): honeycomb more prominent + 3D (SVG tiles), hero text scrim, definition cream plate with black lettering, plain-text hero line, tagline "Go live, grow your hive.", bee / hive nods. */
+#proofRow.zh-proof-row,#proveSection.zh-prove-section{position:relative}
+#proofRow.zh-proof-row::before,#proveSection.zh-prove-section::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 62% 58% at 50% 52%,rgba(247,241,230,.80) 0%,rgba(247,241,230,.62) 55%,rgba(247,241,230,0) 100%)}
+#proofRow.zh-proof-row>*,#proveSection.zh-prove-section>*{position:relative;z-index:1}
+.zh-proof-cap{text-shadow:0 0 6px #F7F1E6,0 0 10px #F7F1E6}
+#bppRoom .bpp-room-lead{text-shadow:0 0 6px #F7F1E6,0 0 10px #F7F1E6,0 0 3px #F7F1E6}
+.zh-hero-dict-row .zh-hero-dict-text{display:inline-block;font-family:Figtree,Outfit,sans-serif;font-weight:700;font-size:clamp(1.2rem,2.4vw,1.35rem);line-height:1.3;color:#17202A;cursor:default}
+.zh-prove-section .zh-prove-hint{font-weight:700;color:#17202A;letter-spacing:.01em}
+.zh-hive-nod{display:flex;align-items:center;justify-content:center;gap:.4rem;margin:.35rem 0 0;font-family:Figtree,Outfit,sans-serif;font-size:.85rem;color:#3d4652}
+.zab-bee{display:inline-block;flex:none;vertical-align:-.2em}
+.home-dict-block{padding:1rem 5% 1.3rem;background-repeat:repeat;background-size:72px 62.35px;background-position:0 0}
+.home-dict-plate{max-width:44rem;margin:0 auto;background:#F7F1E6;color:#000;border-radius:18px;padding:1.1rem 1.25rem 1.2rem;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 0 0 1px rgba(163,92,20,.28);text-align:left}
+.home-dict-plate .home-dict-head{margin:0 0 .3rem;font-family:Fraunces,'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:clamp(1.6rem,5.6vw,2.4rem);line-height:1.12;color:#000;text-align:center}
+.home-dict-plate .home-dict-brand{margin:0 0 .9rem;font-family:Figtree,Outfit,sans-serif;font-weight:600;font-size:clamp(1.02rem,3.2vw,1.25rem);line-height:1.35;color:#111;text-align:center}
+#homeDictBlock .home-dict{margin:0;padding:0;max-width:none;background:none;background-image:none;color:#000;text-indent:0;padding-left:0}
+#homeDictBlock .home-dict strong{color:#000}
+#homeDictBlock .home-dict i{color:#1a1a1a}
+.hive-transition{display:flex;align-items:center;justify-content:center;gap:.5rem;margin:0;padding:.9rem 6%;background:#0b0f0e;color:#F7F1E6;font-family:Figtree,Outfit,sans-serif;font-weight:600;font-size:.98rem;letter-spacing:.01em;text-align:center}
+.footer-hive{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.4rem;margin:.6rem 0 0;color:#F7F1E6;font-weight:600}
+.footer-hive .footer-hive-nod{font-weight:400;opacity:.85}
+#proveSection.zh-prove-section::after,#bppRoom::after{content:"";display:block;position:absolute;left:0;right:0;bottom:-1px;height:14px;pointer-events:none;z-index:1;background-repeat:repeat-x;background-size:48px 14px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='14' viewBox='0 0 48 14'%3E%3Cpath d='M0 0h48v3c-4 0-5 1-5 4a3 3 0 0 1-6 0c0-3-1-4-5-4s-5 2-5 6a3.4 3.4 0 0 1-6.8 0c0-4-1-6-5-6s-5 1-5 3.5a2.8 2.8 0 0 1-5.6 0C4.6 4 4 3 0 3z' fill='%23E0A12A' fill-opacity='.55'/%3E%3C/svg%3E")}
+#bppRoom{position:relative}
 </style>
   <section id="todays-hide" class="th-locked">
     <h2 class="th-kicker">Today's Hide</h2>
@@ -3645,6 +3676,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
       <a class="social-btn" href="https://discord.gg/ebDugMwgSZ" target="_blank" rel="noopener" aria-label="Zabbadat on Discord" data-brand="discord"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9 0 13.6.3 18.1a19.9 19.9 0 0 0 6 3l1.3-2.1a13 13 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.8-9.8-3.6-13.7ZM8.7 15.4c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm6.6 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg></a>
     </div>
   <p class="footer-zh"><a href="#za-honey">Za Honey by Zabbadat</a></p>
+  <p class="footer-hive" id="footerHive"><svg class="zab-bee" viewBox="0 0 32 24" width="22" height="17" aria-hidden="true" focusable="false"><ellipse cx="12" cy="7" rx="5" ry="3" fill="#FFFDF7" fill-opacity=".85" stroke="#C4A574" stroke-width=".6" transform="rotate(-25 12 7)"/><ellipse cx="18.5" cy="6.5" rx="4.5" ry="2.8" fill="#FFFDF7" fill-opacity=".7" stroke="#C4A574" stroke-width=".6" transform="rotate(20 18.5 6.5)"/><ellipse cx="15" cy="14" rx="8" ry="5.2" fill="#F2B233" stroke="#3B2608" stroke-width="1"/><path d="M12.5 9.4v9.2M17 9.1v9.8" stroke="#3B2608" stroke-width="1.8"/><circle cx="24.2" cy="13.2" r="2.6" fill="#3B2608"/><path d="M7 14l-3.2.8" stroke="#3B2608" stroke-width="1.2" stroke-linecap="round"/><path d="M26.3 11.6l2-2.2M26.6 12.6l2.6-.6" stroke="#3B2608" stroke-width=".8" stroke-linecap="round"/></svg><span>Go live, grow your hive.</span> <span class="footer-hive-nod">Straight from the hive.</span></p>
   <p class="footer-netlify" style="font-size:.72rem;opacity:.55;margin:.4rem 0 0"><a href="https://www.netlify.com" rel="noopener" style="color:inherit">Powered by Netlify</a></p>
   <p class="footer-credit"><span>Powered by Za Honey</span><a class="zh-logo-link" href="#za-honey" aria-label="Za Honey: go to the Za Honey section"><picture><source srcset="/za-honey-logo.webp" type="image/webp"><img src="/za-honey-logo.png" width="207" height="240" alt="Za Honey logo" loading="lazy" decoding="async"></picture></a><span class="zh-shopify" data-shopify-url="">Za Honey on Shopify, coming soon</span></p>
   </footer>
@@ -5032,8 +5064,6 @@ if ($("tileSets")) $("tileSets").onclick = (e) => heroGo("sets", e);
 // a full-screen camera with the Brand Profile Picture / logo face cover forced on and a "Show any real action" label, then Go live through the existing stream path
 // (zabba-live.js, proofLive signaling). Signed-out: the same sign-in gate (Sign in, or Practice = camera preview only; going live still needs an account).
 if ($("proveBtn")) $("proveBtn").onclick = () => { const go = () => { location.href = "/prove.html?start=1"; }; if (!requireSignIn("prove", null, { camera: true })) return; go(); };
-// Dec 16: "The point is to prove non-AI" (#proveDictBtn, now in the hero stack) uses the very same handler (same sign-in-first gate, no bypass).
-if ($("proveDictBtn") && $("proveBtn")) $("proveDictBtn").onclick = $("proveBtn").onclick;
 // Home profile picture + proof row: the picture is the visitor's Brand Profile Picture pick (pfp.js pictureSrc(), fed by bpp.js) or the Zabbadat logo. Tap = full-screen view
 // with the "Proof of humanity over AI" statement overlaid (role=dialog; Close button, Esc and tap-outside close; focus goes to Close and returns to the picture).
 (function proofPicInit() {
