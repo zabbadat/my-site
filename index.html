@@ -950,7 +950,7 @@ body:has(#plankWrap.cam-fs) #plankStatus,body:has(#plankWrap:fullscreen) #plankS
 #zmGame.cam-fs::before,#zmLiveSlot.cam-fs::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * env(safe-area-inset-top,0px) - 120px);height:calc(100% + env(safe-area-inset-top,0px) + 240px);background:#000;z-index:0;pointer-events:none}
 #zmGame:fullscreen,#zmLiveSlot:fullscreen,#zmGame:-webkit-full-screen,#zmLiveSlot:-webkit-full-screen{position:fixed!important;inset:0;z-index:2147483000;width:100%;height:100%;margin:0;padding:0;background:#000}
 html.zab-solo-cam-fs,html.zab-solo-cam-fs body{position:fixed!important;inset:0;overflow:hidden!important;overscroll-behavior:none!important;touch-action:none;-webkit-overflow-scrolling:auto;height:100vh;height:100dvh;height:100lvh;width:100%;max-width:100%;margin:0!important;padding:0!important;background:#000!important}
-html.zab-solo-cam-fs #pinHead,html.zab-solo-cam-fs nav,html.zab-solo-cam-fs #sessionStrip,html.zab-solo-cam-fs .promo-banner,html.zab-solo-cam-fs #pfpProtectDef,html.zab-solo-cam-fs #playEarn10k,html.zab-solo-cam-fs .pe-10k,html.zab-solo-cam-fs #playEarnNutrition,html.zab-solo-cam-fs .home-art,html.zab-solo-cam-fs .home-line,html.zab-solo-cam-fs .pe-chrome{display:none!important;visibility:hidden!important;pointer-events:none!important}
+html.zab-solo-cam-fs #pinHead,html.zab-solo-cam-fs nav,html.zab-solo-cam-fs #sessionStrip,html.zab-solo-cam-fs .promo-banner,html.zab-solo-cam-fs #pfpProtectDef,html.zab-solo-cam-fs #playEarn10k,html.zab-solo-cam-fs .pe-10k,html.zab-solo-cam-fs #playEarnNutrition,html.zab-solo-cam-fs .home-art,html.zab-solo-cam-fs .home-line,html.zab-solo-cam-fs .pe-chrome,html.zab-solo-cam-fs #bppRoom{display:none!important;visibility:hidden!important;pointer-events:none!important}
 #zmGame.cam-fs .washers-fs-strip,#zmLiveSlot.cam-fs .washers-fs-strip{display:none!important}
 #zmCamBox.cam-fs .washers-fs-strip,#zlStage.cam-fs .washers-fs-strip{display:flex;flex:0 0 auto;border-radius:0;padding-top:calc(.45rem + env(safe-area-inset-top,0px));pointer-events:none}
 .washers-fs-strip[hidden]{display:none!important}
@@ -1704,7 +1704,7 @@ try{
       <span class="zh-proof-cap">Your brand profile picture</span>
     </button>
     <div class="zh-proof-text">
-      <p class="zh-proof-head" id="proofHead">Proof of humanity over AI</p>
+      <p class="zh-proof-head" id="proofHead">proof human non-AI</p>
       <p class="zh-proof-sub" id="proofSub">Proof of any action</p>
     </div>
   </div>
@@ -1716,12 +1716,22 @@ try{
     </figure>
   </div>
   <section class="zh-prove-section" id="proveSection" aria-label="Prove it non-robot live stream">
-    <button class="btn zh-prove" id="proveBtn" type="button">Prove it non-robot</button>
+    <button class="btn zh-prove" id="proveBtn" type="button" aria-label="press prove non-robot">press prove non-robot</button>
+    <p class="zh-prove-nonai" id="proveNonAi">Prove it non-AI</p>
     <p class="zh-see-row"><button type="button" class="zh-see-proof" id="seeProofBtn" aria-haspopup="dialog" aria-controls="proofFs">See the proof</button></p>
     <p class="zh-prove-hint" id="proveHint">Go live doing any real action, fishing, cooking, setting up a camera. Your profile picture covers your face.</p>
   </section>
-  <p class="home-dict" id="homeDict"><strong>Zabbadat</strong> <i>(verb noun)</i>: a movement of action excellence in health equity and gamified wellness, in which activities include the plank push press, the Gyatt limbo squat, Zabba Washers, and the plank, alongside 10,000 steps and Za Honey nutrition. All actions are time under tension. Earn <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> rewards and rank on the TUTS.</p>
+  <p class="home-dict" id="homeDict"><strong>Zabbadat</strong> <i>(brand noun)</i>: a movement of action excellence in health equity and gamified wellness, in which any activity counts, including push-ups, plank, squats, steps, breathing, Washers, and going live doing any real action while promoting your selected brand. Your profile picture covers your face. All actions are time under tension. Earn <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> rewards and rank on the TUTS.</p>
 
+  <section id="bppRoom" class="bpp-room" aria-labelledby="bppRoomTitle">
+    <div class="bpp-room-inner">
+      <div class="bpp-room-pic"><img id="bppRoomImg" src="/zd-square.png" width="512" height="512" alt="Your brand profile picture" decoding="async"></div>
+      <div class="bpp-room-copy">
+        <h2 id="bppRoomTitle">Brand profile pics</h2>
+        <p class="bpp-room-lead" id="bppRoomLead">Pick the picture that covers your face on camera. Your pictures on every camera if you're recorded.</p>
+        <button type="button" class="bpp-room-btn" id="bppSelectHere" aria-controls="bpp" aria-expanded="false">brand profile select here</button>
+      </div>
+    </div>
   <section id="bppSection" class="bpp-section" hidden>
     <div class="card bpp" id="bpp" aria-labelledby="bppTitle" hidden>
       <h2 id="bppTitle"><span data-bpp-label></span> <span class="bpp-badge" data-bpp-acronym aria-hidden="true"></span></h2>
@@ -1763,6 +1773,7 @@ try{
       <button class="btn ghost bpp-small" id="bppAgain" type="button" hidden>Try another file</button>
       <p class="fine" id="bppCaption">Only upload pictures you have the rights to. No one else's face without their consent. Pictures are resized to match the format to cover your face and to keep you undoxed.</p>
     </div>
+  </section>
   </section>
 
   <aside class="promo-banner" id="promoBanner" aria-label="Giveaway">
@@ -2255,7 +2266,7 @@ try{
 #coolingAlignCount{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;font-weight:800;font-size:1.55rem;line-height:1;color:#C6FF00;pointer-events:none}
 /* Full-screen Sitkari camera (Fullscreen API + iOS Safari fixed-inset 100dvh fallback) */
 html.zab-cooling-fs,html.zab-cooling-fs body{overflow:hidden!important;overscroll-behavior:none!important}
-html.zab-cooling-fs #pinHead,html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .promo-banner,html.zab-cooling-fs #pfpProtectDef,html.zab-cooling-fs #playEarn10k,html.zab-cooling-fs #playEarnNutrition,html.zab-cooling-fs .home-art,html.zab-cooling-fs .home-line{display:none!important;visibility:hidden!important;pointer-events:none!important}
+html.zab-cooling-fs #pinHead,html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .promo-banner,html.zab-cooling-fs #pfpProtectDef,html.zab-cooling-fs #playEarn10k,html.zab-cooling-fs #playEarnNutrition,html.zab-cooling-fs .home-art,html.zab-cooling-fs .home-line,html.zab-cooling-fs #bppRoom{display:none!important;visibility:hidden!important;pointer-events:none!important}
 #coolingWrap:fullscreen,#coolingWrap:-webkit-full-screen,#coolingWrap.cam-fs{position:fixed!important;inset:0;z-index:2147483000;max-width:none!important;width:100%;width:100vw;height:100vh;height:100dvh;height:100lvh;min-height:100vh;min-height:100dvh;margin:0!important;padding:0!important;background:#000;display:flex;flex-direction:column;align-items:stretch;justify-content:center;overflow:hidden}
 #coolingWrap:fullscreen #coolingStage,#coolingWrap:-webkit-full-screen #coolingStage,#coolingWrap.cam-fs #coolingStage{position:relative;flex:1 1 auto;min-height:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000}
 #coolingWrap:fullscreen #coolingVid,#coolingWrap:-webkit-full-screen #coolingVid,#coolingWrap.cam-fs #coolingVid{width:100%;height:100%;object-fit:contain;border-radius:0!important;background:#000}
@@ -2946,6 +2957,27 @@ html.proof-fs-open,html.proof-fs-open body{overflow:hidden}
 .zh-prove-section .zh-see-proof,.zh-prove-section .zh-see-proof:hover{background:none!important;color:#1C6BFF!important;border:0;outline:0;box-shadow:none;padding:.6rem .9rem;min-height:44px;font-family:Figtree,Outfit,sans-serif;font-size:1.02rem;font-weight:600;text-decoration:underline;text-underline-offset:.22em;cursor:pointer}
 .zh-prove-section .zh-see-proof:focus-visible{outline:2px solid #1C6BFF;outline-offset:2px;border-radius:6px}
 .zh-prove-section .zh-prove-hint{color:#4a5360;opacity:1;font-family:Figtree,Outfit,sans-serif;margin-top:.5rem}
+/* Brand profile room (owner Dec 15): Sunroom cream, ink, one mango; Fraunces title, Figtree text. Wraps #bppSection. */
+#bppRoom{background:#F7F1E6;color:#17202A;padding:2.2rem 6% 2.4rem;font-family:Figtree,Outfit,sans-serif}
+#bppRoom .bpp-room-inner{display:flex;flex-direction:column;align-items:center;gap:1rem;max-width:52rem;margin:0 auto;text-align:center}
+#bppRoom .bpp-room-pic{flex:none;width:128px;height:128px;border-radius:50%;padding:5px;background:#F7F1E6;box-shadow:0 0 0 3px #FF5C2A,0 10px 26px rgba(23,32,42,.14)}
+#bppRoom .bpp-room-pic img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;background:#17202A}
+#bppRoom .bpp-room-copy{min-width:0}
+#bppRoom #bppRoomTitle{margin:0 0 .5rem;font-family:Fraunces,'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:clamp(1.85rem,7vw,2.75rem);line-height:1.08;letter-spacing:-.01em;color:#17202A}
+#bppRoom .bpp-room-lead{margin:0 auto 1.1rem;max-width:30rem;font-size:clamp(1rem,2.4vw,1.15rem);line-height:1.5;color:#4a5360}
+#bppRoom .bpp-room-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.75rem 1.6rem;border-radius:999px;border:2px solid #17202A;background:transparent;color:#17202A;font-family:Figtree,Outfit,sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:.01em;cursor:pointer;transition:background .2s ease,color .2s ease}
+#bppRoom .bpp-room-btn:hover{background:#17202A;color:#F7F1E6}
+#bppRoom .bpp-room-btn:focus-visible{outline:3px solid #1C6BFF;outline-offset:3px}
+#bppRoom #bppSection.bpp-section{padding:1.2rem 0 0}
+#bppRoom #bpp{background:#FFFCF7;color:#17202A;border:1px solid rgba(23,32,42,.12);border-radius:22px;box-shadow:0 12px 30px rgba(23,32,42,.08)}
+#bppRoom #bpp .bpp-lead,#bppRoom #bpp #bppOpen{display:none}
+#bppRoom #bpp .bpp-cell.is-sel .bpp-thumb{border-color:#FF5C2A;box-shadow:0 0 0 2px #FF5C2A}
+@media (min-width:701px){#bppRoom{padding:3rem 7% 3.2rem}#bppRoom .bpp-room-inner{flex-direction:row;align-items:center;gap:2.4rem;text-align:left}#bppRoom .bpp-room-pic{width:168px;height:168px}#bppRoom .bpp-room-lead{margin-left:0}}
+/* Hero copy (owner Dec 15, 10:40 PM ET): headline 'proof human non-AI' on one single prominent line, slightly larger; 'Prove it non-AI' line under the prove button. */
+.zh-proof-text .zh-proof-head{font-size:clamp(1.9rem,10.1vw,5.25rem);white-space:nowrap;text-wrap:nowrap}
+@media (max-width:700px){.zh-proof-row{padding-left:2%;padding-right:2%}.zh-proof-text{width:100%;max-width:none}}
+.zh-prove-section .zh-prove-nonai{margin:.85rem 0 0;font-family:Figtree,Outfit,sans-serif;font-weight:700;font-size:clamp(1.05rem,2.4vw,1.3rem);line-height:1.3;color:#17202A}
+.zh-prove-section .zh-prove-nonai + .zh-see-row{margin-top:.35rem}
 @media (prefers-reduced-motion:reduce){.zh-prove-section .btn.zh-prove{transition:none}.zh-prove-section .btn.zh-prove:hover{transform:none}}
 .zh-title .zh-sub{margin:.6rem 0 0;font-size:clamp(.72rem,3.6vw,1.3rem);line-height:1.4;color:rgba(235,240,236,.78)}
 .zh-title .eyebrow{font-size:4.62vw;letter-spacing:.12em;opacity:.95;margin-bottom:.5rem;white-space:nowrap;text-align:center;width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}

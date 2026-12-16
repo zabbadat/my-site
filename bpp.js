@@ -270,6 +270,8 @@
   function paint() {
     var card = $("bpp"); if (!card) return;
     card.hidden = !S.user; // signed out: no picker, no upload
+    try { var sb = $("bppSelectHere"); if (sb) sb.setAttribute("aria-expanded", S.user && S.open ? "true" : "false");
+      var ri = $("bppRoomImg"); if (ri) { var rs = ""; try { rs = (root.ZabPfp && root.ZabPfp.pictureSrc && root.ZabPfp.pictureSrc()) || ""; } catch (e) {} rs = rs || "/zd-square.png"; if (ri.getAttribute("src") !== rs) ri.src = rs; if (!ri._fb) { ri._fb = 1; ri.onerror = function () { if (ri.getAttribute("src") !== "/zd-square.png") ri.src = "/zd-square.png"; }; } } } catch (e) {}
     var wrap = $("bppSection"); if (wrap) wrap.hidden = !S.user; // signed out: the whole band is gone, no gap
     try { doc.body.classList.toggle("has-bpp", !!S.user); } catch (e) {}
     ["bppNavLink", "bppFootLink"].forEach(function (id) { var l = $(id); if (l) l.style.display = S.user ? "" : "none"; }); // BPP links only when it can open
@@ -469,6 +471,31 @@
       var l = $(id); if (!l || l._bppOpen) return; l._bppOpen = 1;
       l.addEventListener("click", function () { openPicker(); });
     });
+    // Brand profile room (owner Dec 15): "brand profile select here" opens the existing picker; signed out it uses the same sign-in path as #pfpDefBpp.
+    var selHere = $("bppSelectHere");
+    if (selHere && !selHere._bppOpen) {
+      selHere._bppOpen = 1;
+      selHere.addEventListener("click", function (e) {
+        var pin = doc.getElementById("pinHead");
+        var navh = pin && pin.offsetHeight ? pin.offsetHeight : (parseFloat((doc.documentElement && (doc.defaultView || root).getComputedStyle(doc.documentElement).getPropertyValue("--navh")) || "72") || 72);
+        var yOf = function (el) { return el.getBoundingClientRect().top + ((root.scrollY || (doc.documentElement && doc.documentElement.scrollTop) || 0)) - navh - 8; };
+        var go = function (el, focus) {
+          if (!el) return;
+          try { root.scrollTo({ top: Math.max(0, yOf(el)), behavior: "smooth" }); } catch (err) { try { root.scrollTo(0, Math.max(0, yOf(el))); } catch (err2) {} }
+          if (focus) { if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1"); try { el.focus({ preventScroll: true }); } catch (err) { try { el.focus(); } catch (err2) {} } }
+        };
+        if (!S.user) {
+          e.preventDefault();
+          try { sessionStorage.setItem("zabBppSelectAfterSignIn", "1"); } catch (err) {}
+          go($("signInBtn") || $("play"), true);
+          return;
+        }
+        e.preventDefault();
+        if (S.open) { S.open = false; paint(); return; } // tap again closes the picker
+        openPicker();
+        go($("bpp") || $("bppSection"), false);
+      });
+    }
     var defBpp = $("pfpDefBpp");
     if (defBpp && !defBpp._bppOpen) {
       defBpp._bppOpen = 1;
@@ -516,6 +543,8 @@
     stopSnap();
     stopAll(); S.user = uid ? user : null; S.fs = fs || S.fs; S.member = false; S.choice = DEFAULT_ID; S.uploads = []; S.adjust = null; S.open = false;
     if (S.user) loadCache();
+    if (S.user) { var want = false; try { want = sessionStorage.getItem("zabBppSelectAfterSignIn") === "1"; if (want) sessionStorage.removeItem("zabBppSelectAfterSignIn"); } catch (e) {}
+      if (want) setTimeout(function () { try { openPicker(); var el = $("bpp") || $("bppSection"); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 400); }
     applyPicture(); paint();
     if (!S.user || !S.fs) return;
     try {

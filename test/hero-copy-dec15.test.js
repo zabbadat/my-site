@@ -1,0 +1,33 @@
+// Hero copy + brand profile room (owner Dec 15, 10:40-10:53 PM ET). Staged only.
+const fs = require("fs"), path = require("path");
+let pass = 0, fail = 0;
+const check = (n, c) => { if (c) { pass++; console.log("PASS  " + n); } else { fail++; console.log("FAIL  " + n); } };
+const root = path.join(__dirname, "..");
+const idx = fs.readFileSync(path.join(root, "index.html"), "utf8"), bpp = fs.readFileSync(path.join(root, "bpp.js"), "utf8");
+const head = (idx.match(/<p class="zh-proof-head" id="proofHead">([^<]*)<\/p>/) || [])[1];
+check("hero headline is exactly 'proof human non-AI'", head === "proof human non-AI");
+check("hero headline is one single line: white-space nowrap, no <br>, and slightly larger (clamp up to 5.25rem, was 4.75rem)", /\.zh-proof-text \.zh-proof-head\{font-size:clamp\(1\.9rem,10\.1vw,5\.25rem\);white-space:nowrap;text-wrap:nowrap\}/.test(idx) && !/<br/.test(head || ""));
+check("subline 'Proof of any action' unchanged", /<p class="zh-proof-sub" id="proofSub">Proof of any action<\/p>/.test(idx));
+const btn = (idx.match(/<button class="btn zh-prove" id="proveBtn"[^>]*>([^<]*)<\/button>/) || []);
+check("hero button visible text and aria-label are exactly 'press prove non-robot'", btn[1] === "press prove non-robot" && /id="proveBtn" type="button" aria-label="press prove non-robot"/.test(idx) && !/press it non-robot/.test(idx));
+check("hero button still wired to the hard camera sign-in gate, then /prove.html?start=1", idx.includes('$("proveBtn").onclick = () => { const go = () => { location.href = "/prove.html?start=1"; }; if (!requireSignIn("prove", null, { camera: true })) return; go(); };'));
+check("'Prove it non-AI' is plain text directly under the button, then 'See the proof' unchanged", /<\/button>\s*<p class="zh-prove-nonai" id="proveNonAi">Prove it non-AI<\/p>\s*<p class="zh-see-row"><button type="button" class="zh-see-proof" id="seeProofBtn" aria-haspopup="dialog" aria-controls="proofFs">See the proof<\/button><\/p>/.test(idx));
+const dict = (idx.match(/<p class="home-dict" id="homeDict">([\s\S]*?)<\/p>/) || [])[1] || "";
+const dictText = dict.replace(/<span class="zab">[\s\S]*?<\/span>/, "ZAB").replace(/<[^>]+>/g, "");
+check("definition: (brand noun), owner-approved wording, period after 'selected brand', then 'Your profile picture covers your face.'",
+  dictText === "Zabbadat (brand noun): a movement of action excellence in health equity and gamified wellness, in which any activity counts, including push-ups, plank, squats, steps, breathing, Washers, and going live doing any real action while promoting your selected brand. Your profile picture covers your face. All actions are time under tension. Earn ZAB rewards and rank on the TUTS."
+  && /<strong>Zabbadat<\/strong> <i>\(brand noun\)<\/i>/.test(dict) && /<span class="zab">ZAB<svg class="zab-ring"/.test(dict));
+check("definition no longer has verb noun, fishing, cooking or setting up a camera", !/verb noun/.test(dict) && !/fishing|cooking|setting up a camera/i.test(dict));
+const dEnd = idx.indexOf("</p>", idx.indexOf('<p class="home-dict" id="homeDict">'));
+const room = idx.indexOf('<section id="bppRoom"'), sel = idx.indexOf('id="bppSelectHere"'), band = idx.indexOf('<section id="bppSection"'), promo = idx.indexOf('<aside class="promo-banner" id="promoBanner"');
+check("'brand profile select here' button exists right after the definition, inside #bppRoom, before the BPP band and #promoBanner", dEnd < room && room < sel && sel < band && band < promo && /^<\/p>\s*<section id="bppRoom"/.test(idx.slice(dEnd)));
+check("button label is exactly 'brand profile select here', a real button with aria-controls=bpp", /<button type="button" class="bpp-room-btn" id="bppSelectHere" aria-controls="bpp" aria-expanded="false">brand profile select here<\/button>/.test(idx));
+check("room copy: title 'Brand profile pics', body uses the owner's exact text", /<h2 id="bppRoomTitle">Brand profile pics<\/h2>/.test(idx) && idx.includes("<p class=\"bpp-room-lead\" id=\"bppRoomLead\">Pick the picture that covers your face on camera. Your pictures on every camera if you're recorded.</p>"));
+check("room preview image #bppRoomImg present, fed by pfp.js pictureSrc()", /<img id="bppRoomImg" src="\/zd-square\.png"/.test(idx) && /bppRoomImg/.test(bpp) && /ZabPfp\.pictureSrc\(\)/.test(bpp));
+const wire = bpp.slice(bpp.indexOf('var selHere = $("bppSelectHere")'), bpp.indexOf('var defBpp = $("pfpDefBpp")'));
+check("button opens the existing picker when signed in (openPicker), and signed out goes to the existing sign-in (#signInBtn/#play) like #pfpDefBpp, no camera", /openPicker\(\)/.test(wire) && /if \(!S\.user\)/.test(wire) && /\$\("signInBtn"\) \|\| \$\("play"\)/.test(wire) && !/getUserMedia/.test(wire));
+check("signed out then signed in: picker opens after sign-in (sessionStorage flag consumed in onUser)", /zabBppSelectAfterSignIn/.test(wire) && /zabBppSelectAfterSignIn[\s\S]{0,300}openPicker\(\)/.test(bpp.slice(bpp.indexOf("function onUser"))));
+check("existing BPP content kept: card title, lead, Choose a picture, grid, take/upload, caption", ['id="bppTitle"', 'class="bpp-lead"', 'id="bppOpen"', 'id="bppGrid"', 'id="bppTake"', 'id="bppUpload"', 'id="bppCaption"'].every((k) => idx.includes(k)));
+check("room hidden in solo camera / cooling full screen", /html\.zab-solo-cam-fs #bppRoom\{display:none/.test(idx) && /html\.zab-cooling-fs #bppRoom\{display:none/.test(idx));
+check("zero Pona in index.html and bpp.js", !/pona/i.test(idx + bpp));
+console.log("\n" + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
