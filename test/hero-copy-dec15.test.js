@@ -29,5 +29,5 @@ check("button opens the existing picker when signed in (openPicker), and signed 
 check("signed out then signed in: picker opens after sign-in (sessionStorage flag consumed in onUser)", /zabBppSelectAfterSignIn/.test(wire) && /zabBppSelectAfterSignIn[\s\S]{0,300}openPicker\(\)/.test(bpp.slice(bpp.indexOf("function onUser"))));
 check("existing BPP content kept: card title, lead, Choose a picture, grid, take/upload, caption", ['id="bppTitle"', 'class="bpp-lead"', 'id="bppOpen"', 'id="bppGrid"', 'id="bppTake"', 'id="bppUpload"', 'id="bppCaption"'].every((k) => idx.includes(k)));
 check("room hidden in solo camera / cooling full screen", /html\.zab-solo-cam-fs #bppRoom\{display:none/.test(idx) && /html\.zab-cooling-fs #bppRoom\{display:none/.test(idx));
-check("zero Pona in index.html and bpp.js", !/pona/i.test(idx + bpp));
+check("zero retired lane name in index.html and bpp.js", !new RegExp("p" + "ona", "i").test(idx + bpp));
 console.log("\n" + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
