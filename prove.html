@@ -109,6 +109,19 @@
     .prove-tag{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.06em;background:#0e1412;color:#c6ff00;border-radius:999px;padding:.15rem .6rem}
   </style>
   <link rel="stylesheet" href="/auth-buttons.css">
+<style id="honeycombCss">
+/* Honeycomb sheet, dark variant (owner Dec 16): shown while idle; off once the camera opens (html.prove-fs) and in the watch view. Still on phones, coarse pointers and reduced motion; desktop drifts a few px with scroll. */
+html{background-color:#0e1412;background-image:url(/honeycomb-dark.svg);background-repeat:repeat;background-size:72px 62.35px;background-position:0 0;background-attachment:scroll}
+body{background:transparent}
+@media (min-width:700px) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+@supports (animation-timeline:scroll()){
+@keyframes zabHoneyDrift{from{background-position:0 0}to{background-position:0 -48px}}
+html{animation:zabHoneyDrift linear both;animation-timeline:scroll(root)}
+}
+}
+html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:fullscreen)){background-image:none;animation:none}
+html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:fullscreen)) body{background:#0e1412}
+</style>
 </head>
 <body>
   <a class="brand" href="/"><img src="/zd-v2-mark.svg" width="32" height="32" alt=""><span>Zabbadat<sup style="font-size:0.5em">™</sup></span></a>

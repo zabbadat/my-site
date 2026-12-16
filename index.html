@@ -2988,6 +2988,16 @@ html.proof-fs-open,html.proof-fs-open body{overflow:hidden}
 .zh-title .zh-logo-band{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:clamp(13px,4.8vw,60px);margin:.6rem 0 .2rem;color:#fff}
 .zh-title .zh-logo-band > svg.tile-ic{display:block;flex:none;width:clamp(33px,10.4vw,88px);height:clamp(33px,10.4vw,88px)}
 .zh-title .zh-logo-band > svg.zab-ring{display:block;flex:none;width:clamp(13px,4.16vw,35px);height:clamp(13px,4.16vw,35px);margin:0 calc(-1 * clamp(5px,1.9vw,26px))}
+/* Honeycomb sheet (owner Dec 16, design review, owner go): one seamless flat-top hex tile (~72px across, lit from the top left, slight bevel) behind the cream hero and brand profile room, and the dark variant behind the definition and its Prove it non-AI row. Plain CSS + one small SVG each; no canvas, WebGL or JS. Desktop drifts a few px with scroll via a CSS scroll-driven animation; still on phones, coarse pointers and reduced motion. Off (plain backgrounds) while any camera, fullscreen view or the proof picture is open. */
+#proofRow.zh-proof-row,#proveSection.zh-prove-section,#bppRoom{background-image:url(/honeycomb-light.svg);background-repeat:repeat;background-size:72px 62.35px;background-position:0 0;background-attachment:scroll}
+#homeDict.home-dict,.home-dict-prove-row{background-image:url(/honeycomb-dark.svg);background-repeat:repeat;background-size:72px 62.35px;background-position:0 0;background-attachment:scroll}
+@media (min-width:700px) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+@supports (animation-timeline:scroll()){
+@keyframes zabHoneyDrift{from{background-position:0 0}to{background-position:0 -48px}}
+#proofRow.zh-proof-row,#proveSection.zh-prove-section,#bppRoom,#homeDict.home-dict,.home-dict-prove-row{animation:zabHoneyDrift linear both;animation-timeline:scroll(root)}
+}
+}
+html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap:not([hidden])),:has(#coolingWrap:not([hidden])),:has(#tbCamWrap:not([hidden])),:has(#glbCamWrap:not([hidden])),:has(#zmCamWrap:not([hidden])),:has(#bppSnap:not([hidden])),:has(.cam-fs),:has(:fullscreen),:has(#proofFs:not([hidden])),:has(#todays-hide.th-fs),.zab-solo-cam-fs,.zab-cooling-fs,.th-fs-on,.proof-fs-open) :is(#proofRow.zh-proof-row,#proveSection.zh-prove-section,#bppRoom,#homeDict.home-dict,.home-dict-prove-row){background-image:none;animation:none}
 </style>
   <section id="todays-hide" class="th-locked">
     <h2 class="th-kicker">Today's Hide</h2>
