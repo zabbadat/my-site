@@ -26,7 +26,7 @@ check("selfie-size logo: on the synthetic front-facing poses the logo diameter i
   const side = [K("nose", 150, 656, .61), K("left_eye", 152, 629, .56), K("right_eye", 151, 630, .57), K("left_ear", 210, 580, .75), K("right_ear", 211, 577, .70), K("left_shoulder", 314, 608, .69), K("right_shoulder", 316, 609, .67), K("left_hip", 670, 766, .63), K("right_hip", 665, 758, .51)];
   const cp = PS.coverFor(portrait, 720, 1280), cl = PS.coverFor(land, 640, 480), cs = PS.coverFor(side, 720, 1280);
   check("portrait selfie (720x1280): logo diameter at most 55% of the frame width (was ~1080 px, wider than the frame; now ~" + Math.round(2 * cp.r) + " px)", 2 * cp.r <= 0.55 * 720, JSON.stringify(cp));
-  check("portrait selfie: the logo still covers the eyes, nose and the visible ear", [0, 1, 2, 3].every((i) => inside(cp, portrait[i])), JSON.stringify(cp));
+  check("portrait selfie: the logo covers the eyes, nose and the near ear (a far ear is not the head)", [0, 1, 2, 4].every((i) => inside(cp, portrait[i])), JSON.stringify(cp));
   check("landscape (640x480): logo diameter at most 35% of the frame height (was ~400 px; now ~" + Math.round(2 * cl.r) + " px) and covers eyes, nose and ears", 2 * cl.r <= 0.35 * 480 && [0, 1, 2, 3, 4].every((i) => inside(cl, land[i])), JSON.stringify(cl));
   check("side-on push-up in an upright frame: logo covers eyes, nose and ears and its diameter is at most 30% of the frame width (now ~" + Math.round(2 * cs.r) + " px)", [0, 1, 2, 3, 4].every((i) => inside(cs, side[i])) && 2 * cs.r <= 0.3 * 720, JSON.stringify(cs));
   const stray = portrait.map((k) => k.name === "left_ear" ? K("left_ear", 700, 1200, .6) : k), cst = PS.coverFor(stray, 720, 1280);

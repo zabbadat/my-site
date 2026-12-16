@@ -23,7 +23,7 @@
   var isNode = typeof module !== "undefined" && module.exports && typeof require === "function";
   var PF = isNode ? require("./pfp.js") : (root && root.ZabPfp);
   function lib() { return PF || (root && root.ZabPfp) || null; }
-  var P = { pad: 1.15, faceScore: 0.15, faceK: 0.95, lockFrames: 2, shrinkK: 0.04, staleMs: 700, fps: 24, maxW: 1280, logo: "/zd-square.png", fitScore: 0.3, fitFar: 3.6, fitPad: 0.3, fitTop: 0.9, fitChin: 0.8 };
+  var P = { pad: 1.15, faceScore: 0.15, faceK: 0.95, lockFrames: 2, shrinkK: 0.04, staleMs: 700, fps: 24, maxW: 1280, logo: "/zd-square.png", fitScore: 0.3, headFromFace: 1.30, headMargin: 1.15 };
   var CODE_LEN = 5, ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   var ACTIONS = [{ id: "any", label: "Any real action" }];
   var COVERS = ["bpp", "logo"]; // Brand Profile Picture pick, else the built-in Zabbadat logo (never the Google/X photo)
@@ -54,17 +54,17 @@
       r = Math.max(r, d({ x: cx, y: cy }, c) + headW * P.faceK);
       face.forEach(function (k) { r = Math.max(r, d(k, c) + headW * 0.5); });
     }
-    // Selfie-size logo (owner Dec 15, 10:38 PM ET: the logo popped up too large and blocked the selfie view). When the eyes give a
-    // trustworthy head size, the logo is a head-sized disc on the face: it still covers the face (eyes, nose, ears, forehead, chin),
-    // but no longer grows to the shoulder-width "logo head" of pfp.js or to a stray ear / face point far from the eyes.
+    // Confident eyes: the drawn disc is the head, not the shoulder-width circle from pfp.js.
+    // Head extent = face-landmark radius x headFromFace (1.30). That factor reaches the skull above the ears
+    // and the chin below the nose, which the eye/nose/ear box does not include. The cover is headMargin (1.15) times that head.
     var fit = faceFit(kps, w, h);
-    if (fit && fit.r < r) { x0 = fit.x; y0 = fit.y; r = fit.r; }
+    if (fit) return { x: fit.x, y: fit.y, r: fit.r, src: c.src || "head" };
     return { x: x0, y: y0, r: r, src: c.src || "" };
   }
-  // Head-sized cover from the face points (owner Dec 15: selfie logo too large). Null when the eyes are not both confident,
-  // so the older sizing stays for those frames. The scale is the eye spread, or the nose-to-eye drop when the eyes overlap (profile).
-  // A face point far off the head (a stray detection) is ignored. The disc is centred on the kept face points and reaches
-  // the forehead above the eyes and the chin below the nose, plus a small margin.
+  // Head-sized cover. Null when the eyes are not both confident, so the older sizing stays for those frames.
+  // Face extent is the radius of the eye/nose/ear box (a far ear is dropped). Head extent is that radius times
+  // headFromFace (1.30): the landmarks stop at the ears, eyes and nose, and 1.30 reaches the hair and the chin.
+  // The disc is headMargin (1.15) times the head, centred on the same box.
   function faceFit(kps, w, h) {
     var by = {}; for (var i = 0; i < kps.length; i++) if (kps[i] && kps[i].name) by[kps[i].name] = kps[i];
     var good = function (k) { return k && isFinite(k.x) && isFinite(k.y) && (k.score == null || k.score >= P.fitScore); };
@@ -75,14 +75,16 @@
     if (nose && unit < nd * 1.2) unit = nd * 1.5; // profile
     if (!(unit > 2)) return null;
     var E = { x: ex, y: ey }, pts = [le, re]; if (nose) pts.push(nose);
-    [by.left_ear, by.right_ear].forEach(function (e) { if (good(e) && d(e, E) <= unit * P.fitFar) pts.push(e); });
+    // A real ear is within about two and a half eye-spans of the eyes. Farther than that is off the head.
+    [by.left_ear, by.right_ear].forEach(function (e) { if (good(e) && d(e, E) <= unit * 2.6) pts.push(e); });
     var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
     pts.forEach(function (k) { x1 = Math.min(x1, k.x); y1 = Math.min(y1, k.y); x2 = Math.max(x2, k.x); y2 = Math.max(y2, k.y); });
-    var cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, C = { x: cx, y: cy }, r = unit * 0.9;
-    pts.forEach(function (k) { r = Math.max(r, d(k, C) + unit * P.fitPad); });
-    r = Math.max(r, d({ x: cx, y: ey - unit * P.fitTop }, C), d({ x: cx, y: (nose ? Math.max(nose.y, y2) : y2) + unit * P.fitChin }, C));
+    var cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, C = { x: cx, y: cy }, faceR = 0;
+    pts.forEach(function (k) { faceR = Math.max(faceR, d(k, C)); });
+    if (!(faceR > 1)) return null;
+    var r = faceR * P.headFromFace * P.headMargin;
     r = Math.max(r, Math.min(w, h) * 0.04);
-    return { x: cx, y: cy, r: r };
+    return { x: cx, y: cy, r: r, faceR: faceR, headR: faceR * P.headFromFace };
   }
   // Lock gate: null -> blanket at once; a fresh lock must hold lockFrames frames; radius grows now, shrinks slowly.
   function createGate(opts) {
@@ -99,44 +101,61 @@
       reset: function () { good = 0; cur = null; }
     };
   }
-  // Cover motion (owner Dec 16): the drawn logo used to change size by a few percent on almost every
-  // tracking frame (landmark noise in the face points that set the radius), which read as an erratic pulse.
-  // Now: a dead zone that ignores tiny changes (wider when the face fills the frame), a One Euro filter on x, y and r,
-  // and one gentle time-based sine breath, scale 1.00 -> 1.05 -> 1.00 over 3.5 s, drawn only outward so the face stays covered.
-  // Position and size filtering never shrink the cover below the tracked radius. prefers-reduced-motion: no breath.
+  // Cover motion. No breath and no dead-zone snap. The drawn disc eases toward the latest detection on a
+  // clock (exponential, no overshoot), in short slices so a slow detector cannot jump the picture.
+  // A move smaller than the hysteresis band does not move the target. A missed detection holds the last
+  // disc; after lostMs the sample is null and the frame can go to the blanket.
   function createCoverMotion(opts) {
-    var o = Object.assign({ periodMs: 3500, pulseAmp: 0.05, minCutoff: 1.0, beta: 0.04, dCutoff: 1.0, deadMin: 0.6, deadK: 0.012, deadRMin: 0.4, deadRK: 0.02, coverK: 0.06, closeR: 0.2, closeBoost: 1.8, snapK: 0.6, snapRK: 0.35 }, opts || {});
+    var o = Object.assign({ tauMs: 110, tauRMs: 180, hystPx: 1.5, hystR: 0.04, maxV: 720, maxVr: 220, lostMs: 1200, sliceMs: 16 }, opts || {});
     var st = null;
-    function alpha(cutoff, dt) { var tau = 1 / (2 * Math.PI * cutoff); return 1 / (1 + tau / dt); }
-    function euro(key, dkey, x, dt, minc) {
-      var dx = (x - st[key]) / dt;
-      var aD = alpha(o.dCutoff, dt);
-      st[dkey] = st[dkey] + aD * (dx - st[dkey]);
-      var a = alpha(minc + o.beta * Math.abs(st[dkey]), dt);
-      st[key] = st[key] + a * (x - st[key]);
+    function aim(c) {
+      if (!st.have) { st.tx = c.x; st.ty = c.y; st.tr = c.r; st.x = c.x; st.y = c.y; st.r = c.r; st.have = true; st.src = c.src || ""; return; }
+      if (Math.hypot(c.x - st.tx, c.y - st.ty) >= o.hystPx) { st.tx = c.x; st.ty = c.y; }
+      if (Math.abs(c.r - st.tr) >= Math.max(1.25, st.tr * o.hystR)) st.tr = c.r;
+      if (c.src) st.src = c.src;
+    }
+    function integrate(now) {
+      if (!st) return;
+      var left = now - st.t;
+      if (!(left > 0)) { st.t = now; return; }
+      if (left > 250) left = 250; // a stall is not a teleport
+      while (left > 0.01) {
+        var step = Math.min(o.sliceMs, left), dt = step / 1000, dist, cap, dx, dy, dr, rcap;
+        dx = (st.tx - st.x) * (1 - Math.exp(-step / o.tauMs));
+        dy = (st.ty - st.y) * (1 - Math.exp(-step / o.tauMs));
+        dist = Math.hypot(dx, dy); cap = o.maxV * dt;
+        if (dist > cap && dist > 0) { dx *= cap / dist; dy *= cap / dist; }
+        st.x += dx; st.y += dy;
+        dr = (st.tr - st.r) * (1 - Math.exp(-step / o.tauRMs));
+        rcap = o.maxVr * dt;
+        if (Math.abs(dr) > rcap) dr = (dr < 0 ? -1 : 1) * rcap;
+        st.r += dr;
+        left -= step; st.t += step;
+      }
+      st.t = now;
     }
     return {
       reset: function () { st = null; },
-      pulse: function (now, reduce) { if (reduce) return 1; var ph = ((now % o.periodMs) + o.periodMs) % o.periodMs / o.periodMs; return 1 + o.pulseAmp * 0.5 * (1 - Math.cos(2 * Math.PI * ph)); },
-      step: function (c, now, size, reduce) {
-        if (!c) { st = null; return null; }
+      setTarget: function (c, now) {
         now = +now || 0;
-        if (!st || now < st.t) { st = { x: c.x, y: c.y, r: c.r, ax: c.x, ay: c.y, ar: c.r, dx: 0, dy: 0, dr: 0, t: now }; }
-        else {
-          var dt = Math.max(0.004, Math.min(0.2, (now - st.t) / 1000)); st.t = now;
-          var close = size > 0 && c.r > size * o.closeR ? o.closeBoost : 1; // close range: face fills the frame
-          var jump = Math.hypot(c.x - st.x, c.y - st.y) > Math.max(c.r, st.r) * o.snapK || Math.abs(c.r - st.r) > Math.max(c.r, st.r) * o.snapRK;
-          if (jump) { st.x = c.x; st.y = c.y; st.r = c.r; st.ax = c.x; st.ay = c.y; st.ar = c.r; st.dx = st.dy = st.dr = 0; } // real movement / new lock: follow at once
-          else {
-            var dead = Math.max(o.deadMin, c.r * o.deadK) * close, deadR = Math.max(o.deadRMin, c.r * o.deadRK) * close;
-            if (Math.hypot(c.x - st.ax, c.y - st.ay) >= dead) { st.ax = c.x; st.ay = c.y; }
-            if (Math.abs(c.r - st.ar) >= deadR) { st.ar = c.r; }
-            var minc = o.minCutoff / close;
-            euro("x", "dx", st.ax, dt, minc); euro("y", "dy", st.ay, dt, minc); euro("r", "dr", st.ar, dt, minc);
-          }
-        }
-        var base = Math.max(st.r * (1 + o.coverK), c.r); // steady size just above the noise; never smaller than the tracked cover
-        return { x: st.x, y: st.y, r: base * this.pulse(now, reduce), src: c.src };
+        if (!c || !(c.r > 0)) return;
+        if (!st || now < (st.t || 0)) st = { x: c.x, y: c.y, r: c.r, tx: c.x, ty: c.y, tr: c.r, t: now, seen: now, lostAt: 0, have: true, src: c.src || "" };
+        else { integrate(now); st.lostAt = 0; st.seen = now; aim(c); }
+      },
+      miss: function (now) { now = +now || 0; if (!st) return; if (!st.lostAt) st.lostAt = now; integrate(now); },
+      holding: function (now) { return !!(st && st.have && (!st.lostAt || ( +now || 0) - st.seen < o.lostMs)); },
+      lost: function (now) { return !!(st && st.lostAt && (+now || 0) - st.seen >= o.lostMs); },
+      sample: function (now) {
+        now = +now || 0;
+        if (!st || !st.have) return null;
+        integrate(now);
+        if (st.lostAt && now - st.seen >= o.lostMs) return null;
+        return { x: st.x, y: st.y, r: st.r, src: st.src || "" };
+      },
+      step: function (c, now) {
+        if (!c) { this.miss(now); return this.sample(now); }
+        this.setTarget(c, now);
+        return this.sample(now);
       }
     };
   }
@@ -314,31 +333,45 @@
     var st = $("proofTrack"); if (st) st.textContent = mode === "cover" ? "Face covered and tracking" : (why ? why : "Face hidden: finding you");
     if (root.__proofFrameHook) try { root.__proofFrameHook(mode, c); } catch (e) {}
   }
-  function sizeTo(vw, vh) { var k = vw > P.maxW ? P.maxW / vw : 1, w = Math.round(vw * k), h = Math.round(vh * k); [S.snap, S.out].forEach(function (cv) { if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }); return k; }
+  function sizeTo(vw, vh) { var k = vw > P.maxW ? P.maxW / vw : 1, w = Math.round(vw * k), h = Math.round(vh * k); [S.snap, S.out, S.grab].forEach(function (cv) { if (cv && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } }); return k; }
 
-  // -- the loop: snapshot -> pose on that snapshot -> cover drawn on that snapshot --
+  // -- the loop: detect on a grab canvas; paint every frame toward the latest face --
   async function loop() {
     var raf = root.requestAnimationFrame ? root.requestAnimationFrame.bind(root) : function (f) { return setTimeout(f, 33); };
+    var painting = true;
+    function nowMs() { return root.performance && root.performance.now ? root.performance.now() : Date.now(); }
+    function paint(now) {
+      if (!painting || !S.running) return;
+      raf(paint);
+      if (doc.hidden || !S.motion) return;
+      var shown = S.motion.sample(now);
+      if (shown && S.snap && S.snap.width) compose("cover", shown, "");
+      else if (S.motion.lost(now) && S.out && S.out.width) compose("blanket", null, "Breathe in, step back into frame. The picture returns once your face is covered.");
+    }
+    raf(paint);
     while (S.running) {
       var v = S.vid;
       if (doc.hidden) { S.gate.reset(); if (S.motion) S.motion.reset(); if (S.out.width) compose("blanket", null, "Paused while this tab is in the background."); await new Promise(function (r) { setTimeout(r, 250); }); continue; }
       if (!(v && v.readyState >= 2 && v.videoWidth > 0)) { if (S.out.width) compose("blanket", null, "Starting camera\u2026"); await new Promise(raf); continue; }
-      var k = sizeTo(v.videoWidth, v.videoHeight), w = S.snap.width, h = S.snap.height;
-      S.snap.getContext("2d").drawImage(v, 0, 0, w, h);
+      if (!S.motion) S.motion = createCoverMotion();
+      var k = sizeTo(v.videoWidth, v.videoHeight), w = S.grab.width, h = S.grab.height;
+      S.grab.getContext("2d").drawImage(v, 0, 0, w, h);
       var det = S.det, kps = null, t0 = Date.now(), why = "";
       if (!det) { ensureDetector().catch(function () {}); why = S.detErr || "Loading face tracking\u2026 your face stays hidden until it locks."; }
-      else { try { var poses = await det.estimatePoses(S.snap, { flipHorizontal: false }); kps = poses && poses[0] && poses[0].keypoints; } catch (e) { kps = null; why = "Face tracking hiccup: face hidden."; } }
+      else { try { var poses = await det.estimatePoses(S.grab, { flipHorizontal: false }); kps = poses && poses[0] && poses[0].keypoints; } catch (e) { kps = null; why = "Face tracking hiccup: face hidden."; } }
       if (!S.running) break;
       var stale = Date.now() - t0 > P.staleMs; // the model took too long: this pose may not match what is about to show
       var c = kps && !stale ? coverFor(kps, w, h) : null;
-      var st = S.gate.step(c);
-      var shown = st.c;
-      if (st.mode === "cover" && st.c) { if (!S.motion) S.motion = createCoverMotion(); var rm = false; try { rm = !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (eR) {} shown = S.motion.step(st.c, root.performance && root.performance.now ? root.performance.now() : Date.now(), Math.min(w, h), rm); }
-      else if (S.motion) S.motion.reset();
-      compose(st.mode, shown, st.mode === "cover" ? "" : why);
+      var st = S.gate.step(c), tNow = nowMs();
+      if (st.mode === "cover" && c) { S.snap.getContext("2d").drawImage(S.grab, 0, 0); S.motion.setTarget(c, tNow); }
+      else {
+        S.motion.miss(tNow);
+        if (!S.motion.holding(tNow) && S.out.width) compose("blanket", null, why);
+      }
       S.lastPoseT = Date.now();
       await new Promise(raf);
     }
+    painting = false;
   }
 
   // -- Prove session view: full screen (.cam-fs, the site's fixed full-screen pattern), arcade count-up clock, wake lock --
@@ -392,7 +425,7 @@
     var v = doc.createElement("video"); v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.srcObject = new root.MediaStream(S.raw.getVideoTracks()); // detached: the raw picture is never put on the page
     S.vid = v; try { await v.play(); } catch (e) {}
     if (gen !== S.gen) { try { S.raw && S.raw.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} S.raw = null; S.vid = null; return; }
-    S.snap = doc.createElement("canvas");
+    S.snap = doc.createElement("canvas"); S.grab = doc.createElement("canvas");
     S.out.width = OW; S.out.height = OH; S.gate.reset(); if (S.motion) S.motion.reset(); S.running = true;
     compose("blanket", null, "Loading face tracking\u2026 your face stays hidden until it locks.");
     var vt = S.out.captureStream(P.fps).getVideoTracks()[0];
