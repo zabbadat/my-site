@@ -36,7 +36,7 @@
   const seasonLabel = (ms) => seasonOf(ms).label;
   const RESET = { 1: "Resets Apr 1", 2: "Resets Jul 1", 3: "Resets Oct 1", 4: "Resets Jan 1" };
   const seasonResetText = (ms) => RESET[seasonOf(ms).q];
-  const titleFor = (ms) => "Zabba Washer Battlers, " + seasonLabel(ms);
+  const titleFor = (ms) => "Zoscher Battlers, " + seasonLabel(ms);
   const LEAD = "This season's wins and losses, and each player's ZAB. Most wins first. Scroll to find your rank. Names only.";
   const EMPTY = "Waiting for battles…";
   // ---- ranking ----

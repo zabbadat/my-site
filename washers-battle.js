@@ -224,7 +224,7 @@
       if (an.disputed.length) extra = "Dispute on " + an.disputed.map((x) => names[x.who] + " round " + x.n).join(", ") + ": " + names[an.order[0]] + " (Bariboshi winner) rules.";
       else if (an.pending.length) extra = "Waiting for " + an.pending.map((x) => names[x.by]).join(" and ") + " to confirm.";
       else if (an.current && an.current.stage === "pitch") extra = names[an.current.turn] + " is pitching a pack of 3.";
-      else if (an.current && an.current.kind === "b") extra = "Bariboshi: both pitch one washer, closest to the cup goes first.";
+      else if (an.current && an.current.kind === "b") extra = "Bariboshi: both pitch one zoscher, closest to the cup goes first.";
     }
     return { state: st, extra, text: { waiting: "Waiting for a second player", ready: "Both seated · tap ready", countdown: "Countdown", live: "Live", finished: "Finished", cancelled: "Cancelled" }[st] + (extra ? " · " + extra : "") };
   }

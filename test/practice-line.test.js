@@ -2,7 +2,7 @@
 const fs = require("fs"), path = require("path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const R = []; const check = (n, ok) => { console.log(`${ok ? "PASS" : "FAIL"}  ${n}`); R.push(!!ok); };
-const LINE = "Learn coordination, strength, breath, and meditation \u2014 games that make being active the point.";
+const LINE = "Learn coordination, health, attention, and time under tension, a game that makes being active the point.";
 const m = html.match(/<section id="approach">([\s\S]*?)<\/section>\s*<section class="washers" id="washers">/);
 check("practice section found (<h2>The practice</h2>) and followed directly by the Washers section", !!m && /<h2>The practice<\/h2>/.test(m[1]));
 const sec = m ? m[1] : "";
@@ -15,7 +15,7 @@ check("DOM order: heading, lede, card grid, nutrition card, then the practice li
 check("reuses the section's lede class (class=\"lead\"), no new CSS rule", /class="lead" id="practiceLine"/.test(sec) && !/practiceLine\s*\{/.test(html));
 check("the practice lede includes time under tension", sec.includes('<p class="lead">Learned coordination, breath, attention, and time under tension, a game that makes being active the point. Health equity starts here.</p>'));
 check("compounding paragraph sits under the lead and above the TUT card, outside the grid",
-  /<p class="lead">Learned coordination, breath, attention, and time under tension, a game that makes being active the point\. Health equity starts here\.<\/p>\s*<p id="practiceCompound">Small, consistent daily actions build on each other over time\. Each one adds to the next, until they grow into lasting health equity\. That payoff is genuinely rewarding\.<\/p>\s*<div class="grid">\s*<div class="card"[^>]*><h3>Time Under Tension - <a class="tut-link" href="#tut-board">TUT<\/a><\/h3>/.test(sec)
+  /<p class="lead">Learned coordination, breath, attention, and time under tension, a game that makes being active the point\. Health equity starts here\.<\/p>\s*<p id="practiceCompound">Small, consistent daily actions build on each other over time\. Each one adds to the next, until they grow into lasting health equity\. That payoff is rewarding\.<\/p>\s*<div class="grid">\s*<div class="card"[^>]*><h3>Time Under Tension - <a class="tut-link" href="#tut-board">TUT<\/a><\/h3>/.test(sec)
   && !/<div class="grid">[\s\S]*id="practiceCompound"/.test(sec));
 check("compounding line is styled outside the grid, with no desktop grid-row placement",
   /#approach > #practiceCompound \{\s*margin: 0 0 1\.15rem;\s*color: var\(--muted\);\s*font-size: \.95rem;\s*line-height: 1\.5;\s*max-width: 36rem;\s*\}/.test(html)

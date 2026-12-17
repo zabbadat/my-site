@@ -19,7 +19,7 @@ const plankLead = (html.match(/<section id="plank">[\s\S]*?<p class="lead">([\s\
 const setupTxt = (html.match(/id="plankSetup">([\s\S]*?)<\/p>/) || ["",""])[1];
 check("plank-prompt section is gone; Plank House lead is shortened; setup note now includes when the clock starts",
   !/<section id="plank-prompt">/.test(html) && !/id="plankPrompt"/.test(html) && !/id="plankTutLine"/.test(html)
-  && plankLead === "Longest good plank in the House wins. The camera times your hold. Same login as washers and pushups."
+  && plankLead === "Longest good plank in the House wins. The camera times your hold. Same login as zoschers and pushups."
   && setupTxt === "Phone on the floor, on its side, off to your side. Step back until you're head to heels. The clock starts when you hold a proper plank."
   && !setupTxt.includes(FULL_CUE) && !/Honor system\. Not a form judge and not medical treatment\./.test(plankLead));
 function themeEl(id) { const m = html.match(new RegExp("<p class=\"tut-theme\" id=\"" + id + "\">[\\s\\S]*?</p>")); return m ? m[0] : ""; }

@@ -2,7 +2,7 @@ const fs = require("fs"), path = require("path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) { pass++; console.log("PASS " + m); } else { fail++; console.log("FAIL " + m); } };
-ok(html.includes("<h2>Play pitch and post solo Zabba washers</h2>"), "solo section title reads 'Play pitch and post solo Zabba washers'");
+ok(html.includes("<h2>Play pitch and post solo zoschers</h2>"), "solo section title reads 'Play pitch and post solo zoschers'");
 ok(html.indexOf('<section id="play">') > 0 && html.indexOf('<section id="play">') < html.indexOf('<section id="board">'), "solo play section still sits above the Live board");
 ok(!/id="pvpWasherEntry"/.test(html) && !/id="pvpWasherEntryBtn"/.test(html) && !/href="#washerbattle"/.test(html), "PvP entry card and #washerbattle link are gone with the Washer Battle tab");
 ok(!/washers Battles PvP/.test(html) && !/Zabba Washer Battle PvP/.test(html), "old PvP entry label is gone");
