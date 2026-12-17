@@ -55,6 +55,16 @@ check("windows are explicit", P.PLANK.kneesMs === 2000 && P.PLANK.collapseMs ===
   check("full collapse ends after about 2s", ended && ended.r.reason === "collapse" && ended.t - 4000 >= 2000 && ended.t - 4000 <= 2600, JSON.stringify(ended && { t: ended.t, reason: ended.r.reason }));
 }
 {
+  const alt = (t) => (Math.floor(t / 33) % 2 === 0 ? knees() : collapse());
+  const h = P.createPlankHold({ filter: false });
+  let ended = null, r;
+  for (const [t, k] of seq(0, 4000, (t) => straight(t, 0.9)).concat(seq(4000, 9000, alt))) {
+    r = h.update(k, t, { w: 640, h: 480 });
+    if (r.ended && !ended) ended = { t, r };
+  }
+  check("alternating knees and collapse frames end after about 2s", ended && (ended.r.reason === "knees" || ended.r.reason === "collapse") && ended.t - 4000 >= 2000 && ended.t - 4000 <= 2600, JSON.stringify(ended && { t: ended.t, reason: ended.r.reason }));
+}
+{
   const h = P.createPlankHold();
   let r; for (const [t, k] of seq(0, 4000, (t) => straight(t, 0.9))) r = h.update(k, t, { w: 640, h: 480 });
   r = h.stop(4000);

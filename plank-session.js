@@ -278,7 +278,7 @@
     function fresh() {
       return { phase: "ready", goodSince: null, readyBadSince: null, startT: null, ms: 0, msAcc: 0, creditT: null, crediting: false,
         reason: null, lastT: null, prevT: null, cueAt: null, cueSeq: 0, cueBadSince: null, wasOk: false, warning: false,
-        kneesSince: null, collapseSince: null, quitSince: null, _raw: [], _side: null, _dev: null, _knee: null, _rule: null, _action: "none",
+        giveSince: null, giveKind: null, giveOkSince: null, giveBadMs: 0, giveTotMs: 0, giveBadN: 0, quitSince: null, _raw: [], _side: null, _dev: null, _knee: null, _rule: null, _action: "none",
         fr: { ok: false, issue: null, msg: "" }, frIssue: null, frIssueSince: null, frClearSince: null };
     }
     function reset() { live.reset(); pf.reset(); h = fresh(); }
@@ -299,7 +299,7 @@
     function begin(t) {
       if (h.phase !== "cue") return false;
       h.phase = "holding"; h.startT = t; h.ms = 0; h.msAcc = 0; h.creditT = t; h.crediting = true; h.warning = false;
-      h.kneesSince = null; h.collapseSince = null; h.quitSince = null; live.reset();
+      h.giveSince = null; h.giveKind = null; h.giveOkSince = null; h.giveBadMs = 0; h.giveTotMs = 0; h.giveBadN = 0; h.quitSince = null; live.reset();
       return true;
     }
     function arm(since, win, dt) {
@@ -325,36 +325,45 @@
       // Surrender ends a running hold only. Before the clock starts, bad form just refuses to start.
       if (h.phase !== "holding") { h._rule = null; h._action = "none"; h.warning = false; }
       else {
-      // A one-frame dropout in the middle of a kneel or collapse does not wipe that window.
-      if (absent && dt <= o.gapMs && h.quitSince == null && (h.kneesSince != null || h.collapseSince != null)) {
-        if (h.kneesSince != null) h.kneesSince += dt;
-        if (h.collapseSince != null) h.collapseSince += dt;
-        f = h.kneesSince != null ? "knees" : "collapse";
+      // One surrender clock for knees-down and collapse together. Switching between those two readings
+      // does not restart it. Time only counts while one of them is true, and only while that share of the
+      // window stays at badRatio. A clearly good frame clears it after okGraceMs. Sag, pike, a short gap and
+      // a missing body freeze it.
+      function clearGive() { h.giveSince = null; h.giveKind = null; h.giveOkSince = null; h.giveBadMs = 0; h.giveTotMs = 0; h.giveBadN = 0; }
+      function addGive(bad) {
+        var add = h.giveSince == null ? 0 : (dt > o.stallMs ? o.stallMs : (dt > 0 ? dt : 0));
+        if (h.giveSince == null) h.giveSince = t;
+        h.giveTotMs += add;
+        if (bad) { h.giveBadMs += add; h.giveBadN += 1; }
+      }
+      if (absent && dt <= o.gapMs && h.quitSince == null && h.giveSince != null) {
+        f = h.giveKind || "collapse";
         pause = true; h._rule = f; h._action = "warn";
       } else if (absent || standOk) {
-        h.kneesSince = null; h.collapseSince = null;
+        h.giveOkSince = null;
         var q = arm(h.quitSince, o.quitMs, dt); h.quitSince = q.since;
         if (q.fire) fire = absent ? "left_frame" : "standing";
         f = absent ? "missing" : "standing";
         pause = true; h._rule = f; h._action = "warn";
+      } else if (kneel || flat) {
+        h.quitSince = null;
+        h.giveOkSince = null;
+        var kind = kneel ? "knees" : "collapse";
+        h.giveKind = kind;
+        addGive(true);
+        var win = kind === "collapse" ? o.collapseMs : o.kneesMs;
+        if (h.giveBadMs >= win && h.giveBadN >= o.minBadFrames && h.giveTotMs > 0 && h.giveBadMs >= o.badRatio * h.giveTotMs) fire = kind;
+        f = kind; pause = true; h._rule = kind; h._action = "warn";
       } else {
         h.quitSince = null;
-        if (kneel) {
-          h.collapseSince = null;
-          var kn = arm(h.kneesSince, o.kneesMs, dt); h.kneesSince = kn.since;
-          if (kn.fire) fire = "knees";
-          f = "knees"; pause = true; h._rule = "knees"; h._action = "warn";
-        } else if (flat) {
-          h.kneesSince = null;
-          var col = arm(h.collapseSince, o.collapseMs, dt); h.collapseSince = col.since;
-          if (col.fire) fire = "collapse";
-          f = "collapse"; pause = true; h._rule = "collapse"; h._action = "warn";
-        } else {
-          h.kneesSince = null; h.collapseSince = null;
-          if (f === "sag" || f === "pike" || f === "knees") { pause = true; h._rule = f; h._action = "warn"; }
-          else if (f === "missing" && h.phase === "holding") { f = "ok"; h._rule = "low_confidence"; h._action = "none"; }
-          else { h._rule = null; h._action = "none"; }
-        }
+        if (f === "ok" && h.giveSince != null) {
+          if (h.giveOkSince == null) h.giveOkSince = t;
+          if (t - h.giveOkSince > o.okGraceMs) clearGive();
+          else addGive(false);
+        } else if (h.giveSince != null) h.giveOkSince = null;
+        if (f === "sag" || f === "pike" || f === "knees") { pause = true; h._rule = f; h._action = "warn"; }
+        else if (f === "missing" && h.phase === "holding") { f = "ok"; h._rule = "low_confidence"; h._action = "none"; }
+        else if (!pause) { h._rule = null; h._action = "none"; }
       }
       h.warning = pause && !fire;
       }
@@ -398,8 +407,8 @@
       (h._raw || []).forEach(function (p) { if (p && p.name) scores[p.name] = p.score == null ? null : p.score; });
       h.debug = { t: h.lastT, phase: h.phase, frame: f, rule: h.phase === "ended" ? h.reason : h._rule, action: h.phase === "ended" ? "end" : h._action,
         side: h._side, hipDev: h._dev, knee: h._knee, scores: scores, warning: !!h.warning, ms: h.ms,
-        kneesFor: h.kneesSince != null && h.lastT != null ? Math.max(0, h.lastT - h.kneesSince) : 0,
-        collapseFor: h.collapseSince != null && h.lastT != null ? Math.max(0, h.lastT - h.collapseSince) : 0,
+        kneesFor: h.giveKind === "knees" ? h.giveBadMs : 0,
+        collapseFor: h.giveKind === "collapse" ? h.giveBadMs : 0,
         quitFor: h.quitSince != null && h.lastT != null ? Math.max(0, h.lastT - h.quitSince) : 0 };
       return { phase: h.phase, ms: h.ms, frame: f, warning: !!h.warning, ended: h.phase === "ended", reason: h.reason, cue: h.phase === "cue", cueSeq: h.cueSeq, framing: { ok: h.fr.ok, issue: h.fr.issue, msg: h.fr.msg }, debug: h.debug,
         countdownMs: h.phase === "ready" && h.goodSince != null && h.lastT != null ? Math.max(0, o.readyMs - (h.lastT - h.goodSince)) : null };
