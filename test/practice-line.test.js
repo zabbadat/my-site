@@ -11,7 +11,8 @@ check("line appears once", html.split(LINE).length === 2);
 const tail = sec.slice(sec.lastIndexOf("</div>") + 6).trim();
 check("DOM order: heading, lede, card grid, nutrition card, then the practice line as the last element",
   /<a class="card" id="playEarnNutrition" href="#za-honey">[\s\S]*?<h3>Nutrition<\/h3>[\s\S]*?<\/a>\s*<p class="lead" id="practiceLine" style="margin-top:1.6rem">/.test(tail)
-  && tail.endsWith(`<p class="lead" id="practiceLine" style="margin-top:1.6rem">${LINE}</p>`));
+  && tail.endsWith(`<p class="lead" id="practiceLine" style="margin-top:1.6rem">${LINE}</p>
+    <p class="lead host-hive-ad"><a href="#host-hive">Inquire about hosting your own honey beehive.</a></p>`));
 check("reuses the section's lede class (class=\"lead\"), no new CSS rule", /class="lead" id="practiceLine"/.test(sec) && !/practiceLine\s*\{/.test(html));
 check("the practice lede includes time under tension", sec.includes('<p class="lead">Learned coordination, breath, attention, and time under tension, a game that makes being active the point. Health equity starts here.</p>'));
 check("compounding paragraph sits under the lead and above the TUT card, outside the grid",
