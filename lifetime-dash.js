@@ -443,7 +443,7 @@
   function washerListHtml(recent, escapeFn) {
     var e = escapeFn || esc;
     if (!recent || !recent.length) {
-      return '<p class="note dash-empty">No Zoscher games posted yet. A verified solo 21, a Zoscher Battle, or a Live Match will show up here.</p>';
+      return '<p class="note dash-empty">No Zasher games posted yet. A verified solo 21, a Zasher Battle, or a Live Match will show up here.</p>';
     }
     return '<ul class="dash-list">' + recent.map(function (g) {
       var who = g.opponent ? e(g.opponent) : "Solo";
@@ -464,9 +464,9 @@
         stat(e, zab, "ZAB balance") +
         stat(e, sum.activityStreak || 0, "Activity streak") +
         stat(e, fmt(toward) + " / " + fmt(GOAL_STEPS), "Steps today") +
-        stat(e, washLine, "Zoscher record") +
+        stat(e, washLine, "Zasher record") +
       "</div>" +
-      "<h3>Zoscher</h3>" +
+      "<h3>Zasher</h3>" +
       '<div class="dash-stats">' +
         stat(e, w.wins, "Wins") +
         stat(e, w.losses, "Losses") +
@@ -477,7 +477,7 @@
       "</div>" +
       '<p class="note">+' + e(fmtZab(w.zab)) + " ZAB from verified solo wins. Recent games (solo and Live Match):</p>" +
       washerListHtml(w.recent, e) +
-      '<p class="fine dash-foot">Zoscher Battle wins and losses come from the seasonal board (all seasons you have a row in). Live Match ties and losses are stored on the match. Solo games only post a verified 21, so they have no opponent and no loss record. Zoscher Battle ties are not recorded on the board, and recent Zoscher Battle games are not listed here (rooms are not queryable by player without a new index).</p>' +
+      '<p class="fine dash-foot">Zasher Battle wins and losses come from the seasonal board (all seasons you have a row in). Live Match ties and losses are stored on the match. Solo games only post a verified 21, so they have no opponent and no loss record. Zasher Battle ties are not recorded on the board, and recent Zasher Battle games are not listed here (rooms are not queryable by player without a new index).</p>' +
       "<h3>Steps</h3>" +
       '<div class="dash-stats">' +
         stat(e, fmt(sum.steps), "Lifetime steps") +
@@ -526,9 +526,9 @@
         "<li><span>Most push-ups in a set</span><span>" + e(fmt(sum.bests && sum.bests.pushups || 0)) + "</span></li>" +
         "<li><span>Longest TUT set</span><span>" + e(formatHold(sum.bests && sum.bests.tutMs || 0)) + "</span></li>" +
         "<li><span>Longest plank</span><span>" + e(formatHold(sum.bests && sum.bests.plankMs || 0)) + "</span></li>" +
-        "<li><span>Best Zoscher win streak</span><span>" + e(String(sum.bests && sum.bests.washerStreak || 0)) + "</span></li>" +
+        "<li><span>Best Zasher win streak</span><span>" + e(String(sum.bests && sum.bests.washerStreak || 0)) + "</span></li>" +
       "</ul>" +
-      '<p class="fine dash-foot">Steps count days posted while signed in. Push-ups and TUT sets come from posted camera sets (the Nov 8\u201313 posts that the category/holdMs rule refused are not in Firestore). A plank set complete is one continuous hold of 60 seconds or more. Activity streak counts any posted day (steps, sets, planks, or zoscher games).</p>';
+      '<p class="fine dash-foot">Steps count days posted while signed in. Push-ups and TUT sets come from posted camera sets (the Nov 8\u201313 posts that the category/holdMs rule refused are not in Firestore). A plank set complete is one continuous hold of 60 seconds or more. Activity streak counts any posted day (steps, sets, planks, or Zasher games).</p>';
   }
 
   function cardHtml(sum, escapeFn) {

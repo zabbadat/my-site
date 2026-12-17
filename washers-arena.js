@@ -255,7 +255,7 @@
       if (an.disputed.length) extra = "Dispute on " + an.disputed.map((x) => nameOf(a, x.who) + " round " + x.n).join(", ") + ": " + nameOf(a, an.disputed[0].ruler) + " (Bariboshi winner) rules.";
       else if (an.pending.length) extra = "Waiting for the other team to confirm " + an.pending.map((x) => nameOf(a, x.who)).join(", ") + ".";
       else if (an.current && an.current.stage === "pitch") extra = "Everyone pitches a pack of 3 at their own box and reports it.";
-      else if (an.current && an.current.kind === "b") extra = "Opening pitch: each player pitches one zoscher, the closest team goes first.";
+      else if (an.current && an.current.kind === "b") extra = "Opening pitch: each player pitches one Zasher, the closest team goes first.";
     }
     return { state: st, extra, text: { waiting: "Waiting for players", ready: "All seated · tap ready", countdown: "Countdown", live: "Live", finished: "Finished", cancelled: "Cancelled" }[st] + (extra ? " · " + extra : "") };
   }

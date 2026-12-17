@@ -160,9 +160,9 @@
   // App only (Capacitor native): the 30-second top hold is called "plank push press". Browsers keep "30-second holds".
   function isNativeApp() { return typeof root !== "undefined" && !!(root && root.Capacitor && typeof root.Capacitor.isNativePlatform === "function" && root.Capacitor.isNativePlatform()); }
   var APP = isNativeApp();
-  var LABEL = { pushups: "Push-ups", squats: "Gyatt Squats", plank: "Plank", plankTut: "Plank TUT", walk: "Walking", tut: "TUT", washers: "Won Zoschers", hold: APP ? "30-second plank push presses" : "30-second holds", steps10k: "10K steps bonus", breath: "Breath Equity", limboPr: "Gyatt limbo squat record bonus", limbo: "Gyatt limbo squat", pr: "Personal record", challenge: "Two-minute challenge" };
+  var LABEL = { pushups: "Push-ups", squats: "Gyatt Squats", plank: "Plank", plankTut: "Plank TUT", walk: "Walking", tut: "TUT", washers: "Won Zasher", hold: APP ? "30-second plank push presses" : "30-second holds", steps10k: "10K steps bonus", breath: "Breath Equity", limboPr: "Gyatt limbo squat record bonus", limbo: "Gyatt limbo squat", pr: "Personal record", challenge: "Two-minute challenge" };
   var WAGER_TYPE = { stake: "Battle stake", payout: "Battle win", refund: "Battle refund" };
-  var WAGER_GAME = { washers: "Zoscher Battle", tut: "Push Press TUT Battle", plank: "Plank Battle" };
+  var WAGER_GAME = { washers: "Zasher Battle", tut: "Push Press TUT Battle", plank: "Plank Battle" };
   function mins(m) { m = Math.floor(m); return m + " minute" + (m === 1 ? "" : "s"); }
   var UNIT = { pushups: function (n) { return n + " push-up" + (n === 1 ? "" : "s"); }, squats: function (n) { return n + " squat" + (n === 1 ? "" : "s"); }, plank: function (n) { return mins(n / 60); }, plankTut: function (n) { return mins(n / 60); },
     tut: function (n) { return mins(n / 60); }, walk: function (n) { return mins(n); },
@@ -185,7 +185,7 @@
       one("tut"), one("walk"),
       "One set of " + RATES.squats.per + " Gyatt Squats = " + ZC.fmtZab(RATES.squats.zab || 1) + " ZAB",
       ZC.fmtZab(RATES.steps10k.zab) + " ZAB for " + RATES.steps10k.per.toLocaleString("en-US") + " steps",
-      "Won Zoschers game = " + ZC.fmtZab(RATES.washers.zab || 1) + " ZAB",
+      "Won Zasher game = " + ZC.fmtZab(RATES.washers.zab || 1) + " ZAB",
       "30-second plank push press = " + ZC.fmtZab(RATES.hold.zab) + " ZAB bonus",
       "Breath Equity: 2 minutes = 1 ZAB, 5 minutes = 3 ZAB"];
   }

@@ -3,7 +3,7 @@ const B = require("../washers-battlers.js"), W = require("../washers-battle.js")
 const R = []; const check = (n, ok) => { console.log(`${ok ? "PASS" : "FAIL"}  ${n}`); R.push(!!ok); };
 // ---- season label (Eastern calendar quarter) ----
 const E = (y, mo, d, h, mi) => Date.UTC(y, mo - 1, d, h, mi || 0); // UTC instant
-check("label: Oct-Dec = Q4, 'Season Q4 2026'", B.seasonLabel(E(2026, 10, 27, 16)) === "Season Q4 2026" && B.titleFor(E(2026, 10, 27, 16)) === "Zoscher Battlers, Season Q4 2026");
+check("label: Oct-Dec = Q4, 'Season Q4 2026'", B.seasonLabel(E(2026, 10, 27, 16)) === "Season Q4 2026" && B.titleFor(E(2026, 10, 27, 16)) === "Zasher Battlers, Season Q4 2026");
 check("quarters: Jan Q1, Apr Q2, Jul Q3, Oct Q4", [[1, 15], [2, 15], [3, 15], [4, 15], [6, 15], [7, 15], [9, 15], [10, 15], [12, 15]].map(([m, d]) => B.seasonOf(E(2026, m, d, 16)).q).join() === "1,1,1,2,2,3,3,4,4");
 check("boundaries use Eastern time: Mar 31 23:59 ET is still Q1, Apr 1 00:00 ET is Q2; New Year in Eastern", B.seasonOf(E(2026, 4, 1, 3, 59)).label === "Season Q1 2026" && B.seasonOf(E(2026, 4, 1, 4, 0)).label === "Season Q2 2026" && B.seasonOf(E(2027, 1, 1, 4, 59)).label === "Season Q4 2026" && B.seasonOf(E(2027, 1, 1, 5, 0)).label === "Season Q1 2027");
 check("season id and reset text", B.seasonOf(E(2026, 11, 2, 12)).id === "2026-Q4" && B.seasonResetText(E(2026, 11, 2, 12)) === "Resets Jan 1" && B.seasonResetText(E(2026, 2, 2, 12)) === "Resets Apr 1");

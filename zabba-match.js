@@ -197,11 +197,11 @@
       return code;
     }
     async function setPack(code, u, pack) {
-      if (!validPartial(pack)) throw new Error("A pack is up to 3 zoschers: 0, 2, 3 or 5.");
+      if (!validPartial(pack)) throw new Error("A pack is up to 3 Zasher: 0, 2, 3 or 5.");
       return fs.tx(code, (t) => { const m = t.get(); if (!m || m.status !== "active" || m.turn !== u.uid) return false; t.update({ pack: pack.slice(), updatedAt: fs.ts() }); return true; });
     }
     async function submit(code, u, pack) {
-      if (!validPack(pack)) throw new Error("Score all 3 zoschers first.");
+      if (!validPack(pack)) throw new Error("Score all 3 Zasher first.");
       const send = now();
       const r = await fs.tx(code, (t) => { const m = t.get();
         if (!m || m.status !== "active") return { e: "This match isn't running." };

@@ -14,7 +14,7 @@ const tiles = [...games.matchAll(/<a\b([^>]*)>[\s\S]*?<span>([^<]+)<\/span>/g)].
 check("home-games has 10 tiles", tiles.length === 10);
 
 const expect = [
-  ["Zoschers", "#washers", ""],
+  ["Zasher", "#washers", ""],
   ["TUTS", "#push", "tileTut"],
   ["OG push-ups", "#push", "tileSets"],
   ["Plank Push Press", "#push", "tilePpp"],
@@ -45,7 +45,7 @@ check("heroGo still lands on the #push set starter",
   /function heroGo\(mode, e, targetId\) \{[\s\S]*?peScrollToId\(targetId \|\| "push"/.test(html));
 
 const dest = {
-  washers: "Zoschers",
+  washers: "Zasher",
   push: "TUTS",
   "tut-board": "Time Under Tension",
   squats: "Gyatt Squats",
@@ -88,7 +88,7 @@ check("TUT movement buttons use a yellow-orange-coral gradient (no pink) at 0.9x
 check("list links reuse the tile paths (Plank Push Press = heroGo long; limbo = peScrollToId limbo)",
   html.includes('$("tutMovePpp").onclick = (e) => heroGo("long", e)') && html.includes('peScrollToId("limbo", { smooth: false })'));
 check("Practice: two new p.lead lines sit in order above the Learned coordination line",
-  /<h2>The practice<\/h2>\s*<p class="lead">A movement building hub for everyone to move, breathe, belong, and go live to grow their hive\.<\/p>\s*<p class="lead">Zabbadat turns everyday movement into a daily practice for the whole body\.<\/p>\s*<p class="lead">Learned coordination, breath, attention, and time under tension, a game that makes being active the point\. Health equity starts here\.<\/p>/.test(html));
+  /<h2>The practice<\/h2>\s*<p class="lead">A movement building hub for everyone to move, breathe, belong, and go live, grow your hive\.<\/p>\s*<p class="lead">Zabbadat turns everyday movement into a daily practice for the whole body\.<\/p>\s*<p class="lead">Learned coordination, breath, attention, and time under tension, a game that makes being active the point\. Health equity starts here\.<\/p>/.test(html));
 check("the dropped 'A game that makes being active the point.' line is not added", !html.includes('<p class="lead">A game that makes being active the point.</p>'));
 
 const ok = R.every(Boolean); console.log(ok ? "ALL PASS" : "SOME FAILED"); process.exit(ok ? 0 : 1);
