@@ -1724,10 +1724,14 @@ try{
   </section>
   <div class="home-dict-block" id="homeDictBlock">
     <div class="home-dict-plate">
-      <p class="home-dict-head" id="homeDictHead">The point is to prove non-AI.</p>
-      <p class="home-dict-brand" id="homeDictBrand">The point is to prove you're a brand or a hive.</p>
-  <p class="home-dict" id="homeDict"><strong>Zabbadat</strong> <i>(brand noun)</i>: a movement of action excellence in health equity and gamified wellness, in which any activity counts, including push-ups, plank, squats, steps, breathing, Washers, and go live doing any real action while promoting your selected brand. Your profile picture covers your face. All actions are time under tension. Earn <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> rewards and rank on the TUTS.</p>
-      <p class="home-dict-tagline" id="homeDictTagline">Go live, grow your hive.</p>
+      <div class="zd-dict" id="homeDict">
+        <p class="zd-dict-word"><strong>Zabbadat</strong></p>
+        <p class="zd-dict-pos"><i>brand noun</i></p>
+        <p class="zd-dict-def">a movement of action excellence in health equity and gamified wellness, in which any activity counts, including push-ups, plank, squats, steps, breathing, Washers, and go live to grow your hive doing any real actions while promoting your selected brand. Your brand profile picture covers your face.</p>
+        <p class="zd-dict-line">all actions or time under tensions that earn ZAB and rewards.</p>
+        <p class="zd-dict-line">drop your tuts.</p>
+        <p class="zd-dict-def">All actions are time under tension. Earn <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> rewards and rank on the TUTS.</p>
+      </div>
     </div>
   </div>
 
@@ -3014,12 +3018,13 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
 .zab-bee{display:inline-block;flex:none;vertical-align:-.2em}
 .home-dict-block{padding:1rem 5% 1.3rem;background-repeat:repeat;background-size:72px 62.35px;background-position:0 0}
 .home-dict-plate{max-width:44rem;margin:0 auto;background:#F7F1E6;color:#000;border-radius:18px;padding:1.1rem 1.25rem 1.2rem;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 0 0 1px rgba(163,92,20,.28);text-align:left}
-.home-dict-plate .home-dict-head{margin:0 0 .3rem;font-family:Fraunces,'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:clamp(1.6rem,5.6vw,2.4rem);line-height:1.12;color:#000;text-align:center}
-.home-dict-plate .home-dict-brand{margin:0 0 .9rem;font-family:Figtree,Outfit,sans-serif;font-weight:600;font-size:clamp(1.02rem,3.2vw,1.25rem);line-height:1.35;color:#111;text-align:center}
-#homeDictBlock .home-dict{margin:0;padding:0;max-width:none;background:none;background-image:none;color:#000;text-indent:0;padding-left:0}
-#homeDictBlock .home-dict strong{color:#000}
-#homeDictBlock .home-dict i{color:#1a1a1a}
-.home-dict-plate .home-dict-tagline{margin:.8rem 0 0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.15rem,1.3vw + .95rem,1.45rem);line-height:1.65;color:#000;text-align:left}
+#homeDictBlock .zd-dict{margin:1.15rem 0 1.25rem;padding:1.15rem 0 1.2rem;color:#000;text-align:left}
+#homeDictBlock .zd-dict-word{margin:0;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(1.85rem,4.2vw,2.5rem);line-height:1.05;color:#000}
+#homeDictBlock .zd-dict-word strong{font-weight:700;color:#000}
+#homeDictBlock .zd-dict-pos{margin:.4rem 0 0;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-variant:small-caps;font-size:clamp(.82rem,1.6vw,.98rem);letter-spacing:.14em;line-height:1.3;color:#000}
+#homeDictBlock .zd-dict-pos i{font-style:italic;color:#000}
+#homeDictBlock .zd-dict-def,#homeDictBlock .zd-dict-line{margin:.9rem 0 0;padding:0;max-width:none;background:none;color:#000;font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.05rem,1.1vw + .9rem,1.35rem);font-weight:400;line-height:1.65;text-align:left;text-indent:0}
+#homeDictBlock .zd-dict-def .zab,#homeDictBlock .zd-dict-line .zab{color:#000}
 .hive-transition{display:flex;align-items:center;justify-content:center;gap:.5rem;margin:0;padding:.9rem 6%;background:#0b0f0e;color:#F7F1E6;font-family:Figtree,Outfit,sans-serif;font-weight:600;font-size:.98rem;letter-spacing:.01em;text-align:center}
 .footer-hive{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.4rem;margin:.6rem 0 0;color:#F7F1E6;font-weight:600}
 .footer-hive .footer-hive-nod{font-weight:400;opacity:.85}
