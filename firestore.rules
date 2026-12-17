@@ -986,6 +986,29 @@ service cloud.firestore {
       }
     }
 
+    // Hive hosting waitlist (Dec 16, local; NOT deployed). One doc per signed-in user, id = uid, written once
+    // with the server time so the queue is first come, first served. The owner reads the whole queue; the owner is the
+    // uid stored in config/hiveAdmin {uid}, written only from the Firebase console.
+    function hiveAdmin() { return request.auth != null
+      && exists(/databases/$(database)/documents/config/hiveAdmin)
+      && get(/databases/$(database)/documents/config/hiveAdmin).data.uid == request.auth.uid; }
+    match /config/hiveAdmin {
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+    match /hiveWaitlist/{uid} {
+      allow get: if request.auth != null && (request.auth.uid == uid || hiveAdmin());
+      allow list: if hiveAdmin();
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid','displayName','email','joinedAt'])
+        && request.resource.data.keys().hasAll(['uid','displayName','joinedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.displayName is string && request.resource.data.displayName.size() <= 80
+        && (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email.size() <= 320))
+        && request.resource.data.joinedAt == request.time;
+      allow update, delete: if false;
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }

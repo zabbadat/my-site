@@ -29,7 +29,7 @@ check("normal names pass through (spaces tidied)", Z.holderName({ name: "  Zab  
 
 // ---- rendering
 { const v = Z.holdersView([E("a", "Al", 1234567), E("b", "Bo", 50), E("c", "Cy", 20), E("d", "Di", 5)], "d"), h = Z.holdersHtml("ok", v);
-  check("renders an ordered list: rank, name, balance with the ZAB ring", /^<ol class="zt-holders">/.test(h) && (h.match(/<li /g) || []).length === 4 && /zab-ring/.test(h) && /<span class="zt-h-rank" aria-label="Rank 1">1<\/span><span class="zt-h-name">Al<\/span><span class="zt-h-bal">1,234,567 <span class="zab">ZAB/.test(h));
+  check("renders an ordered list: rank, name, balance with the ZAB ring", /^<ol class="zt-holders">/.test(h) && (h.match(/<li /g) || []).length === 4 && /zab-ring/.test(h) && /<span class="zt-h-rank" aria-label="Rank 1">1<\/span><span class="zt-h-name">Al<\/span><span class="zt-h-bal">1,234,567 <span class="zab"><span class="za-gold">ZA<\/span>/.test(h));
   check("top three rows carry gold / silver / bronze classes, the fourth does not", /zt-top zt-r1/.test(h) && /zt-top zt-r2/.test(h) && /zt-top zt-r3/.test(h) && (h.match(/zt-top/g) || []).length === 3);
   check("the viewer's own row is marked 'you'", /zt-me/.test(h) && /<em class="zt-h-you">you<\/em>/.test(h) && (h.match(/zt-h-you/g) || []).length === 1);
   const x = Z.holdersHtml("ok", Z.holdersView([E("a", '<img src=x onerror=alert(1)>', 3)])); check("names are HTML-escaped", !/<img/.test(x) && /&lt;img/.test(x)); }

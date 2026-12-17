@@ -1511,6 +1511,10 @@ section.hero{padding-bottom:.65rem}
 #tut-card.tut-def-flash{outline:2px solid var(--accent-2,#C6FF00);outline-offset:2px;box-shadow:0 0 0 6px rgba(198,255,0,.18),0 0 28px rgba(255,138,0,.35)}
 #tut-card.tut-def-flash.is-fade{outline-color:transparent;box-shadow:none}
 .za-gold{color:#D4A017}
+/* Dec 16 (local): the visible ZAB symbol reads honey-gold ZA, and its ring is honey-gold too. */
+.zab>.za-gold{color:#D4A017}
+.zab>.zab-ring{color:#D4A017}
+#homeDictBlock .zd-dict-def .zab>.zab-ring,#homeDictBlock .zd-dict-line .zab>.zab-ring{color:#D4A017}
 </style>
 
 </head>
@@ -1542,7 +1546,7 @@ section.hero{padding-bottom:.65rem}
       <span class="pe-10k-count"><b id="playEarnSteps">0</b><span>Steps today</span></span>
       <span class="pe-10k-goal">
         <span class="pe-10k-track" aria-hidden="true"><i id="playEarn10kFill"></i></span>
-        <span class="pe-10k-label" id="playEarn10kLabel"><span id="playEarn10kText">0 / 10,000 · 4 </span><span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></span>
+        <span class="pe-10k-label" id="playEarn10kLabel"><span id="playEarn10kText">0 / 10,000 · 4 </span><span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></span>
       </span>
     </div>
     <div class="pe-mini is-signed-out" id="miniDash">
@@ -1719,7 +1723,7 @@ try{
   <section class="zh-prove-section" id="proveSection" aria-label="Prove it non-robot live stream">
     <button class="btn zh-prove" id="proveBtn" type="button" aria-label="press prove non-robot">press prove non-robot</button>
     <p class="zh-hero-bpp-row"><button type="button" class="bpp-room-btn" id="bppSelectHereHero" aria-controls="bpp" aria-expanded="false">brand profile select here</button></p>
-    <p class="zh-hero-dict-row"><span class="zh-hero-dict-text" id="proveDictBtn">Earn <span class="za-gold">ZA</span>B, prove non-AI.</span></p>
+    <p class="zh-hero-dict-row"><span class="zh-hero-dict-text" id="proveDictBtn">Earn <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span>, prove non-AI.</span></p>
     <p class="zh-prove-hint" id="proveHint">Go live, grow your hive.</p>
     <p class="zh-hive-nod" id="heroHiveNod"><svg class="zab-bee" viewBox="0 0 32 24" width="22" height="17" aria-hidden="true" focusable="false"><ellipse cx="12" cy="7" rx="5" ry="3" fill="#FFFDF7" fill-opacity=".85" stroke="#C4A574" stroke-width=".6" transform="rotate(-25 12 7)"/><ellipse cx="18.5" cy="6.5" rx="4.5" ry="2.8" fill="#FFFDF7" fill-opacity=".7" stroke="#C4A574" stroke-width=".6" transform="rotate(20 18.5 6.5)"/><ellipse cx="15" cy="14" rx="8" ry="5.2" fill="#F2B233" stroke="#3B2608" stroke-width="1"/><path d="M12.5 9.4v9.2M17 9.1v9.8" stroke="#3B2608" stroke-width="1.8"/><circle cx="24.2" cy="13.2" r="2.6" fill="#3B2608"/><path d="M7 14l-3.2.8" stroke="#3B2608" stroke-width="1.2" stroke-linecap="round"/><path d="M26.3 11.6l2-2.2M26.6 12.6l2.6-.6" stroke="#3B2608" stroke-width=".8" stroke-linecap="round"/></svg><span>Straight from the hive.</span></p>
   </section>
@@ -1731,13 +1735,13 @@ try{
           <li class="zd-dict-def">a movement of action excellence in gamified wellness, in which any activity counts, including push-ups, steps, breathing, Zasher.</li>
           <li class="zd-dict-def">Your brand profile picture covers your face.</li>
           <li class="zd-dict-def">and go live to grow your hive doing any real actions.</li>
-          <li class="zd-dict-def">All actions under time under tension earns <span class="zab"><span class="za-gold">ZA</span>B<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> and rewards.</li>
-          <li class="zd-dict-def">All actions are time under tension. Earn <span class="zab"><span class="za-gold">ZA</span>B<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> rewards and rank on the TUTS.</li>
+          <li class="zd-dict-def">All actions under time under tension earns <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> and rewards.</li>
+          <li class="zd-dict-def">All actions are time under tension. Earn <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> rewards and rank on the TUTS.</li>
         </ol>
         <p class="zd-dict-line zd-dict-final">drop your tuts.</p>
       </div>
       <p class="zd-dict-line zd-dict-grow">Grow your own hive.</p>
-      <p class="zd-dict-line zd-dict-host"><a href="#host-hive">Inquire about hosting your own honey beehive.</a></p>
+      <p class="zd-dict-line zd-dict-host"><a class="zd-host-btn" href="#host-hive">Inquire about hosting your own honey beehive.</a></p>
     </div>
   </div>
 
@@ -2019,7 +2023,7 @@ try{
   <div class="home-mission" id="homeMission">
     <p class="home-mission-kicker">Move. Breathe. Play.</p>
     <p class="home-mission-line">Zabbadat is health equity you can train, and wellness you can score.</p>
-    <p class="home-mission-line">Stay under tension. Earn <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span>. Rank up.</p>
+    <p class="home-mission-line">Stay under tension. Earn <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span>. Rank up.</p>
   </div>
       </div>
     </div>
@@ -2115,7 +2119,7 @@ try{
       <input type="hidden" name="_subject" value="Zabbadat free starter pack claim">
       <button class="btn" type="submit">Claim my free set</button>
     </form>
-    <div class="actions"><a class="btn ghost" href="#play">Start pitching <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> &amp; stepping</a></div>
+    <div class="actions"><a class="btn ghost" href="#play">Start pitching <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> &amp; stepping</a></div>
     <p class="fine">Sign-up and participation only. No purchase needed. We'll email you about next steps and shipping.</p>
     <p class="fine">Bringing a team? <a href="#corporate">Book a pilot</a> for your company, or <a href="#order">order boards &amp; packs</a>.</p>
   </section>
@@ -2128,7 +2132,7 @@ try{
     <div class="who" id="who">
       <div>
         <strong id="whoName">Not signed in</strong>
-        <div class="note" id="zabBalanceRow" hidden style="margin:.2rem 0 0;color:var(--accent);font-weight:700">Balance: <span id="zabaBal" style="color:var(--accent-2)">0</span> <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></div>
+        <div class="note" id="zabBalanceRow" hidden style="margin:.2rem 0 0;color:var(--accent);font-weight:700">Balance: <span id="zabaBal" style="color:var(--accent-2)">0</span> <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></div>
         <div class="note" id="tutLifetime" hidden style="margin:.2rem 0 0;color:var(--accent);font-weight:700">TUT sets completed: <span id="tutLifetimeN" style="color:var(--accent-2)">0</span></div>
         <div class="note" style="margin:0">Google, Apple or X sign-in keeps your board name consistent.</div>
       </div>
@@ -3037,6 +3041,24 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
 #homeDictBlock .zd-dict-line{margin:.65rem 0 0;padding:0;max-width:none;background:none;color:#000;font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.02rem,1.05vw + .86rem,1.28rem);font-weight:400;line-height:1.5;text-align:left;text-indent:0}
 #homeDictBlock .zd-dict-final{font-style:italic}
 #homeDictBlock .zd-dict-def .zab,#homeDictBlock .zd-dict-line .zab{color:#000}
+/* Dec 16 (local): host-hive inquiry link in the cream plate reads as a solid black button. */
+#homeDictBlock .zd-dict-host{margin-top:.9rem}
+#homeDictBlock .zd-dict-host a.zd-host-btn,#homeDictBlock .zd-dict-host a.zd-host-btn:link,#homeDictBlock .zd-dict-host a.zd-host-btn:visited{display:inline-block;padding:.7rem 1.25rem;border-radius:999px;background:#000;color:#F7F1E6;font-family:Figtree,Outfit,sans-serif;font-weight:800;font-size:clamp(1rem,1vw + .85rem,1.15rem);line-height:1.3;text-decoration:none;box-shadow:0 2px 0 rgba(0,0,0,.25);transition:background-color .15s ease,transform .15s ease}
+#homeDictBlock .zd-dict-host a.zd-host-btn:hover{background:#262626;color:#fff;text-decoration:none;transform:translateY(-1px)}
+#homeDictBlock .zd-dict-host a.zd-host-btn:focus-visible{outline:3px solid #000;outline-offset:3px;color:#fff;text-decoration:none}
+#homeDictBlock a:link,#homeDictBlock a:visited{color:#000}
+/* Dec 16 (local): hive-hosting waitlist button in #host-hive (dark card): cream fill, bold black text; listed state is an outlined cream pill. */
+#hostHiveWait.hive-wait-btn{display:inline-block;padding:.8rem 1.5rem;border-radius:999px;border:2px solid #F7F1E6;background:#F7F1E6;color:#000;font-family:Figtree,Outfit,sans-serif;font-weight:800;font-size:1rem;line-height:1.3;cursor:pointer}
+#hostHiveWait.hive-wait-btn:hover{background:#fff;border-color:#fff}
+#hostHiveWait.hive-wait-btn:focus-visible{outline:3px solid #F7F1E6;outline-offset:3px}
+#hostHiveWait.hive-wait-btn.is-listed,#hostHiveWait.hive-wait-btn:disabled{background:transparent;color:#F7F1E6;border-color:#F7F1E6;cursor:default;opacity:1}
+#hostHiveWait.hive-wait-btn.is-listed::before{content:"\2713\00a0"}
+.hive-wait-note{margin:.6rem 0 0;color:#F7F1E6;font-size:.92rem}
+.hive-wait-admin{margin:1.1rem 0 0;padding:.9rem 1rem;border:1px solid rgba(247,241,230,.35);border-radius:12px;color:#F7F1E6;text-align:left}
+.hive-wait-admin h3{margin:0 0 .5rem;font-size:1rem;color:#F7F1E6}
+.hive-wait-admin ol{margin:0;padding:0 0 0 1.6rem}
+.hive-wait-admin li{margin:.25rem 0;font-size:.92rem;overflow-wrap:anywhere}
+.hive-wait-admin .hwa-when{opacity:.8}
 .hive-transition{display:flex;align-items:center;justify-content:center;gap:.5rem;margin:0;padding:.9rem 6%;background:#0b0f0e;color:#F7F1E6;font-family:Figtree,Outfit,sans-serif;font-weight:600;font-size:.98rem;letter-spacing:.01em;text-align:center}
 .footer-hive{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.4rem;margin:.6rem 0 0;color:#F7F1E6;font-weight:600}
 .footer-hive .footer-hive-nod{font-weight:400;opacity:.85}
@@ -3319,7 +3341,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
       <button class="btn" id="dailyWalkBtn" type="button">Start live walk</button>
       <button class="btn danger" id="dailyResetBtn" type="button">Reset</button>
     </div>
-    <div class="card" id="tenKBonus" style="margin-top:1rem"><h3>Ten thousand steps. Breathe, stride, collect.</h3><p>Hit 10K in a day and stack a 4 <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> bonus on top of every step you've earned.</p></div>
+    <div class="card" id="tenKBonus" style="margin-top:1rem"><h3>Ten thousand steps. Breathe, stride, collect.</h3><p>Hit 10K in a day and stack a 4 <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> bonus on top of every step you've earned.</p></div>
     <div class="washers" id="dailyStepBoard">
       <h3>Daily Earn Steps Board</h3>
       <p class="lead">Top steps today.</p>
@@ -3670,7 +3692,9 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
     <div class="card" id="hostHiveCard">
       <h2>Inquire about hosting your own honey beehive.</h2>
       <p>A Hagglebot offering, run by licensed apiarists. For a monthly fee, members get a honey beehive placed in their backyard. Two benefits in one: pollination for their garden and flowers, plus a bottle of honey for hosting it. zabbadat.com keeps the bees and the majority of the honey.</p>
-      <p><a class="btn" id="hostHiveMail" href="mailto:zabbadat@gmail.com?subject=Host%20a%20Backyard%20Honey%20Beehive">Inquire about hosting your own honey beehive.</a></p>
+      <p><button type="button" class="hive-wait-btn" id="hostHiveWait">Join the waitlist</button></p>
+      <p class="hive-wait-note" id="hostHiveWaitNote" role="status" aria-live="polite" hidden></p>
+      <div class="hive-wait-admin" id="hostHiveAdmin" hidden aria-live="polite"><h3>Hive hosting waitlist (admin view, first come, first served)</h3><ol id="hostHiveAdminList"></ol><p class="hive-wait-note" id="hostHiveAdminNote" hidden></p></div>
     </div>
     </div>
   </section>
@@ -3684,7 +3708,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
       <a href="/washers">Zasher</a>
       <a href="/tut">TUT push-ups</a>
       <a href="/plank">Plank</a>
-      <a href="/zab">ZAB</a>
+      <a href="/zab"><span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></a>
       <a href="/bank">Zab Bank</a>
       <a href="#bpp" id="bppFootLink" data-bpp-open style="display:none"></a>
       <a href="/reputation">Reputation</a>
@@ -6633,7 +6657,7 @@ const {
       setPersistence, browserLocalPersistence
     } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js");
     const {
-      getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp, doc, setDoc, where, runTransaction, updateDoc, deleteField, getDocs, startAfter, getCountFromServer, documentId, arrayUnion, Timestamp, deleteDoc
+      getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp, doc, setDoc, where, runTransaction, updateDoc, deleteField, getDoc, getDocs, startAfter, getCountFromServer, documentId, arrayUnion, Timestamp, deleteDoc
     } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js");const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 // One shared session for every game on the site (and the app webview): persist in localStorage.
@@ -9239,6 +9263,103 @@ boardSnap("walkBoardBody", query(collection(db, "walkSessions"), orderBy("ms", "
 // All-time steps board: every dailySteps doc (collection list, no where / orderBy / limit, no new index), summed per uid client-side. Signed-in read only, same as the other boards.
 boardSnap("stepAllBoardBody", query(collection(db, "dailySteps")), (snap) => paintStepAllRows(snap.docs.map((d) => d.data())), () => paintStepAllRows(null));
 onAuthStateChanged(auth, boardsOnUser); // after every boardSnap above is registered
+/* ---- Hive hosting waitlist (Dec 16, local): #host-hive "Join the waitlist" / "You're on the list".
+   Signed-in users write their own hiveWaitlist/{uid} {uid, displayName, email, joinedAt: serverTimestamp()} once (no form).
+   Signed-out click opens the site's sign-in dialog, and the join finishes by itself after sign-in.
+   If Firestore refuses (for example the hiveWaitlist rules are not deployed yet), the join is kept on this device
+   (localStorage "zab-hive-waitlist:<uid>") and retried on the next visit. Admin (verified zabbadat@gmail.com) sees the
+   queue in #hostHiveAdmin, ordered by joinedAt ascending. ---- */
+{
+  const HW_COL = "hiveWaitlist", HW_PENDING = "zab-hive-waitlist-pending", HW_ADMIN_EMAIL = "zabbadat@gmail.com";
+  const hwBtn = $("hostHiveWait"), hwNote = $("hostHiveWaitNote"), hwAdmin = $("hostHiveAdmin"), hwAdminList = $("hostHiveAdminList"), hwAdminNote = $("hostHiveAdminNote");
+  const hwLocalKey = (uid) => "zab-hive-waitlist:" + uid;
+  const hwLocalGet = (uid) => { try { return localStorage.getItem(hwLocalKey(uid)) === "1"; } catch (e) { return false; } };
+  const hwLocalSet = (uid, on) => { try { if (on) localStorage.setItem(hwLocalKey(uid), "1"); else localStorage.removeItem(hwLocalKey(uid)); } catch (e) {} };
+  const hwPendingGet = () => { try { return sessionStorage.getItem(HW_PENDING) === "1"; } catch (e) { return false; } };
+  const hwPendingSet = (on) => { try { if (on) sessionStorage.setItem(HW_PENDING, "1"); else sessionStorage.removeItem(HW_PENDING); } catch (e) {} };
+  const hwIsAdmin = (u) => !!(u && u.email && String(u.email).toLowerCase() === HW_ADMIN_EMAIL && u.emailVerified === true);
+  let hwUser = null, hwListed = false, hwBusy = false, hwAdminOff = null;
+  function hwSay(msg) { if (!hwNote) return; hwNote.textContent = msg || ""; hwNote.hidden = !msg; }
+  function hwPaint() {
+    if (!hwBtn) return;
+    hwBtn.textContent = hwListed ? "You're on the list" : "Join the waitlist";
+    hwBtn.disabled = hwListed || hwBusy;
+    hwBtn.classList.toggle("is-listed", hwListed);
+    hwBtn.setAttribute("aria-pressed", hwListed ? "true" : "false");
+  }
+  function hwEntry(u) {
+    const e = { uid: u.uid, displayName: String(displayNameOf(u) || "Player").slice(0, 80), joinedAt: serverTimestamp() };
+    if (u.email) e.email = String(u.email).slice(0, 320);
+    return e;
+  }
+  async function hwExists(u) {
+    try { return (await getDoc(doc(db, HW_COL, u.uid))).exists(); } catch (e) { return null; }
+  }
+  async function hwCheck(u) {
+    const ex = await hwExists(u);
+    if (!hwUser || hwUser.uid !== u.uid) return;
+    if (ex === true) { hwListed = true; hwLocalSet(u.uid, false); }
+    else if (hwLocalGet(u.uid)) { hwListed = true; if (ex === false) hwSave(u, true); }
+    else hwListed = false;
+    hwPaint();
+  }
+  async function hwSave(u, retry) {
+    try {
+      await setDoc(doc(db, HW_COL, u.uid), hwEntry(u));
+      hwLocalSet(u.uid, false);
+      if (hwUser && hwUser.uid === u.uid) hwSay("You're on the hive hosting waitlist.");
+    } catch (e) {
+      const exists = /permission-denied/.test(String((e && e.code) || "")) ? await hwExists(u) : false;
+      if (exists === true) { hwLocalSet(u.uid, false); if (hwUser && hwUser.uid === u.uid) hwSay("You're on the hive hosting waitlist."); }
+      else { hwLocalSet(u.uid, true); if (hwUser && hwUser.uid === u.uid && !retry) hwSay("Saved on this device. We'll add you to the waitlist when it reconnects."); }
+    }
+  }
+  async function hwJoin() {
+    const u = hwUser;
+    if (!u || hwListed || hwBusy) return;
+    hwBusy = true; hwPaint();
+    hwListed = true;
+    await hwSave(u, false);
+    hwBusy = false; hwPaint();
+  }
+  function hwAdminStop() { if (hwAdminOff) { hwAdminOff(); hwAdminOff = null; } if (hwAdmin) hwAdmin.hidden = true; }
+  function hwWhen(ts) { try { const d = ts && ts.toDate ? ts.toDate() : null; return d ? d.toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) + " ET" : "just now"; } catch (e) { return ""; } }
+  function hwAdminStart() {
+    hwAdminStop();
+    if (!hwAdmin) return;
+    hwAdmin.hidden = false;
+    hwAdminOff = onSnapshot(query(collection(db, HW_COL), orderBy("joinedAt", "asc")), (snap) => {
+      hwAdminList.textContent = "";
+      snap.docs.forEach((d) => {
+        const x = d.data() || {}, li = document.createElement("li"), when = document.createElement("span");
+        li.textContent = String(x.displayName || "Player") + (x.email ? " · " + x.email : "") + " · ";
+        when.className = "hwa-when"; when.textContent = hwWhen(x.joinedAt);
+        li.appendChild(when); hwAdminList.appendChild(li);
+      });
+      if (hwAdminNote) { hwAdminNote.hidden = !snap.empty; hwAdminNote.textContent = snap.empty ? "No one is on the waitlist yet." : ""; }
+    }, () => { hwAdminList.textContent = ""; if (hwAdminNote) { hwAdminNote.hidden = false; hwAdminNote.textContent = "The waitlist could not be loaded (admin read rules may not be deployed yet)."; } });
+  }
+  function hwOnUser(u) {
+    hwUser = u && u.uid ? u : null; hwListed = false; hwBusy = false; hwSay("");
+    hwPaint();
+    if (!hwUser) { hwAdminStop(); return; }
+    if (hwIsAdmin(hwUser)) hwAdminStart(); else hwAdminStop();
+    const pending = hwPendingGet();
+    if (pending) hwPendingSet(false);
+    hwCheck(hwUser).then(() => { if (pending && hwUser && hwUser.uid === u.uid && !hwListed) { hwJoin(); if (hwBtn && hwBtn.scrollIntoView) hwBtn.scrollIntoView({ block: "center" }); } });
+  }
+  if (hwBtn) hwBtn.addEventListener("click", () => {
+    if (hwListed) return;
+    if (!hwUser) {
+      hwPendingSet(true);
+      hwSay("Please sign in to join the waitlist.");
+      requireSignIn("hive waitlist");
+      return;
+    }
+    hwJoin();
+  });
+  onAuthStateChanged(auth, (u) => hwOnUser(u));
+}
 </script>
 <p id="prHitToast" hidden role="status" aria-live="polite">PR hit, one ZAB earned.</p>
 

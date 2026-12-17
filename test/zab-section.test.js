@@ -18,8 +18,8 @@ const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const d=new Date(2026,9,21,20,0);
 const rows=ZT.txRowsHtml([{source:'pushups',amount:3,qty:34,units:'reps',createdAt:{toDate:()=>d}},{source:'walk',amount:2,qty:25,units:'minutes',createdAt:null},{source:'<x>',amount:1,qty:1}],esc);
 ok(rows.split('<tr>').length-1===3,'three rows');
-ok(rows.includes('<td>Push-ups</td><td>+3 <span class="zab">ZAB<svg class="zab-ring"')&&rows.includes('</svg></span></td><td>34 push-ups</td><td>'+d.toLocaleString()+'</td>'),'pushup row (amount + ZAB ring)');
-ok(rows.includes('<td>Walking</td><td>+2 <span class="zab">ZAB')&&rows.includes('</span></td><td>25 minutes</td><td>just now</td>'),'walk row, pending timestamp');
+ok(rows.includes('<td>Push-ups</td><td>+3 <span class="zab"><span class="za-gold">ZA<\/span><svg class="zab-ring"')&&rows.includes('</svg></span></td><td>34 push-ups</td><td>'+d.toLocaleString()+'</td>'),'pushup row (amount + ZAB ring)');
+ok(rows.includes('<td>Walking</td><td>+2 <span class="zab"><span class="za-gold">ZA<\/span>')&&rows.includes('</span></td><td>25 minutes</td><td>just now</td>'),'walk row, pending timestamp');
 ok(rows.includes('&lt;x&gt;')&&!rows.includes('<x>'),'escaped');
 ok(ZT.txLine({source:'plank',amount:1,qty:90}).qty==='1 minute','plank qty');
 ok(/No ZAB earned yet/.test(ZT.txRowsHtml([],esc))&&/No ZAB earned yet/.test(ZT.txRowsHtml(null,esc)),'empty state');

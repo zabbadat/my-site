@@ -4,7 +4,7 @@ const R = []; const check = (n, ok) => { console.log(`${ok ? "PASS" : "FAIL"}  $
 const caught = async (p) => { try { await p; return null; } catch (e) { return e; } };
 // ---------- label: the word Zab, THEN the ring, then the number ----------
 const h1 = P.html("Lock in Zab 50? Final once confirmed."), h2 = P.html("Pot: Zab 0 so far"), h3 = P.html("You won Zab +75."), h4 = P.html("Not enough Zab: you have 3.");
-check("amount renders as the word Zab, then the ring, then the number", /<span class="zab zab-wager">Zab<svg class="zab-ring"[^>]*>.*<\/svg> 50<\/span>/.test(h1) && /Zab<svg[^>]*>.*<\/svg> \+75<\/span>/.test(h3) && />Zab<svg class="zab-ring"/.test(h4));
+check("amount renders as the word Zab, then the ring, then the number", /<span class="zab zab-wager"><span class="za-gold">ZA<\/span><svg class="zab-ring"[^>]*>.*<\/svg> 50<\/span>/.test(h1) && /<span class="za-gold">ZA<\/span><svg[^>]*>.*<\/svg> \+75<\/span>/.test(h3) && /><span class="za-gold">ZA<\/span><svg class="zab-ring"/.test(h4));
 check("the ring never comes before the word, and no ZAB / Zob appears in rendered wager text", [h1, h2, h3, h4, P.labelHtml(), P.amountHtml(5)].every((x) => !/<svg[^>]*class="zab-ring"[^>]*>(?:(?!<\/svg>).)*<\/svg>\s*Zab/.test(x) && !/ZAB|Zob|zab\b/.test(x.replace(/class="[^"]*"/g, ""))) && P.WORD === "Zab" && P.amountText(50) === "Zab 50");
 check("html() escapes everything else (names / markup cannot inject)", P.html('<img src=x onerror=1> Zab 5').indexOf("<img") < 0 && /&lt;img/.test(P.html("<img>")));
 check("Zab capitalisation is exact: the label constant is Zab (never ZAB, Zob, zab)", P.WORD === "Zab" && !/ZAB|Zob/.test(P.WORD));

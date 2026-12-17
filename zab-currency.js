@@ -9,7 +9,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ZAB_WORD = /\bZAB\b/g;
   /* any text -> safe HTML where every "ZAB" word gets the ring right after it */
-  const html = (s) => esc(s).replace(ZAB_WORD, '<span class="zab">ZAB' + RING + "</span>");
+  const html = (s) => esc(s).replace(ZAB_WORD, '<span class="zab"><span class="za-gold">ZA</span>' + RING + "</span>");
   /* ZAB amounts are tenths (one decimal place). roundZab: the ONE rounding used wherever ZAB is added, subtracted or split
    * (kills float noise: 0.1 + 0.2 -> 0.3). isZab: finite, >= 0, a whole number of tenths (rejects NaN, Infinity, -1, 1e-9,
    * 0.0001, 0.05). fmtZab: 12.5 -> "12.5", 12 -> "12", 1234.5 -> "1,234.5" (never "12.0"). */
@@ -18,7 +18,7 @@
   const fmtZab = (n) => roundZab(n).toLocaleString("en-US", { maximumFractionDigits: 1 });
   const num = (n) => (typeof n === "number" && isFinite(n) ? fmtZab(n) : esc(n));
   /* 5 -> "5 ZAB (ring)" as HTML / plain text */
-  const amountHtml = (n) => '<span class="zab">' + num(n) + " ZAB" + RING + "</span>";
+  const amountHtml = (n) => '<span class="zab">' + num(n) + ' <span class="za-gold">ZA</span>' + RING + "</span>";
   const amountText = (n) => num(n) + " " + NAME;
   /* speech: the word ZAB is said "Zab" (never spelled out) */
   const spoken = (s) => String(s == null ? "" : s).replace(ZAB_WORD, SPOKEN);

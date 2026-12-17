@@ -26,8 +26,8 @@
   const RING = '<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>';
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const num = (n) => (typeof n === "number" && isFinite(n) ? ZC.fmtZab(n) : esc(n));
-  const labelHtml = () => '<span class="zab zab-wager">' + WORD + RING + "</span>";
-  const amountHtml = (n) => '<span class="zab zab-wager">' + WORD + RING + " " + num(n) + "</span>";
+  const labelHtml = () => '<span class="zab zab-wager"><span class="za-gold">ZA</span>' + RING + "</span>";
+  const amountHtml = (n) => '<span class="zab zab-wager"><span class="za-gold">ZA</span>' + RING + " " + num(n) + "</span>";
   const amountText = (n) => WORD + " " + (typeof n === "number" ? ZC.fmtZab(n) : n);
   // any wager text -> safe HTML: "Zab 50" / "Zab +50" become word + ring + number, a lone "Zab" becomes word + ring
   const html = (s) => esc(s).replace(/\bZab\b(?: (\+?\d[\d,]*(?:\.\d)?))?/g, (m, n) => (n ? amountHtml(n) : labelHtml()));

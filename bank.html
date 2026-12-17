@@ -82,7 +82,7 @@
     <a href="/washers">Zasher</a>
     <a href="/tut">TUT push-ups</a>
     <a href="/plank">Plank</a>
-    <a href="/zab">ZAB</a>
+    <a href="/zab"><span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></a>
     <a href="/bank" aria-current="page">Zab Bank</a>
     <a href="/reputation">Reputation</a>
     <a href="/rules">Rules</a>
@@ -93,7 +93,7 @@
   <p class="sub">Every ZAB holder, ranked by balance.</p>
   <p class="notice" id="zabNote"><strong>ZAB is an in-game label for Zabbadat games. It has no real-world value and is not tied to any real balance, wallet, product or offer.</strong></p>
   <h2>Your balance</h2>
-  <p class="mine"><span class="zt-bal-row"><span id="bankMine">Sign in to see your balance.</span><a class="zt-send-tab" id="bankSendTab" href="#bankSend" aria-label="Send Zab">Send <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></a></span></p>
+  <p class="mine"><span class="zt-bal-row"><span id="bankMine">Sign in to see your balance.</span><a class="zt-send-tab" id="bankSendTab" href="#bankSend" aria-label="Send Zab">Send <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></a></span></p>
   <p class="fine" id="bankSendSignIn" hidden>Sign in to send Zab. <a href="/#play">Go to sign-in</a></p>
   <section id="bankSend" hidden>
   <h2>Send ZAB</h2>
@@ -107,7 +107,7 @@
   <p class="fine">Or tap a name in the rankings below.</p>
   <p class="fine" id="sendMsg" aria-live="polite"></p>
   <dialog id="sendModal" aria-labelledby="sendModalTitle"><form method="dialog" id="sendModalForm">
-    <h2 id="sendModalTitle">Send <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></h2>
+    <h2 id="sendModalTitle">Send <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></h2>
     <p>To <strong id="sendModalName"></strong></p>
     <label for="sendAmt" class="fine">Amount (ZAB, 0.1 to 1,000)</label><br>
     <input id="sendAmt" type="number" min="0.1" max="1000" step="0.1" inputmode="decimal" placeholder="ZAB">
@@ -249,6 +249,10 @@ body nav.pages a{background:#F7F1E6;border-radius:.3em;padding:0 .2em}
 body footer p{background:transparent;box-shadow:none}
 body :is(h1,h2,h3,p,li) :is(p,li){box-shadow:none}
 body .brand span{background:#F7F1E6;border-radius:.3em;padding:0 .2em;box-shadow:0 0 0 3px #F7F1E6}
+/* Dec 16 (local): honey-gold ZA currency symbol and ring. */
+.za-gold{color:#D4A017}
+.zab{display:inline-flex;align-items:center;gap:.15em;white-space:nowrap}
+.zab>.zab-ring{color:#D4A017}
 </style>
 </body>
 </html>
