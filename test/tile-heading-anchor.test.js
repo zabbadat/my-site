@@ -14,7 +14,7 @@ const tiles = [...games.matchAll(/<a\b([^>]*)>[\s\S]*?<span>([^<]+)<\/span>/g)].
 check("home-games has 10 tiles", tiles.length === 10);
 
 const expect = [
-  ["Zasher", "#washers", ""],
+  ["Zashers", "#washers", ""],
   ["TUTS", "#push", "tileTut"],
   ["OG push-ups", "#push", "tileSets"],
   ["Plank Push Press", "#push", "tilePpp"],
@@ -45,7 +45,7 @@ check("heroGo still lands on the #push set starter",
   /function heroGo\(mode, e, targetId\) \{[\s\S]*?peScrollToId\(targetId \|\| "push"/.test(html));
 
 const dest = {
-  washers: "Zasher",
+  washers: "Zashers",
   push: "TUTS",
   "tut-board": "Time Under Tension",
   squats: "Gyatt Squats",

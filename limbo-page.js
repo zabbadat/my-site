@@ -264,7 +264,7 @@
       claim.then(function (c) {
         if (seq !== st.seq || st.running || st.starting) return;
         if (c.paid) { msg(P.earned + "."); status(base + (H && H.zabNote ? H.zabNote(c.res) : " +1 ZAB.") + (c.bonus ? RECORD_NOTE : "")); try { if (H && H.zabRing) H.zabRing($("lbStatus")); } catch (e) {} }
-        else if (!c.signedIn) status(base + " Sign in to earn 1 ZAB per set.");
+        else if (!c.signedIn) { status(base + " Sign in to earn 1 ZAB per set."); try { if (H && H.zabRing) H.zabRing($("lbStatus")); } catch (e) {} }
       });
     }
     window.__lbLast = r;

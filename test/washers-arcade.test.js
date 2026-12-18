@@ -51,7 +51,7 @@ m = M(r, { reps: { a: 50 } }); h = A.html(m, null, null) + A.bannerHtml(m.mode.t
 check("an email-looking name is never printed (shown as Player)", !/@/.test(h) && />Player </.test(h.replace("<em>", "<")) || /Player/.test(h));
 check("seat email fields never reach the board", !/example\.com|gmail/.test(h) && A.safeName("a@b.co") === "Player" && A.safeName("  Zab  ") === "Zab" && A.safeName(null) === "Player");
 check("names are HTML-escaped", /&lt;b&gt;/.test(A.html(M(H.bariboshi(H.room({ players: { a: H.seat("<b>x</b>"), b: H.seat("Bo") } }), 10, 30), {}), null, null)));
-check("user-facing text spells Zabba, never Zaba", !/\bZaba\b/.test(fs.readFileSync(__dirname + "/../washers-arcade.js", "utf8").replace(/ZabaWager|zaba-/g, "")) && /Zasher Battle live board/.test(page));
+check("user-facing text spells Zabba, never Zaba", !/\bZaba\b/.test(fs.readFileSync(__dirname + "/../washers-arcade.js", "utf8").replace(/ZabaWager|zaba-/g, "")) && /Zashers Battle live board/.test(page));
 // ---- sound: quiet, gesture-gated, mutable, absent-safe ----
 const ctxs = []; class AC { constructor() { this.currentTime = 0; this.state = "suspended"; this.destination = {}; ctxs.push(this); this.osc = 0; } resume() { this.state = "running"; } createOscillator() { this.osc++; return { frequency: {}, connect() {}, start() {}, stop() {} }; } createGain() { return { gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {} }; } }
 const store = {}, win = { AudioContext: AC, localStorage: { getItem: (k) => store[k] || null, setItem: (k, v) => (store[k] = v) } };

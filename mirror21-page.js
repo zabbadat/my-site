@@ -161,7 +161,7 @@
     if (nEl && !stream) nEl.textContent = "Test build. Front camera, same logo cover as the other cameras. Timer runs until 21.";
     else if (nEl && st.done) nEl.textContent = "Done. Timer stopped at 21.";
     else if (nEl && st.running && st.mode === "push") nEl.textContent = "Push-ups: the existing counter is scoring. Keep going to 21.";
-    else if (nEl && st.running && st.mode === "washers") nEl.textContent = "Zasher: tap +1 or +3 (a pack). First to 21 stops the clock.";
+    else if (nEl && st.running && st.mode === "washers") nEl.textContent = "Zashers: tap +1 or +3 (a pack). First to 21 stops the clock.";
     var wash = $("m21Washers"); if (wash) wash.hidden = st.mode !== "washers";
     syncButtons();
   }

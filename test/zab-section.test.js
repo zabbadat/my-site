@@ -22,7 +22,7 @@ ok(rows.includes('<td>Push-ups</td><td>+3 <span class="zab"><span class="za-gold
 ok(rows.includes('<td>Walking</td><td>+2 <span class="zab"><span class="za-gold">ZA<\/span>')&&rows.includes('</span></td><td>25 minutes</td><td>just now</td>'),'walk row, pending timestamp');
 ok(rows.includes('&lt;x&gt;')&&!rows.includes('<x>'),'escaped');
 ok(ZT.txLine({source:'plank',amount:1,qty:90}).qty==='1 minute','plank qty');
-ok(/No ZAB earned yet/.test(ZT.txRowsHtml([],esc))&&/No ZAB earned yet/.test(ZT.txRowsHtml(null,esc)),'empty state');
+ok(/No <span class="zab"><span class="za-gold">ZA<\/span>[\s\S]*? earned yet/.test(ZT.txRowsHtml([],esc))&&/No <span class="zab"><span class="za-gold">ZA<\/span>[\s\S]*? earned yet/.test(ZT.txRowsHtml(null,esc)),'empty state');
 // wiring
 ok(/paintZab\(n\)[^\n]*paintZabSection\(n\)/.test(html),'balance paints section+badge');
 ok(/collection\(db, "users", u\.uid, "zabLedger"\), orderBy\("createdAt", "desc"\), limit\(10\)/.test(html),'recent tx query');

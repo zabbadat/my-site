@@ -8,7 +8,7 @@ const row = (html.match(/<div class="home-games"[\s\S]*?<\/div>/) || [""])[0];
 const tiles = [...row.matchAll(/<a\b([^>]*)>[\s\S]*?<span>([^<]+)<\/span><\/a>/g)].map((m) => ({ attrs: m[1], label: m[2] }));
 check("home-games has 10 tiles (2-column grid)", tiles.length === 10);
 check("tile order: Step Equity after Plank Push Press, then Gyatt Squats; Battles last",
-  JSON.stringify(tiles.map((t) => t.label)) === JSON.stringify(["Zasher", "TUTS", "OG push-ups", "Plank Push Press", "Step Equity", "Gyatt Squats", "Plank House", "Breath Equity", "Nutrition", "Battles"]));
+  JSON.stringify(tiles.map((t) => t.label)) === JSON.stringify(["Zashers", "TUTS", "OG push-ups", "Plank Push Press", "Step Equity", "Gyatt Squats", "Plank House", "Breath Equity", "Nutrition", "Battles"]));
 const sq = tiles.find((t) => t.label === "Gyatt Squats") || { attrs: "" };
 check("Gyatt Squats tile links to #squats", /href="#squats"/.test(sq.attrs) && /id="tileSquats"/.test(sq.attrs));
 const bt = tiles.find((t) => t.label === "Battles") || { attrs: "x" };
@@ -25,7 +25,7 @@ if (fs.existsSync(draft)) {
   check("tile logo equals the final v9 logo", svg.includes(inner));
 }
 const sect = (html.match(/<section id="squats"[\s\S]*?<\/section>/) || [""])[0];
-check("#squats section: title Gyatt Squats, front-camera copy, 10 squats = 1 ZAB", /<h2 id="squatsTitle">Gyatt Squats<\/h2>/.test(sect) && /Gyatt squats, camera facing you/.test(sect) && /10 squats = 1 ZAB/.test(sect) && !/Coming soon/.test(sect));
+check("#squats section: title Gyatt Squats, front-camera copy, 10 squats = 1 ZAB", /<h2 id="squatsTitle">Gyatt Squats<\/h2>/.test(sect) && /Gyatt squats, camera facing you/.test(sect) && /10 squats = 1 <span class="zab"><span class="za-gold">ZA<\/span>[\s\S]*?/.test(sect) && !/Coming soon/.test(sect));
 check("#squats buttons: only Start set in the Gyatt Squats panel (the Gyatt Limbo Squat block below it has its own two); End set (cam-end-btn) on the camera; no Pause / Finish set / Reset total", /id="sqStartBtn"[^>]*>Start set</.test(sect) && /class="btn cam-end-btn" id="sqEndBtn"/.test(sect) && (sect.split('<div id="limbo"')[0].match(/<button/g) || []).length === 2 && !/Pause|Finish set|Reset total/i.test(sect));
 check("#squats camera: mirrored front video in a positioned stage (face logo overlay), arcade HUD with reps + cadence", /<video id="sqVid" autoplay playsinline muted/.test(sect) && /id="sqStage" style="position:relative"/.test(sect) && /id="sqHudReps"/.test(sect) && /id="sqHudCount"/.test(sect));
 check("#squats today: squats + sets today", /id="sqRepsToday"/.test(sect) && /id="sqSetsToday"/.test(sect));

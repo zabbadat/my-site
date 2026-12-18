@@ -13,7 +13,7 @@ function env(user) {
   vm.createContext(ctx); vm.runInContext([fn("publicName"), fn("displayNameOf"), fn("cornerIdentity"), fn("paintZab"), fn("paintZabSection"), fn("ztBadgeClick")].join("\n"), ctx); return { ctx, g: els.ztBadge, els, log };
 }
 { const e = env({ displayName: "Zab", email: "z@x.com" }); e.ctx.paintZabSection(12);
-  check("signed in: '<name> \u00b7 <n> ZAB' + ring, no email", /^<span class="zt-name">Zab<\/span> \u00b7 <span class="zab">12 <span class="za-gold">ZA<\/span><svg class="zab-ring"[\s\S]*<\/svg><\/span>$/.test(e.g.innerHTML) && !/@|Zabba Bag/.test(e.g.innerHTML)); }
+  check("signed in: '<name> \u00b7 <n> ZAB' + ring, no email", /^<span class="zt-name">Zab<\/span> \u00b7 <span class="zab">12 <span class="za-gold">ZA<\/span>[\s\S]*?<svg class="zab-ring"[\s\S]*<\/svg><\/span>$/.test(e.g.innerHTML) && !/@|Zabba Bag/.test(e.g.innerHTML)); }
 { const e = env({ displayName: "", email: "zabfan@example.com" }); e.ctx.paintZabSection(5);
   check("no display name: email local part like leaderboards, never the full email", /^<span class="zt-name">zabfan<\/span>/.test(e.g.innerHTML) && !/@/.test(e.g.innerHTML)); }
 { const e = env({ displayName: "<b>x</b>" }); e.ctx.paintZabSection(1); check("name is escaped", !/<b>/.test(e.g.innerHTML)); }

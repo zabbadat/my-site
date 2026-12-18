@@ -79,7 +79,7 @@
   <a class="brand" href="/"><img src="/zd-v2-mark.svg" width="32" height="32" alt=""><span>Zabbadat<sup style="font-size:0.5em">™</sup></span></a>
   <nav class="pages" aria-label="Zabbadat pages">
     <a href="/">Home</a>
-    <a href="/washers">Zasher</a>
+    <a href="/washers">Zashers</a>
     <a href="/tut">TUT push-ups</a>
     <a href="/plank">Plank</a>
     <a href="/zab"><span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></a>
@@ -90,14 +90,14 @@
   </nav>
   <main>
   <h1>Zab Bank</h1>
-  <p class="sub">Every ZAB holder, ranked by balance.</p>
-  <p class="notice" id="zabNote"><strong>ZAB is an in-game label for Zabbadat games. It has no real-world value and is not tied to any real balance, wallet, product or offer.</strong></p>
+  <p class="sub">Every <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> holder, ranked by balance.</p>
+  <p class="notice" id="zabNote"><strong><span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> is an in-game label for Zabbadat games. It has no real-world value and is not tied to any real balance, wallet, product or offer.</strong></p>
   <h2>Your balance</h2>
   <p class="mine"><span class="zt-bal-row"><span id="bankMine">Sign in to see your balance.</span><a class="zt-send-tab" id="bankSendTab" href="#bankSend" aria-label="Send Zab">Send <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></a></span></p>
   <p class="fine" id="bankSendSignIn" hidden>Sign in to send Zab. <a href="/#play">Go to sign-in</a></p>
   <section id="bankSend" hidden>
-  <h2>Send ZAB</h2>
-  <p class="fine">Send some of your ZAB to another player on the board. Pick them by name (names only, never emails). Amounts in steps of 0.1, up to 1,000 ZAB a send.</p>
+  <h2>Send <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></h2>
+  <p class="fine">Send some of your <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> to another player on the board. Pick them by name (names only, never emails). Amounts in steps of 0.1, up to 1,000 <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> a send.</p>
   <form class="lookup" id="sendForm" autocomplete="off">
     <label for="sendTo" class="fine" style="flex-basis:100%">Player name</label>
     <div class="sugg-wrap"><input id="sendTo" placeholder="Player name" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sendSugg" required>
@@ -109,23 +109,23 @@
   <dialog id="sendModal" aria-labelledby="sendModalTitle"><form method="dialog" id="sendModalForm">
     <h2 id="sendModalTitle">Send <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></h2>
     <p>To <strong id="sendModalName"></strong></p>
-    <label for="sendAmt" class="fine">Amount (ZAB, 0.1 to 1,000)</label><br>
-    <input id="sendAmt" type="number" min="0.1" max="1000" step="0.1" inputmode="decimal" placeholder="ZAB">
+    <label for="sendAmt" class="fine">Amount (<span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span>, 0.1 to 1,000)</label><br>
+    <input id="sendAmt" type="number" min="0.1" max="1000" step="0.1" inputmode="decimal" placeholder="ZA">
     <p class="fine" id="sendModalMsg" aria-live="polite">Sends can't be undone.</p>
     <p class="btns"><button value="cancel" class="btn ghost" id="sendCancel" formnovalidate>Cancel</button><button value="ok" class="btn" id="sendBtn">Send</button></p>
   </form></dialog>
   </section>
   <h2>Your history</h2>
-  <table class="fine" id="bankHistory"><thead><tr><th>What</th><th>ZAB</th><th>Detail</th><th>When</th></tr></thead><tbody id="bankHistBody"><tr><td colspan="4">Sign in to see your history.</td></tr></tbody></table>
+  <table class="fine" id="bankHistory"><thead><tr><th>What</th><th><span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></th><th>Detail</th><th>When</th></tr></thead><tbody id="bankHistBody"><tr><td colspan="4">Sign in to see your history.</td></tr></tbody></table>
   <h2>Rankings</h2>
   <div class="lookup" role="search">
     <label for="bankFind" class="fine" style="flex-basis:100%">Look up a player by name</label>
     <input id="bankFind" type="search" placeholder="Player name" autocomplete="off">
   </div>
   <p class="fine" id="bankFindResult" aria-live="polite"></p>
-  <div class="zt-board"><div id="bankBody" aria-live="polite"><p class="zt-h-note" data-state="signedout">Sign in to see the ZAB holders.</p></div></div>
+  <div class="zt-board"><div id="bankBody" aria-live="polite"><p class="zt-h-note" data-state="signedout">Sign in to see the <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> holders.</p></div></div>
   <p class="fine">Ranked by balance, ties share a rank. Names only, never emails. Balances above zero are shown.</p>
-  <div class="btns" id="bankSignIn"><a class="btn" href="/#play">Sign in to see the Zab Bank</a><a class="btn ghost" href="/zab">How ZAB works</a></div>
+  <div class="btns" id="bankSignIn"><a class="btn" href="/#play">Sign in to see the Zab Bank</a><a class="btn ghost" href="/zab">How <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> works</a></div>
   </main>
   <script src="/zab-currency.js"></script>
   <script src="/zab-balance.js"></script>
@@ -141,7 +141,7 @@
       markPickable(shown.length || !q ? shown : []);
       $("bankFindResult").innerHTML = q && shown.length === 1 ? ZC.esc(shown[0].name) + " \u00b7 rank " + shown[0].rank + " \u00b7 " + ZC.amountHtml(shown[0].total) : (q && shown.length > 1 ? shown.length + " matches" : "");
     }
-    function setMine(n) { mine = n; $("bankMine").innerHTML = n == null ? "Sign in to see your balance." : "Your ZAB bag: " + ZC.amountHtml(n); }
+    function setMine(n) { mine = n; $("bankMine").innerHTML = n == null ? "Sign in to see your balance." : "Your <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> bag: " + ZC.amountHtml(n); }
     $("bankFind").addEventListener("input", render);
     // ---- Send ZAB (server: /.netlify/functions/zab-send). Recipient chosen from board names; uid sent, never an email.
     let getCred = null, mine = null;

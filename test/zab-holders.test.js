@@ -29,15 +29,15 @@ check("normal names pass through (spaces tidied)", Z.holderName({ name: "  Zab  
 
 // ---- rendering
 { const v = Z.holdersView([E("a", "Al", 1234567), E("b", "Bo", 50), E("c", "Cy", 20), E("d", "Di", 5)], "d"), h = Z.holdersHtml("ok", v);
-  check("renders an ordered list: rank, name, balance with the ZAB ring", /^<ol class="zt-holders">/.test(h) && (h.match(/<li /g) || []).length === 4 && /zab-ring/.test(h) && /<span class="zt-h-rank" aria-label="Rank 1">1<\/span><span class="zt-h-name">Al<\/span><span class="zt-h-bal">1,234,567 <span class="zab"><span class="za-gold">ZA<\/span>/.test(h));
+  check("renders an ordered list: rank, name, balance with the ZAB ring", /^<ol class="zt-holders">/.test(h) && (h.match(/<li /g) || []).length === 4 && /zab-ring/.test(h) && /<span class="zt-h-rank" aria-label="Rank 1">1<\/span><span class="zt-h-name">Al<\/span><span class="zt-h-bal">1,234,567 <span class="zab"><span class="za-gold">ZA<\/span>[\s\S]*?/.test(h));
   check("top three rows carry gold / silver / bronze classes, the fourth does not", /zt-top zt-r1/.test(h) && /zt-top zt-r2/.test(h) && /zt-top zt-r3/.test(h) && (h.match(/zt-top/g) || []).length === 3);
   check("the viewer's own row is marked 'you'", /zt-me/.test(h) && /<em class="zt-h-you">you<\/em>/.test(h) && (h.match(/zt-h-you/g) || []).length === 1);
   const x = Z.holdersHtml("ok", Z.holdersView([E("a", '<img src=x onerror=alert(1)>', 3)])); check("names are HTML-escaped", !/<img/.test(x) && /&lt;img/.test(x)); }
 { const raw = [E("a", "zab@example.com", 9), E("b", "real.person@gmail.com", 8), { uid: "c", name: "Cy", total: 7, email: "cy@secret.org" }, { uid: "d", name: "Di", total: 6, userEmail: "d@x.io" }];
   const h = Z.holdersHtml("ok", Z.holdersView(raw)); check("an email never appears in the scoreboard (name fields or stray email fields)", !/@|example\.com|gmail|secret\.org|x\.io/.test(h) && /Zabba #\d{4}/.test(h)); }
-for (const [st, re, key] of [["loading", /Loading the ZAB holders/, "loading"], ["empty", /No ZAB holders on the board yet/, "empty"], ["error", /Couldn\u2019t load the ZAB holders/, "error"], ["signedout", /Sign in to see the ZAB holders/, "signedout"]]) {
+for (const [st, re, key] of [["loading", /Loading the <span class="zab"><span class="za-gold">ZA<\/span>[\s\S]*? holders/, "loading"], ["empty", /No <span class="zab"><span class="za-gold">ZA<\/span>[\s\S]*? holders on the board yet/, "empty"], ["error", /Couldn\u2019t load the <span class="zab"><span class="za-gold">ZA<\/span>[\s\S]*? holders/, "error"], ["signedout", /Sign in to see the <span class="zab"><span class="za-gold">ZA<\/span>[\s\S]*? holders/, "signedout"]]) {
   const h = Z.holdersHtml(st, null); check(`${st} state shows a message, no list`, re.test(h) && h.indexOf("<ol") < 0 && h.includes('data-state="' + key + '"')); }
-check("'ok' with no usable rows falls back to the empty state", /No ZAB holders on the board yet/.test(Z.holdersHtml("ok", [])) && /No ZAB holders/.test(Z.holdersHtml("ok", Z.holdersView([E("a", "A", 0)]))));
+check("'ok' with no usable rows falls back to the empty state", /No <span class="zab"><span class="za-gold">ZA<\/span>[\s\S]*? holders on the board yet/.test(Z.holdersHtml("ok", [])) && /No <span class="zab"><span class="za-gold">ZA<\/span>[\s\S]*? holders/.test(Z.holdersHtml("ok", Z.holdersView([E("a", "A", 0)]))));
 check("no location text in the scoreboard copy", !/jersey|yardley|south nj/i.test(Z.holdersHtml("empty") + Z.holdersHtml("error") + Z.holdersHtml("signedout")));
 
 // ---- placement: the homepage ZAB tab (and its scoreboard markup) was removed
@@ -50,7 +50,7 @@ const fn = (name) => { const i = html.indexOf("function " + name + "("); const e
 { const el = { innerHTML: "" }, ctx = { $: () => el, ZT: Z, escapeHtml: (x) => String(x) }; vm.createContext(ctx); vm.runInContext(fn("paintHolders"), ctx);
   ctx.paintHolders("loading"); const a = /Loading/.test(el.innerHTML);
   ctx.paintHolders("ok", [E("u1", "Zab", 3), E("u2", "x@y.com", 9)], "u1"); const b = el.innerHTML.indexOf("Zabba #") < el.innerHTML.indexOf(">Zab <em") && !/@/.test(el.innerHTML) && /zt-me/.test(el.innerHTML);
-  ctx.paintHolders("empty"); const c = /No ZAB holders/.test(el.innerHTML); ctx.paintHolders("error"); const d = /Couldn/.test(el.innerHTML); ctx.paintHolders("signedout"); const e = /Sign in/.test(el.innerHTML);
+  ctx.paintHolders("empty"); const c = /No <span class="zab"><span class="za-gold">ZA<\/span>[\s\S]*? holders/.test(el.innerHTML); ctx.paintHolders("error"); const d = /Couldn/.test(el.innerHTML); ctx.paintHolders("signedout"); const e = /Sign in/.test(el.innerHTML);
   check("paintHolders drives loading / ranked list (own row marked, emails never) / empty / error / signed-out", a && b && c && d && e); }
 check("wiring: zabBoard top-10 query (balance high to low) while signed in, error -> error state, empty -> empty state, unsubscribed on sign-out",
   /ztHoldersOff = onSnapshot\(query\(collection\(db, "zabBoard"\), orderBy\("total", "desc"\), limit\(10\)\)[^\n]*paintHolders\(snap\.empty \? "empty" : "ok"[^\n]*u\.uid\), \(\) => paintHolders\("error"\)\)/.test(html) && /if \(ztHoldersOff\) \{ ztHoldersOff\(\); ztHoldersOff = null; \}/.test(html) && /paintHolders\("signedout"\)/.test(html) && /paintHolders\("loading"\)/.test(html));

@@ -443,7 +443,7 @@
   function washerListHtml(recent, escapeFn) {
     var e = escapeFn || esc;
     if (!recent || !recent.length) {
-      return '<p class="note dash-empty">No Zasher games posted yet. A verified solo 21, a Zasher Battle, or a Live Match will show up here.</p>';
+      return '<p class="note dash-empty">No Zashers games posted yet. A verified solo 21, a Zashers Battle, or a Live Match will show up here.</p>';
     }
     return '<ul class="dash-list">' + recent.map(function (g) {
       var who = g.opponent ? e(g.opponent) : "Solo";
@@ -464,9 +464,9 @@
         stat(e, zab, "ZAB balance") +
         stat(e, sum.activityStreak || 0, "Activity streak") +
         stat(e, fmt(toward) + " / " + fmt(GOAL_STEPS), "Steps today") +
-        stat(e, washLine, "Zasher record") +
+        stat(e, washLine, "Zashers record") +
       "</div>" +
-      "<h3>Zasher</h3>" +
+      "<h3>Zashers</h3>" +
       '<div class="dash-stats">' +
         stat(e, w.wins, "Wins") +
         stat(e, w.losses, "Losses") +
@@ -477,7 +477,7 @@
       "</div>" +
       '<p class="note">+' + e(fmtZab(w.zab)) + " ZAB from verified solo wins. Recent games (solo and Live Match):</p>" +
       washerListHtml(w.recent, e) +
-      '<p class="fine dash-foot">Zasher Battle wins and losses come from the seasonal board (all seasons you have a row in). Live Match ties and losses are stored on the match. Solo games only post a verified 21, so they have no opponent and no loss record. Zasher Battle ties are not recorded on the board, and recent Zasher Battle games are not listed here (rooms are not queryable by player without a new index).</p>' +
+      '<p class="fine dash-foot">Zashers Battle wins and losses come from the seasonal board (all seasons you have a row in). Live Match ties and losses are stored on the match. Solo games only post a verified 21, so they have no opponent and no loss record. Zashers Battle ties are not recorded on the board, and recent Zashers Battle games are not listed here (rooms are not queryable by player without a new index).</p>' +
       "<h3>Steps</h3>" +
       '<div class="dash-stats">' +
         stat(e, fmt(sum.steps), "Lifetime steps") +
@@ -526,10 +526,14 @@
         "<li><span>Most push-ups in a set</span><span>" + e(fmt(sum.bests && sum.bests.pushups || 0)) + "</span></li>" +
         "<li><span>Longest TUT set</span><span>" + e(formatHold(sum.bests && sum.bests.tutMs || 0)) + "</span></li>" +
         "<li><span>Longest plank</span><span>" + e(formatHold(sum.bests && sum.bests.plankMs || 0)) + "</span></li>" +
-        "<li><span>Best Zasher win streak</span><span>" + e(String(sum.bests && sum.bests.washerStreak || 0)) + "</span></li>" +
+        "<li><span>Best Zashers win streak</span><span>" + e(String(sum.bests && sum.bests.washerStreak || 0)) + "</span></li>" +
       "</ul>" +
-      '<p class="fine dash-foot">Steps count days posted while signed in. Push-ups and TUT sets come from posted camera sets (the Nov 8\u201313 posts that the category/holdMs rule refused are not in Firestore). A plank set complete is one continuous hold of 60 seconds or more. Activity streak counts any posted day (steps, sets, planks, or Zasher games).</p>';
+      '<p class="fine dash-foot">Steps count days posted while signed in. Push-ups and TUT sets come from posted camera sets (the Nov 8\u201313 posts that the category/holdMs rule refused are not in Firestore). A plank set complete is one continuous hold of 60 seconds or more. Activity streak counts any posted day (steps, sets, planks, or Zashers games).</p>';
   }
+
+  // Dec 18 (local): visible ZAB currency words in the dashboard read as the honey-gold ZA sign with its ring.
+  var ZA_SIGN = '<span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span>';
+  function zaSigns(h) { return String(h).replace(/\bZAB\b/g, ZA_SIGN); }
 
   function cardHtml(sum, escapeFn) {
     if (!sum || !sum.signedIn) {
@@ -546,7 +550,7 @@
     plankHoldMs: plankHoldMs, isOneMinutePlank: isOneMinutePlank, oneMinutePlanks: oneMinutePlanks, isPlankTut: isPlankTut, plankTutSets: plankTutSets, plankTutStats: plankTutStats, plankStats: plankStats,
     ledgerSum: ledgerSum, washerRecord: washerRecord, winPct: winPct, resultStreaks: resultStreaks,
     activityDays: activityDays, nudge: nudge, summarize: summarize,
-    listHtml: list10kHtml, cardBodyHtml: cardBodyHtml, cardHtml: cardHtml
+    listHtml: function (m, e) { return zaSigns(list10kHtml(m, e)); }, cardBodyHtml: function (s, e) { return zaSigns(cardBodyHtml(s, e)); }, cardHtml: function (s, e) { return zaSigns(cardHtml(s, e)); }
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.ZabbadatDash = api;

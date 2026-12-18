@@ -14,7 +14,7 @@ check("hold length is 60 s (the payout threshold)", L.LIMBO.holdMs === 60000);
 check("firestore.rules not needed: no limbos collection, server-only writes", !/limbos|limbo/i.test(rules));
 check("host: awardLimbo -> awardZab('limbo', new set id, { ms, elapsed }); page claims only when signed in (H.user())", /awardLimbo: async \(id, extra\) => \{ const r = await awardZab\("limbo", id, extra\)/.test(html) && /startLimbo: async \(\) => \{ if \(!ZT \|\| !auth\.currentUser\) return null; const r = await zabPost\(\{ action: "limbo-start" \}\)/.test(html) && /!H\.user \|\| !H\.user\(\) \|\| !H\.awardLimbo/.test(pg) && /H\.awardLimbo\(id, \{ ms: Math\.round\(r\.underMs\) \}\)/.test(pg) && !/elapsed/.test(pg));
 check("cue text: 'Gyatt limbo squat complete.' and, only when paid, 'Gyatt limbo squat complete. 1 ZAB earned.'", L.PROMPT.complete + "." === "Gyatt limbo squat complete." && L.PROMPT.earned + "." === "Gyatt limbo squat complete. 1 ZAB earned." && /speak\(c\.paid \? SAY\.earned : SAY\.complete\)/.test(pg) && /if \(c\.paid\) \{ msg\(P\.earned \+ "\."\)/.test(pg));
-check("signed out: no award, note says to sign in", /Sign in to earn 1 ZAB per set\./.test(pg) && /Sign in to earn 1 ZAB per set\./.test(html) && !/no ZAB yet/.test(html));
+check("signed out: no award, note says to sign in", /Sign in to earn 1 ZAB per set\./.test(pg) && /Sign in to earn 1 <span class="zab"><span class="za-gold">ZA<\/span>[\s\S]*? per set\./.test(html) && !/no ZAB yet/.test(html));
 check("claim only for a finished 60 s set (reason goal), never End set / left the frame", /var claim = done \? claimSet\(r\) : null/.test(pg) && /var done = r\.reason === "goal"/.test(pg));
 (async () => {
   const T0 = 1_700_000_000_000, day = 86400000;

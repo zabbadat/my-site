@@ -166,7 +166,7 @@
     status(line);
     window.__sqLast = r;
     if (!(r.reps > 0) || !H) return;
-    if (!H.user()) { status(line + " Sign in to save sets and earn ZAB."); return; }
+    if (!H.user()) { status(line + " Sign in to save sets and earn ZAB."); if (H.zabRing) H.zabRing($("sqStatus")); return; }
     H.save({ name: H.playerName(), reps: r.reps, ms: r.ms, sessionStartedAt: st.startedAt }).then(function (id) {
       status(line + " Saved.");
       if (r.reps >= 10) H.award(id) // once per saved set; the claim is keyed to this set's id, so it can't pay twice.then(function (tk) { status($("sqStatus").textContent + H.zabNote(tk)); H.zabRing($("sqStatus")); }, function () {});

@@ -20,7 +20,7 @@ check("mini dashboard sits in the 10K step tile, just after the nav and before t
   && html.slice(navStart, navEnd).indexOf("miniDash") < 0
   && tile.indexOf('id="miniDash"') > 0);
 check("mini shows ZAB bag, TUT sets, and Breath cycles (no second Steps today readout)",
-  /id="miniDashZab"/.test(tile) && /ZAB bag/.test(tile)
+  /id="miniDashZab"/.test(tile) && /<span class="zab"><span class="za-gold">ZA<\/span>[\s\S]*? bag/.test(tile)
   && /id="miniDashTut"/.test(tile) && /TUT sets/.test(tile)
   && /id="miniDashBreath"/.test(tile) && /Breath cycles/.test(tile)
   && html.slice(html.indexOf('id="miniDash"'), home).indexOf("Steps today") < 0);

@@ -160,9 +160,9 @@
   // App only (Capacitor native): the 30-second top hold is called "plank push press". Browsers keep "30-second holds".
   function isNativeApp() { return typeof root !== "undefined" && !!(root && root.Capacitor && typeof root.Capacitor.isNativePlatform === "function" && root.Capacitor.isNativePlatform()); }
   var APP = isNativeApp();
-  var LABEL = { pushups: "Push-ups", squats: "Gyatt Squats", plank: "Plank", plankTut: "Plank TUT", walk: "Walking", tut: "TUT", washers: "Won Zasher", hold: APP ? "30-second plank push presses" : "30-second holds", steps10k: "10K steps bonus", breath: "Breath Equity", limboPr: "Gyatt limbo squat record bonus", limbo: "Gyatt limbo squat", pr: "Personal record", challenge: "Two-minute challenge" };
+  var LABEL = { pushups: "Push-ups", squats: "Gyatt Squats", plank: "Plank", plankTut: "Plank TUT", walk: "Walking", tut: "TUT", washers: "Won Zashers", hold: APP ? "30-second plank push presses" : "30-second holds", steps10k: "10K steps bonus", breath: "Breath Equity", limboPr: "Gyatt limbo squat record bonus", limbo: "Gyatt limbo squat", pr: "Personal record", challenge: "Two-minute challenge" };
   var WAGER_TYPE = { stake: "Battle stake", payout: "Battle win", refund: "Battle refund" };
-  var WAGER_GAME = { washers: "Zasher Battle", tut: "Push Press TUT Battle", plank: "Plank Battle" };
+  var WAGER_GAME = { washers: "Zashers Battle", tut: "Push Press TUT Battle", plank: "Plank Battle" };
   function mins(m) { m = Math.floor(m); return m + " minute" + (m === 1 ? "" : "s"); }
   var UNIT = { pushups: function (n) { return n + " push-up" + (n === 1 ? "" : "s"); }, squats: function (n) { return n + " squat" + (n === 1 ? "" : "s"); }, plank: function (n) { return mins(n / 60); }, plankTut: function (n) { return mins(n / 60); },
     tut: function (n) { return mins(n / 60); }, walk: function (n) { return mins(n); },
@@ -185,7 +185,7 @@
       one("tut"), one("walk"),
       "One set of " + RATES.squats.per + " Gyatt Squats = " + ZC.fmtZab(RATES.squats.zab || 1) + " ZAB",
       ZC.fmtZab(RATES.steps10k.zab) + " ZAB for " + RATES.steps10k.per.toLocaleString("en-US") + " steps",
-      "Won Zasher game = " + ZC.fmtZab(RATES.washers.zab || 1) + " ZAB",
+      "Won Zashers game = " + ZC.fmtZab(RATES.washers.zab || 1) + " ZAB",
       "30-second plank push press = " + ZC.fmtZab(RATES.hold.zab) + " ZAB bonus",
       "Breath Equity: 2 minutes = 1 ZAB, 5 minutes = 3 ZAB"];
   }
@@ -207,7 +207,7 @@
     return { source: src, amount: (amt < 0 ? "−" + ZC.fmtZab(Math.abs(amt)) : "+" + ZC.fmtZab(amt)), qty: UNIT[t.source] ? UNIT[t.source](q) : q + " " + (t.units || ""), when: when };
   }
   function txRowsHtml(list, esc) {
-    if (!list || !list.length) return '<tr><td colspan="4">No ZAB earned yet. Finish a set, plank or walk to earn your first.</td></tr>';
+    if (!list || !list.length) return '<tr><td colspan="4">No <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> earned yet. Finish a set, plank or walk to earn your first.</td></tr>';
     return list.map(function (t) { var l = txLine(t); return "<tr><td>" + esc(l.source) + "</td><td>" + esc(l.amount) + (ZC ? " " + ZC.html("ZAB") : " ZAB") + "</td><td>" + esc(l.qty) + "</td><td>" + esc(l.when) + "</td></tr>"; }).join("");
   }
   // Header badge when signed in: "<n> ZAB (ring)" (no name, so nothing to leak); signed out: "Sign in".
@@ -263,7 +263,7 @@
   // state: "loading" | "empty" | "error" | "signedout" | "ok" (rows from holdersView).
   function holdersHtml(state, rows, esc) {
     esc = esc || function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
-    if (state !== "ok" || !rows || !rows.length) return '<p class="zt-h-note" data-state="' + (state === "ok" ? "empty" : state) + '">' + esc(HOLDER_NOTE[state === "ok" ? "empty" : state] || HOLDER_NOTE.error) + "</p>";
+    if (state !== "ok" || !rows || !rows.length) return '<p class="zt-h-note" data-state="' + (state === "ok" ? "empty" : state) + '">' + (ZC && ZC.html ? ZC.html(HOLDER_NOTE[state === "ok" ? "empty" : state] || HOLDER_NOTE.error) : esc(HOLDER_NOTE[state === "ok" ? "empty" : state] || HOLDER_NOTE.error)) + "</p>";
     return '<ol class="zt-holders">' + rows.map(function (r) {
       return '<li class="zt-h' + (r.top ? " zt-top zt-r" + r.rank : "") + (r.me ? " zt-me" : "") + '"><span class="zt-h-rank" aria-label="Rank ' + r.rank + '">' + r.rank + '</span>' +
         '<span class="zt-h-name">' + esc(r.name) + (r.me ? ' <em class="zt-h-you">you</em>' : "") + '</span>' +

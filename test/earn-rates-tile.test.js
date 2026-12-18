@@ -12,7 +12,7 @@ assert.deepStrictEqual(L, [
   "10 minutes of walking = 1 ZAB",
   "One set of 10 Gyatt Squats = 1 ZAB",
   "4 ZAB for 10,000 steps",
-  "Won Zasher game = 1 ZAB",
+  "Won Zashers game = 1 ZAB",
   "30-second plank push press = 0.5 ZAB bonus",
   "Breath Equity: 2 minutes = 1 ZAB, 5 minutes = 3 ZAB"
 ]);

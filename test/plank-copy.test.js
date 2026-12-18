@@ -21,7 +21,7 @@ check("no old plank setup wording left anywhere (a few steps away, screen facing
 check("framing messages shown on screen come from the guide (whole body / turn / sideways)", P.MSG.whole === "Step back until your whole body fits" && html.includes('"Step back until your whole body fits"') && /r\.framing\.msg/.test(html));
 check("plank stays side-view only: no front-view or placement choice text", !/front-facing|lean your phone/i.test(C.place + C.criteria + C.rules + setup + status));
 check("push-up copy: leaned-up front-facing, criteria one short sentence (Dec 2)", G.COACH.pushups.place === "Lean your phone up in front of you, camera facing you." && G.COACH.pushups.criteria === "Shoulders and hands in frame." && G.COACH.tut.criteria === "Shoulders and hands in frame.");
-check("plank page: the Plank House board and ZAB lines are untouched", /Every 60 seconds of plank earns 1 <span class="zab"><span class="za-gold">ZA<\/span>/.test(plank) && /honor system, not a form judge/.test(plank));
+check("plank page: the Plank House board and ZAB lines are untouched", /Every 60 seconds of plank earns 1 <span class="zab"><span class="za-gold">ZA<\/span>[\s\S]*?/.test(plank) && /honor system, not a form judge/.test(plank));
 check("no Ready / get set / go wording left in the plank intro (index set-up + status, plank.html, spoken criteria)", ![setup, status, plank, C.criteria].some((x) => /says go|say go|get set|"Ready"/.test(x)) && /Clock starts/.test(status) && !/3, 2, 1, Hold/.test(status));
 check("clock line says when timing starts; next-set line leads into One, two, three, hold", C.clock === "Clock starts on a proper plank." && C.next === "Go on, hold on three.");
 
@@ -43,7 +43,7 @@ check("homepage plank-prompt is gone; Plank House sits after #squats (Gyatt Limb
   !/<section id="play-and-earn">/.test(html) &&
   html.search(/<section id="battles"[^>]*>/) < html.indexOf('<section id="za-honey"') &&
   ((html.slice(html.indexOf('<section id="push">')).match(/<h2[^>]*>([\s\S]*?)<\/h2>/) || ["",""])[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim() === "TUTS & OG PUSH up sets") &&
-  plankLead === "Longest good plank in the House wins. The camera times your hold. Same login as Zasher and pushups." &&
+  plankLead === "Longest good plank in the House wins. The camera times your hold. Same login as Zashers and pushups." &&
   html.split("Go on, hold on three. One, two, three, hold.").length === 1 /* challenge note no longer quotes the spoken cue; behavior still uses it */ &&
   !/id="magicEye"/.test(html) && !/magic-eye\.js/.test(html));
 

@@ -9,7 +9,7 @@ check("roundZab kills float noise: 0.1 + 0.2 = 0.3, 12.3 - 3 = 9.3, -0 -> 0, NaN
 check("isZab accepts tenths: 0, 0.1, 0.5, 12.5, 1e6", [0, 0.1, 0.5, 12.5, 1e6, 0.1 + 0.2].every(ZC.isZab));
 check("isZab rejects abuse: 0.0001, 1e-9, 0.05, -0.1, -1, NaN, Infinity, '1', null", [0.0001, 1e-9, 0.05, -0.1, -1, NaN, Infinity, "1", null, undefined].every((v) => !ZC.isZab(v)));
 check("display: 12.5 -> '12.5', 12 -> '12' (never '12.0'), 1234.5 -> '1,234.5', 0.30000000000000004 -> '0.3'", ZC.fmtZab(12.5) === "12.5" && ZC.fmtZab(12) === "12" && ZC.fmtZab(1234.5) === "1,234.5" && ZC.fmtZab(0.1 + 0.2) === "0.3");
-check("amountText / amountHtml use the same format", ZC.amountText(12.5) === "12.5 ZAB" && ZC.amountText(12) === "12 ZAB" && /12\.5 <span class="za-gold">ZA<\/span>/.test(ZC.amountHtml(12.5)));
+check("amountText / amountHtml use the same format", ZC.amountText(12.5) === "12.5 ZAB" && ZC.amountText(12) === "12 ZAB" && /12\.5 <span class="za-gold">ZA<\/span>[\s\S]*?/.test(ZC.amountHtml(12.5)));
 // ---- earns
 { const e = Z.buildEarn("u1", "hold", Z.qtyFrom("hold", 1), "abc123");
   check("30-second hold earns 0.5 ZAB: source hold, units holds, qty 1, id hold-<setId>", e && e.id === "hold-abc123" && e.tx.amount === 0.5 && e.tx.qty === 1 && e.tx.units === "holds" && Z.validEarn(e.tx)); }

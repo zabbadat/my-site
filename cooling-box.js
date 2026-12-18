@@ -1222,7 +1222,7 @@
         if (state && state.running) status.textContent = view.status;
         else if (state && state.summary && state.summary.reason === "complete") {
           var zabBit = zabEndCopy(state.summary.zab);
-          status.textContent = state.summary.rounds + " rounds done." + (zabBit ? " " + zabBit : "") + " " + (st.streak ? st.streak + "-day streak." : "Start again when you're ready.");
+          status.textContent = state.summary.rounds + " rounds done." + (zabBit ? " " + zabBit : "") + " " + (st.streak ? st.streak + "-day streak." : "Start again when you're ready."); if (window.ZabCurrency && window.ZabCurrency.ring) window.ZabCurrency.ring(status);
         } else {
           status.textContent = n ? (n + " breath cycle" + (n === 1 ? "" : "s") + " on this phone.") : "Start a 16-second 4-count cycle.";
         }
@@ -1262,7 +1262,7 @@
           var line = summaryLine(state.summary, camRan);
           if (line && state.summary.rounds) {
             summaryEl.hidden = false;
-            summaryEl.textContent = line;
+            summaryEl.textContent = line; if (window.ZabCurrency && window.ZabCurrency.ring) window.ZabCurrency.ring(summaryEl);
           }
         } else if (!(state && state.running)) {
           /* keep last summary until the next start */

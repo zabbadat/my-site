@@ -19,7 +19,7 @@ const plankLead = (html.match(/<section id="plank">[\s\S]*?<p class="lead">([\s\
 const setupTxt = (html.match(/id="plankSetup">([\s\S]*?)<\/p>/) || ["",""])[1];
 check("plank-prompt section is gone; Plank House lead is shortened; setup note now includes when the clock starts",
   !/<section id="plank-prompt">/.test(html) && !/id="plankPrompt"/.test(html) && !/id="plankTutLine"/.test(html)
-  && plankLead === "Longest good plank in the House wins. The camera times your hold. Same login as Zasher and pushups."
+  && plankLead === "Longest good plank in the House wins. The camera times your hold. Same login as Zashers and pushups."
   && setupTxt === "Phone on the floor, on its side, off to your side. Step back until you're head to heels. The clock starts when you hold a proper plank."
   && !setupTxt.includes(FULL_CUE) && !/Honor system\. Not a form judge and not medical treatment\./.test(plankLead));
 function themeEl(id) { const m = html.match(new RegExp("<p class=\"tut-theme\" id=\"" + id + "\">[\\s\\S]*?</p>")); return m ? m[0] : ""; }
@@ -39,7 +39,7 @@ check("Gyatt Squats have a dedicated highlighted TUT line (no goblet squat)", /E
 check("hero TUT tagline left with #tutHero (the top hero TUT/intro/actions block was removed)", !themeEl("tutThemeTag") && !/id="tutHero"/.test(html) && !/id="tutThemeTag"/.test(html) && !/Breathe through every second of it\./.test(html));
 check("cooling box pairs tension with breath", /Breathe through the tension/.test(themeEl("coolingTutLine")));
 check("TUT and plank battles get short highlighted lines", !!themeEl("tbTutLine") && !!themeEl("plankBattleTutLine"));
-check("completion and pay rules are unchanged", /A TUT set is complete at 1:20 with at least 10 push-ups/.test(html) && /Hold the top 30 seconds straight for the hold bonus, once per set/.test(html) && /A set is ten reps\. 10 squats = 1 ZAB\./.test(html) && /1 ZAB once per set at a continuous 60 s hold/.test(html));
+check("completion and pay rules are unchanged", /A TUT set is complete at 1:20 with at least 10 push-ups/.test(html) && /Hold the top 30 seconds straight for the hold bonus, once per set/.test(html) && /A set is ten reps\. 10 squats = 1 <span class="zab"><span class="za-gold">ZA<\/span>[\s\S]*?\./.test(html) && /1 ZAB once per set at a continuous 60 s hold/.test(html));
 check("two-minute note names TUT and says the clock starts on a proper plank, with no countdown (spoken challenge cue is unchanged in code)", /id="challengeNote"[^>]*>Two-minute challenge: hold a push-up plank, arms straight, while the clock runs from 2:00 to 0:00\. The clock starts when a proper plank locks in, with no countdown\./.test(html) && /Those two minutes are time under tension/.test(html) && !/id="challengeNote"[^>]*>[^<]*Go on, hold on three/.test(html));
 check("live TUT timers exist for push, plank HUD, and Gyatt Squats HUD", /id="pushLiveTut"/.test(html) && /id="sqHudTut"/.test(html) && /id="plankHudClock"[\s\S]{0,80}>TUT</.test(html));
 check("Gyatt spoken theme has no number words and is said after criteria, before the countdown", G.COACH.squats.theme === "Stay under tension: down, hold, and up." && /theme: "Stay under tension: down, hold, and up\."/.test(pg) && pg.indexOf("SAY.theme") > 0 && pg.indexOf("SAY.theme") < pg.indexOf("makeNextSetCountdown({ line: SAY.start })"));
