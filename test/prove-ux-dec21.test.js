@@ -25,7 +25,7 @@ for (const suf of ["Page", ""]) {
     names.every((k) => blk.includes(`data-plat="${k}"`)) && (blk.match(/aria-pressed=/g) || []).length === 5 && /data-plat="builtin" aria-pressed="true"/.test(blk) && (blk.match(/<svg class="plat-ic"|<img class="plat-ic"/g) || []).length === 5 && /role="group"/.test(page.slice(i, i + 120)));
 }
 check("old 2-way radio toggle labels are gone", !/Built-in \(Zabbadat link\)<\/button>/.test(page) && !/role="radio"/.test(page.slice(page.indexOf('id="proofHost"'))));
-check("brand colors: YouTube red, Twitch purple, Kick green, TikTok cyan/red, ZD mark", /fill="#FF0000"/.test(page) && /fill="#9146FF"/.test(page) && /fill="#53FC18"/.test(page) && /#25F4EE/.test(page) && /#FE2C55/.test(page) && /plat-builtin \.plat-ic\{filter:[^}]*hue-rotate/.test(page));
+check("brand marks: official Simple Icons paths for YouTube/Twitch/Kick/TikTok in brand colors, ZD mark inline in honey-gold #D4A017 (no pale filter), unselected badges not greyed", /fill="#FF0000"/.test(page) && /fill="#9146FF"/.test(page) && /fill="#53FC18"/.test(page) && /#25F4EE/.test(page) && /#FE2C55/.test(page) && (page.match(/fill="#D4A017"/g) || []).length >= 4 && !/plat-builtin \.plat-ic\{filter/.test(page) && !/zd-v2-mark\.svg/.test(page.slice(page.indexOf('id="proofHost"'))) && /M23\.498 6\.186/.test(page) && /M11\.571 4\.714h1\.715v5\.143H11\.57z/.test(page) && /M1\.333 0h8v5\.333H12V2\.667h2\.667V0h8v8H20v2\.667/.test(page) && /M12\.525\.02c1\.31-\.02/.test(page) && !/opacity:\.62;filter:grayscale/.test(page));
 check("selected vs unselected badge states styled", /\.plat-pick \.plat-badge\.is-on\{opacity:1;filter:none;border-color:#c6ff00/.test(page));
 {
   const d = PS.normalizePlats(null);
