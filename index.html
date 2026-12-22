@@ -1723,6 +1723,7 @@ try{
   <section class="zh-prove-section" id="proveSection" aria-label="Prove it non-robot live stream">
     <button class="btn zh-prove" id="proveBtn" type="button" aria-label="Press to go live &amp; grow your hive">Press to go live &amp; grow your hive</button>
     <p class="zh-hero-bpp-row"><button type="button" class="bpp-room-btn" id="bppSelectHereHero" aria-controls="bpp" aria-expanded="false">brand profile picture select here</button></p>
+    <p class="zh-hero-face-note" id="heroFaceNote">Your brand profile picture covers your face on camera.</p>
     <p class="zh-hero-dict-row"><span class="zh-hero-dict-text" id="proveDictBtn">Earn <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span>, prove non-AI.</span></p>
     <p class="zh-prove-hint" id="proveHint">Go live, grow your hive.</p>
     <p class="zh-hive-nod" id="heroHiveNod"><svg class="zab-bee" viewBox="0 0 32 24" width="22" height="17" aria-hidden="true" focusable="false"><ellipse cx="12" cy="7" rx="5" ry="3" fill="#FFFDF7" fill-opacity=".85" stroke="#C4A574" stroke-width=".6" transform="rotate(-25 12 7)"/><ellipse cx="18.5" cy="6.5" rx="4.5" ry="2.8" fill="#FFFDF7" fill-opacity=".7" stroke="#C4A574" stroke-width=".6" transform="rotate(20 18.5 6.5)"/><ellipse cx="15" cy="14" rx="8" ry="5.2" fill="#F2B233" stroke="#3B2608" stroke-width="1"/><path d="M12.5 9.4v9.2M17 9.1v9.8" stroke="#3B2608" stroke-width="1.8"/><circle cx="24.2" cy="13.2" r="2.6" fill="#3B2608"/><path d="M7 14l-3.2.8" stroke="#3B2608" stroke-width="1.2" stroke-linecap="round"/><path d="M26.3 11.6l2-2.2M26.6 12.6l2.6-.6" stroke="#3B2608" stroke-width=".8" stroke-linecap="round"/></svg><span>Straight from the hive.</span></p>
@@ -2965,6 +2966,9 @@ html.proof-fs-open,html.proof-fs-open body{overflow:hidden}
 .zh-prove-section + .home-dict{margin-top:0;padding-top:.75rem;background:#0b0f0e}
 /* Dec 16: 'The point is to prove non-AI' button (#proveDictBtn), moved from under the definition into the hero stack. Same filled mango pill as the hero prove button; same handler and sign-in gate as #proveBtn. */
 .zh-hero-dict-row,.zh-hero-bpp-row{margin:.75rem 0 0;text-align:center}
+/* Dec 21 (owner voice): face-cover note under #bppSelectHereHero. Same solid cream chip as the hero dict text and hint. */
+.zh-hero-face-note{margin:.55rem auto 0;width:fit-content;max-width:100%;text-align:center;font-family:Figtree,Outfit,sans-serif;font-weight:600;font-size:clamp(1rem,2vw,1.1rem);line-height:1.35;color:#17202A;letter-spacing:.01em}
+#proveSection .zh-hero-face-note{background-color:#F7F1E6;background-image:none;padding:.04em .32em;border-radius:.28em;box-shadow:0 0 0 3px #F7F1E6}
 
 .zh-hero-dict-row .btn.home-dict-prove,.zh-hero-dict-row .btn.home-dict-prove:not(.ghost):not(.danger){display:inline-flex;align-items:center;justify-content:center;background:#FF5C2A!important;color:#fff!important;font-family:Figtree,Outfit,sans-serif;font-size:clamp(1.2rem,2.4vw,1.35rem);font-weight:700;border:0;border-radius:999px;outline:0;box-shadow:0 6px 20px rgba(255,92,42,.28);padding:1rem 2.3rem;min-height:3.5rem;cursor:pointer}
 .zh-hero-dict-row .btn.home-dict-prove:hover{background:#E84E1F!important;color:#fff!important}
