@@ -13,8 +13,11 @@
  * Transport: zabba-live.js (WebRTC mesh, TURN via /.netlify/functions/turn-creds), seat "0" only.
  * Signaling: Firestore proofLive/{code} (+ casters/0, peers/{pid}); rules are in firestore.rules (proofLive block).
  * ?sig=local on localhost uses a BroadcastChannel adapter instead (two tabs of one browser) so nothing leaves the machine.
- * Relay: the same covered canvas is also published over WHIP through the youtube-whip Netlify function (lane=prove) to the relay's own MediaMTX path /prove
+ * Broadcast mode (Go live): Built-in (Zabbadat watch link, peer to peer) or YouTube (via relay). Both modes send only the covered #proofOut canvas.
+ * Relay: WHIP through the youtube-whip Netlify function (lane=prove) to the relay's own MediaMTX path /prove
  * (own credentials, own env; never the washers path). The relay forwards to YouTube only if a key file exists on the droplet (off by default).
+ * YouTube mode: unreachable relay at start falls back at once to Built-in; a mid-stream drop reconnects with bounded backoff, then falls back.
+ * The camera and the face cover keep running through reconnect and fallback. The YouTube stream credential is never entered, logged, or stored here.
  * Going live happens only when the visitor is signed in and taps Go live (or has gone live before and consent is remembered): opening the camera sends nothing anywhere.
  * Browser: window.ZabProve. Node: require("./prove-stream.js").
  */
@@ -171,6 +174,98 @@
   }
   function fmtClock(ms) { var s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, p = function (n) { return (n < 10 ? "0" : "") + n; }; return (h ? h + ":" + p(m) : p(m)) + ":" + p(s % 60); }
 
+  // Broadcast mode + WHIP reconnect policy. Pure helpers so Node tests can drive offline / drop / fallback without a camera.
+  var BCAST = { builtin: "builtin", youtube: "youtube" };
+  var WHIP_FN = "/.netlify/functions/youtube-whip?lane=prove";
+  var WHIP_RETRY = { maxAttempts: 5, baseMs: 500, maxMs: 8000, graceMs: 1500 };
+  function normalizeBcastMode(m) { return m === "youtube" ? "youtube" : "builtin"; }
+  function backoffMs(attempt, opts) {
+    var o = Object.assign({}, WHIP_RETRY, opts || {}), n = Math.max(0, attempt | 0);
+    return Math.min(o.maxMs, o.baseMs * Math.pow(2, n));
+  }
+  function isProveWhipUrl(u) {
+    var s = String(u || "");
+    return s === WHIP_FN || /^\/\.netlify\/functions\/youtube-whip\?lane=prove(?:&|$)/.test(s);
+  }
+  function whipHealthLabel(h, extra) {
+    var x = extra || {};
+    if (h === "reconnecting") return "Reconnecting" + (x.attempt ? " (" + x.attempt + "/" + (x.max || WHIP_RETRY.maxAttempts) + ")" : "") + "\u2026";
+    return ({ idle: "Idle", checking: "Checking relay\u2026", ready: "Relay ready", connecting: "Connecting\u2026", live: "YouTube relay live",
+      reconnecting: "Reconnecting\u2026", offline: "Relay unreachable", fallback: "Switched to Built-in", unset: "Relay not set up" })[h] || "Idle";
+  }
+  function createWhipSupervisor(io) {
+    var o = io || {}, retry = Object.assign({}, WHIP_RETRY, o.retry || {});
+    var stopped = false, attempt = 0, health = "idle", session = null, gen = 0, dropBusy = false;
+    function wait(ms) { return o.wait ? o.wait(ms) : new Promise(function (r) { setTimeout(r, ms); }); }
+    function setHealth(h, extra) { health = h; if (o.onHealth) try { o.onHealth(h, extra || {}); } catch (e) {} }
+    async function teardown() {
+      var s = session; session = null;
+      if (s && o.disconnect) try { await o.disconnect(s); } catch (e) {}
+    }
+    async function connectOnce() {
+      var cfg = null;
+      try { cfg = o.probe ? await o.probe() : { configured: true, whipUrl: WHIP_FN }; } catch (e) { cfg = { configured: false, unreachable: true }; }
+      if (stopped) return { ok: false, reason: "stopped" };
+      if (!cfg || cfg.configured === false || cfg.unreachable) {
+        var unreachable = !cfg || !!cfg.unreachable || cfg.configured === true;
+        setHealth(unreachable ? "offline" : "unset");
+        return { ok: false, reason: unreachable ? "offline" : "unset", instantFallback: attempt === 0 };
+      }
+      if (cfg.whipUrl && !isProveWhipUrl(cfg.whipUrl) && String(cfg.whipUrl).indexOf("lane=prove") < 0) {
+        setHealth("offline");
+        return { ok: false, reason: "bad-lane", instantFallback: attempt === 0 };
+      }
+      setHealth(attempt ? "reconnecting" : "connecting", { attempt: attempt, max: retry.maxAttempts });
+      try {
+        var s = await o.connect(cfg);
+        if (stopped) { if (o.disconnect) try { await o.disconnect(s); } catch (e) {} return { ok: false, reason: "stopped" }; }
+        session = s; attempt = 0; setHealth("live");
+        return { ok: true, session: s };
+      } catch (e) {
+        return { ok: false, reason: "connect", error: e, instantFallback: attempt === 0 };
+      }
+    }
+    async function start() {
+      stopped = false; attempt = 0; dropBusy = false; gen++;
+      var my = gen;
+      setHealth("checking");
+      var r = await connectOnce();
+      if (stopped || my !== gen) return r;
+      if (r.ok) return r;
+      setHealth("fallback");
+      if (o.fallbackOnStart !== false && o.fallback) try { await o.fallback(r); } catch (e) {}
+      return { ok: false, fallback: true, reason: r.reason };
+    }
+    async function dropped() {
+      if (stopped || dropBusy) return { ok: false, reason: stopped ? "stopped" : "busy" };
+      dropBusy = true;
+      var my = ++gen;
+      await teardown();
+      try {
+        while (!stopped && my === gen && attempt < retry.maxAttempts) {
+          var delay = backoffMs(attempt, retry);
+          attempt += 1;
+          setHealth("reconnecting", { attempt: attempt, max: retry.maxAttempts, delay: delay });
+          await wait(delay);
+          if (stopped || my !== gen) return { ok: false, reason: "stopped" };
+          var r = await connectOnce();
+          if (r.ok) return r;
+          if (r.reason === "stopped") return r;
+          if (r.reason === "unset") break; // env will not appear mid-show; do not burn the rest of the backoff
+        }
+        if (stopped || my !== gen) return { ok: false, reason: "stopped" };
+        setHealth("fallback");
+        if (o.fallback) try { await o.fallback({ reason: "exhausted" }); } catch (e) {}
+        return { ok: false, fallback: true, reason: "exhausted" };
+      } finally { dropBusy = false; }
+    }
+    function stop() {
+      stopped = true; gen++; dropBusy = false;
+      return teardown();
+    }
+    return { start: start, dropped: dropped, stop: stop, health: function () { return health; }, session: function () { return session; }, attempts: function () { return attempt; } };
+  }
+
   // ---- signaling adapters (zabba-live.js caster / viewer interface) ----
   function firestoreSig(F) { // F: { db, auth, doc, collection, query, where, setDoc, updateDoc, onSnapshot, serverTimestamp, arrayUnion, Timestamp }
     var toMs = function (v) { return v && typeof v.toMillis === "function" ? v.toMillis() : (typeof v === "number" ? v : null); };
@@ -262,7 +357,9 @@
     watchCodeFromUrl: watchCodeFromUrl, watchLink: watchLink, coverFor: coverFor, createGate: createGate, createCoverMotion: createCoverMotion, coverChoice: coverChoice, okPic: okPic, fmtClock: fmtClock,
     firestoreSig: firestoreSig, localSig: localSig, etStamp: etStamp,
     SHARE_TEXT: SHARE_TEXT, WALL_COLL: WALL_COLL, WALL_HEARTBEAT_MS: WALL_HEARTBEAT_MS, CLIP_FPS: CLIP_FPS, sharePlan: sharePlan, sharePayload: sharePayload, clipSupported: clipSupported,
-    pickClipType: pickClipType, clipFileName: clipFileName, clipTracks: clipTracks, canShareClipFile: canShareClipFile, isShareCancel: isShareCancel, wallPicFrom: wallPicFrom, platformShareUrl: platformShareUrl };
+    pickClipType: pickClipType, clipFileName: clipFileName, clipTracks: clipTracks, canShareClipFile: canShareClipFile, isShareCancel: isShareCancel, wallPicFrom: wallPicFrom, platformShareUrl: platformShareUrl,
+    BCAST: BCAST, WHIP_FN: WHIP_FN, WHIP_RETRY: WHIP_RETRY,
+    normalizeBcastMode: normalizeBcastMode, backoffMs: backoffMs, isProveWhipUrl: isProveWhipUrl, whipHealthLabel: whipHealthLabel, createWhipSupervisor: createWhipSupervisor };
   if (isNode) module.exports = api;
 
   // ===================================== browser side =====================================
@@ -272,7 +369,8 @@
   var $ = function (id) { return doc.getElementById(id); };
   var S = { user: null, F: null, sig: null, action: "move", prompt: "", coverImg: null, coverKind: "logo", coverOk: false,
     raw: null, vid: null, snap: null, out: null, outStream: null, running: false, gate: createGate(), det: null, detP: null, detErr: "",
-    lastPoseT: 0, mode: "blanket", frames: { cover: 0, blanket: 0 }, caster: null, code: "", liveAt: 0, viewers: 0, viewer: null, muted: false, gen: 0, authKnown: false, wantCam: false, authT: 0, signGate: null };
+    lastPoseT: 0, mode: "blanket", frames: { cover: 0, blanket: 0 }, caster: null, code: "", liveAt: 0, viewers: 0, viewer: null, muted: false, gen: 0, authKnown: false, wantCam: false, authT: 0, signGate: null,
+    bcast: "builtin", relayHealth: "idle", whipSup: null, whipGrace: 0, whipWaitT: 0, fallbackBusy: false };
   api._state = S;
 
   // -- pose engine: same libraries and self-hosted MoveNet Lightning v4 as index.html (WebGL, then WASM, then CPU) --
@@ -478,6 +576,7 @@
   async function stopAll() {
     if (S.clip) stopClip(); wallRemove();
     S.gen++; S.starting = false; S.liveBusy = false; S.running = false;
+    clearTimeout(S.whipGrace); S.whipGrace = 0; clearTimeout(S.whipWaitT); S.whipWaitT = 0;
     try { S.raw && S.raw.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
     try { S.outStream && S.outStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
     S.raw = S.outStream = null; S.vid = null;
@@ -510,71 +609,191 @@
   function hasConsent() { try { return root.localStorage.getItem(consentKey()) === "1"; } catch (e) { return false; } }
   function giveConsent() { try { root.localStorage.setItem(consentKey(), "1"); } catch (e) {} paintConsent(); }
   function paintConsent() { var l = $("proveConsentLine"); if (l) l.hidden = !!(hasConsent() || S.caster || S.whip); }
+  function liveNow() { return !!(S.caster || S.whip || S.liveBusy || (S.whipSup && (S.relayHealth === "connecting" || S.relayHealth === "reconnecting" || S.relayHealth === "checking"))); }
+  function paintBcast() {
+    var yt = S.bcast === "youtube", locked = liveNow() && !!(S.caster || S.whip);
+    [["proveModeBuiltinPage", "proveModeYoutubePage"], ["proveModeBuiltin", "proveModeYoutube"]].forEach(function (ids) {
+      var b = $(ids[0]), y = $(ids[1]);
+      if (b) { b.classList.toggle("is-on", !yt); b.setAttribute("aria-checked", yt ? "false" : "true"); b.disabled = locked; }
+      if (y) { y.classList.toggle("is-on", yt); y.setAttribute("aria-checked", yt ? "true" : "false"); y.disabled = locked; }
+    });
+    paintRelay();
+  }
+  function paintRelay(extra) {
+    var show = S.bcast === "youtube" || (S.relayHealth && S.relayHealth !== "idle");
+    var label = whipHealthLabel(S.relayHealth, extra);
+    ["proveRelayBoxPage", "proveRelayBox"].forEach(function (id) { var box = $(id); if (box) box.hidden = !show; });
+    ["proveRelayHealthPage", "proveRelayHealth"].forEach(function (id) { var el = $(id); if (el) el.textContent = label; });
+  }
+  function setBcastMode(mode) {
+    if (S.caster || S.whip) return S.bcast; // locked while a broadcast is up; End stream first
+    S.bcast = normalizeBcastMode(mode);
+    S.relayHealth = S.bcast === "youtube" ? "checking" : "idle";
+    paintBcast();
+    if (S.bcast === "youtube") refreshRelayStatus();
+    return S.bcast;
+  }
+  function refreshRelayStatus() {
+    if (S.bcast !== "youtube") return Promise.resolve(null);
+    S.relayHealth = "checking"; paintRelay();
+    return whipProbe().then(function (cfg) {
+      if (S.bcast !== "youtube") return cfg;
+      if (cfg && cfg.configured && !cfg.unreachable && isProveWhipUrl(cfg.whipUrl || WHIP_FN)) S.relayHealth = "ready";
+      else S.relayHealth = (cfg && (cfg.unreachable || cfg.configured)) ? "offline" : "unset";
+      paintRelay(); return cfg;
+    });
+  }
   // relay publish (WHIP via the youtube-whip function, lane=prove; the function never returns a user, password or key)
-  var WHIP_FN = "/.netlify/functions/youtube-whip?lane=prove";
-  function whipProbe() { var ac = root.AbortController ? new root.AbortController() : null; if (ac) setTimeout(function () { try { ac.abort(); } catch (e) {} }, 8000); return root.fetch(WHIP_FN, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}", signal: ac ? ac.signal : undefined }).then(function (r) { return r.ok ? r.json() : { configured: false }; }).catch(function () { return { configured: false }; }); }
+  function whipProbe() {
+    if (!root.fetch) return Promise.resolve({ configured: false, unreachable: true });
+    var ac = root.AbortController ? new root.AbortController() : null; if (ac) setTimeout(function () { try { ac.abort(); } catch (e) {} }, 8000);
+    return root.fetch(WHIP_FN, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}", signal: ac ? ac.signal : undefined }).then(function (r) { return r.ok ? r.json() : { configured: false, unreachable: true }; }).catch(function () { return { configured: false, unreachable: true }; });
+  }
   function waitIce(pc) { if (pc.iceGatheringState === "complete") return Promise.resolve(); return new Promise(function (ok) { var to = setTimeout(ok, 2500); pc.onicegatheringstatechange = function () { if (pc.iceGatheringState === "complete") { clearTimeout(to); ok(); } }; }); }
   async function startWhip(stream, whipUrl) {
+    if (!stream || !isProveWhipUrl(whipUrl || WHIP_FN)) throw new Error("YouTube mode only publishes to the prove relay lane.");
     var pc = new root.RTCPeerConnection({ iceServers: [{ urls: "stun:stun.cloudflare.com:3478" }, { urls: "stun:stun.l.google.com:19302" }] });
     stream.getTracks().forEach(function (t) { pc.addTransceiver(t, { direction: "sendonly", streams: [stream] }); });
     try {
       var offer = await pc.createOffer(); await pc.setLocalDescription(offer); await waitIce(pc);
       var ac = root.AbortController ? new root.AbortController() : null, to = ac ? setTimeout(function () { try { ac.abort(); } catch (e) {} }, 12000) : 0;
-      var r = await root.fetch(whipUrl, { method: "POST", headers: { "Content-Type": "application/sdp" }, body: (pc.localDescription && pc.localDescription.sdp) || offer.sdp, signal: ac ? ac.signal : undefined }); clearTimeout(to);
+      var r = await root.fetch(whipUrl || WHIP_FN, { method: "POST", headers: { "Content-Type": "application/sdp" }, body: (pc.localDescription && pc.localDescription.sdp) || offer.sdp, signal: ac ? ac.signal : undefined }); clearTimeout(to);
       if (!r.ok) throw new Error("Relay returned " + r.status);
       var ans = await r.text(); if (!/^v=0/.test(ans)) throw new Error("The relay isn't connected yet.");
       await pc.setRemoteDescription({ type: "answer", sdp: ans });
       return { pc: pc, session: r.headers.get("Location") || "" };
     } catch (e) { try { pc.close(); } catch (x) {} throw e; }
   }
+  function watchWhip(w, gen) {
+    if (!w || !w.pc) return;
+    w.pc.onconnectionstatechange = function () {
+      if (gen !== S.gen || !S.whip || S.whip.pc !== w.pc) return;
+      var st = w.pc.connectionState;
+      if (st === "connected") { clearTimeout(S.whipGrace); S.whipGrace = 0; S.relayHealth = "live"; paintRelay(); return; }
+      if (st === "failed") { clearTimeout(S.whipGrace); S.whipGrace = 0; onWhipDrop(gen); return; }
+      if (st === "disconnected") {
+        clearTimeout(S.whipGrace);
+        S.whipGrace = setTimeout(function () {
+          S.whipGrace = 0;
+          if (gen !== S.gen || !S.whip || S.whip.pc !== w.pc) return;
+          if (w.pc.connectionState !== "connected" && w.pc.connectionState !== "completed") onWhipDrop(gen);
+        }, WHIP_RETRY.graceMs);
+      }
+    };
+  }
+  function onWhipDrop(gen) {
+    if (gen !== S.gen || !S.whipSup || S.bcast !== "youtube") return;
+    S.relayHealth = "reconnecting"; paintRelay(); note("liveNote", "YouTube relay dropped. Reconnecting\u2026 your face stays covered.");
+    S.whipSup.dropped().then(function (r) {
+      if (gen !== S.gen) return;
+      if (r && r.ok) { S.liveAt = S.liveAt || Date.now(); paintLive(); paintButtons(); paintConsent(); paintBcast(); }
+    }).catch(function () {});
+  }
   async function goRelay(gen) {
     if (S.whip || !S.outStream || !root.RTCPeerConnection) return false;
-    var cfg = await whipProbe(); if (!cfg || !cfg.configured) { S.relayNote = "relay not set up"; return false; }
-    try { var w = await startWhip(S.outStream, cfg.whipUrl || WHIP_FN); if (gen !== S.gen) { try { w.pc.close(); } catch (x) {} if (w.session) { try { root.fetch(w.session, { method: "DELETE", keepalive: true }).catch(function () {}); } catch (x) {} } return false; } S.whip = w; S.relayNote = "relay on"; return true; } catch (e) { S.whip = null; S.relayNote = (e && e.message) || "relay failed"; return false; }
+    if (S.whipSup) try { await S.whipSup.stop(); } catch (e) {}
+    var sup = createWhipSupervisor({
+      retry: WHIP_RETRY,
+      fallbackOnStart: false, // start failure is handled by goLive: instant Built-in fallback, camera stays up
+      probe: whipProbe,
+      connect: async function (cfg) {
+        var w = await startWhip(S.outStream, (cfg && isProveWhipUrl(cfg.whipUrl) ? cfg.whipUrl : WHIP_FN));
+        if (gen !== S.gen) { try { w.pc.close(); } catch (x) {} if (w.session) { try { root.fetch(w.session, { method: "DELETE", keepalive: true }).catch(function () {}); } catch (x) {} } throw new Error("left"); }
+        watchWhip(w, gen); S.whip = w; return w;
+      },
+      disconnect: async function (w) {
+        if (!w) return;
+        if (S.whip === w) S.whip = null;
+        try { w.pc.onconnectionstatechange = null; } catch (e) {}
+        try { w.pc.close(); } catch (e) {}
+        if (w.session) { try { root.fetch(w.session, { method: "DELETE", keepalive: true }).catch(function () {}); } catch (e) {} }
+      },
+      fallback: async function () { if (gen === S.gen) await fallbackToBuiltin(gen, "YouTube relay stayed offline. Switched to the Built-in Zabbadat link. Your face stays covered."); },
+      onHealth: function (h, extra) { S.relayHealth = h; S.relayNote = whipHealthLabel(h, extra); paintRelay(extra); },
+      wait: function (ms) { return new Promise(function (ok) { clearTimeout(S.whipWaitT); S.whipWaitT = setTimeout(ok, ms); }); }
+    });
+    S.whipSup = sup;
+    var started = await sup.start();
+    if (gen !== S.gen) { try { await sup.stop(); } catch (e) {} S.whip = null; return false; }
+    if (started && started.ok) { S.relayNote = "relay on"; return true; }
+    S.whip = null; S.relayNote = S.relayHealth === "unset" ? "relay not set up" : (S.relayNote || "relay unreachable");
+    return false;
   }
   async function stopRelay() {
-    var y = S.whip; S.whip = null; if (!y) return;
+    clearTimeout(S.whipGrace); S.whipGrace = 0; clearTimeout(S.whipWaitT); S.whipWaitT = 0;
+    var sup = S.whipSup; S.whipSup = null;
+    if (sup) try { await sup.stop(); } catch (e) {}
+    var y = S.whip; S.whip = null; if (!y) { S.relayHealth = S.bcast === "youtube" ? S.relayHealth : "idle"; return; }
+    try { y.pc.onconnectionstatechange = null; } catch (e) {}
     try { y.pc.close(); } catch (e) {}
     if (y.session) { try { root.fetch(y.session, { method: "DELETE", keepalive: true }).catch(function () {}); } catch (e) {} } // not awaited: leaving never waits on the relay
   }
+  async function startBuiltin(gen) {
+    var sig = signalingFor(), ZL = root.ZabbaLive;
+    var uid = (S.user && S.user.uid) || "local", code = genCode();
+    if (!(sig && ZL && root.RTCPeerConnection)) { S.p2pErr = S.p2pErr || "failed"; return false; }
+    try {
+      await sig.setRoot(code, { uid: uid, action: "any", cover: S.coverKind, expireAt: Date.now() + 12 * 3600000 });
+      if (gen !== S.gen) return false; // left while signaling was opening
+      var cst = ZL.caster(sig, { onViewers: function (n) { S.viewers = n; paintLive(); } }); S.caster = cst;
+      await cst.start({ code: code, seat: 0, uid: uid, stream: S.outStream, facing: "user", muted: S.muted });
+      if (gen !== S.gen) { capped((async function () { return cst.stop(); })(), 3000); if (S.caster === cst) S.caster = null; return false; }
+      S.code = code; return true;
+    } catch (e) { S.caster = null; S.code = ""; S.p2pErr = (e && e.code === "permission-denied") ? "permission" : ((e && e.message) || "failed"); return false; }
+  }
+  async function fallbackToBuiltin(gen, why) {
+    if (gen !== S.gen || S.fallbackBusy) return false;
+    S.fallbackBusy = true;
+    try {
+      await stopRelay();
+      if (gen !== S.gen) return false;
+      S.bcast = "builtin"; S.relayHealth = "fallback"; paintBcast();
+      var ok = S.caster ? true : await startBuiltin(gen);
+      if (gen !== S.gen) return false;
+      if (ok) { S.liveAt = S.liveAt || Date.now(); paintLive(); if (S.code) wallSync(); note("liveNote", why || "YouTube relay unreachable. Switched to the Built-in Zabbadat link. Your face stays covered."); }
+      else note("liveNote", "YouTube relay unreachable, and the Built-in link could not start. The camera stays on and your face stays covered.");
+      paintButtons(); paintConsent();
+      return ok;
+    } finally { if (gen === S.gen) S.fallbackBusy = false; }
+  }
   async function goLive() {
     if (!S.running || S.liveBusy || S.caster || S.whip) return;
-    var sig = signalingFor(), ZL = root.ZabbaLive;
+    var sig = signalingFor();
     if (!(S.user && S.user.uid) && !(sig && sig.local)) { note("liveNote", "Sign in on the home page to go live."); return; }
     S.liveBusy = true; var gen = S.gen; giveConsent(); // starting guard: a double tap can't open two streams
-    var uid = (S.user && S.user.uid) || "local", code = genCode(), p2p = false;
+    var p2p = false;
     note("liveNote", "Going live\u2026");
     try {
-      if (sig && ZL && root.RTCPeerConnection) {
-        try {
-          await sig.setRoot(code, { uid: uid, action: "any", cover: S.coverKind, expireAt: Date.now() + 12 * 3600000 });
-          if (gen !== S.gen) return; // left while signaling was opening
-          var cst = ZL.caster(sig, { onViewers: function (n) { S.viewers = n; paintLive(); } }); S.caster = cst;
-          await cst.start({ code: code, seat: 0, uid: uid, stream: S.outStream, facing: "user", muted: S.muted });
-          if (gen !== S.gen) { capped((async function () { return cst.stop(); })(), 3000); if (S.caster === cst) S.caster = null; return; }
-          S.code = code; p2p = true;
-        } catch (e) { S.caster = null; S.code = ""; S.p2pErr = (e && e.code === "permission-denied") ? "permission" : ((e && e.message) || "failed"); }
+      if (S.bcast === "youtube") {
+        var relay = await goRelay(gen); if (gen !== S.gen) return;
+        if (relay) { S.liveAt = Date.now(); paintLive(); }
+        else {
+          var fell = await fallbackToBuiltin(gen, "YouTube relay unreachable. Switched to the Built-in Zabbadat link. Your face stays covered.");
+          if (gen !== S.gen) return;
+          if (!fell) note("liveNote", "Couldn't go live: " + (S.p2pErr === "permission" ? "permission was denied for the watch link" : (S.relayNote || S.p2pErr || "try again")) + ". The camera stays on and your face stays covered.");
+        }
+      } else {
+        p2p = await startBuiltin(gen); if (gen !== S.gen) return;
+        if (p2p) { S.liveAt = Date.now(); paintLive(); if (S.code) wallSync(); }
+        else note("liveNote", "Couldn't go live: " + (S.p2pErr === "permission" ? "permission was denied for the watch link" : (S.p2pErr || "try again")) + ".");
       }
-      var relay = await goRelay(gen); if (gen !== S.gen) return;
-      if (p2p || relay) { S.liveAt = Date.now(); paintLive(); }
-      if (p2p && S.code) wallSync();
-      else note("liveNote", "Couldn't go live: " + (S.p2pErr === "permission" ? "permission was denied for the watch link" : (S.p2pErr || S.relayNote || "try again")) + ".");
-    } finally { if (gen === S.gen) S.liveBusy = false; paintButtons(); paintConsent(); }
+    } finally { if (gen === S.gen) S.liveBusy = false; paintButtons(); paintConsent(); paintBcast(); }
   }
-  async function goOffline() { wallRemove(); var c = S.caster; S.caster = null; S.liveAt = 0; S.code = ""; S.viewers = 0; if (c) await capped((async function () { return c.stop(); })(), 3000); await stopRelay(); paintLive(); paintButtons(); paintConsent(); }
+  async function goOffline() { wallRemove(); var c = S.caster; S.caster = null; S.liveAt = 0; S.code = ""; S.viewers = 0; if (c) await capped((async function () { return c.stop(); })(), 3000); await stopRelay(); S.relayHealth = S.bcast === "youtube" ? "ready" : "idle"; paintLive(); paintButtons(); paintConsent(); paintBcast(); }
   function maybeAutoLive() { if (S.running && !S.autoTried && S.user && S.user.uid && hasConsent()) { S.autoTried = true; goLive(); } }
   function paintLive() {
     var box = $("proofLiveBox"); if (!box) return;
     box.hidden = !S.code;
-    if (!S.code && S.whip) { note("liveNote", "You're live. Your face stays covered."); return; }
+    paintRelay();
+    if (!S.code && S.whip) { note("liveNote", "You're live on YouTube via the relay. Your face stays covered."); return; }
     if (S.code) {
       var origin = (root.location && /^https?:/.test(root.location.protocol)) ? root.location.origin : "https://www.zabbadat.com";
       var link = origin + "/prove.html" + "?watch=" + S.code + (S.sig && S.sig.local ? "&sig=local" : "");
       $("proofCode").textContent = S.code; var a = $("proofLink"); a.href = link; a.textContent = link;
       $("proofViewers").textContent = S.viewers === 1 ? "1 viewer" : S.viewers + " viewers";
       if (S.wallCode === S.code) wallBeat();
-      note("liveNote", "You're live. Anyone with the link can watch. Your face stays covered.");
-    } else note("liveNote", "");
+      note("liveNote", S.relayHealth === "fallback" ? "You're live on the Built-in Zabbadat link. Your face stays covered." : "You're live. Anyone with the link can watch. Your face stays covered.");
+    } else if (!S.whip) note("liveNote", "");
   }
   function setMuted(m) {
     S.muted = !!m;
@@ -590,6 +809,7 @@
     var stop = $("proveStopBtn"); if (stop) stop.hidden = !S.running;
     var cb = $("proveClipBtn"); if (cb) { cb.hidden = !S.running; var cl = cb.querySelector(".pv-ic-lbl"); if (cl) cl.textContent = S.clip ? "Stop & save clip" : "Save clip"; else cb.textContent = S.clip ? "Stop & save clip" : "Save clip"; cb.setAttribute("aria-pressed", S.clip ? "true" : "false"); }
     var opt = $("hiveWallOptRow"); if (opt) opt.hidden = !S.running;
+    paintBcast();
   }
   function note(id, t) { var el = $(id); if (el) el.textContent = t || ""; }
 
@@ -725,6 +945,7 @@
   };
   api.setFirestore = function (F) { S.F = F; };
   api.startCamera = startCamera; api.stopAll = stopAll; api.goLive = goLive; api.goOffline = goOffline; api.ensureDetector = ensureDetector;
+  api.setBcastMode = setBcastMode; api.bcastMode = function () { return S.bcast; }; api.refreshRelayStatus = refreshRelayStatus;
   function wire() {
     var code = watchCodeFromUrl(root.location && root.location.search);
     var host = $("proofHost"), watch = $("proofWatch");
@@ -738,6 +959,9 @@
     doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && S.fs) stopAll(); });
     doc.addEventListener("visibilitychange", function () { if (!doc.hidden && S.running) wake(true); });
     var live = $("proofLiveBtn"); if (live) live.addEventListener("click", function () { if (S.caster || S.whip) goOffline(); else goLive(); });
+    [["proveModeBuiltinPage", "builtin"], ["proveModeYoutubePage", "youtube"], ["proveModeBuiltin", "builtin"], ["proveModeYoutube", "youtube"]].forEach(function (pair) {
+      var el = $(pair[0]); if (el) el.addEventListener("click", function () { setBcastMode(pair[1]); });
+    });
     var cp = $("proofCopy"); if (cp) cp.addEventListener("click", function () { var t = $("proofLink").href; try { root.navigator.clipboard.writeText(t); note("liveNote", "Link copied."); } catch (e) {} });
     var shb = $("proofShare"); if (shb) shb.addEventListener("click", shareLink);
     Array.prototype.forEach.call(doc.querySelectorAll("[data-share-platform]"), function (b) { b.addEventListener("click", function () { platformTap(b.getAttribute("data-share-platform")); }); });
@@ -745,7 +969,7 @@
     var clb = $("proveClipBtn"); if (clb) clb.addEventListener("click", function () { if (S.clip) stopClip(); else startClip(); });
     var csb = $("clipShareBtn"); if (csb) csb.addEventListener("click", shareClipFile);
     var cdb = $("clipDoneBtn"); if (cdb) cdb.addEventListener("click", hideClipBox);
-    root.addEventListener("pagehide", function () { try { S.raw && S.raw.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} if (S.caster) S.caster.stop(); if (S.whip) { try { S.whip.pc.close(); } catch (e) {} if (S.whip.session) { try { root.fetch(S.whip.session, { method: "DELETE", keepalive: true }); } catch (e) {} } } wallRemove(); });
+    root.addEventListener("pagehide", function () { try { S.raw && S.raw.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} if (S.caster) S.caster.stop(); clearTimeout(S.whipGrace); clearTimeout(S.whipWaitT); if (S.whipSup) try { S.whipSup.stop(); } catch (e) {} if (S.whip) { try { S.whip.pc.close(); } catch (e) {} if (S.whip.session) { try { root.fetch(S.whip.session, { method: "DELETE", keepalive: true }); } catch (e) {} } } wallRemove(); });
     paintButtons();
   }
   // Home page loads this file for the shared helpers (workout Go live). Only the prove page wires the camera UI.

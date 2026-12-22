@@ -1,7 +1,13 @@
 # Prove non-AI: relay lane
 
-The prove stream publishes the covered canvas (camera with the brand profile picture burned in) over WHIP through the
-`youtube-whip` Netlify function with `?lane=prove`. Viewing stays peer to peer (Firebase signaling, Cloudflare TURN).
+The prove Go Live screen has a squared-off broadcast toggle: **Built-in (Zabbadat link)** or **YouTube (via relay)**.
+Both modes keep the Brand Profile Picture face cover and the Proof Time clock, and both send only the covered `#proofOut` canvas.
+
+Built-in viewing stays peer to peer (Firebase signaling, Cloudflare TURN). YouTube mode publishes the same covered canvas
+over WHIP through the `youtube-whip` Netlify function with `?lane=prove`. If `live.zabbadat.com` is unreachable at start,
+the page falls back at once to Built-in. A mid-stream drop reconnects with bounded backoff, then falls back. The camera
+and the face cover stay up through reconnect and fallback. The YouTube stream credential stays on the droplet; the page
+never asks for it, logs it, or stores it.
 
 - Relay: DigitalOcean droplet zabba-relay-nyc (live.zabbadat.com, MediaMTX). Its own path `prove`:
   `http://live.zabbadat.com:8889/prove/whip`, its own publish user and password (root-only on the droplet).
