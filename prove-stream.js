@@ -62,6 +62,18 @@
     // and the chin below the nose, which the eye/nose/ear box does not include. The cover is headMargin (1.15) times that head.
     var fit = faceFit(kps, w, h);
     if (fit) return { x: fit.x, y: fit.y, r: fit.r, src: c.src || "head" };
+    // Dec 21 (owner): when an eye drops under the confident score the old path fell back to the pfp.js
+    // shoulder-width circle (portrait selfie radius ~540-650 px, most of the frame) and stayed big while the
+    // eyes flickered. If the face is still located (a confident nose, or one confident eye), size the disc to
+    // the head from the face points instead, never smaller than what covers every confident face point.
+    var loose = faceFitLoose(kps, w, h);
+    if (loose) {
+      var lr = loose.r;
+      // every confident face point stays inside, except an ear the loose fit judged to be off the head
+      face.forEach(function (k) { if (/ear$/.test(k.name || "") && !loose.kept[k.name]) return; if (d0(k, loose) + loose.unit * 0.25 > lr) lr = d0(k, loose) + loose.unit * 0.25; });
+      lr = Math.min(lr, r); // never larger than the older cover it replaces
+      return { x: loose.x, y: loose.y, r: lr, src: c.src || "head" };
+    }
     return { x: x0, y: y0, r: r, src: c.src || "" };
   }
   // Head-sized cover. Null when the eyes are not both confident, so the older sizing stays for those frames.
@@ -89,6 +101,39 @@
     r = Math.max(r, Math.min(w, h) * 0.04);
     return { x: cx, y: cy, r: r, faceR: faceR, headR: faceR * P.headFromFace };
   }
+  function d0(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+  // Head-sized cover when the strict both-eyes fit is unavailable but the face is still located.
+  // Core = usable eyes + nose (score >= faceScore 0.15). Scale = eye span when both eyes are usable, else
+  // nose-to-eye distance x 1.5 (profile rule). An ear joins only if it lies within 2.6 eye-spans of the core
+  // centre (same rule as faceFit), so a far / mislabelled ear never inflates the disc.
+  // Null unless the nose or at least one eye is usable (>= faceScore 0.15), so a shoulders-only / back-of-head pose
+  // keeps the older, larger cover.
+  function faceFitLoose(kps, w, h) {
+    var by = {}; for (var i = 0; i < kps.length; i++) if (kps[i] && kps[i].name) by[kps[i].name] = kps[i];
+    var ok = function (k, min) { return k && isFinite(k.x) && isFinite(k.y) && (k.score == null || k.score >= min); };
+    var sure = function (n) { return ok(by[n], P.faceScore); };
+    if (!(sure("nose") || sure("left_eye") || sure("right_eye"))) return null;
+    var le = ok(by.left_eye, P.faceScore) ? by.left_eye : null, re = ok(by.right_eye, P.faceScore) ? by.right_eye : null;
+    var nose = ok(by.nose, P.faceScore) ? by.nose : null;
+    var core = [le, re, nose].filter(Boolean);
+    if (core.length < 2) return null;
+    var unit = 0;
+    if (le && re) unit = d0(le, re);
+    if (nose && (le || re)) { var E0 = le && re ? { x: (le.x + re.x) / 2, y: (le.y + re.y) / 2 } : (le || re); var nd = d0(nose, E0); if (!unit || unit < nd * 1.2) unit = Math.max(unit, nd * 1.5); }
+    if (!(unit > 2)) return null;
+    var box = function (pts) {
+      var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+      pts.forEach(function (k) { x1 = Math.min(x1, k.x); y1 = Math.min(y1, k.y); x2 = Math.max(x2, k.x); y2 = Math.max(y2, k.y); });
+      return { x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
+    };
+    var cc = box(core), pts = core.slice(), kept = {};
+    [by.left_ear, by.right_ear].forEach(function (e) { if (ok(e, P.faceScore) && d0(e, cc) <= unit * 2.6) { pts.push(e); kept[e.name] = true; } });
+    var C = box(pts), faceR = 0;
+    pts.forEach(function (k) { faceR = Math.max(faceR, d0(k, C)); });
+    if (!(faceR > 1)) return null;
+    var r = Math.max(faceR * P.headFromFace * P.headMargin, Math.min(w, h) * 0.04);
+    return { x: C.x, y: C.y, r: r, unit: unit, kept: kept, faceR: faceR };
+  }
   // Lock gate: null -> blanket at once; a fresh lock must hold lockFrames frames; radius grows now, shrinks slowly.
   function createGate(opts) {
     var o = Object.assign({}, P, opts || {}), good = 0, cur = null;
@@ -109,13 +154,18 @@
   // A move smaller than the hysteresis band does not move the target. A missed detection holds the last
   // disc; after lostMs the sample is null and the frame can go to the blanket.
   function createCoverMotion(opts) {
-    var o = Object.assign({ tauMs: 110, tauRMs: 180, hystPx: 1.5, hystR: 0.04, maxV: 720, maxVr: 220, lostMs: 1200, sliceMs: 16 }, opts || {});
+    // Dec 21 (owner): smoother tracking, and a cover that shrinks promptly when the person backs up.
+    // Position time constant 110 -> 150 ms (less jitter); radius 180 ms growing, 110 ms shrinking;
+    // shrink speed cap 220 -> 900 px/s (grow stays 220). Fail closed: the drawn disc is never allowed to
+    // leave the latest detected cover circle uncovered (see contain()).
+    var o = Object.assign({ tauMs: 150, tauRMs: 180, tauRShrinkMs: 110, hystPx: 1.5, hystR: 0.04, maxV: 720, maxVr: 220, maxVrShrink: 900, lostMs: 1200, sliceMs: 16 }, opts || {});
     var st = null;
     function aim(c) {
       if (!st.have) { st.tx = c.x; st.ty = c.y; st.tr = c.r; st.x = c.x; st.y = c.y; st.r = c.r; st.have = true; st.src = c.src || ""; return; }
       if (Math.hypot(c.x - st.tx, c.y - st.ty) >= o.hystPx) { st.tx = c.x; st.ty = c.y; }
       if (Math.abs(c.r - st.tr) >= Math.max(1.25, st.tr * o.hystR)) st.tr = c.r;
       if (c.src) st.src = c.src;
+      st.need = { x: c.x, y: c.y, r: c.r };
     }
     function integrate(now) {
       if (!st) return;
@@ -129,20 +179,29 @@
         dist = Math.hypot(dx, dy); cap = o.maxV * dt;
         if (dist > cap && dist > 0) { dx *= cap / dist; dy *= cap / dist; }
         st.x += dx; st.y += dy;
-        dr = (st.tr - st.r) * (1 - Math.exp(-step / o.tauRMs));
-        rcap = o.maxVr * dt;
+        var shrinking = st.tr < st.r;
+        dr = (st.tr - st.r) * (1 - Math.exp(-step / (shrinking ? o.tauRShrinkMs : o.tauRMs)));
+        rcap = (shrinking ? o.maxVrShrink : o.maxVr) * dt;
         if (Math.abs(dr) > rcap) dr = (dr < 0 ? -1 : 1) * rcap;
         st.r += dr;
         left -= step; st.t += step;
       }
       st.t = now;
+      contain();
+    }
+    // Fail closed while easing: the drawn disc must contain the latest detected cover circle, so a lagging
+    // position or a fast shrink can never show an edge of the face. Grows the drawn radius only.
+    function contain() {
+      if (!st || !st.need || st.lostAt) return;
+      var need = Math.hypot(st.need.x - st.x, st.need.y - st.y) + st.need.r;
+      if (st.r < need) st.r = need;
     }
     return {
       reset: function () { st = null; },
       setTarget: function (c, now) {
         now = +now || 0;
         if (!c || !(c.r > 0)) return;
-        if (!st || now < (st.t || 0)) st = { x: c.x, y: c.y, r: c.r, tx: c.x, ty: c.y, tr: c.r, t: now, seen: now, lostAt: 0, have: true, src: c.src || "" };
+        if (!st || now < (st.t || 0)) st = { x: c.x, y: c.y, r: c.r, tx: c.x, ty: c.y, tr: c.r, t: now, seen: now, lostAt: 0, have: true, src: c.src || "", need: { x: c.x, y: c.y, r: c.r } };
         else { integrate(now); st.lostAt = 0; st.seen = now; aim(c); }
       },
       miss: function (now) { now = +now || 0; if (!st) return; if (!st.lostAt) st.lostAt = now; integrate(now); },
@@ -179,6 +238,30 @@
   var WHIP_FN = "/.netlify/functions/youtube-whip?lane=prove";
   var WHIP_RETRY = { maxAttempts: 5, baseMs: 500, maxMs: 8000, graceMs: 1500 };
   function normalizeBcastMode(m) { return m === "youtube" ? "youtube" : "builtin"; }
+  // Dec 21 (owner): multi-select platform badges. Built-in is the Zabbadat watch link; YouTube, Twitch, Kick and TikTok all go
+  // through the same prove WHIP relay lane, with the chosen external destinations passed as &dest=youtube,twitch,...
+  var PLATS = ["builtin", "youtube", "twitch", "kick", "tiktok"];
+  var EXT_PLATS = ["youtube", "twitch", "kick", "tiktok"];
+  function normalizePlats(p) {
+    var out = { builtin: false, youtube: false, twitch: false, kick: false, tiktok: false }, any = false;
+    if (typeof p === "string") p = p.split(",");
+    if (Array.isArray(p)) p.forEach(function (k) { k = String(k).trim().toLowerCase(); if (PLATS.indexOf(k) >= 0) out[k] = true; });
+    else if (p && typeof p === "object") PLATS.forEach(function (k) { out[k] = !!p[k]; });
+    PLATS.forEach(function (k) { if (out[k]) any = true; });
+    if (!any) out.builtin = true; // at least one destination stays selected
+    return out;
+  }
+  function togglePlat(p, k) {
+    var out = normalizePlats(p); k = String(k || "").toLowerCase();
+    if (PLATS.indexOf(k) < 0) return out;
+    var n = PLATS.filter(function (x) { return out[x]; }).length;
+    if (out[k] && n === 1) return out; // can't turn off the last one
+    out[k] = !out[k];
+    return out;
+  }
+  function externalDests(p) { var q = normalizePlats(p); return EXT_PLATS.filter(function (k) { return q[k]; }); }
+  function relayUrlFor(p) { var d = externalDests(p); return d.length ? WHIP_FN + "&dest=" + d.join(",") : WHIP_FN; }
+  function platsMode(p) { return externalDests(p).length ? "youtube" : "builtin"; }
   function backoffMs(attempt, opts) {
     var o = Object.assign({}, WHIP_RETRY, opts || {}), n = Math.max(0, attempt | 0);
     return Math.min(o.maxMs, o.baseMs * Math.pow(2, n));
@@ -321,7 +404,7 @@
 
   // ---- Dec 21 (local): Share link, Save clip, Hive live wall helpers (pure; unit-tested) ----
   var SHARE_TEXT = "Watch my face-covered live stream on Zabbadat";
-  var WALL_COLL = "hiveLive", WALL_HEARTBEAT_MS = 20000, CLIP_FPS = 30;
+  var WALL_COLL = "hiveLive", WALL_HEARTBEAT_MS = 20000, CLIP_FPS = 30, CLIP_VIDEO_BPS = 1800000, CLIP_AUDIO_BPS = 96000, CLIP_MAX_BYTES = 150 * 1024 * 1024; // Dec 21 (owner): social-clip compression (~14 MB/min) and a 150 MB on-device memory cap
   // Share the watch link: native share sheet when the browser has navigator.share, else copy the link.
   function sharePlan(nav) { return nav && typeof nav.share === "function" ? "share" : "copy"; }
   function sharePayload(url) { return { title: "Zabbadat", text: SHARE_TEXT, url: url }; }
@@ -356,10 +439,10 @@
   var api = { P: P, ACTIONS: ACTIONS, COVERS: COVERS, CODE_LEN: CODE_LEN, actionLabel: actionLabel, genCode: genCode, isValidCode: isValidCode,
     watchCodeFromUrl: watchCodeFromUrl, watchLink: watchLink, coverFor: coverFor, createGate: createGate, createCoverMotion: createCoverMotion, coverChoice: coverChoice, okPic: okPic, fmtClock: fmtClock,
     firestoreSig: firestoreSig, localSig: localSig, etStamp: etStamp,
-    SHARE_TEXT: SHARE_TEXT, WALL_COLL: WALL_COLL, WALL_HEARTBEAT_MS: WALL_HEARTBEAT_MS, CLIP_FPS: CLIP_FPS, sharePlan: sharePlan, sharePayload: sharePayload, clipSupported: clipSupported,
+    SHARE_TEXT: SHARE_TEXT, WALL_COLL: WALL_COLL, WALL_HEARTBEAT_MS: WALL_HEARTBEAT_MS, CLIP_FPS: CLIP_FPS, CLIP_VIDEO_BPS: CLIP_VIDEO_BPS, CLIP_AUDIO_BPS: CLIP_AUDIO_BPS, CLIP_MAX_BYTES: CLIP_MAX_BYTES, sharePlan: sharePlan, sharePayload: sharePayload, clipSupported: clipSupported,
     pickClipType: pickClipType, clipFileName: clipFileName, clipTracks: clipTracks, canShareClipFile: canShareClipFile, isShareCancel: isShareCancel, wallPicFrom: wallPicFrom, platformShareUrl: platformShareUrl,
     BCAST: BCAST, WHIP_FN: WHIP_FN, WHIP_RETRY: WHIP_RETRY,
-    normalizeBcastMode: normalizeBcastMode, backoffMs: backoffMs, isProveWhipUrl: isProveWhipUrl, whipHealthLabel: whipHealthLabel, createWhipSupervisor: createWhipSupervisor };
+    normalizeBcastMode: normalizeBcastMode, PLATS: PLATS, normalizePlats: normalizePlats, togglePlat: togglePlat, externalDests: externalDests, relayUrlFor: relayUrlFor, platsMode: platsMode, backoffMs: backoffMs, isProveWhipUrl: isProveWhipUrl, whipHealthLabel: whipHealthLabel, createWhipSupervisor: createWhipSupervisor };
   if (isNode) module.exports = api;
 
   // ===================================== browser side =====================================
@@ -370,7 +453,7 @@
   var S = { user: null, F: null, sig: null, action: "move", prompt: "", coverImg: null, coverKind: "logo", coverOk: false,
     raw: null, vid: null, snap: null, out: null, outStream: null, running: false, gate: createGate(), det: null, detP: null, detErr: "",
     lastPoseT: 0, mode: "blanket", frames: { cover: 0, blanket: 0 }, caster: null, code: "", liveAt: 0, viewers: 0, viewer: null, muted: false, gen: 0, authKnown: false, wantCam: false, authT: 0, signGate: null,
-    bcast: "builtin", relayHealth: "idle", whipSup: null, whipGrace: 0, whipWaitT: 0, fallbackBusy: false };
+    bcast: "builtin", plats: { builtin: true, youtube: false, twitch: false, kick: false, tiktok: false }, relayHealth: "idle", whipSup: null, whipGrace: 0, whipWaitT: 0, fallbackBusy: false };
   api._state = S;
 
   // -- pose engine: same libraries and self-hosted MoveNet Lightning v4 as index.html (WebGL, then WASM, then CPU) --
@@ -434,18 +517,6 @@
     x.beginPath(); x.arc(c.x, c.y, c.r, 0, Math.PI * 2); x.lineWidth = Math.max(2, c.r * 0.04); x.strokeStyle = "rgba(255,255,255,.9)"; x.stroke();
   }
   function fitText(x, t, room) { if (x.measureText(t).width <= room) return t; while (t.length > 1 && x.measureText(t + "\u2026").width > room) t = t.slice(0, -1); return t + "\u2026"; }
-  function drawBar(x, w, h) {
-    var fs = Math.max(12, Math.round(Math.min(h, w * 0.5625) * 0.03)), bh = fs * 2.2, y = h - bh; // type size follows the narrow side, so an upright frame is not oversized
-    x.fillStyle = "rgba(11,13,26,.78)"; x.fillRect(0, y, w, bh);
-    x.textBaseline = "middle"; x.font = "700 " + fs + "px Outfit, system-ui, sans-serif"; x.textAlign = "left";
-    var lx = fs * 0.8;
-    if (S.startAt) { if (S.liveAt) { x.fillStyle = "#ff3b30"; x.beginPath(); x.arc(lx + fs * 0.35, y + bh / 2, fs * 0.35, 0, Math.PI * 2); x.fill(); lx += fs; }
-      var ct = (S.liveAt ? "LIVE " : "") + fmtClock(Date.now() - S.startAt); x.fillStyle = "#7dff7d"; x.fillText(ct, lx, y + bh / 2); lx += x.measureText(ct).width + fs; }
-    x.fillStyle = "#c6ff00"; x.fillText("proof human non-AI", lx, y + bh / 2); lx += x.measureText("proof human non-AI").width + fs * 0.6;
-    var right = "zabbadat.com", rw = x.measureText(right).width, lab = "\u00B7 PROOF OF ANY ACTION", room = w - fs * 0.8 - rw - fs * 1.2 - lx;
-    x.fillStyle = "#fff"; x.fillText(fitText(x, lab, room), lx, y + bh / 2);
-    x.textAlign = "right"; x.fillStyle = "rgba(255,255,255,.85)"; x.fillText(right, w - fs * 0.8, y + bh / 2);
-  }
   function drawStamp(x, w, h) {
     var fs = Math.max(11, Math.round(Math.min(h, w * 0.5625) * 0.024)), t = "Started " + S.startStamp, pad = fs * 0.5;
     x.font = "600 " + fs + "px Outfit, system-ui, sans-serif"; var tw = x.measureText(t).width;
@@ -464,7 +535,8 @@
     var o = S.out, x = o.getContext("2d"), w = o.width, h = o.height;
     if (mode === "cover" && c) { x.drawImage(S.snap, 0, 0, w, h); drawCoverDisc(x, c, S.coverImg, S.coverOk, S.coverKind); }
     else drawBlanket(x, w, h, why);
-    drawBar(x, w, h); if (S.startAt) drawStamp(x, w, h); S.mode = mode; S.frames[mode === "cover" ? "cover" : "blanket"] += 1;
+    // Dec 21 (owner): no bottom lower-third bar on the canvas; the full camera frame stays clear. The green pixel clock (#proveStrip) stays on top.
+    if (S.startAt) drawStamp(x, w, h); S.mode = mode; S.frames[mode === "cover" ? "cover" : "blanket"] += 1;
     var st = $("proofTrack"); if (st) st.textContent = mode === "cover" ? "Face covered and tracking" : (why ? why : "Face hidden: finding you");
     if (root.__proofFrameHook) try { root.__proofFrameHook(mode, c); } catch (e) {}
   }
@@ -611,23 +683,37 @@
   function paintConsent() { var l = $("proveConsentLine"); if (l) l.hidden = !!(hasConsent() || S.caster || S.whip); }
   function liveNow() { return !!(S.caster || S.whip || S.liveBusy || (S.whipSup && (S.relayHealth === "connecting" || S.relayHealth === "reconnecting" || S.relayHealth === "checking"))); }
   function paintBcast() {
-    var yt = S.bcast === "youtube", locked = liveNow() && !!(S.caster || S.whip);
-    [["proveModeBuiltinPage", "proveModeYoutubePage"], ["proveModeBuiltin", "proveModeYoutube"]].forEach(function (ids) {
-      var b = $(ids[0]), y = $(ids[1]);
-      if (b) { b.classList.toggle("is-on", !yt); b.setAttribute("aria-checked", yt ? "false" : "true"); b.disabled = locked; }
-      if (y) { y.classList.toggle("is-on", yt); y.setAttribute("aria-checked", yt ? "true" : "false"); y.disabled = locked; }
+    var locked = liveNow() && !!(S.caster || S.whip), q = normalizePlats(S.plats);
+    S.plats = q;
+    ["Page", ""].forEach(function (suf) {
+      PLATS.forEach(function (k) {
+        var el = $(platId(k) + suf); if (!el) return;
+        el.classList.toggle("is-on", q[k]); el.setAttribute("aria-pressed", q[k] ? "true" : "false"); el.disabled = locked;
+      });
     });
     paintRelay();
   }
+  function platId(k) { return "proveMode" + k.charAt(0).toUpperCase() + k.slice(1); }
   function paintRelay(extra) {
     var show = S.bcast === "youtube" || (S.relayHealth && S.relayHealth !== "idle");
     var label = whipHealthLabel(S.relayHealth, extra);
     ["proveRelayBoxPage", "proveRelayBox"].forEach(function (id) { var box = $(id); if (box) box.hidden = !show; });
     ["proveRelayHealthPage", "proveRelayHealth"].forEach(function (id) { var el = $(id); if (el) el.textContent = label; });
   }
+  function setPlat(k) {
+    if (S.caster || S.whip) return normalizePlats(S.plats); // locked while a broadcast is up; End stream first
+    S.plats = togglePlat(S.plats, k);
+    var m = platsMode(S.plats);
+    if (m !== S.bcast) S.relayHealth = m === "youtube" ? "checking" : "idle";
+    S.bcast = m;
+    paintBcast();
+    if (m === "youtube") refreshRelayStatus();
+    return S.plats;
+  }
   function setBcastMode(mode) {
     if (S.caster || S.whip) return S.bcast; // locked while a broadcast is up; End stream first
     S.bcast = normalizeBcastMode(mode);
+    S.plats = S.bcast === "youtube" ? { builtin: false, youtube: true, twitch: false, kick: false, tiktok: false } : { builtin: true, youtube: false, twitch: false, kick: false, tiktok: false };
     S.relayHealth = S.bcast === "youtube" ? "checking" : "idle";
     paintBcast();
     if (S.bcast === "youtube") refreshRelayStatus();
@@ -647,7 +733,7 @@
   function whipProbe() {
     if (!root.fetch) return Promise.resolve({ configured: false, unreachable: true });
     var ac = root.AbortController ? new root.AbortController() : null; if (ac) setTimeout(function () { try { ac.abort(); } catch (e) {} }, 8000);
-    return root.fetch(WHIP_FN, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}", signal: ac ? ac.signal : undefined }).then(function (r) { return r.ok ? r.json() : { configured: false, unreachable: true }; }).catch(function () { return { configured: false, unreachable: true }; });
+    return root.fetch(relayUrlFor(S.plats), { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}", signal: ac ? ac.signal : undefined }).then(function (r) { return r.ok ? r.json() : { configured: false, unreachable: true }; }).catch(function () { return { configured: false, unreachable: true }; });
   }
   function waitIce(pc) { if (pc.iceGatheringState === "complete") return Promise.resolve(); return new Promise(function (ok) { var to = setTimeout(ok, 2500); pc.onicegatheringstatechange = function () { if (pc.iceGatheringState === "complete") { clearTimeout(to); ok(); } }; }); }
   async function startWhip(stream, whipUrl) {
@@ -697,7 +783,9 @@
       fallbackOnStart: false, // start failure is handled by goLive: instant Built-in fallback, camera stays up
       probe: whipProbe,
       connect: async function (cfg) {
-        var w = await startWhip(S.outStream, (cfg && isProveWhipUrl(cfg.whipUrl) ? cfg.whipUrl : WHIP_FN));
+        var base = (cfg && isProveWhipUrl(cfg.whipUrl) ? cfg.whipUrl : WHIP_FN);
+        var dd = externalDests(S.plats);
+        var w = await startWhip(S.outStream, dd.length && !/[?&]dest=/.test(base) ? base + (base.indexOf("?") >= 0 ? "&" : "?") + "dest=" + dd.join(",") : base);
         if (gen !== S.gen) { try { w.pc.close(); } catch (x) {} if (w.session) { try { root.fetch(w.session, { method: "DELETE", keepalive: true }).catch(function () {}); } catch (x) {} } throw new Error("left"); }
         watchWhip(w, gen); S.whip = w; return w;
       },
@@ -766,7 +854,11 @@
     try {
       if (S.bcast === "youtube") {
         var relay = await goRelay(gen); if (gen !== S.gen) return;
-        if (relay) { S.liveAt = Date.now(); paintLive(); }
+        if (relay) {
+          // Built-in also picked: run the Zabbadat watch link alongside the relay so the Hive wall / watch link work too.
+          if (normalizePlats(S.plats).builtin) { var alsoP2p = await startBuiltin(gen); if (gen !== S.gen) return; if (alsoP2p && S.code) wallSync(); }
+          S.liveAt = Date.now(); paintLive();
+        }
         else {
           var fell = await fallbackToBuiltin(gen, "YouTube relay unreachable. Switched to the Built-in Zabbadat link. Your face stays covered.");
           if (gen !== S.gen) return;
@@ -778,10 +870,12 @@
         if (p2p && S.code) wallSync();
         else note("liveNote", "Couldn't go live: " + (S.p2pErr === "permission" ? "permission was denied for the watch link" : (S.p2pErr || "try again")) + ".");
       }
+      if (gen === S.gen && (S.caster || S.whip)) autoStartLiveClip();
     } finally { if (gen === S.gen) S.liveBusy = false; paintButtons(); paintConsent(); paintBcast(); }
   }
-  async function goOffline() { wallRemove(); var c = S.caster; S.caster = null; S.liveAt = 0; S.code = ""; S.viewers = 0; if (c) await capped((async function () { return c.stop(); })(), 3000); await stopRelay(); S.relayHealth = S.bcast === "youtube" ? "ready" : "idle"; paintLive(); paintButtons(); paintConsent(); paintBcast(); }
+  async function goOffline() { finishLiveClip(); wallRemove(); var c = S.caster; S.caster = null; S.liveAt = 0; S.code = ""; S.viewers = 0; if (c) await capped((async function () { return c.stop(); })(), 3000); await stopRelay(); S.relayHealth = S.bcast === "youtube" ? "ready" : "idle"; paintLive(); paintButtons(); paintConsent(); paintBcast(); }
   function maybeAutoLive() { if (S.running && !S.autoTried && S.user && S.user.uid && hasConsent()) { S.autoTried = true; goLive(); } }
+  function wireLiveBoxExpand() { var box = $("proofLiveBox"); if (!box || box.__expand) return; box.__expand = true; box.addEventListener("click", function (e) { if (e.target && e.target.closest && e.target.closest("a,button")) return; box.classList.toggle("expanded"); }); }
   function paintLive() {
     var box = $("proofLiveBox"); if (!box) return;
     box.hidden = !S.code;
@@ -808,8 +902,11 @@
     if (live) { live.disabled = !S.running; live.textContent = (S.caster || S.whip) ? "End stream" : "Go live"; }
     var mu = $("proveMuteBtn"); if (mu) { mu.hidden = !S.running; mu.textContent = S.muted ? "Unmute" : "Mute"; mu.setAttribute("aria-pressed", S.muted ? "true" : "false"); }
     var stop = $("proveStopBtn"); if (stop) stop.hidden = !S.running;
-    var cb = $("proveClipBtn"); if (cb) { cb.hidden = !S.running; var cl = cb.querySelector(".pv-ic-lbl"); if (cl) cl.textContent = S.clip ? "Stop & save clip" : "Save clip"; else cb.textContent = S.clip ? "Stop & save clip" : "Save clip"; cb.setAttribute("aria-pressed", S.clip ? "true" : "false"); }
+    var cb = $("proveClipBtn"); if (cb) { cb.hidden = !S.running; var liveB = !!(S.caster || S.whip), lbl = liveB ? (S.clip ? "Stop & save clip" : "Save clip") : (S.clip ? "Stop recording" : "Record");
+    var cl = cb.querySelector(".pv-ic-lbl"); if (cl) cl.textContent = lbl; else cb.textContent = lbl; cb.setAttribute("aria-pressed", S.clip ? "true" : "false"); }
     var opt = $("hiveWallOptRow"); if (opt) opt.hidden = !S.running;
+    var wrap = $("proveWrap"); if (wrap) wrap.classList.toggle("is-live", !!(S.caster || S.whip));
+    if (wrap) wrap.classList.toggle("is-rec", !!(S.clip && !(S.caster || S.whip))); // Record-only mode: same clear-out, no broadcast // full clear-out of setup controls while live
     paintBcast();
   }
   function note(id, t) { var el = $(id); if (el) el.textContent = t || ""; }
@@ -876,7 +973,7 @@
 
   // -- Save clip: MediaRecorder on the covered output canvas only --
   function clipNote(t) { note("clipNote", t); }
-  function startClip() {
+  function startClip(opts) {
     if (S.clip || !S.running) return;
     if (!clipSupported(root)) { clipNote("This browser can't save clips. Try the latest Safari, Chrome or Edge."); return; }
     var out = $("proofOut"); if (!out || !out.captureStream) { clipNote("This browser can't save clips."); return; }
@@ -884,13 +981,16 @@
     try { cs = out.captureStream(CLIP_FPS); } catch (e) { clipNote("This browser can't save clips."); return; } // the covered canvas viewers see, never the raw camera
     var tracks = clipTracks(cs, S.raw, S.muted);
     var type = pickClipType(root.MediaRecorder), mr;
-    try { var ms = new root.MediaStream(tracks); mr = type ? new root.MediaRecorder(ms, { mimeType: type, videoBitsPerSecond: 2500000 }) : new root.MediaRecorder(ms); }
+    try { var ms = new root.MediaStream(tracks); mr = type ? new root.MediaRecorder(ms, { mimeType: type, videoBitsPerSecond: CLIP_VIDEO_BPS, audioBitsPerSecond: CLIP_AUDIO_BPS }) : new root.MediaRecorder(ms, { videoBitsPerSecond: CLIP_VIDEO_BPS, audioBitsPerSecond: CLIP_AUDIO_BPS }); }
     catch (e) { try { cs.getVideoTracks().forEach(function (t) { t.stop(); }); } catch (x) {} clipNote("This browser can't save clips."); return; }
-    var rec = { mr: mr, chunks: [], cs: cs, type: type || mr.mimeType || "video/webm" };
-    mr.ondataavailable = function (e) { if (e.data && e.data.size) rec.chunks.push(e.data); };
+    var rec = { mr: mr, chunks: [], bytes: 0, capped: false, auto: !!(opts && opts.auto), cs: cs, type: type || mr.mimeType || "video/webm" };
+    mr.ondataavailable = function (e) {
+      if (e.data && e.data.size) { rec.chunks.push(e.data); rec.bytes += e.data.size; }
+      if (!rec.capped && rec.bytes >= CLIP_MAX_BYTES) { rec.capped = true; try { if (mr.state !== "inactive") mr.stop(); } catch (x) {} } // memory cap: finalize cleanly, keep what was recorded
+    };
     mr.onstop = function () { try { rec.cs.getVideoTracks().forEach(function (t) { t.stop(); }); } catch (e) {} if (S.clip === rec) S.clip = null; finishClip(rec); paintButtons(); };
     try { mr.start(1000); } catch (e) { clipNote("Couldn't start the clip. Try again."); return; }
-    S.clip = rec; hideClipBox(); clipNote("Recording clip\u2026 your covered picture is what gets saved."); paintButtons();
+    S.clip = rec; hideClipBox(); clipNote(rec.auto ? "Recording your live stream\u2026 it saves when you tap End stream. Your covered picture is what gets saved." : "Recording\u2026 your covered picture is what gets saved."); paintButtons();
   }
   function stopClip() { var rec = S.clip; if (!rec) return; try { if (rec.mr.state !== "inactive") rec.mr.stop(); } catch (e) {} }
   function finishClip(rec) {
@@ -908,7 +1008,19 @@
     clipNote("");
     var webm = !/mp4/i.test(blob.type || "") ? " Saved as WebM. Some apps need MP4." : "";
     if (!canFiles && sv) { try { sv.click(); clipNote("Clip saved to your downloads. Your face stays covered." + webm); } catch (e) {} }
-    else clipNote("Clip ready. Share it or save it. Your face stays covered." + webm);
+    else clipNote((rec.capped ? "Clip reached the 150 MB on-device limit and was saved up to that point. " : "") + "Clip ready. Share it or save it. Your face stays covered." + webm);
+  }
+  // Dec 21 (owner): Go live -> End stream is recorded automatically on this device (covered canvas + mic when unmuted), never uploaded.
+  function autoStartLiveClip() {
+    if (S.clip || !S.running || !(S.caster || S.whip)) return false;
+    if (!clipSupported(root)) return false;
+    startClip({ auto: true });
+    return !!(S.clip && S.clip.auto);
+  }
+  function finishLiveClip() {
+    if (!S.clip) return false;
+    stopClip(); // onstop -> finishClip shows the Share / Save clip box
+    return true;
   }
   function hideClipBox() { var box = $("clipBox"); if (box) box.hidden = true; }
   // Share tap: open the system sheet directly (no await first) so iOS keeps the user gesture, same as rec.js.
@@ -946,12 +1058,13 @@
   };
   api.setFirestore = function (F) { S.F = F; };
   api.startCamera = startCamera; api.stopAll = stopAll; api.goLive = goLive; api.goOffline = goOffline; api.ensureDetector = ensureDetector;
-  api.setBcastMode = setBcastMode; api.bcastMode = function () { return S.bcast; }; api.refreshRelayStatus = refreshRelayStatus;
+  api.setPlat = setPlat; api.plats = function () { return normalizePlats(S.plats); }; api.setBcastMode = setBcastMode; api.bcastMode = function () { return S.bcast; }; api.refreshRelayStatus = refreshRelayStatus;
   function wire() {
     var code = watchCodeFromUrl(root.location && root.location.search);
     var host = $("proofHost"), watch = $("proofWatch");
     if (code) { if (host) host.hidden = true; if (watch) watch.hidden = false; setTimeout(function () { startViewer(code); }, 0); return; }
     applyCover();
+    wireLiveBoxExpand();
     var mu = $("proveMuteBtn"); if (mu) mu.addEventListener("click", function () { setMuted(!S.muted); });
     try { var L0 = lib(); if (L0 && L0.onPicture) L0.onPicture(function () { applyCover(); }); } catch (e) {}
     var cam = $("proofCamBtn"); if (cam) cam.addEventListener("click", function () { if (S.running) stopAll(); else startCamera(); });
@@ -960,8 +1073,8 @@
     doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && S.fs) stopAll(); });
     doc.addEventListener("visibilitychange", function () { if (!doc.hidden && S.running) wake(true); });
     var live = $("proofLiveBtn"); if (live) live.addEventListener("click", function () { if (S.caster || S.whip) goOffline(); else goLive(); });
-    [["proveModeBuiltinPage", "builtin"], ["proveModeYoutubePage", "youtube"], ["proveModeBuiltin", "builtin"], ["proveModeYoutube", "youtube"]].forEach(function (pair) {
-      var el = $(pair[0]); if (el) el.addEventListener("click", function () { setBcastMode(pair[1]); });
+    ["Page", ""].forEach(function (suf) {
+      PLATS.forEach(function (k) { var el = $(platId(k) + suf); if (el) el.addEventListener("click", function () { setPlat(k); }); });
     });
     var cp = $("proofCopy"); if (cp) cp.addEventListener("click", function () { var t = $("proofLink").href; try { root.navigator.clipboard.writeText(t); note("liveNote", "Link copied."); } catch (e) {} });
     var shb = $("proofShare"); if (shb) shb.addEventListener("click", shareLink);

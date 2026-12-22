@@ -38,7 +38,7 @@ check("wall: watch links use prove.html's existing ?watch=CODE param", H.watchHr
 
 // ---- prove: opt-in toggle ----
 check("prove: opt-in checkbox 'List on the Hive live wall so anyone on zabbadat.com can watch', unchecked by default, with helper line", /<button type="button" class="hive-opt" id="hiveWallOptRow" role="switch" aria-checked="false" aria-describedby="hiveWallOptHint">/.test(page) && /List on the Hive live wall so anyone on zabbadat\.com can watch/.test(page) && /Off by default\. Leave it off to stay link-only/.test(page) && /opt\.setAttribute\("aria-checked", "false"\)/.test(js));
-check("prove: listing only when opted in and live; heartbeat; removed on End stream, Stop and exit, and leaving the page", /function wallSync\(\) \{ if \(S\.code && wallOptedIn\(\)\) wallPublish\(\); else wallRemove\(\); \}/.test(js) && /if \(p2p && S\.code\) wallSync\(\);/.test(js) && /async function goOffline\(\) \{ wallRemove\(\);/.test(js) && /if \(S\.clip\) stopClip\(\); wallRemove\(\);/.test(js) && /\} wallRemove\(\); \}\);/.test(js) && /F\.deleteDoc\(F\.doc\(F\.db, WALL_COLL, code\)\)/.test(js) && /deleteDoc: fs\.deleteDoc/.test(page));
+check("prove: listing only when opted in and live; heartbeat; removed on End stream, Stop and exit, and leaving the page", /function wallSync\(\) \{ if \(S\.code && wallOptedIn\(\)\) wallPublish\(\); else wallRemove\(\); \}/.test(js) && /if \(p2p && S\.code\) wallSync\(\);/.test(js) && /async function goOffline\(\) \{ finishLiveClip\(\); wallRemove\(\);/.test(js) && /if \(S\.clip\) stopClip\(\); wallRemove\(\);/.test(js) && /\} wallRemove\(\); \}\);/.test(js) && /F\.deleteDoc\(F\.doc\(F\.db, WALL_COLL, code\)\)/.test(js) && /deleteDoc: fs\.deleteDoc/.test(page));
 check("prove: directory entry carries uid, code, pic, viewers, startedAt, updatedAt in hiveLive/{code}", /F\.setDoc\(F\.doc\(F\.db, WALL_COLL, code\), \{ uid: S\.user\.uid, code: code, pic: wallPic\(\), viewers:/.test(js) && PS.WALL_COLL === "hiveLive");
 check("prove: directory picture is a site path or a small JPEG thumbnail (never a huge upload)", PS.wallPicFrom("/za-honey-tile.png") === "/za-honey-tile.png" && PS.wallPicFrom("data:image/png;base64,AAAA", "data:image/jpeg;base64,/9j/") === "data:image/jpeg;base64,/9j/" && PS.wallPicFrom("https://evil.example/x.png") === "/zd-square.png");
 
@@ -52,7 +52,7 @@ check("icons: Share and Record/Save clip inline SVGs; no external icon CDN", /id
 
 // ---- Save clip ----
 {
-  const start = js.slice(js.indexOf("function startClip()"), js.indexOf("function stopClip()"));
+  const start = js.slice(js.indexOf("function startClip("), js.indexOf("function stopClip()"));
   check("clip: records #proofOut.captureStream(30) (the covered output canvas), never the raw camera stream", /var out = \$\("proofOut"\)/.test(start) && /out\.captureStream\(CLIP_FPS\)/.test(start) && PS.CLIP_FPS === 30 && !/S\.vid\.captureStream|S\.snap\.captureStream/.test(start));
   const cv = { id: "canvas" }, rawV = { id: "rawVideo" }, mic = { id: "mic" };
   const cs = { getVideoTracks: () => [cv] }, raw = { getVideoTracks: () => [rawV], getAudioTracks: () => [mic] };
@@ -60,7 +60,7 @@ check("icons: Share and Record/Save clip inline SVGs; no external icon CDN", /id
   check("clip: tracks = covered canvas video + mic when unmuted; video only when muted; raw camera video never included", on.length === 2 && on[0] === cv && on[1] === mic && off.length === 1 && off[0] === cv && on.indexOf(rawV) < 0);
   check("clip: mp4 when supported, else webm; file names match", PS.pickClipType({ isTypeSupported: (t) => /mp4/.test(t) }) === "video/mp4;codecs=avc1,mp4a.40.2" && PS.pickClipType({ isTypeSupported: (t) => t === "video/webm" }) === "video/webm" && /\.mp4$/.test(PS.clipFileName("video/mp4")) && /\.webm$/.test(PS.clipFileName("video/webm;codecs=vp8")));
   check("clip: unsupported browser gets a clear status note", !PS.clipSupported({}) && /This browser can't save clips/.test(js));
-  check("clip: Save clip / Stop & save clip toggle in the full-screen controls", /id="proveClipBtn"/.test(page) && /S\.clip \? "Stop & save clip" : "Save clip"/.test(js) && page.indexOf('id="proveWrap"') < page.indexOf('id="proveClipBtn"'));
+  check("clip: Record / Stop recording toggle (Record-only mode) and Save clip / Stop & save clip while live, in the full-screen controls", /id="proveClipBtn"/.test(page) && /S\.clip \? "Stop recording" : "Record"/.test(js) && /S\.clip \? "Stop & save clip" : "Save clip"/.test(js) && page.indexOf('id="proveWrap"') < page.indexOf('id="proveClipBtn"'));
   check("clip: finished clip offers one-tap native file share (navigator.canShare({ files }) + navigator.share({ files: [file], title: \"Zabbadat\" })) like rec.js, plus Save (download)", PS.canShareClipFile({ canShare: () => true, share() {} }, {}) && !PS.canShareClipFile({ share() {} }, {}) && /root\.navigator\.share\(\{ files: \[file\], title: "Zabbadat", text: SHARE_TEXT \}\)/.test(js) && /id="clipShareBtn"/.test(page) && /id="clipSaveLink" download/.test(page));
 }
 check("prove: static OG / Twitter card tags with og-zd-v2.png 1200x630", /property="og:image" content="https:\/\/www\.zabbadat\.com\/og-zd-v2\.png"/.test(page) && /name="twitter:card" content="summary_large_image"/.test(page) && /og:image:width" content="1200"/.test(page));
@@ -102,7 +102,7 @@ async function browser() {
     check("browser: camera on -> Save clip button and opt-in toggle visible, toggle unchecked", st.running && st.clipShown && st.optShown && !st.optChecked, JSON.stringify(st));
     await p2.click("#proveClipBtn"); await p2.waitForTimeout(2500);
     const rec = await p2.evaluate(() => ({ label: document.querySelector("#proveClipBtn .pv-ic-lbl").textContent, cap: window.__cap.slice() }));
-    check("browser: recording starts from #proofOut at 30 fps only", rec.label === "Stop & save clip" && rec.cap.some((x) => x.id === "proofOut" && x.fps === 30) && rec.cap.every((x) => x.id === "proofOut"), JSON.stringify(rec));
+    check("browser: recording starts from #proofOut at 30 fps only", rec.label === "Stop recording" && rec.cap.some((x) => x.id === "proofOut" && x.fps === 30) && rec.cap.every((x) => x.id === "proofOut"), JSON.stringify(rec));
     await p2.click("#proveClipBtn"); await p2.waitForTimeout(1500);
     const done = await p2.evaluate(() => { const s = window.ZabProve._state; return { box: !document.getElementById("clipBox").hidden, size: s.clipFile && s.clipFile.size, name: s.clipName, shareShown: !document.getElementById("clipShareBtn").hidden, dl: document.getElementById("clipSaveLink").getAttribute("download") }; });
     check("browser: stopping makes a non-empty covered clip with Share clip + Save clip", done.box && done.size > 0 && done.shareShown && /^zabbadat-clip-.*\.(mp4|webm)$/.test(done.dl || ""), JSON.stringify(done));

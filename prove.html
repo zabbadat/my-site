@@ -108,8 +108,7 @@
     /* controls float over the video as small translucent pills along the bottom (like the other camera screens' End / More); the container itself takes no taps */
     .prove-wrap.cam-fs .prove-controls{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 calc(10px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(10px + env(safe-area-inset-left,0px));background:none;pointer-events:none;box-sizing:border-box}
     .prove-wrap.cam-fs .prove-controls>*{pointer-events:auto;max-width:100%;box-sizing:border-box}
-    /* Dec 16: on phones the Netlify deploy badge (fixed bottom-right, about 64px tall) covered 'Stop and exit'. Lift our bottom pills clear of it; the badge itself is untouched and stays visible. */
-    @media (max-width:699px){.prove-wrap.cam-fs .prove-controls{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}}
+    /* Dec 21 (owner): the 72px phone bottom spacer that cleared the Netlify badge is gone, so the controls sit at the bottom and leave the camera view clear. */
     .prove-wrap.cam-fs .prove-controls .btns{margin:0;gap:8px;justify-content:center;pointer-events:none}
     .prove-wrap.cam-fs .prove-controls .btns>*{pointer-events:auto}
     .prove-wrap.cam-fs .prove-controls button.btn{min-height:44px;padding:.4rem 1rem;font-size:.95rem;border-radius:999px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
@@ -177,6 +176,61 @@
     .hive-opt .hive-sw::after{content:"";position:absolute;top:.15rem;left:.15rem;width:1.05rem;height:1.05rem;border-radius:50%;background:#eef4f1;transition:transform .15s}
     .hive-opt[aria-checked="true"] .hive-sw{background:#f2b233}
     .hive-opt[aria-checked="true"] .hive-sw::after{transform:translateX(1.05rem);background:#0e1412}
+    /* Dec 21 (owner): compact pre-live controls, branded multi-select platform badges, full clear-out while live */
+    .plat-pick{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:auto;max-width:100%;margin:.45rem 0 .3rem;padding:5px;border:2px solid #c6ff00;border-radius:4px;background:#0a0f0c;box-shadow:3px 3px 0 rgba(198,255,0,.25);overflow:visible}
+    .plat-pick .plat-badge{flex:0 0 auto;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:56px;min-height:52px;padding:4px 6px 3px;border:2px solid #2a3833;border-radius:3px;background:#12261b;color:#c9d4cf;font-size:.66rem;font-weight:700;letter-spacing:.04em;line-height:1;opacity:.62;filter:grayscale(.55);position:relative}
+    .plat-pick .plat-badge + .plat-badge{border-left:2px solid #2a3833}
+    .plat-pick .plat-badge .plat-ic{display:block;width:22px;height:22px;object-fit:contain;image-rendering:pixelated}
+    .plat-pick .plat-badge.plat-builtin .plat-ic{filter:brightness(0) saturate(100%) invert(72%) sepia(85%) saturate(1400%) hue-rotate(5deg) brightness(103%) contrast(101%);opacity:.9}
+    .plat-pick .plat-badge.is-on{opacity:1;filter:none;border-color:#c6ff00;background:#0e1412;color:#c6ff00;box-shadow:inset 0 0 0 1px #c6ff00,2px 2px 0 #c6ff00}
+    .plat-pick .plat-badge.is-on.plat-builtin .plat-ic{opacity:1}
+    .plat-pick .plat-badge.is-on::after{content:"";position:absolute;top:2px;right:2px;width:6px;height:6px;background:#c6ff00}
+    .plat-pick .plat-badge:disabled{cursor:not-allowed}
+    .plat-pick .plat-badge:focus-visible{outline:2px solid #f2b233;outline-offset:2px}
+    .prove-wrap.cam-fs .plat-pick{margin:0;padding:4px;gap:5px;border-color:rgba(198,255,0,.9);background:rgba(8,12,10,.62);box-shadow:none;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+    .prove-wrap.cam-fs .plat-pick .plat-badge{min-width:52px;min-height:46px;background:rgba(8,12,10,.55);color:#f2f5f3}
+    .prove-wrap.cam-fs .plat-pick .plat-badge.is-on{background:rgba(8,12,10,.85);color:#c6ff00}
+    /* tighter pre-live stack, pinned low */
+    .prove-wrap.cam-fs .prove-controls{gap:4px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+    .prove-wrap.cam-fs .cover-pill{min-height:44px;padding:.15rem .7rem .15rem .2rem;gap:.4rem;font-size:.74rem}
+    .prove-wrap.cam-fs .cover-pill .cover-thumb{width:30px;height:30px}
+    .prove-wrap.cam-fs .prove-controls .btns{gap:6px}
+    .prove-wrap.cam-fs .prove-controls .btns{flex-wrap:nowrap}
+    .prove-wrap.cam-fs .prove-controls .btns button.btn{padding:.35rem .7rem;white-space:nowrap}
+    /* compact live pill: code + viewers + Share; the long watch link, Copy and the platform row stay reachable via Share / tap to expand */
+    .prove-wrap.cam-fs.is-live .live-box:not(.expanded) .small a#proofLink,
+    .prove-wrap.cam-fs.is-live .live-box:not(.expanded) #proofCopy,
+    .prove-wrap.cam-fs.is-live .live-box:not(.expanded) .share-row{display:none}
+    .prove-wrap.cam-fs.is-live .live-box{cursor:pointer}
+    .prove-wrap.cam-fs .prove-controls button.btn{padding:.35rem .85rem;font-size:.9rem}
+    .prove-wrap.cam-fs .hive-opt{min-height:44px;align-items:center;padding:.25rem .7rem;gap:.45rem;border-radius:999px;width:auto;max-width:100%}
+    .prove-wrap.cam-fs .hive-opt .hive-opt-lbl{font-size:.76rem;white-space:nowrap}
+    .prove-wrap.cam-fs .hive-opt .hive-opt-lbl::before{content:"List on the Hive live wall"}
+    .prove-wrap.cam-fs .hive-opt .hive-opt-lbl{font-size:0}
+    .prove-wrap.cam-fs .hive-opt .hive-opt-lbl::before{font-size:.76rem}
+    .prove-wrap.cam-fs .hive-opt .hive-opt-hint{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    .prove-wrap.cam-fs .prove-consent{padding:.2rem .6rem;font-size:.68rem}
+    /* compact live watch-link / Share pill */
+    .prove-wrap.cam-fs.is-live .live-box{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.2rem .5rem;padding:.2rem .55rem;border-radius:999px;font-size:.74rem;max-width:100%}
+    .prove-wrap.cam-fs.is-live .live-box .small{display:inline-flex;align-items:center;gap:.35rem}
+    .prove-wrap.cam-fs.is-live .live-box .share-row{margin-top:0;gap:.3rem}
+    .prove-wrap.cam-fs.is-live .live-box .share-row .share-plat{padding:.2rem .55rem;font-size:.72rem}
+    .prove-wrap.cam-fs.is-live .live-box code{font-size:.95rem}
+    /* while live (S.caster || S.whip): every pre-live setup control hides; End stream, Mute, Save clip and the Share / viewer pill stay */
+    .prove-wrap.cam-fs.is-live #coverPillLive,
+    .prove-wrap.cam-fs.is-live .prove-controls .plat-pick,
+    .prove-wrap.cam-fs.is-live #hiveWallOptRow,
+    .prove-wrap.cam-fs.is-live #proveConsentLine,
+    .prove-wrap.cam-fs.is-live #proveRelayBox,
+    .prove-wrap.cam-fs.is-live #proveStopBtn{display:none!important}
+    /* Record-only mode (recording, not live): same clear-out; only Stop recording + Mute stay at the bottom */
+    .prove-wrap.cam-fs.is-rec #coverPillLive,
+    .prove-wrap.cam-fs.is-rec .prove-controls .plat-pick,
+    .prove-wrap.cam-fs.is-rec #hiveWallOptRow,
+    .prove-wrap.cam-fs.is-rec #proveConsentLine,
+    .prove-wrap.cam-fs.is-rec #proveRelayBox,
+    .prove-wrap.cam-fs.is-rec #proveStopBtn,
+    .prove-wrap.cam-fs.is-rec #proofLiveBtn{display:none!important}
     .prove-tag{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.06em;background:#0e1412;color:#c6ff00;border-radius:999px;padding:.15rem .6rem}
   </style>
   <link rel="stylesheet" href="/auth-buttons.css">
@@ -200,9 +254,12 @@ html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:
     <p id="proveTagline">Go live, grow your hive.</p>
     <p id="coverNote" class="note small"></p>
     <div class="cover-pick"><button type="button" class="cover-pill" id="coverPillPage" data-cover-open data-cover-aria aria-haspopup="dialog" aria-expanded="false"><img class="cover-thumb" src="/zd-square.png" alt="" width="36" height="36"><span data-cover-label>Choose the picture that covers your face.</span></button></div>
-    <div class="bcast-mode" id="proveBcastModePage" role="radiogroup" aria-label="Broadcast mode">
-      <button type="button" class="bcast-opt is-on" id="proveModeBuiltinPage" role="radio" aria-checked="true">Built-in (Zabbadat link)</button>
-      <button type="button" class="bcast-opt" id="proveModeYoutubePage" role="radio" aria-checked="false">YouTube (via relay)</button>
+    <div class="bcast-mode plat-pick" id="proveBcastModePage" role="group" aria-label="Where to go live: pick one or more">
+      <button type="button" class="bcast-opt plat-badge plat-builtin is-on" id="proveModeBuiltinPage" data-plat="builtin" aria-pressed="true" aria-label="Built-in (Zabbadat link)"><img class="plat-ic" src="/zd-v2-mark.svg" alt="" width="22" height="22"><span class="plat-lbl">Built-in</span></button>
+      <button type="button" class="bcast-opt plat-badge plat-youtube" id="proveModeYoutubePage" data-plat="youtube" aria-pressed="false" aria-label="YouTube (via relay)"><svg class="plat-ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="1" y="4.5" width="22" height="15" rx="4" fill="#FF0000"/><path d="M10 8.5v7l6-3.5z" fill="#fff"/></svg><span class="plat-lbl">YouTube</span></button>
+      <button type="button" class="bcast-opt plat-badge plat-twitch" id="proveModeTwitchPage" data-plat="twitch" aria-pressed="false" aria-label="Twitch (via relay)"><svg class="plat-ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 2 2.5 6v14H7v3h3l3-3h4l5-5V2H4z" fill="#9146FF"/><path d="M6 4h14v10l-3 3h-4l-3 3v-3H6V4z" fill="#fff"/><rect x="11" y="7" width="2" height="5.5" fill="#9146FF"/><rect x="15.5" y="7" width="2" height="5.5" fill="#9146FF"/></svg><span class="plat-lbl">Twitch</span></button>
+      <button type="button" class="bcast-opt plat-badge plat-kick" id="proveModeKickPage" data-plat="kick" aria-pressed="false" aria-label="Kick (via relay)"><svg class="plat-ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" rx="3" fill="#0b0d0b"/><path d="M5 4h5v5h2V6h2V4h5v6h-2v4h2v6h-5v-2h-2v-3h-2v5H5V4z" fill="#53FC18"/></svg><span class="plat-lbl">Kick</span></button>
+      <button type="button" class="bcast-opt plat-badge plat-tiktok" id="proveModeTiktokPage" data-plat="tiktok" aria-pressed="false" aria-label="TikTok (via relay)"><svg class="plat-ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M14.2 2h3.1c.3 2.3 1.8 3.9 4.2 4.2v3.2c-1.6 0-3-.5-4.2-1.3v6.6a6 6 0 1 1-6-6c.3 0 .6 0 .9.1v3.3a2.8 2.8 0 1 0 2 2.6V2z" fill="#25F4EE" transform="translate(-.8 .8)"/><path d="M14.2 2h3.1c.3 2.3 1.8 3.9 4.2 4.2v3.2c-1.6 0-3-.5-4.2-1.3v6.6a6 6 0 1 1-6-6c.3 0 .6 0 .9.1v3.3a2.8 2.8 0 1 0 2 2.6V2z" fill="#FE2C55" transform="translate(.8 -.4)"/><path d="M14.2 2h3.1c.3 2.3 1.8 3.9 4.2 4.2v3.2c-1.6 0-3-.5-4.2-1.3v6.6a6 6 0 1 1-6-6c.3 0 .6 0 .9.1v3.3a2.8 2.8 0 1 0 2 2.6V2z" fill="#fff"/></svg><span class="plat-lbl">TikTok</span></button>
     </div>
     <div id="proveRelayBoxPage" class="relay-status" hidden>
       <div>YouTube relay: <span class="relay-health" id="proveRelayHealthPage">Idle</span></div>
@@ -218,9 +275,12 @@ html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:
       <div class="stage"><canvas id="proofOut" width="1280" height="720" aria-label="Your covered stream, exactly as viewers see it"></canvas><span class="tag" id="proofTrack">Camera off</span></div>
       <div class="prove-controls">
         <button type="button" class="cover-pill" id="coverPillLive" data-cover-open data-cover-aria aria-haspopup="dialog" aria-expanded="false"><img class="cover-thumb" src="/zd-square.png" alt="" width="36" height="36"><span data-cover-label>Choose the picture that covers your face.</span></button>
-        <div class="bcast-mode" id="proveBcastMode" role="radiogroup" aria-label="Broadcast mode">
-          <button type="button" class="bcast-opt is-on" id="proveModeBuiltin" role="radio" aria-checked="true">Built-in (Zabbadat link)</button>
-          <button type="button" class="bcast-opt" id="proveModeYoutube" role="radio" aria-checked="false">YouTube (via relay)</button>
+        <div class="bcast-mode plat-pick" id="proveBcastMode" role="group" aria-label="Where to go live: pick one or more">
+          <button type="button" class="bcast-opt plat-badge plat-builtin is-on" id="proveModeBuiltin" data-plat="builtin" aria-pressed="true" aria-label="Built-in (Zabbadat link)"><img class="plat-ic" src="/zd-v2-mark.svg" alt="" width="22" height="22"><span class="plat-lbl">Built-in</span></button>
+          <button type="button" class="bcast-opt plat-badge plat-youtube" id="proveModeYoutube" data-plat="youtube" aria-pressed="false" aria-label="YouTube (via relay)"><svg class="plat-ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="1" y="4.5" width="22" height="15" rx="4" fill="#FF0000"/><path d="M10 8.5v7l6-3.5z" fill="#fff"/></svg><span class="plat-lbl">YouTube</span></button>
+          <button type="button" class="bcast-opt plat-badge plat-twitch" id="proveModeTwitch" data-plat="twitch" aria-pressed="false" aria-label="Twitch (via relay)"><svg class="plat-ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 2 2.5 6v14H7v3h3l3-3h4l5-5V2H4z" fill="#9146FF"/><path d="M6 4h14v10l-3 3h-4l-3 3v-3H6V4z" fill="#fff"/><rect x="11" y="7" width="2" height="5.5" fill="#9146FF"/><rect x="15.5" y="7" width="2" height="5.5" fill="#9146FF"/></svg><span class="plat-lbl">Twitch</span></button>
+          <button type="button" class="bcast-opt plat-badge plat-kick" id="proveModeKick" data-plat="kick" aria-pressed="false" aria-label="Kick (via relay)"><svg class="plat-ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" rx="3" fill="#0b0d0b"/><path d="M5 4h5v5h2V6h2V4h5v6h-2v4h2v6h-5v-2h-2v-3h-2v5H5V4z" fill="#53FC18"/></svg><span class="plat-lbl">Kick</span></button>
+          <button type="button" class="bcast-opt plat-badge plat-tiktok" id="proveModeTiktok" data-plat="tiktok" aria-pressed="false" aria-label="TikTok (via relay)"><svg class="plat-ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M14.2 2h3.1c.3 2.3 1.8 3.9 4.2 4.2v3.2c-1.6 0-3-.5-4.2-1.3v6.6a6 6 0 1 1-6-6c.3 0 .6 0 .9.1v3.3a2.8 2.8 0 1 0 2 2.6V2z" fill="#25F4EE" transform="translate(-.8 .8)"/><path d="M14.2 2h3.1c.3 2.3 1.8 3.9 4.2 4.2v3.2c-1.6 0-3-.5-4.2-1.3v6.6a6 6 0 1 1-6-6c.3 0 .6 0 .9.1v3.3a2.8 2.8 0 1 0 2 2.6V2z" fill="#FE2C55" transform="translate(.8 -.4)"/><path d="M14.2 2h3.1c.3 2.3 1.8 3.9 4.2 4.2v3.2c-1.6 0-3-.5-4.2-1.3v6.6a6 6 0 1 1-6-6c.3 0 .6 0 .9.1v3.3a2.8 2.8 0 1 0 2 2.6V2z" fill="#fff"/></svg><span class="plat-lbl">TikTok</span></button>
         </div>
         <div id="proveRelayBox" class="relay-status" hidden>
           <div>YouTube relay: <span class="relay-health" id="proveRelayHealth" aria-live="polite">Idle</span></div>
@@ -231,7 +291,7 @@ html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:
         <div class="btns">
           <button type="button" class="btn" id="proofLiveBtn" disabled>Go live</button>
           <button type="button" class="btn ghost" id="proveMuteBtn" hidden aria-pressed="false">Mute</button>
-          <button type="button" class="btn ghost" id="proveClipBtn" hidden aria-pressed="false"><svg class="pv-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="#e02020"/></svg><span class="pv-ic-lbl">Save clip</span></button>
+          <button type="button" class="btn ghost" id="proveClipBtn" hidden aria-pressed="false"><svg class="pv-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="#e02020"/></svg><span class="pv-ic-lbl">Record</span></button>
           <button type="button" class="btn ghost" id="proveStopBtn" hidden>Stop and exit</button>
         </div>
         <p id="liveNote" class="note"></p>
