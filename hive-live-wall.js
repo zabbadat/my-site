@@ -109,5 +109,40 @@
       try { root.location.href = "/prove.html"; } catch (e) {}
     });
   }
+  // -- workout-live.js bridge: opt-in publishing to hiveLive/{code} --
+  var pubTimers = {};
+  function currentPic() {
+    try {
+      var u = root.ZabPfp && typeof root.ZabPfp.currentUrl === "function" ? root.ZabPfp.currentUrl() : "";
+      return safePic(u);
+    } catch (e) { return FALLBACK_PIC; }
+  }
+  async function publishWorkout(info) {
+    if (!F || !F.doc || !F.setDoc || !F.serverTimestamp) return false;
+    var code = info && info.code, uid = info && info.uid;
+    if (!isValidCode(code) || !uid) return false;
+    try {
+      await F.setDoc(F.doc(F.db, COLL, code), {
+        uid: uid, code: code, pic: safePic(info.pic || currentPic()),
+        viewers: clampViewers(info.viewers || 0), startedAt: F.serverTimestamp(), updatedAt: F.serverTimestamp()
+      });
+      clearInterval(pubTimers[code]);
+      pubTimers[code] = setInterval(function () {
+        if (!F || !F.updateDoc) return;
+        try { F.updateDoc(F.doc(F.db, COLL, code), { pic: safePic(currentPic()), updatedAt: F.serverTimestamp() }).catch(function () {}); } catch (e) {}
+      }, HEARTBEAT_MS);
+      return true;
+    } catch (e) { return false; }
+  }
+  async function unpublishWorkout(info) {
+    var code = info && info.code;
+    if (code && pubTimers[code]) { clearInterval(pubTimers[code]); delete pubTimers[code]; }
+    if (!F || !F.doc || !F.deleteDoc || !isValidCode(code)) return false;
+    try { await F.deleteDoc(F.doc(F.db, COLL, code)); return true; } catch (e) { return false; }
+  }
+  root.ZabHiveLive = { publish: publishWorkout, unpublish: unpublishWorkout };
+  root.addEventListener("pagehide", function () {
+    Object.keys(pubTimers).forEach(function (c) { unpublishWorkout({ code: c }); });
+  });
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", function () { wireFirst(); paint(); }); else { wireFirst(); paint(); }
 })(typeof window !== "undefined" ? window : (typeof global !== "undefined" ? global : this));

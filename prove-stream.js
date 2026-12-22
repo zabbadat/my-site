@@ -774,7 +774,8 @@
         }
       } else {
         p2p = await startBuiltin(gen); if (gen !== S.gen) return;
-        if (p2p) { S.liveAt = Date.now(); paintLive(); if (S.code) wallSync(); }
+        if (p2p) { S.liveAt = Date.now(); paintLive(); }
+        if (p2p && S.code) wallSync();
         else note("liveNote", "Couldn't go live: " + (S.p2pErr === "permission" ? "permission was denied for the watch link" : (S.p2pErr || "try again")) + ".");
       }
     } finally { if (gen === S.gen) S.liveBusy = false; paintButtons(); paintConsent(); paintBcast(); }
