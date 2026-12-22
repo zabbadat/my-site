@@ -38,6 +38,15 @@
     .note { color: #d5ded9; min-height: 1.3em; margin: .2rem 0; }
     .live-box { border: 2px solid #ff3b30; border-radius: 12px; padding: .7rem .9rem; margin: .6rem 0; }
     .live-box code { font-size: 1.3rem; font-weight: 800; letter-spacing: .12em; }
+    .bcast-mode { display: flex; width: 100%; max-width: 28rem; margin: .55rem 0 .35rem; border: 2px solid #c6ff00; border-radius: 4px; overflow: hidden; background: #12261b; }
+    .bcast-opt { flex: 1 1 50%; min-height: 44px; margin: 0; padding: .45rem .6rem; border: 0; border-radius: 0; background: transparent; color: #eef4f1; font: inherit; font-weight: 700; letter-spacing: .01em; cursor: pointer; }
+    .bcast-opt + .bcast-opt { border-left: 2px solid #c6ff00; }
+    .bcast-opt.is-on { background: #c6ff00; color: #0e1412; }
+    .bcast-opt:disabled { opacity: .55; cursor: not-allowed; }
+    .relay-status { margin: .25rem 0 .45rem; padding: .45rem .7rem; border: 2px solid #2a3833; border-radius: 4px; background: #12261b; color: #eef4f1; }
+    .relay-status[hidden] { display: none; }
+    .relay-status .relay-health { font-weight: 700; }
+    .relay-status .small { margin: .2rem 0 0; }
     .small { font-size: .85rem; color: #c9d4cf; }
     .warn { background: #fff7e6; border-left: 4px solid #ff8a00; padding: .5rem .8rem; border-radius: 6px; }
     button.btn.ghost{background:#fff;border:2px solid #0e1412}
@@ -86,6 +95,11 @@
     .prove-wrap.cam-fs .live-box a{color:#c6ff00;word-break:break-all}
     .prove-wrap.cam-fs .live-box button{min-height:44px;min-width:44px}
     .prove-wrap.cam-fs .small{color:#f2f5f3}
+    .prove-wrap.cam-fs .bcast-mode{margin:0;max-width:28rem;border-color:rgba(198,255,0,.9);background:rgba(8,12,10,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+    .prove-wrap.cam-fs .bcast-opt{min-height:44px;font-size:.82rem;color:#f2f5f3}
+    .prove-wrap.cam-fs .bcast-opt.is-on{background:rgba(198,255,0,.92);color:#0e1412}
+    .prove-wrap.cam-fs .relay-status{margin:0;padding:.3rem .7rem;border:2px solid rgba(255,255,255,.55);border-radius:4px;background:rgba(8,12,10,.6);color:#f2f5f3;font-size:.78rem;text-align:center;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+    .prove-wrap.cam-fs .relay-status[hidden]{display:none}
         .prove-label{margin:0;padding:.3rem .8rem;text-align:center;font-size:1rem;font-weight:700;color:#c6ff00;background:#080612}
     .prove-consent{margin:.2rem 0;text-align:center;font-size:.8rem}
     /* cover picture picker: a small pill (thumbnail + the one sentence) that opens a bottom sheet of choices */
@@ -129,6 +143,14 @@ html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:
     <p id="proveTagline">Go live, grow your hive.</p>
     <p id="coverNote" class="note small"></p>
     <div class="cover-pick"><button type="button" class="cover-pill" id="coverPillPage" data-cover-open data-cover-aria aria-haspopup="dialog" aria-expanded="false"><img class="cover-thumb" src="/zd-square.png" alt="" width="36" height="36"><span data-cover-label>Choose the picture that covers your face.</span></button></div>
+    <div class="bcast-mode" id="proveBcastModePage" role="radiogroup" aria-label="Broadcast mode">
+      <button type="button" class="bcast-opt is-on" id="proveModeBuiltinPage" role="radio" aria-checked="true">Built-in (Zabbadat link)</button>
+      <button type="button" class="bcast-opt" id="proveModeYoutubePage" role="radio" aria-checked="false">YouTube (via relay)</button>
+    </div>
+    <div id="proveRelayBoxPage" class="relay-status" hidden>
+      <div>YouTube relay: <span class="relay-health" id="proveRelayHealthPage">Idle</span></div>
+      <p class="small">The YouTube stream credential stays on the relay. This page never asks for it, logs it, or stores it.</p>
+    </div>
     <div class="btns"><button type="button" class="btn" id="proofCamBtn">Prove it non-robot</button></div>
     <p id="camNote" class="note small">Sign in to open your camera full screen. Nothing is sent anywhere until you go live.</p>
     <!-- Session: goes full screen (same .cam-fs fixed pattern as the other camera screens) -->
@@ -139,6 +161,14 @@ html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:
       <div class="stage"><canvas id="proofOut" width="1280" height="720" aria-label="Your covered stream, exactly as viewers see it"></canvas><span class="tag" id="proofTrack">Camera off</span></div>
       <div class="prove-controls">
         <button type="button" class="cover-pill" id="coverPillLive" data-cover-open data-cover-aria aria-haspopup="dialog" aria-expanded="false"><img class="cover-thumb" src="/zd-square.png" alt="" width="36" height="36"><span data-cover-label>Choose the picture that covers your face.</span></button>
+        <div class="bcast-mode" id="proveBcastMode" role="radiogroup" aria-label="Broadcast mode">
+          <button type="button" class="bcast-opt is-on" id="proveModeBuiltin" role="radio" aria-checked="true">Built-in (Zabbadat link)</button>
+          <button type="button" class="bcast-opt" id="proveModeYoutube" role="radio" aria-checked="false">YouTube (via relay)</button>
+        </div>
+        <div id="proveRelayBox" class="relay-status" hidden>
+          <div>YouTube relay: <span class="relay-health" id="proveRelayHealth" aria-live="polite">Idle</span></div>
+          <p class="small">The YouTube stream credential stays on the relay. This page never asks for it, logs it, or stores it.</p>
+        </div>
         <p class="prove-consent small" id="proveConsentLine" hidden>Going live lets anyone with the link watch. By tapping Go live you confirm you are 18 or older. Only you in frame. Your face stays covered.</p>
         <div class="btns">
           <button type="button" class="btn" id="proofLiveBtn" disabled>Go live</button>

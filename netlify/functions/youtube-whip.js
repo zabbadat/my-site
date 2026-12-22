@@ -113,7 +113,16 @@ async function proxy(event, cfg, method, targetUrl, body, contentType) {
   if (contentType) headers["Content-Type"] = contentType;
   const init = { method, headers };
   if (body != null && method !== "DELETE") init.body = body;
-  const r = await fetch(targetUrl, init);
+  // Prove lane: bound the relay hop so a hung droplet cannot stall Go Live. Washers proxy is unchanged.
+  let timer = 0, ac = null;
+  if (cfg.lane === "prove" && typeof AbortController === "function") {
+    ac = new AbortController();
+    timer = setTimeout(() => { try { ac.abort(); } catch (e) {} }, 10000);
+    init.signal = ac.signal;
+  }
+  let r;
+  try { r = await fetch(targetUrl, init); }
+  finally { if (timer) clearTimeout(timer); }
   const text = await r.text();
   const loc = r.headers.get("location") || r.headers.get("Location") || "";
   const path = locationPathFromRelay(loc, cfg.url);
@@ -139,18 +148,35 @@ async function handler(event) {
   if ((method === "PATCH" || method === "DELETE") && session) {
     if (!cfg.configured) return reply(200, { configured: false, error: "Relay is not configured" }, cors);
     const target = relayOrigin(cfg.url) + session;
-    return proxy(event, cfg, method, target, bodyOf(event), ct || "application/trickle-ice-sdpfrag");
+    try { return await proxy(event, cfg, method, target, bodyOf(event), ct || "application/trickle-ice-sdpfrag"); }
+    catch (e) { if (lane === "prove") return reply(502, { configured: true, error: "Relay unreachable" }, cors); throw e; }
   }
 
   if (method === "POST" && (ct.includes("application/sdp") || /^\s*v=0/i.test(String(bodyOf(event))))) {
     if (!cfg.configured) return reply(200, { configured: false, error: "Relay is not configured" }, cors);
-    return proxy(event, cfg, "POST", cfg.url, bodyOf(event), "application/sdp");
+    try { return await proxy(event, cfg, "POST", cfg.url, bodyOf(event), "application/sdp"); }
+    catch (e) { if (lane === "prove") return reply(502, { configured: true, error: "Relay unreachable" }, cors); throw e; }
   }
 
   if (method !== "POST") return reply(405, { error: "POST only, or PATCH/DELETE with a session", configured: false }, cors);
   // Status probe (JSON). Never include user, password, or a pre-authenticated ingest URL.
   if (!cfg.configured) return reply(200, { configured: false }, cors);
+  if (lane === "prove") {
+    const up = await proveRelayReachable(cfg);
+    if (!up) return reply(200, { configured: true, unreachable: true, whipUrl: "/.netlify/functions/youtube-whip?lane=prove" }, cors);
+  }
   return reply(200, { configured: true, whipUrl: lane === "prove" ? "/.netlify/functions/youtube-whip?lane=prove" : "/.netlify/functions/youtube-whip" }, cors);
 }
+async function proveRelayReachable(cfg) {
+  const origin = relayOrigin(cfg && cfg.url);
+  if (!origin) return false;
+  const ac = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = ac ? setTimeout(() => { try { ac.abort(); } catch (e) {} }, 3000) : 0;
+  try {
+    await fetch(origin + "/", { method: "GET", signal: ac ? ac.signal : undefined });
+    return true; // any HTTP response means the droplet accepted the connection
+  } catch (e) { return false; }
+  finally { if (timer) clearTimeout(timer); }
+}
 exports.handler = (event) => handler(event);
-exports._test = { bodyOf, handler, allowedOrigins, relayConfig, sessionPath, locationPathFromRelay, basicAuth, laneOf, laneSession, LANES };
+exports._test = { bodyOf, handler, allowedOrigins, relayConfig, sessionPath, locationPathFromRelay, basicAuth, laneOf, laneSession, LANES, proveRelayReachable };
