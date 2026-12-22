@@ -2039,7 +2039,8 @@ try{
         <h2 id="hlwTitle" class="hlw-title">Live Now in the Hive</h2>
         <span class="hlw-count" id="hlwCount" hidden></span>
       </div>
-      <p class="hlw-lead">Members who choose to be listed go live here with their Brand Profile Picture covering their face.</p>
+      <p class="hlw-lead">Live face-covered streams play here automatically. When several members are live, the featured feed rotates. Minimize if you want, or unmute to hear it.</p>
+      <div class="hlw-spot hlw-card" id="hlwSpot" hidden></div>
       <ul class="hlw-list" id="hlwList" hidden></ul>
       <div class="hlw-empty" id="hlwEmpty">
         <p class="hlw-empty-text">No one is live in the Hive right now. Be the first to go live.</p>
@@ -2057,11 +2058,26 @@ try{
   #hiveLiveWall .hlw-title{margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:1.45rem;line-height:1.15;color:#17202A}
   #hiveLiveWall .hlw-count{margin-left:auto;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:.8rem;font-weight:700;color:#17202A;border:1px solid #17202A;border-radius:2px;padding:.25rem .45rem;background:#F7F1E6}
   #hiveLiveWall .hlw-lead{margin:.6rem 0 .8rem;font-size:.92rem;line-height:1.4;color:#2b3440}
-  #hiveLiveWall .hlw-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.75rem}
-  #hiveLiveWall .hlw-list[hidden],#hiveLiveWall .hlw-empty[hidden],#hiveLiveWall .hlw-count[hidden]{display:none}
-  #hiveLiveWall .hlw-card{display:flex;align-items:center;gap:.8rem;background:#fff;border:2px solid #17202A;border-radius:3px;padding:.6rem;min-width:0}
-  #hiveLiveWall .hlw-pic{position:relative;flex:none;width:84px;height:84px;border:2px solid #17202A;border-radius:2px;background:#0b0d1a;overflow:hidden}
-  #hiveLiveWall .hlw-pic img{display:block;width:100%;height:100%;object-fit:cover}
+  #hiveLiveWall .hlw-spot{margin:0 0 .75rem}
+  #hiveLiveWall .hlw-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:.55rem}
+  #hiveLiveWall .hlw-list[hidden],#hiveLiveWall .hlw-empty[hidden],#hiveLiveWall .hlw-count[hidden],#hiveLiveWall .hlw-spot[hidden],#hiveLiveWall .hlw-rot[hidden]{display:none}
+  #hiveLiveWall .hlw-card{display:flex;flex-direction:column;gap:.55rem;background:#fff;border:2px solid #17202A;border-radius:3px;padding:.6rem;min-width:0}
+  #hiveLiveWall .hlw-stage{position:relative;width:100%;aspect-ratio:16/10;border:2px solid #17202A;border-radius:2px;background:#0b0d1a;overflow:hidden}
+  #hiveLiveWall .hlw-pic{position:absolute;inset:0}
+  #hiveLiveWall .hlw-pic img,#hiveLiveWall .hlw-feed{display:block;width:100%;height:100%;object-fit:cover;background:#0b0d1a}
+  #hiveLiveWall .hlw-feed[hidden],#hiveLiveWall .hlw-spot.is-min .hlw-feed{display:none}
+  #hiveLiveWall .hlw-spot.is-min .hlw-stage{aspect-ratio:auto;height:84px}
+  #hiveLiveWall .hlw-tools,#hiveLiveWall .hlw-rot{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
+  #hiveLiveWall .hlw-tools button,#hiveLiveWall .hlw-rot button,#hiveLiveWall .hlw-pick{min-height:44px;min-width:44px;padding:.3rem .7rem;border-radius:3px;border:2px solid #17202A;background:#F7F1E6;color:#17202A;font:inherit;font-weight:800;cursor:pointer}
+  #hiveLiveWall .hlw-rot-lbl{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:.78rem;font-weight:700;color:#17202A;border:1px solid #17202A;border-radius:2px;padding:.35rem .5rem;background:#F7F1E6}
+  #hiveLiveWall .hlw-q{padding:.4rem}
+  #hiveLiveWall .hlw-q.is-on{box-shadow:0 0 0 2px #C8922A}
+  #hiveLiveWall .hlw-pick{display:grid;grid-template-columns:56px 1fr;align-items:center;gap:.5rem;width:100%;text-align:left;background:#fff}
+  #hiveLiveWall .hlw-qpic{position:relative;width:56px;height:56px;border:2px solid #17202A;border-radius:2px;overflow:hidden;background:#0b0d1a}
+  #hiveLiveWall .hlw-qpic img{display:block;width:100%;height:100%;object-fit:cover}
+  #hiveLiveWall .hlw-qmeta{display:flex;flex-direction:column;gap:.2rem;min-width:0}
+  #hiveLiveWall .hlw-qclock{align-self:flex-start;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:.85rem;font-weight:700;line-height:1.1;color:#7dff7d;background:#080612;border:1px solid #3a2a7a;border-radius:2px;padding:.15rem .3rem}
+  #hiveLiveWall .hlw-rot{margin:.15rem 0}
   #hiveLiveWall .hlw-live{position:absolute;left:0;bottom:0;display:inline-flex;align-items:center;gap:.25rem;background:#0b0d12;color:#fff;font-family:"Press Start 2P",ui-monospace,"Courier New",monospace;font-size:.5rem;letter-spacing:.06em;padding:.22rem .3rem;line-height:1}
   #hiveLiveWall .hlw-live .hlw-dot{width:.4rem;height:.4rem;box-shadow:none}
   #hiveLiveWall .hlw-meta{display:flex;flex-direction:column;gap:.3rem;min-width:0;flex:1}
@@ -3898,6 +3914,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
   <script src="/limbo-squat-session.js"></script>
   <script src="/limbo-page.js" defer></script>
   <script src="/limbo-battle.js"></script>
+  <script src="/hive-live-wall.js"></script>
   <script type="module">
     const PHONE_GIS_HASH = (typeof location !== "undefined" && location.hash) || "";
     const PHONE_GIS_SEARCH = (typeof location !== "undefined" && location.search) || "";
@@ -9475,7 +9492,12 @@ onAuthStateChanged(auth, boardsOnUser); // after every boardSnap above is regist
   onAuthStateChanged(auth, (u) => hwOnUser(u));
 }
 // Dec 21 (local): Live Now in the Hive directory (public read of hiveLive/{code}; needs the hiveLive rules published).
-try { if (window.ZabHiveWall && window.ZabHiveWall.bind) window.ZabHiveWall.bind({ db, collection, query, limit: (n) => limit(n), onSnapshot, doc, setDoc, updateDoc, deleteDoc, serverTimestamp }); } catch (e) {}
+// Queue the Firestore API so bind still runs if hive-live-wall.js loads before or after this module.
+window.ZabHiveWallFs = { db, auth, collection, query, where, limit: (n) => limit(n), onSnapshot, doc, setDoc, updateDoc, deleteDoc, serverTimestamp, arrayUnion, Timestamp };
+try {
+  if (window.ZabHiveWall && window.ZabHiveWall.bind) window.ZabHiveWall.bind(window.ZabHiveWallFs);
+  else window.ZabHiveWallPending = window.ZabHiveWallFs;
+} catch (e) { window.ZabHiveWallPending = window.ZabHiveWallFs; }
 </script>
 <p id="prHitToast" hidden role="status" aria-live="polite">PR hit, one <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> earned.</p>
 
@@ -9537,7 +9559,6 @@ footer .footer-explore>a{display:inline-block;margin:.12em .1em}
 .zh-darkback>.footer-netlify{margin-top:0!important}
 .zh-darkback-card{background-color:#0b100e;border-radius:16px;width:auto;margin:.9rem 0 0;padding:0}
 </style>
-<script src="/hive-live-wall.js"></script>
 <script id="honeycombPhase">
 (function(){function a(){document.querySelectorAll("#proofRow,#proveSection,#bppRoom,.home-dict-plate,.zh-proof-sub,.zh-proof-cap,#proveSection .zh-hero-dict-text,#proveSection .zh-prove-hint,#heroHiveNod,#bppRoomTitle,#bppRoom .bpp-room-lead").forEach(function(el){var r=el.getBoundingClientRect();if(!r.width&&!r.height)return;el.style.setProperty("--hx",(-(r.left+window.scrollX)).toFixed(2)+"px");el.style.setProperty("--hy",(-(r.top+window.scrollY)).toFixed(2)+"px");});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",a);else a();window.addEventListener("load",a);window.addEventListener("resize",a);})();
 </script>

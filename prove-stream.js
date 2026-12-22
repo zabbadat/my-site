@@ -243,20 +243,19 @@
   var PLATS = ["builtin", "youtube", "twitch", "kick", "tiktok"];
   var EXT_PLATS = ["youtube", "twitch", "kick", "tiktok"];
   function normalizePlats(p) {
-    var out = { builtin: false, youtube: false, twitch: false, kick: false, tiktok: false }, any = false;
+    var out = { builtin: true, youtube: false, twitch: false, kick: false, tiktok: false };
     if (typeof p === "string") p = p.split(",");
     if (Array.isArray(p)) p.forEach(function (k) { k = String(k).trim().toLowerCase(); if (PLATS.indexOf(k) >= 0) out[k] = true; });
-    else if (p && typeof p === "object") PLATS.forEach(function (k) { out[k] = !!p[k]; });
-    PLATS.forEach(function (k) { if (out[k]) any = true; });
-    if (!any) out.builtin = true; // at least one destination stays selected
+    else if (p && typeof p === "object") PLATS.forEach(function (k) { if (k !== "builtin") out[k] = !!p[k]; });
+    out.builtin = true; // native Zabbadat streaming stays on; other platforms are optional simulcast
     return out;
   }
   function togglePlat(p, k) {
     var out = normalizePlats(p); k = String(k || "").toLowerCase();
     if (PLATS.indexOf(k) < 0) return out;
-    var n = PLATS.filter(function (x) { return out[x]; }).length;
-    if (out[k] && n === 1) return out; // can't turn off the last one
+    if (k === "builtin") return out; // ZD / Zabbadat native badge stays active
     out[k] = !out[k];
+    out.builtin = true;
     return out;
   }
   function externalDests(p) { var q = normalizePlats(p); return EXT_PLATS.filter(function (k) { return q[k]; }); }
@@ -586,6 +585,16 @@
     var w = $("proveWrap"); if (!w) return; S.fs = !!on;
     w.classList.toggle("cam-fs", S.fs); doc.documentElement.classList.toggle("prove-fs", S.fs);
     var x = $("proveExitX"); if (x) x.hidden = !S.fs;
+    hideNetlifyBadge(S.fs);
+  }
+  function hideNetlifyBadge(on) {
+    var sel = "[data-netlify-deploy-id],iframe[src*='netlify'],iframe[title*='Netlify'],#nl-badge,.netlify-badge,[class*='netlify-badge'],[id*='netlify-badge']";
+    try {
+      Array.prototype.forEach.call(doc.querySelectorAll(sel), function (el) {
+        if (on) { el.setAttribute("data-prove-hidden", "1"); el.style.setProperty("display", "none", "important"); el.style.setProperty("pointer-events", "none", "important"); }
+        else if (el.getAttribute("data-prove-hidden") === "1") { el.removeAttribute("data-prove-hidden"); el.style.removeProperty("display"); el.style.removeProperty("pointer-events"); }
+      });
+    } catch (e) {}
   }
   // Leaving never waits on the network: every await that can stall is capped, and the screen is restored before any of them.
   function capped(p, ms) { return new Promise(function (ok) { var done = false, fin = function () { if (!done) { done = true; clearTimeout(t); ok(); } }, t = setTimeout(fin, ms); Promise.resolve(p).then(fin, fin); }); }
@@ -647,6 +656,7 @@
   // Instant exit: the screen, the camera and the clock are put back first (nothing awaited), then the stream is ended with capped waits.
   async function stopAll() {
     if (S.clip) stopClip(); wallRemove();
+    try { if (S.clipper) S.clipper.abort(); } catch (eClip) {} S.clipper = null;
     S.gen++; S.starting = false; S.liveBusy = false; S.running = false;
     clearTimeout(S.whipGrace); S.whipGrace = 0; clearTimeout(S.whipWaitT); S.whipWaitT = 0;
     try { S.raw && S.raw.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
@@ -713,7 +723,7 @@
   function setBcastMode(mode) {
     if (S.caster || S.whip) return S.bcast; // locked while a broadcast is up; End stream first
     S.bcast = normalizeBcastMode(mode);
-    S.plats = S.bcast === "youtube" ? { builtin: false, youtube: true, twitch: false, kick: false, tiktok: false } : { builtin: true, youtube: false, twitch: false, kick: false, tiktok: false };
+    S.plats = S.bcast === "youtube" ? { builtin: true, youtube: true, twitch: false, kick: false, tiktok: false } : { builtin: true, youtube: false, twitch: false, kick: false, tiktok: false };
     S.relayHealth = S.bcast === "youtube" ? "checking" : "idle";
     paintBcast();
     if (S.bcast === "youtube") refreshRelayStatus();
@@ -855,8 +865,8 @@
       if (S.bcast === "youtube") {
         var relay = await goRelay(gen); if (gen !== S.gen) return;
         if (relay) {
-          // Built-in also picked: run the Zabbadat watch link alongside the relay so the Hive wall / watch link work too.
-          if (normalizePlats(S.plats).builtin) { var alsoP2p = await startBuiltin(gen); if (gen !== S.gen) return; if (alsoP2p && S.code) wallSync(); }
+          // Native Zabbadat streaming stays on: always start the watch link / Hive listing alongside any simulcast.
+          var alsoP2p = await startBuiltin(gen); if (gen !== S.gen) return; if (alsoP2p && S.code) wallSync();
           S.liveAt = Date.now(); if (S.clip) { S.clip.live = true; S.clip.source = "youtube"; } paintLive();
         }
         else {
@@ -872,8 +882,13 @@
       }
       if (gen === S.gen && (S.caster || S.whip)) autoStartLiveClip();
     } finally { if (gen === S.gen) S.liveBusy = false; paintButtons(); paintConsent(); paintBcast(); }
+    if (gen === S.gen && (S.caster || S.whip)) startLiveClipper();
   }
-  async function goOffline() { finishLiveClip(); wallRemove(); var c = S.caster; S.caster = null; S.liveAt = 0; S.code = ""; S.viewers = 0; if (c) await capped((async function () { return c.stop(); })(), 3000); await stopRelay(); S.relayHealth = S.bcast === "youtube" ? "ready" : "idle"; paintLive(); paintButtons(); paintConsent(); paintBcast(); }
+  async function goOffline() { finishLiveClip(); wallRemove(); var c = S.caster; S.caster = null; S.liveAt = 0; S.code = ""; S.viewers = 0;
+    try { if (S.clipper) S.clipper.abort(); } catch (eClip) {}
+    S.clipper = null;
+    if (c) await capped((async function () { return c.stop(); })(), 3000); await stopRelay(); S.relayHealth = S.bcast === "youtube" ? "ready" : "idle"; paintLive(); paintButtons(); paintConsent(); paintBcast();
+  }
   function maybeAutoLive() { if (S.running && !S.autoTried && S.user && S.user.uid && hasConsent()) { S.autoTried = true; goLive(); } }
   function wireLiveBoxExpand() { var box = $("proofLiveBox"); if (!box || box.__expand) return; box.__expand = true; box.addEventListener("click", function (e) { if (e.target && e.target.closest && e.target.closest("a,button")) return; box.classList.toggle("expanded"); }); }
   function paintLive() {
@@ -904,6 +919,7 @@
     var stop = $("proveStopBtn"); if (stop) stop.hidden = !S.running;
     var cb = $("proveClipBtn"); if (cb) { cb.hidden = !S.running; var liveB = !!(S.caster || S.whip), lbl = liveB ? (S.clip ? "Stop & save clip" : "Save clip") : (S.clip ? "Stop recording" : "Record");
     var cl = cb.querySelector(".pv-ic-lbl"); if (cl) cl.textContent = lbl; else cb.textContent = lbl; cb.setAttribute("aria-pressed", S.clip ? "true" : "false"); }
+    var c30 = $("proveClip30Btn"); if (c30) { var liveNow = !!(S.caster || S.whip); c30.hidden = !liveNow; c30.disabled = !liveNow; }
     var opt = $("hiveWallOptRow"); if (opt) opt.hidden = !S.running;
     var wrap = $("proveWrap"); if (wrap) wrap.classList.toggle("is-live", !!(S.caster || S.whip));
     if (wrap) wrap.classList.toggle("is-rec", !!(S.clip && !(S.caster || S.whip))); // Record-only mode: same clear-out, no broadcast // full clear-out of setup controls while live
@@ -928,21 +944,25 @@
         thumb = c.toDataURL("image/jpeg", 0.75);
       } catch (e) { thumb = ""; }
     }
-    return wallPicFrom(src, thumb);
+    var pic = wallPicFrom(src, thumb);
+    return /^\/[A-Za-z0-9._\/-]+\.(png|webp|jpe?g)$/.test(pic) || (/^data:image\/(png|jpeg|webp);base64,/.test(pic) && pic.length <= 60000) ? pic : "/zd-square.png";
   }
+  function wallUid() { return (S.user && S.user.uid) || (S.F && S.F.auth && S.F.auth.currentUser && S.F.auth.currentUser.uid) || ""; }
   function wallPublish() {
-    var F = wallFs(); if (!F || !S.code || !(S.user && S.user.uid) || !wallOptedIn()) return;
+    var F = wallFs(); if (!S.code || !wallOptedIn()) return;
+    if (!F || !F.serverTimestamp) { note("liveNote", "You're live. Anyone with the link can watch. Your face stays covered. (The Hive live wall listing isn't available right now.)"); return; }
+    var uid = wallUid(); if (!uid) { note("liveNote", "You're live. Sign in to list this stream on the Hive live wall."); return; }
     var code = S.code;
     if (S.wallCode === code) { wallBeat(); return; }
     S.wallCode = code;
-    Promise.resolve().then(function () { return F.setDoc(F.doc(F.db, WALL_COLL, code), { uid: S.user.uid, code: code, pic: wallPic(), viewers: Math.max(0, Math.floor(S.viewers || 0)), startedAt: F.serverTimestamp(), updatedAt: F.serverTimestamp() }); })
+    Promise.resolve().then(function () { return F.setDoc(F.doc(F.db, WALL_COLL, code), { uid: uid, code: code, pic: wallPic(), viewers: Math.max(0, Math.floor(S.viewers || 0)), startedAt: F.serverTimestamp(), updatedAt: F.serverTimestamp() }); })
       .then(function () { if (S.wallCode !== code) { wallDelete(code); return; } clearInterval(S.wallT); S.wallT = setInterval(wallBeat, WALL_HEARTBEAT_MS); },
-        function () { if (S.wallCode === code) S.wallCode = ""; note("liveNote", "You're live. Anyone with the link can watch. Your face stays covered. (The Hive live wall listing isn't available right now.)"); });
+        function (err) { if (S.wallCode === code) S.wallCode = ""; note("liveNote", "You're live. Anyone with the link can watch. Your face stays covered. (Hive live wall listing failed: " + ((err && err.message) || "write rejected") + ")"); });
   }
   function wallBeat() {
     var F = wallFs(); if (!F || !S.wallCode || !F.updateDoc) return;
     var code = S.wallCode;
-    Promise.resolve().then(function () { return F.updateDoc(F.doc(F.db, WALL_COLL, code), { pic: wallPic(), viewers: Math.max(0, Math.floor(S.viewers || 0)), updatedAt: F.serverTimestamp() }); }).catch(function () {});
+    Promise.resolve().then(function () { return F.updateDoc(F.doc(F.db, WALL_COLL, code), { pic: wallPic(), viewers: Math.max(0, Math.floor(S.viewers || 0)), updatedAt: F.serverTimestamp() }); }).catch(function (err) { note("liveNote", "Hive live wall heartbeat failed: " + ((err && err.message) || "update rejected")); });
   }
   function wallDelete(code) {
     var F = wallFs(); if (!F || !code || !F.deleteDoc) return;
@@ -994,7 +1014,7 @@
     try { mr.start(1000); } catch (e) { clipNote("Couldn't start the clip. Try again."); return; }
     S.clip = rec; hideClipBox(); clipNote(rec.auto ? "Recording your live stream\u2026 it saves when you tap End stream. Your covered picture is what gets saved." : "Recording\u2026 your covered picture is what gets saved."); paintButtons();
   }
-  function stopClip() { var rec = S.clip; if (!rec) return; try { if (rec.mr.state !== "inactive") rec.mr.stop(); } catch (e) {} }
+  function stopClip() { var rec = S.clip; if (!rec) return; clipNote("Saving clip\u2026"); try { if (rec.mr.state !== "inactive") rec.mr.stop(); } catch (e) {} }
   function finishClip(rec) {
     var blob = new Blob(rec.chunks, { type: (rec.type || "video/webm").split(";")[0] });
     if (!blob.size) { clipNote("The clip was empty. Try again."); return; }
@@ -1002,11 +1022,12 @@
     try { file = new root.File([blob], name, { type: blob.type }); } catch (e) { file = blob; }
     if (S.clipUrl) { try { root.URL.revokeObjectURL(S.clipUrl); } catch (e) {} }
     S.clipUrl = root.URL.createObjectURL(blob); S.clipFile = file; S.clipName = name;
-    var box = $("clipBox"), sv = $("clipSaveLink"), sh = $("clipShareBtn");
+    var box = $("clipBox"), sv = $("clipSaveLink"), sh = $("clipShareBtn"), tx = $("clipBoxText");
     if (sv) { sv.href = S.clipUrl; sv.download = name; }
     var canFiles = canShareClipFile(root.navigator, file);
     if (sh) sh.hidden = !canFiles;
     if (box) box.hidden = false;
+    if (tx) tx.textContent = rec.auto ? "Stream recording ready. Trim start and end." : "Clip ready. Your face stays covered.";
     try {
       if (root.ZabProveZa && root.ZabProveZa.onClipReady) {
         var liveNow = !!(S.caster || S.whip);
@@ -1020,10 +1041,12 @@
         });
       }
     } catch (eZa) {}
+    S.clipBlob = blob;
+    showTrimForBlob(blob);
     clipNote("");
     var webm = !/mp4/i.test(blob.type || "") ? " Saved as WebM. Some apps need MP4." : "";
-    if (!canFiles && sv) { try { sv.click(); clipNote("Clip saved to your downloads. Your face stays covered." + webm); } catch (e) {} }
-    else clipNote((rec.capped ? "Clip reached the 150 MB on-device limit and was saved up to that point. " : "") + "Clip ready. Share it or save it. Your face stays covered." + webm);
+    var ready = (rec.capped ? "Clip reached the 150 MB on-device limit and was saved up to that point. " : "") + (rec.auto ? "Stream ended. Drag start and end to trim, then tap Save clip. " : "") + (canFiles ? "Clip ready. Tap Save clip or Share clip. Your face stays covered." : "Clip ready. Tap Save clip to download. Your face stays covered.") + webm;
+    clipNote(ready);
   }
   // Dec 21 (owner): Go live -> End stream is recorded automatically on this device (covered canvas + mic when unmuted), never uploaded.
   function autoStartLiveClip() {
@@ -1034,10 +1057,64 @@
   }
   function finishLiveClip() {
     if (!S.clip) return false;
+    clipNote("Saving your stream recording\u2026");
     stopClip(); // onstop -> finishClip shows the Share / Save clip box
     return true;
   }
-  function hideClipBox() { var box = $("clipBox"); if (box) box.hidden = true; try { if (root.ZabProveZa && root.ZabProveZa.hidePill) root.ZabProveZa.hidePill(); } catch (e) {} }
+  function hideClipBox() { var box = $("clipBox"); if (box) box.hidden = true; try { if (root.ZabProveZa && root.ZabProveZa.hidePill) root.ZabProveZa.hidePill(); } catch (e) {} try { if (S.trimUi) S.trimUi.hide(); } catch (e2) {} }
+  function clipApi() { return root.ZabProveClip || null; }
+  function startLiveClipper() {
+    var C = clipApi(); if (!C || !C.createLiveClipper) return;
+    try { if (S.clipper) S.clipper.abort(); } catch (e) {}
+    S.clipper = C.createLiveClipper({ canvas: function () { return $("proofOut"); }, raw: function () { return S.raw; }, muted: function () { return S.muted; } });
+    S.clipper.startLive();
+  }
+  function presentClipBlob(blob, tag) {
+    if (!blob || !blob.size) { clipNote("The clip was empty. Try again."); return; }
+    var name = (clipApi() && clipApi().clipFileName) ? clipApi().clipFileName(blob.type, new Date(), tag === "last30" ? "30s" : (tag === "trim" ? "trim" : "")) : clipFileName(blob.type);
+    var file = null; try { file = new root.File([blob], name, { type: blob.type }); } catch (e) { file = blob; }
+    if (S.clipUrl) { try { root.URL.revokeObjectURL(S.clipUrl); } catch (e) {} }
+    S.clipUrl = root.URL.createObjectURL(blob); S.clipFile = file; S.clipName = name; S.clipBlob = blob;
+    var box = $("clipBox"), sv = $("clipSaveLink"), sh = $("clipShareBtn"), tx = $("clipBoxText");
+    if (sv) { sv.href = S.clipUrl; sv.download = name; }
+    var canFiles = canShareClipFile(root.navigator, file);
+    if (sh) sh.hidden = !canFiles;
+    if (box) box.hidden = false;
+    if (tx) tx.textContent = tag === "last30" ? "Last 30 seconds ready. Share or download." : (tag === "trim" ? "Trim ready. Share or download." : "Clip ready. Your face stays covered.");
+    showTrimForBlob(blob);
+    var webm = !/mp4/i.test(blob.type || "") ? " Saved as WebM. Some apps need MP4." : "";
+    if (tag === "last30") clipNote("Last 30 seconds ready. Tap Save clip or Share clip." + webm);
+    else if (tag === "trim") clipNote("Trim ready. Tap Save clip or Share clip." + webm);
+    else clipNote("Clip ready. Tap Save clip or Share clip. Your face stays covered." + webm);
+  }
+  function showTrimForBlob(blob) {
+    var C = clipApi(); if (!C || !C.bindTrimUi) return;
+    S.clipBlob = blob;
+    if (!S.trimUi) S.trimUi = C.bindTrimUi(function () { return S.clipBlob; }, function (r) { if (r && r.blob) presentClipBlob(r.blob, "trim"); });
+    S.trimUi.show(blob);
+  }
+  function clipLast30() {
+    if (!(S.caster || S.whip)) { clipNote("Go live to clip the last 30 seconds."); return; }
+    clipNote("Saving the last 30 seconds\u2026 the live stream stays on.");
+    if (!S.clipper) startLiveClipper();
+    if (!S.clipper) { clipNote("This browser can't save clips. Try the latest Safari, Chrome or Edge."); return; }
+    S.clipper.clipLast30().then(function (r) { if (r && r.blob) presentClipBlob(r.blob, "last30"); });
+  }
+  function appleMobile() {
+    try { return /iP(hone|ad|od)/.test(root.navigator.userAgent || "") || (root.navigator.platform === "MacIntel" && root.navigator.maxTouchPoints > 1); } catch (e) { return false; }
+  }
+  function saveClipTap(e) {
+    var file = S.clipFile; if (!file) { clipNote("No clip to save yet."); return; }
+    clipNote("Saving clip\u2026");
+    if (canShareClipFile(root.navigator, file) && (appleMobile() || !(e && e.currentTarget && e.currentTarget.download))) {
+      if (e && e.preventDefault) e.preventDefault();
+      shareClipFile();
+      return;
+    }
+    var sv = $("clipSaveLink");
+    if (sv && sv.href) { clipNote("Saving clip to your downloads\u2026"); }
+    else clipNote("Couldn't save the clip. Try Share clip.");
+  }
   // Share tap: open the system sheet directly (no await first) so iOS keeps the user gesture, same as rec.js.
   function shareClipFile() {
     var file = S.clipFile; if (!file) return;
@@ -1051,14 +1128,19 @@
   function startViewer(code) {
     var sig = signalingFor(), ZL = root.ZabbaLive, v = $("proofWatchVid");
     $("proofWatchCode").textContent = code;
-    if (!sig || !ZL || !root.RTCPeerConnection) { note("watchNote", "Live video isn't available in this browser."); return; }
+    if (v) { v.muted = true; v.autoplay = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", ""); }
+    if (!sig || !ZL || !root.RTCPeerConnection) {
+      S.watchWait = code; note("watchNote", S.F ? "Live video isn't available in this browser." : "Connecting\u2026");
+      return;
+    }
+    S.watchWait = "";
     S.viewer = ZL.viewer(sig, { by: S.user ? S.user.uid : null,
       // zabba-live hands over one MediaStream per track (video and voice arrive separately): merge them into one stream
       onStream: function (seat, st) { if (seat !== 0) return;
         if (!st) { v.srcObject = null; S.watchStream = null; return; }
         var ms = S.watchStream || (S.watchStream = new root.MediaStream());
         (st.getTracks ? st.getTracks() : []).forEach(function (t) { ms.getTracks().forEach(function (o) { if (o.kind === t.kind && o !== t) ms.removeTrack(o); }); if (ms.getTracks().indexOf(t) < 0) ms.addTrack(t); });
-        if (v.srcObject !== ms) v.srcObject = ms; var p = v.play(); if (p && p.catch) p.catch(function () {}); },
+        if (v.srcObject !== ms) v.srcObject = ms; var p = v.play(); if (p && p.catch) p.catch(function () { note("watchNote", "Tap Turn sound on to start the live feed."); }); },
       onState: function (seat, s) { if (seat !== 0) return; note("watchNote", { offline: "Not live right now. This page connects when the stream starts.", connecting: "Connecting\u2026", live: "Live", full: "This stream is full right now.", failed: "Couldn't connect. Retrying\u2026" }[s] || s); } });
     S.viewer.watch(code);
     var repEl = $("proofReport"); if (repEl) repEl.href = "mailto:zabbadat@gmail.com?subject=" + encodeURIComponent("Report prove stream " + code);
@@ -1071,7 +1153,7 @@
     else if (was && !signedIn() && (S.running || S.starting)) stopAll(); // signed out while on camera: the camera and the stream stop
     maybeAutoLive();
   };
-  api.setFirestore = function (F) { S.F = F; };
+  api.setFirestore = function (F) { S.F = F; if (S.watchWait) startViewer(S.watchWait); };
   api.startCamera = startCamera; api.stopAll = stopAll; api.goLive = goLive; api.goOffline = goOffline; api.ensureDetector = ensureDetector;
   api.setPlat = setPlat; api.plats = function () { return normalizePlats(S.plats); }; api.setBcastMode = setBcastMode; api.bcastMode = function () { return S.bcast; }; api.refreshRelayStatus = refreshRelayStatus;
   function wire() {
@@ -1094,9 +1176,11 @@
     var cp = $("proofCopy"); if (cp) cp.addEventListener("click", function () { var t = $("proofLink").href; try { root.navigator.clipboard.writeText(t); note("liveNote", "Link copied."); } catch (e) {} });
     var shb = $("proofShare"); if (shb) shb.addEventListener("click", shareLink);
     Array.prototype.forEach.call(doc.querySelectorAll("[data-share-platform]"), function (b) { b.addEventListener("click", function () { platformTap(b.getAttribute("data-share-platform")); }); });
-    var opt = $("hiveWallOptRow"); if (opt) { opt.setAttribute("aria-checked", "false"); opt.addEventListener("click", function () { var on = opt.getAttribute("aria-checked") !== "true"; opt.setAttribute("aria-checked", on ? "true" : "false"); wallSync(); if (S.code) note("liveNote", on ? "You're live and listed on the Hive live wall." : "You're live. Anyone with the link can watch. Your face stays covered."); }); }
+    var opt = $("hiveWallOptRow"); if (opt) { opt.setAttribute("aria-checked", "true"); opt.addEventListener("click", function () { var on = opt.getAttribute("aria-checked") !== "true"; opt.setAttribute("aria-checked", on ? "true" : "false"); wallSync(); if (S.code) note("liveNote", on ? "You're live and listed on the Hive live wall." : "You're live. Anyone with the link can watch. Your face stays covered."); }); }
     var clb = $("proveClipBtn"); if (clb) clb.addEventListener("click", function () { if (S.clip) stopClip(); else startClip(); });
-    var csb = $("clipShareBtn"); if (csb) csb.addEventListener("click", shareClipFile);
+    var c30 = $("proveClip30Btn"); if (c30) c30.addEventListener("click", clipLast30);
+    var csv = $("clipSaveLink"); if (csv) csv.addEventListener("click", saveClipTap);
+    var csb = $("clipShareBtn"); if (csb) csb.addEventListener("click", function () { clipNote("Opening share\u2026"); shareClipFile(); });
     var cdb = $("clipDoneBtn"); if (cdb) cdb.addEventListener("click", hideClipBox);
     root.addEventListener("pagehide", function () { try { S.raw && S.raw.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} if (S.caster) S.caster.stop(); clearTimeout(S.whipGrace); clearTimeout(S.whipWaitT); if (S.whipSup) try { S.whipSup.stop(); } catch (e) {} if (S.whip) { try { S.whip.pc.close(); } catch (e) {} if (S.whip.session) { try { root.fetch(S.whip.session, { method: "DELETE", keepalive: true }); } catch (e) {} } } wallRemove(); });
     paintButtons();

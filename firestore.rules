@@ -1016,7 +1016,7 @@ service cloud.firestore {
     match /hiveLive/{code} {
       function hn() { return request.resource.data; }
       function hPicOk(p) { return p is string && p.size() <= 60000
-        && (p.matches('^/[A-Za-z0-9._/-]+\.(png|webp|jpe?g)$') || p.matches('^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$')); }
+        && (p.matches('^/[A-Za-z0-9._/-]+\\.(png|webp|jpe?g)$') || p.matches('^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$')); }
       function hShapeOk() { return hn().keys().hasOnly(['uid','code','pic','viewers','startedAt','updatedAt'])
         && hn().keys().hasAll(['uid','code','pic','viewers','startedAt','updatedAt'])
         && hn().code == code && hPicOk(hn().pic)

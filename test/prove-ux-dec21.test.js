@@ -35,10 +35,10 @@ check("selected vs unselected badge states styled", /\.plat-pick \.plat-badge\.i
   check("multi-select: Built-in + Twitch + Kick can be on together; mode uses the relay", p.builtin && p.twitch && p.kick && PS.platsMode(p) === "youtube" && PS.externalDests(p).join(",") === "twitch,kick");
   check("destinations pass cleanly on the prove lane: &dest=twitch,kick", PS.relayUrlFor(p) === "/.netlify/functions/youtube-whip?lane=prove&dest=twitch,kick" && PS.isProveWhipUrl(PS.relayUrlFor(p)));
   let q = PS.togglePlat(p, "builtin"); q = PS.togglePlat(q, "twitch"); q = PS.togglePlat(q, "kick");
-  check("cannot turn off the last destination (Built-in fallback stays available)", PS.normalizePlats({}).builtin === true && (() => { let z = PS.togglePlat({ tiktok: true }, "tiktok"); return z.tiktok; })());
+  check("native Zabbadat stays on: Built-in cannot be toggled off, even with simulcast selected", PS.normalizePlats({}).builtin === true && PS.togglePlat({ builtin: true, youtube: true }, "builtin").builtin === true && PS.togglePlat({ tiktok: true }, "tiktok").builtin === true && PS.normalizePlats({ youtube: true, twitch: true }).builtin === true);
   check("unknown platform names are ignored", PS.externalDests("youtube,<script>,twitch").join(",") === "youtube,twitch");
   check("relay probe and publish carry the chosen destinations; relay failure still falls back to Built-in", /root\.fetch\(relayUrlFor\(S\.plats\)/.test(js) && /"dest=" \+ dd\.join\(","\)/.test(js) && /fallbackToBuiltin/.test(js));
-  check("Built-in picked alongside external platforms also starts the Zabbadat watch link", /if \(normalizePlats\(S\.plats\)\.builtin\) \{ var alsoP2p = await startBuiltin\(gen\)/.test(js));
+  check("native Zabbadat streaming always starts the watch link, including alongside YouTube/Twitch/Kick/TikTok simulcast", /var alsoP2p = await startBuiltin\(gen\); if \(gen !== S\.gen\) return; if \(alsoP2p && S\.code\) wallSync\(\);/.test(js) && /out\.builtin = true/.test(js));
   check("no stream key is ever asked for or stored", !/<input[^>]*(stream.?key|twitch.?key|kick.?key|tiktok.?key)/i.test(page) && !/streamKey|twitchKey|kickKey/i.test(js));
 }
 // 4. live clear-out

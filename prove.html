@@ -33,6 +33,7 @@
       "Face-covering Brand Profile Picture on camera",
       "Opt-in Live Now in the Hive broadcast wall",
       "One-tap Share and face-covered Save Clip",
+      "Clip last 30 seconds while live, then trim start and end",
       "YouTube live stream relay"
     ],
     "publisher": { "@id": "https://www.zabbadat.com/#org" }
@@ -109,6 +110,14 @@
     .prove-wrap.cam-fs .prove-controls{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 calc(10px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(10px + env(safe-area-inset-left,0px));background:none;pointer-events:none;box-sizing:border-box}
     .prove-wrap.cam-fs .prove-controls>*{pointer-events:auto;max-width:100%;box-sizing:border-box}
     /* Dec 21 (owner): the 72px phone bottom spacer that cleared the Netlify badge is gone, so the controls sit at the bottom and leave the camera view clear. */
+    /* While the camera is full screen, hide the Netlify deploy badge/drawer so it cannot cover Save clip / Share clip / Record. */
+    html.prove-fs [data-netlify-deploy-id],
+    html.prove-fs iframe[src*="netlify"],
+    html.prove-fs iframe[title*="Netlify"],
+    html.prove-fs #nl-badge,
+    html.prove-fs .netlify-badge,
+    html.prove-fs [class*="netlify-badge"],
+    html.prove-fs [id*="netlify-badge"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
     .prove-wrap.cam-fs .prove-controls .btns{margin:0;gap:8px;justify-content:center;pointer-events:none}
     .prove-wrap.cam-fs .prove-controls .btns>*{pointer-events:auto}
     .prove-wrap.cam-fs .prove-controls button.btn{min-height:44px;padding:.4rem 1rem;font-size:.95rem;border-radius:999px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
@@ -177,6 +186,23 @@
     .share-row .share-plat{min-height:44px;min-width:44px;padding:.3rem .75rem;border-radius:999px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
     .share-row .share-plat:focus-visible,#proofShare:focus-visible,#proveClipBtn:focus-visible{outline:2px solid #f2b233;outline-offset:2px}
     #proveClipBtn{display:inline-flex;align-items:center}
+    /* Last-30s clip + post-stream trim: squared 80s pixel chrome, 44px touch targets */
+    #proveClip30Btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:.4rem .9rem;border-radius:0;border:2px solid #c6ff00;background:#080612;color:#c6ff00;font:inherit;font-weight:700;letter-spacing:.02em;box-shadow:3px 3px 0 #000;cursor:pointer;touch-action:manipulation}
+    #proveClip30Btn[hidden]{display:none}
+    #proveClip30Btn:disabled{opacity:.5;cursor:not-allowed}
+    .prove-wrap.cam-fs .prove-controls button.btn#proveClip30Btn,.prove-wrap.cam-fs #proveClip30Btn{border-radius:0;border:2px solid #c6ff00;background:rgba(8,6,18,.88);color:#c6ff00;box-shadow:3px 3px 0 #000}
+    .clip-trim{display:flex;flex-direction:column;align-items:stretch;gap:.4rem;width:100%;margin:.15rem 0 0;padding:.45rem .5rem;border:2px solid #c6ff00;border-radius:0;background:#080612;box-shadow:3px 3px 0 #000;color:#eef4f1}
+    .clip-trim[hidden]{display:none}
+    .clip-trim canvas{display:block;width:100%;max-height:28vh;background:#000;border:2px solid #3a2a7a;border-radius:0}
+    .clip-trim-readout{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.35rem .7rem;font-family:ui-monospace,"Courier New",monospace;font-size:.78rem;font-weight:700;letter-spacing:.04em;color:#ffe14d}
+    .clip-trim-readout b{color:#7dff7d;font-variant-numeric:tabular-nums}
+    .clip-trim-bar{position:relative;height:44px;margin:.15rem 1.1rem;border:2px solid #ffe14d;border-radius:0;background:#12261b;box-shadow:inset 0 0 0 2px #080612;touch-action:none;cursor:pointer}
+    .clip-trim-sel{position:absolute;top:0;bottom:0;background:rgba(198,255,0,.35);pointer-events:none}
+    .clip-trim-h{position:absolute;top:50%;width:44px;height:44px;margin:0;padding:0;border:2px solid #080612;border-radius:0;background:#c6ff00;box-shadow:2px 2px 0 #000;transform:translate(-50%,-50%);cursor:ew-resize;touch-action:none}
+    .clip-trim-h:focus-visible,#proveClip30Btn:focus-visible,#clipTrimExport:focus-visible{outline:2px solid #ffe14d;outline-offset:2px}
+    #clipTrimExport{min-height:44px;border-radius:0;border:2px solid #c6ff00;background:#c6ff00;color:#080612;font:inherit;font-weight:700;box-shadow:3px 3px 0 #000;cursor:pointer}
+    #clipTrimExport:disabled{opacity:.5;cursor:not-allowed}
+    .clip-box{border-radius:0;border:2px solid #c6ff00;box-shadow:3px 3px 0 #000}
     button.hive-opt{width:100%;max-width:44rem;justify-content:center;border:0;font:inherit;text-align:left;}
     .hive-opt .hive-sw{position:relative;flex:none;width:2.4rem;height:1.35rem;border-radius:999px;background:#2a3833;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);margin-top:.05rem}
     .hive-opt .hive-sw::after{content:"";position:absolute;top:.15rem;left:.15rem;width:1.05rem;height:1.05rem;border-radius:50%;background:#eef4f1;transition:transform .15s}
@@ -199,7 +225,7 @@
     .prove-wrap.cam-fs .cover-pill{min-height:44px;padding:.15rem .7rem .15rem .2rem;gap:.4rem;font-size:.74rem}
     .prove-wrap.cam-fs .cover-pill .cover-thumb{width:30px;height:30px}
     .prove-wrap.cam-fs .prove-controls .btns{gap:6px}
-    .prove-wrap.cam-fs .prove-controls .btns{flex-wrap:nowrap}
+    .prove-wrap.cam-fs .prove-controls .btns{flex-wrap:wrap}
     .prove-wrap.cam-fs .prove-controls .btns button.btn{padding:.35rem .7rem;white-space:nowrap}
     /* compact live pill: code + viewers + Share; the long watch link, Copy and the platform row stay reachable via Share / tap to expand */
     .prove-wrap.cam-fs.is-live .live-box:not(.expanded) .small a#proofLink,
@@ -290,12 +316,13 @@ html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:
           <div>YouTube relay: <span class="relay-health" id="proveRelayHealth" aria-live="polite">Idle</span></div>
           <p class="small">The YouTube stream credential stays on the relay. This page never asks for it, logs it, or stores it.</p>
         </div>
-        <button type="button" class="hive-opt" id="hiveWallOptRow" role="switch" aria-checked="false" aria-describedby="hiveWallOptHint"><span class="hive-sw" id="hiveWallOpt" aria-hidden="true"></span><span class="hive-opt-txt"><span class="hive-opt-lbl">List on the Hive live wall so anyone on zabbadat.com can watch</span><span class="hive-opt-hint" id="hiveWallOptHint">Off by default. Leave it off to stay link-only: only people with your watch link can watch.</span></span></button>
+        <button type="button" class="hive-opt" id="hiveWallOptRow" role="switch" aria-checked="true" aria-describedby="hiveWallOptHint"><span class="hive-sw" id="hiveWallOpt" aria-hidden="true"></span><span class="hive-opt-txt"><span class="hive-opt-lbl">List on the Hive live wall so anyone on zabbadat.com can watch</span><span class="hive-opt-hint" id="hiveWallOptHint">On by default. Turn it off to stay link-only: only people with your watch link can watch.</span></span></button>
         <p class="prove-consent small" id="proveConsentLine" hidden>Going live lets anyone with the link watch. By tapping Go live you confirm you are 18 or older. Only you in frame. Your face stays covered.</p>
         <div class="btns">
           <button type="button" class="btn" id="proofLiveBtn" disabled>Go live</button>
           <button type="button" class="btn ghost" id="proveMuteBtn" hidden aria-pressed="false">Mute</button>
           <button type="button" class="btn ghost" id="proveClipBtn" hidden aria-pressed="false"><svg class="pv-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="#e02020"/></svg><span class="pv-ic-lbl">Record</span></button>
+          <button type="button" id="proveClip30Btn" hidden>Clip last 30 seconds</button>
           <button type="button" class="btn ghost" id="proveStopBtn" hidden>Stop and exit</button>
         </div>
         <p id="liveNote" class="note"></p>
@@ -306,6 +333,20 @@ html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:
           <button type="button" id="clipShareBtn"><svg class="pv-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Share clip</span></button>
           <a class="clip-save" id="clipSaveLink" download>Save clip</a>
           <button type="button" class="clip-done" id="clipDoneBtn">Done</button>
+          <div id="clipTrim" class="clip-trim" hidden>
+            <canvas id="clipTrimVid" width="320" height="180" aria-label="Trim preview of your covered clip"></canvas>
+            <div class="clip-trim-readout" aria-live="polite">
+              <span>Start <b id="clipTrimStart">00:00</b></span>
+              <span>End <b id="clipTrimEnd">00:00</b></span>
+              <span>Clip <b id="clipTrimDur">00:00</b></span>
+            </div>
+            <div id="clipTrimBar" class="clip-trim-bar" role="group" aria-label="Trim start and end">
+              <div id="clipTrimSel" class="clip-trim-sel"></div>
+              <button type="button" class="clip-trim-h" id="clipTrimH0" role="slider" aria-label="Start point" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></button>
+              <button type="button" class="clip-trim-h" id="clipTrimH1" role="slider" aria-label="End point" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></button>
+            </div>
+            <button type="button" id="clipTrimExport">Export trim</button>
+          </div>
         </div>
         <div id="proofLiveBox" class="live-box" hidden>
           <div>Stream code <code id="proofCode"></code> &middot; <span id="proofViewers">0 viewers</span></div>
@@ -329,7 +370,7 @@ html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:
 
   <section id="proofWatch" hidden>
     <h2>Watching a proof of any action <code id="proofWatchCode"></code></h2>
-    <div class="stage"><video id="proofWatchVid" autoplay playsinline muted></video></div>
+    <div class="stage"><video id="proofWatchVid" autoplay playsinline muted webkit-playsinline></video></div>
     <p id="watchNote" class="note">Connecting&hellip;</p>
     <div class="btns"><button type="button" class="btn" onclick="var v=document.getElementById('proofWatchVid');v.muted=!v.muted;this.textContent=v.muted?'Turn sound on':'Mute';">Turn sound on</button>
       <a id="proofReport" href="mailto:zabbadat@gmail.com">Report this stream</a></div>
@@ -344,6 +385,7 @@ html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:
   <script src="/et-day.js"></script>
   <script src="/zab-currency.js"></script>
   <script src="/prove-za-rewards.js"></script>
+  <script src="/prove-clip.js"></script>
   <script src="/prove-stream.js"></script>
   <script src="/prove-cover.js"></script>
   <script src="/arcade-crisp.js"></script>
