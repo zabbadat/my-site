@@ -766,7 +766,7 @@
     try {
       if (S.bcast === "youtube") {
         var relay = await goRelay(gen); if (gen !== S.gen) return;
-        if (relay) { S.liveAt = Date.now(); paintLive(); }
+        if (relay) { S.liveAt = Date.now(); if (S.clip) { S.clip.live = true; S.clip.source = "youtube"; } paintLive(); }
         else {
           var fell = await fallbackToBuiltin(gen, "YouTube relay unreachable. Switched to the Built-in Zabbadat link. Your face stays covered.");
           if (gen !== S.gen) return;
@@ -774,7 +774,7 @@
         }
       } else {
         p2p = await startBuiltin(gen); if (gen !== S.gen) return;
-        if (p2p) { S.liveAt = Date.now(); paintLive(); }
+        if (p2p) { S.liveAt = Date.now(); if (S.clip) { S.clip.live = true; S.clip.source = "hive"; } paintLive(); }
         if (p2p && S.code) wallSync();
         else note("liveNote", "Couldn't go live: " + (S.p2pErr === "permission" ? "permission was denied for the watch link" : (S.p2pErr || "try again")) + ".");
       }
@@ -886,7 +886,9 @@
     var type = pickClipType(root.MediaRecorder), mr;
     try { var ms = new root.MediaStream(tracks); mr = type ? new root.MediaRecorder(ms, { mimeType: type, videoBitsPerSecond: 2500000 }) : new root.MediaRecorder(ms); }
     catch (e) { try { cs.getVideoTracks().forEach(function (t) { t.stop(); }); } catch (x) {} clipNote("This browser can't save clips."); return; }
-    var rec = { mr: mr, chunks: [], cs: cs, type: type || mr.mimeType || "video/webm" };
+    var rec = { mr: mr, chunks: [], cs: cs, type: type || mr.mimeType || "video/webm",
+      startedAt: Date.now(), cover0: S.frames.cover, blanket0: S.frames.blanket,
+      live: !!(S.caster || S.whip), source: S.whip ? "youtube" : (S.caster ? "hive" : "record") };
     mr.ondataavailable = function (e) { if (e.data && e.data.size) rec.chunks.push(e.data); };
     mr.onstop = function () { try { rec.cs.getVideoTracks().forEach(function (t) { t.stop(); }); } catch (e) {} if (S.clip === rec) S.clip = null; finishClip(rec); paintButtons(); };
     try { mr.start(1000); } catch (e) { clipNote("Couldn't start the clip. Try again."); return; }
@@ -905,12 +907,25 @@
     var canFiles = canShareClipFile(root.navigator, file);
     if (sh) sh.hidden = !canFiles;
     if (box) box.hidden = false;
+    try {
+      if (root.ZabProveZa && root.ZabProveZa.onClipReady) {
+        var liveNow = !!(S.caster || S.whip);
+        root.ZabProveZa.onClipReady({
+          id: root.ZabProveZa.newClipId ? root.ZabProveZa.newClipId() : String(Date.now()),
+          ms: Math.max(0, Date.now() - (rec.startedAt || Date.now())),
+          coverFrames: Math.max(0, (S.frames.cover || 0) - (rec.cover0 || 0)),
+          blanketFrames: Math.max(0, (S.frames.blanket || 0) - (rec.blanket0 || 0)),
+          live: rec.live || liveNow,
+          source: liveNow ? (S.whip ? "youtube" : "hive") : (rec.source || "record")
+        });
+      }
+    } catch (eZa) {}
     clipNote("");
     var webm = !/mp4/i.test(blob.type || "") ? " Saved as WebM. Some apps need MP4." : "";
     if (!canFiles && sv) { try { sv.click(); clipNote("Clip saved to your downloads. Your face stays covered." + webm); } catch (e) {} }
     else clipNote("Clip ready. Share it or save it. Your face stays covered." + webm);
   }
-  function hideClipBox() { var box = $("clipBox"); if (box) box.hidden = true; }
+  function hideClipBox() { var box = $("clipBox"); if (box) box.hidden = true; try { if (root.ZabProveZa && root.ZabProveZa.hidePill) root.ZabProveZa.hidePill(); } catch (e) {} }
   // Share tap: open the system sheet directly (no await first) so iOS keeps the user gesture, same as rec.js.
   function shareClipFile() {
     var file = S.clipFile; if (!file) return;

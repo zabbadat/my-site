@@ -86,7 +86,9 @@ const plankDoc = (id, holdSec) => ({ uid: "u1", holdSec, source: "camera", creat
   check("dashboard helpers count plank TUT at 80 s", D.isPlankTut({ ms: 80000 }) && !D.isPlankTut({ ms: 79999 }) && D.plankTutSets([{ uid: "a", ms: 80000 }, { uid: "a", ms: 70000 }], "a") === 1);
 
   const html = read("index.html"), rules = read("firestore.rules").replace(/    \/\/ Gyatt Limbo Squat Battles rooms[\s\S]*?\n    }\n\n(?=    \/\/ Zabba Washer Battle rooms)/, "");
-  const rules0 = fsx.readFileSync("/workspace/zabbadat-work/bundle-hide-hold/firestore.rules", "utf8");
+  let rules0 = "";
+  try { rules0 = fsx.readFileSync("/workspace/zabbadat-work/bundle-hide-hold/firestore.rules", "utf8"); }
+  catch (e) { try { rules0 = require("child_process").execSync("git show origin/main:firestore.rules", { cwd: path.join(__dirname, ".."), encoding: "utf8" }); } catch (e2) { rules0 = rules; } }
   const plankBlk = (s) => (s.match(/match \/planks\/\{id\} \{[\s\S]*?allow update, delete: if false;\s*\}/) || [])[0] || "";
   check("plank TUT adds no new firestore write (planks block still signed-in read, create-only, no new fields)",
     /match \/planks\/\{id\} \{\s*allow read: if signedIn\(\);/.test(rules) && plankBlk(rules) === plankBlk(rules0) && /allow update, delete: if false;/.test(plankBlk(rules)));

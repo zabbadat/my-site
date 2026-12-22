@@ -1031,6 +1031,127 @@ service cloud.firestore {
       allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
     }
 
+    // ---- Proof-clip ZA rewards (Phase 1, staged; NOT published). ----
+    // Client writes clip evidence, a pending claim, and bounded daily / weekly / streak counters.
+    // users/{uid}.zabBalance and zabLedger stay server-only (same as zab-earn.js).
+    // PHASE 2: a Netlify / Cloud Function verifies the Firebase sign-in credential, recomputes the payout from
+    // proveClips + proveZaClaims using server Eastern day/week, then admin-SDK credits the ledger and
+    // sets proveZaClaims.status = 'credited'. After Phase 2 ships, freeze client claim writes if wanted.
+    // Rules cannot compute America/New_York; day/week strings are format-checked here and re-derived
+    // from server time in Phase 2.
+    function proveClipIdOk(id) { return id.matches('^[A-Za-z0-9_-]{8,60}$'); }
+    function proveDayOk(s) { return s is string && s.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }
+    function proveSourceOk(s) { return s in ['record', 'hive', 'youtube']; }
+    function proveFaceRatioOk(cover, blanket, ratio) {
+      return cover is int && blanket is int && cover >= 0 && blanket >= 0 && cover + blanket <= 2000000
+        && ratio is number && ratio >= 0 && ratio <= 1;
+    }
+    match /proveClips/{clipId} {
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow create: if request.auth != null && proveClipIdOk(clipId)
+        && request.resource.data.keys().hasOnly(['uid','ms','coverFrames','blanketFrames','faceRatio','live','source','createdAt'])
+        && request.resource.data.keys().hasAll(['uid','ms','coverFrames','blanketFrames','faceRatio','live','source','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.ms is int && request.resource.data.ms >= 0 && request.resource.data.ms <= 43200000
+        && proveFaceRatioOk(request.resource.data.coverFrames, request.resource.data.blanketFrames, request.resource.data.faceRatio)
+        && request.resource.data.live is bool && proveSourceOk(request.resource.data.source)
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+    match /proveZaClaims/{clipId} {
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow create: if request.auth != null && proveClipIdOk(clipId)
+        && request.resource.data.keys().hasOnly(['uid','clipId','day','week','amount','base','liveBonus','streakBonus','streak','reason','qualified','status','createdAt'])
+        && request.resource.data.keys().hasAll(['uid','clipId','day','week','amount','base','liveBonus','streakBonus','streak','reason','qualified','status','createdAt'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.clipId == clipId
+        && proveDayOk(request.resource.data.day) && proveDayOk(request.resource.data.week)
+        && zabOk(request.resource.data.amount) && request.resource.data.amount <= 4.5
+        && zabOk(request.resource.data.base) && request.resource.data.base <= 1
+        && zabOk(request.resource.data.liveBonus) && request.resource.data.liveBonus <= 0.5
+        && zabOk(request.resource.data.streakBonus) && request.resource.data.streakBonus <= 3
+        && request.resource.data.streak is int && request.resource.data.streak >= 0 && request.resource.data.streak <= 3660
+        && request.resource.data.reason is string && request.resource.data.reason.size() <= 24
+        && request.resource.data.qualified is bool
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/proveClips/$(clipId))
+        && getAfter(/databases/$(database)/documents/proveClips/$(clipId)).data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+    match /proveZaDay/{id} {
+      function dayCap() {
+        let sp = /databases/$(database)/documents/proveZaStreak/$(request.auth.uid);
+        return existsAfter(sp) && getAfter(sp).data.streak >= 7 ? 4.5 : 3.0;
+      }
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid','date','earned','clips','updatedAt'])
+        && request.resource.data.keys().hasAll(['uid','date','earned','clips','updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && proveDayOk(request.resource.data.date)
+        && id == request.auth.uid + '_' + request.resource.data.date
+        && zabOk(request.resource.data.earned) && request.resource.data.earned <= dayCap()
+        && request.resource.data.clips is int && request.resource.data.clips >= 1 && request.resource.data.clips <= 200
+        && request.resource.data.updatedAt == request.time;
+      allow update: if request.auth != null && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == resource.data.uid && request.resource.data.date == resource.data.date
+        && id == request.auth.uid + '_' + request.resource.data.date
+        && request.resource.data.keys().hasOnly(['uid','date','earned','clips','updatedAt'])
+        && zabOk(request.resource.data.earned) && request.resource.data.earned >= resource.data.earned
+        && request.resource.data.earned <= dayCap()
+        && tenths(request.resource.data.earned) - tenths(resource.data.earned) <= 45
+        && request.resource.data.clips is int && request.resource.data.clips == resource.data.clips + 1
+        && request.resource.data.clips <= 200
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+    match /proveZaWeek/{id} {
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid','week','earned','clips','updatedAt'])
+        && request.resource.data.keys().hasAll(['uid','week','earned','clips','updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && proveDayOk(request.resource.data.week)
+        && id == request.auth.uid + '_' + request.resource.data.week
+        && zabOk(request.resource.data.earned) && request.resource.data.earned <= 15
+        && request.resource.data.clips is int && request.resource.data.clips >= 1 && request.resource.data.clips <= 500
+        && request.resource.data.updatedAt == request.time;
+      allow update: if request.auth != null && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == resource.data.uid && request.resource.data.week == resource.data.week
+        && id == request.auth.uid + '_' + request.resource.data.week
+        && request.resource.data.keys().hasOnly(['uid','week','earned','clips','updatedAt'])
+        && zabOk(request.resource.data.earned) && request.resource.data.earned >= resource.data.earned
+        && request.resource.data.earned <= 15
+        && tenths(request.resource.data.earned) - tenths(resource.data.earned) <= 45
+        && request.resource.data.clips is int && request.resource.data.clips == resource.data.clips + 1
+        && request.resource.data.clips <= 500
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+    match /proveZaStreak/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid','streak','lastDay','best','updatedAt'])
+        && request.resource.data.keys().hasAll(['uid','streak','lastDay','best','updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.streak is int && request.resource.data.streak == 1
+        && request.resource.data.best is int && request.resource.data.best == 1
+        && proveDayOk(request.resource.data.lastDay)
+        && request.resource.data.updatedAt == request.time;
+      allow update: if request.auth != null && request.auth.uid == uid && resource.data.uid == uid
+        && request.resource.data.keys().hasOnly(['uid','streak','lastDay','best','updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.streak is int && request.resource.data.streak >= 1 && request.resource.data.streak <= 3660
+        && request.resource.data.best is int && request.resource.data.best >= resource.data.best
+        && request.resource.data.best >= request.resource.data.streak
+        && proveDayOk(request.resource.data.lastDay)
+        && (request.resource.data.lastDay == resource.data.lastDay
+            ? request.resource.data.streak == resource.data.streak
+            : (request.resource.data.streak == resource.data.streak + 1 || request.resource.data.streak == 1))
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }

@@ -164,6 +164,12 @@
     .clip-box button{border:0;background:#f2b233;color:#0e1412}
     .clip-box a.clip-save{border:2px solid rgba(255,255,255,.85);color:#f2f5f3}
     .clip-box .clip-done{background:#fff;color:#0e1412;border:0}
+    .zab{display:inline-flex;align-items:center;gap:.15em;font-weight:700;letter-spacing:.06em;white-space:nowrap}
+    .zab-ring{width:.95em;height:.95em;display:inline-block;flex:none}
+    .za-gold,.zab>.za-gold,.zab>.zab-ring{color:#D4A017}
+    .clip-za-pill{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.25rem .5rem;padding:.2rem .65rem;border-radius:999px;background:rgba(212,160,23,.16);color:#f2b233;font-weight:700}
+    .clip-za-pill[hidden]{display:none}
+    .clip-za-why,.clip-za-streak,.clip-za-live{font-weight:600;font-size:.75rem;color:#f2f5f3}
     #proveClipBtn[aria-pressed="true"]{background:rgba(255,59,48,.9)!important;color:#fff!important}
     .pv-ic{flex:none;display:inline-block;vertical-align:-3px;margin-right:.35rem}
     #proofShare,#clipShareBtn,.share-plat{display:inline-flex;align-items:center;justify-content:center}
@@ -238,6 +244,7 @@ html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:
         <p id="clipNote" class="note" role="status" aria-live="polite"></p>
         <div id="clipBox" class="clip-box" role="group" aria-label="Your saved clip" hidden>
           <span id="clipBoxText">Clip ready. Your face stays covered.</span>
+          <span id="clipZaPill" class="clip-za-pill" hidden></span>
           <button type="button" id="clipShareBtn"><svg class="pv-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Share clip</span></button>
           <a class="clip-save" id="clipSaveLink" download>Save clip</a>
           <button type="button" class="clip-done" id="clipDoneBtn">Done</button>
@@ -276,6 +283,9 @@ html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:
   <script src="/signin-gate.js"></script>
   <script src="/bpp.js"></script>
   <script src="/zabba-live.js"></script>
+  <script src="/et-day.js"></script>
+  <script src="/zab-currency.js"></script>
+  <script src="/prove-za-rewards.js"></script>
   <script src="/prove-stream.js"></script>
   <script src="/prove-cover.js"></script>
   <script src="/arcade-crisp.js"></script>
@@ -297,7 +307,25 @@ html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:
       await setPersistence(auth, browserLocalPersistence).catch(() => {});
       const db = fs.getFirestore(app);
       window.ZabProve.setFirestore({ db, auth, doc: fs.doc, collection: fs.collection, query: fs.query, where: fs.where, setDoc: fs.setDoc, updateDoc: fs.updateDoc,
-        onSnapshot: fs.onSnapshot, serverTimestamp: fs.serverTimestamp, arrayUnion: fs.arrayUnion, Timestamp: fs.Timestamp, deleteDoc: fs.deleteDoc });
+        onSnapshot: fs.onSnapshot, serverTimestamp: fs.serverTimestamp, arrayUnion: fs.arrayUnion, Timestamp: fs.Timestamp, deleteDoc: fs.deleteDoc,
+        getDoc: fs.getDoc, runTransaction: fs.runTransaction });
+      try {
+        if (window.ZabProveZa && window.ZabProveZa.bind) window.ZabProveZa.bind({
+          uid: "",
+          fs: {
+            ts: function () { return fs.serverTimestamp(); },
+            tx: function (fn) {
+              return fs.runTransaction(db, function (tx) {
+                return fn({
+                  get: function (path) { return tx.get(fs.doc(db, path[0], path[1])).then(function (s) { return s.exists() ? s.data() : null; }); },
+                  set: function (path, data) { tx.set(fs.doc(db, path[0], path[1]), data); },
+                  update: function (path, data) { tx.update(fs.doc(db, path[0], path[1]), data); }
+                });
+              });
+            }
+          }
+        });
+      } catch (eZa) {}
       const bppFs = {
         watchConfig: (cb) => fs.onSnapshot(fs.doc(db, "config", "bpp"), (d) => cb(d.exists() ? d.data() : null), () => cb(null)),
         watchMember: (uid, cb) => fs.onSnapshot(fs.doc(db, "members", uid), (d) => cb(d.exists() ? d.data() : null), () => cb(null)),
@@ -333,6 +361,7 @@ html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:
         try { if (window.ZabBpp && window.ZabBpp.onUser) window.ZabBpp.onUser(u, bppFs); } catch (e) {}
         window.ZabProve.setUser(u);
         try { if (window.ZabCover) window.ZabCover.afterUser(u); } catch (e) {}
+        try { if (window.ZabProveZa && window.ZabProveZa.bind) window.ZabProveZa.bind({ uid: u && u.uid ? u.uid : "" }); } catch (eZa2) {}
       });
     } catch (e) { console.warn("Prove: Firebase unavailable", e); try { window.ZabProve.setUser(null); } catch (e2) {} } // no sign-in state means no camera: the sign-in prompt, never a preview
   </script>
