@@ -1009,6 +1009,28 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // ---- Live Now in the Hive (Dec 21, 2026, local; NOT deployed: publish in the Firebase Console). ----
+    // hiveLive/{code}: one small public directory entry per opted-in Prove stream (unchecked by default).
+    // Anyone may read/list it (the home page Live Now section). Only the signed-in caster writes or deletes their own
+    // entry (uid == auth.uid). Heartbeats move updatedAt; readers hide entries older than 90 s.
+    match /hiveLive/{code} {
+      function hn() { return request.resource.data; }
+      function hPicOk(p) { return p is string && p.size() <= 60000
+        && (p.matches('^/[A-Za-z0-9._/-]+\.(png|webp|jpe?g)$') || p.matches('^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$')); }
+      function hShapeOk() { return hn().keys().hasOnly(['uid','code','pic','viewers','startedAt','updatedAt'])
+        && hn().keys().hasAll(['uid','code','pic','viewers','startedAt','updatedAt'])
+        && hn().code == code && hPicOk(hn().pic)
+        && hn().viewers is int && hn().viewers >= 0 && hn().viewers <= 100000; }
+      allow read: if true;
+      allow create: if request.auth != null && code.matches('^[A-HJ-NP-Z2-9]{5}$') && hShapeOk()
+        && hn().uid == request.auth.uid && hn().startedAt == request.time && hn().updatedAt == request.time;
+      allow update: if request.auth != null && resource.data.uid == request.auth.uid && hShapeOk()
+        && hn().uid == resource.data.uid && hn().startedAt == resource.data.startedAt
+        && hn().diff(resource.data).affectedKeys().hasOnly(['pic','viewers','updatedAt'])
+        && hn().updatedAt == request.time;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }

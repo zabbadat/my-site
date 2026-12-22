@@ -8,6 +8,18 @@
   <link rel="canonical" href="https://www.zabbadat.com/prove">
   <meta name="description" content="Proof of humanity over AI. Do any real action on camera with your Brand Profile Picture covering your face the whole time. Preview build.">
   <meta name="theme-color" content="#0e1412">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Zabbadat">
+  <meta property="og:title" content="Watch a face-covered live stream on Zabbadat">
+  <meta property="og:description" content="Watch my face-covered live stream on Zabbadat. Proof of any action, live, with the Brand Profile Picture covering the face.">
+  <meta property="og:url" content="https://www.zabbadat.com/prove.html">
+  <meta property="og:image" content="https://www.zabbadat.com/og-zd-v2.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Watch a face-covered live stream on Zabbadat">
+  <meta name="twitter:description" content="Watch my face-covered live stream on Zabbadat. Proof of any action, live, with the Brand Profile Picture covering the face.">
+  <meta name="twitter:image" content="https://www.zabbadat.com/og-zd-v2.png">
   <link rel="icon" href="/favicon.ico">
   <style>
     html { background: #0e1412; }
@@ -106,6 +118,33 @@
     /* Camera hard gate (Dec 14): the same "Please sign in" dialog as the home page (signin-gate.js), shown instead of the camera when signed out. */
     .sign-gate-box button.btn.ghost{background:#0e1412;color:#b6ff3b;border:1px solid #b6ff3b}
     .sign-gate{position:fixed;inset:0;z-index:1000;background:rgba(5,8,7,.72);display:flex;align-items:center;justify-content:center;padding:1rem}.sign-gate-box{max-width:22rem;width:100%;background:#0e1412;border:1px solid #ff2e93;border-radius:16px;padding:1.2rem;color:#eaffd0;box-shadow:0 0 0 1px #b6ff3b inset}.sign-gate-box h2{margin:0 0 .4rem;color:#b6ff3b}.sign-gate-box .row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+    /* Dec 21 (local): Live Now in the Hive opt-in, Share, Save clip */
+    .hive-opt{display:flex;align-items:flex-start;gap:.5rem;margin:0;padding:.4rem .7rem;border-radius:12px;background:rgba(8,12,10,.88);border:1px solid rgba(255,255,255,.35);color:#f2f5f3;max-width:34rem;text-align:left;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+    .hive-opt input{flex:none;width:22px;height:22px;margin:.1rem 0 0;accent-color:#f2b233;cursor:pointer}
+    .hive-opt .hive-opt-txt{display:flex;flex-direction:column;gap:.1rem;min-width:0}
+    .hive-opt .hive-opt-lbl{font-size:.82rem;font-weight:700;line-height:1.25}
+    .hive-opt .hive-opt-hint{font-size:.72rem;line-height:1.25;opacity:.85}
+    .hive-opt:focus-within{outline:2px solid #f2b233;outline-offset:2px}
+    .live-box button{padding:.3rem .8rem;border-radius:999px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+    .clip-box{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.4rem .6rem;margin:0;padding:.4rem .7rem;border-radius:12px;background:rgba(8,12,10,.7);color:#f2f5f3;max-width:34rem;font-size:.8rem;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+    .clip-box[hidden]{display:none}
+    .clip-box button,.clip-box a.clip-save{min-height:44px;display:inline-flex;align-items:center;padding:.3rem .9rem;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+    .clip-box button{border:0;background:#f2b233;color:#0e1412}
+    .clip-box a.clip-save{border:2px solid rgba(255,255,255,.85);color:#f2f5f3}
+    .clip-box .clip-done{background:#fff;color:#0e1412;border:0}
+    #proveClipBtn[aria-pressed="true"]{background:rgba(255,59,48,.9)!important;color:#fff!important}
+    .pv-ic{flex:none;display:inline-block;vertical-align:-3px;margin-right:.35rem}
+    #proofShare,#clipShareBtn,.share-plat{display:inline-flex;align-items:center;justify-content:center}
+    #clipShareBtn[hidden]{display:none}
+    .share-row{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin-top:.35rem}
+    .share-row .share-plat{min-height:44px;min-width:44px;padding:.3rem .75rem;border-radius:999px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+    .share-row .share-plat:focus-visible,#proofShare:focus-visible,#proveClipBtn:focus-visible{outline:2px solid #f2b233;outline-offset:2px}
+    #proveClipBtn{display:inline-flex;align-items:center}
+    button.hive-opt{width:100%;max-width:44rem;justify-content:center;border:0;font:inherit;text-align:left;}
+    .hive-opt .hive-sw{position:relative;flex:none;width:2.4rem;height:1.35rem;border-radius:999px;background:#2a3833;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);margin-top:.05rem}
+    .hive-opt .hive-sw::after{content:"";position:absolute;top:.15rem;left:.15rem;width:1.05rem;height:1.05rem;border-radius:50%;background:#eef4f1;transition:transform .15s}
+    .hive-opt[aria-checked="true"] .hive-sw{background:#f2b233}
+    .hive-opt[aria-checked="true"] .hive-sw::after{transform:translateX(1.05rem);background:#0e1412}
     .prove-tag{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.06em;background:#0e1412;color:#c6ff00;border-radius:999px;padding:.15rem .6rem}
   </style>
   <link rel="stylesheet" href="/auth-buttons.css">
@@ -139,16 +178,26 @@ html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:
       <div class="stage"><canvas id="proofOut" width="1280" height="720" aria-label="Your covered stream, exactly as viewers see it"></canvas><span class="tag" id="proofTrack">Camera off</span></div>
       <div class="prove-controls">
         <button type="button" class="cover-pill" id="coverPillLive" data-cover-open data-cover-aria aria-haspopup="dialog" aria-expanded="false"><img class="cover-thumb" src="/zd-square.png" alt="" width="36" height="36"><span data-cover-label>Choose the picture that covers your face.</span></button>
+        <button type="button" class="hive-opt" id="hiveWallOptRow" role="switch" aria-checked="false" aria-describedby="hiveWallOptHint"><span class="hive-sw" id="hiveWallOpt" aria-hidden="true"></span><span class="hive-opt-txt"><span class="hive-opt-lbl">List on the Hive live wall so anyone on zabbadat.com can watch</span><span class="hive-opt-hint" id="hiveWallOptHint">Off by default. Leave it off to stay link-only: only people with your watch link can watch.</span></span></button>
         <p class="prove-consent small" id="proveConsentLine" hidden>Going live lets anyone with the link watch. By tapping Go live you confirm you are 18 or older. Only you in frame. Your face stays covered.</p>
         <div class="btns">
           <button type="button" class="btn" id="proofLiveBtn" disabled>Go live</button>
           <button type="button" class="btn ghost" id="proveMuteBtn" hidden aria-pressed="false">Mute</button>
+          <button type="button" class="btn ghost" id="proveClipBtn" hidden aria-pressed="false"><svg class="pv-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="#e02020"/></svg><span class="pv-ic-lbl">Save clip</span></button>
           <button type="button" class="btn ghost" id="proveStopBtn" hidden>Stop and exit</button>
         </div>
         <p id="liveNote" class="note"></p>
+        <p id="clipNote" class="note" role="status" aria-live="polite"></p>
+        <div id="clipBox" class="clip-box" role="group" aria-label="Your saved clip" hidden>
+          <span id="clipBoxText">Clip ready. Your face stays covered.</span>
+          <button type="button" id="clipShareBtn"><svg class="pv-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Share clip</span></button>
+          <a class="clip-save" id="clipSaveLink" download>Save clip</a>
+          <button type="button" class="clip-done" id="clipDoneBtn">Done</button>
+        </div>
         <div id="proofLiveBox" class="live-box" hidden>
           <div>Stream code <code id="proofCode"></code> &middot; <span id="proofViewers">0 viewers</span></div>
-          <div class="small">Watch link: <a id="proofLink" href="/prove.html" target="_blank" rel="noopener">/prove.html</a> <button type="button" id="proofCopy">Copy</button></div>
+          <div class="small">Watch link: <a id="proofLink" href="/prove.html" target="_blank" rel="noopener">/prove.html</a> <button type="button" id="proofCopy">Copy</button> <button type="button" id="proofShare"><svg class="pv-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Share</span></button></div>
+          <div class="share-row" id="proofShareRow" role="group" aria-label="Share your watch link"><button type="button" class="share-plat" data-share-platform="x" aria-label="Share on X" title="Share on X"><svg class="pv-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>X</span></button><button type="button" class="share-plat" data-share-platform="tiktok" aria-label="Copy link and open TikTok" title="Copy link and open TikTok"><svg class="pv-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="currentColor"><path d="M16.6 2h-3.2v13.3a2.6 2.6 0 1 1-2.6-2.6c.27 0 .53.04.78.12V9.55a5.8 5.8 0 0 0-.78-.05 5.8 5.8 0 1 0 5.8 5.8V8.7a7.3 7.3 0 0 0 4.3 1.39V6.9A4.2 4.2 0 0 1 16.6 2z"/></svg><span>TikTok</span></button><button type="button" class="share-plat" data-share-platform="instagram" aria-label="Copy link and open Instagram" title="Copy link and open Instagram"><svg class="pv-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></button><button type="button" class="share-plat" data-share-platform="youtube" aria-label="Copy link and open YouTube" title="Copy link and open YouTube"><svg class="pv-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6z"/></svg><span>YouTube</span></button></div>
         </div>
       </div>
     </div>
@@ -200,7 +249,7 @@ html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:
       await setPersistence(auth, browserLocalPersistence).catch(() => {});
       const db = fs.getFirestore(app);
       window.ZabProve.setFirestore({ db, auth, doc: fs.doc, collection: fs.collection, query: fs.query, where: fs.where, setDoc: fs.setDoc, updateDoc: fs.updateDoc,
-        onSnapshot: fs.onSnapshot, serverTimestamp: fs.serverTimestamp, arrayUnion: fs.arrayUnion, Timestamp: fs.Timestamp });
+        onSnapshot: fs.onSnapshot, serverTimestamp: fs.serverTimestamp, arrayUnion: fs.arrayUnion, Timestamp: fs.Timestamp, deleteDoc: fs.deleteDoc });
       const bppFs = {
         watchConfig: (cb) => fs.onSnapshot(fs.doc(db, "config", "bpp"), (d) => cb(d.exists() ? d.data() : null), () => cb(null)),
         watchMember: (uid, cb) => fs.onSnapshot(fs.doc(db, "members", uid), (d) => cb(d.exists() ? d.data() : null), () => cb(null)),

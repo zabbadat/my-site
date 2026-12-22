@@ -1994,6 +1994,7 @@ try{
     <span class="claim-wrap"><a class="btn" href="#claim">Claim my free set</a><span class="promo-cloud" aria-hidden="false"><span class="promo-tag">While supplies last</span></span></span>
     <a class="btn promo-ghost" href="#play" onclick="var b=document.getElementById('ztBadge');if(b){b.click();}">Start game, challenge a friend</a>
   </aside>
+
   <div class="home-lockup"><div class="lk"><img src="/zd-v2-mark.svg" width="220" height="220" alt="Zabbadat"></div><a class="zh-logo-link zh-lockup-link" href="#za-honey" aria-label="Za Honey: go to the Za Honey section"><picture><source srcset="/za-honey-logo-lg.webp" type="image/webp"><img src="/za-honey-logo-lg.png" width="400" height="464" alt="Za Honey logo" loading="lazy" decoding="async"></picture></a></div>
   <div class="home-games" role="navigation" aria-label="Games">
     <a href="#washers"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="34" rx="16" ry="6"/><ellipse cx="24" cy="34" rx="4.5" ry="1.7"/><path d="M8 34v-7M40 34v-7"/><ellipse cx="24" cy="23" rx="16" ry="6"/><ellipse cx="24" cy="23" rx="4.5" ry="1.7"/><path d="M8 23v-9M40 23v-9"/><ellipse cx="24" cy="12" rx="16" ry="6"/><ellipse cx="24" cy="12" rx="4.5" ry="1.7"/></svg><span>Zashers</span></a>
@@ -2009,6 +2010,52 @@ try{
     <a href="#battles-hub"><svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l22 22M8 8h6M8 8v6M26 34l8-8M31 37l6-6M40 8 18 30M40 8h-6M40 8v6M22 34l-8-8M17 37l-6-6"/></svg><span>Battles</span></a>
 
   </div>
+  <!-- Dec 21 (local): Live Now in the Hive. Opt-in public directory of face-covered Prove streams (hiveLive/{code}); hive-live-wall.js paints it. -->
+  <section id="hiveLiveWall" class="hlw" aria-labelledby="hlwTitle" data-live-count="0">
+    <div class="hlw-plate">
+      <div class="hlw-head">
+        <span class="hlw-onair" aria-hidden="true"><span class="hlw-dot"></span>ON AIR</span>
+        <h2 id="hlwTitle" class="hlw-title">Live Now in the Hive</h2>
+        <span class="hlw-count" id="hlwCount" hidden></span>
+      </div>
+      <p class="hlw-lead">Members who choose to be listed go live here with their Brand Profile Picture covering their face.</p>
+      <ul class="hlw-list" id="hlwList" hidden></ul>
+      <div class="hlw-empty" id="hlwEmpty">
+        <p class="hlw-empty-text">No one is live in the Hive right now. Be the first to go live.</p>
+        <button type="button" class="hlw-first" id="hlwFirstBtn">Go live and grow your hive</button>
+      </div>
+    </div>
+  </section>
+  <style id="hiveLiveWallCss">
+  /* Live Now in the Hive (Dec 21, local): Sunroom cream plate on the light honeycomb; squared broadcast-monitor geometry, crisp monospace readouts. */
+  #hiveLiveWall.hlw{background-color:#F7F1E6;background-image:url(/honeycomb-light-major.svg);background-repeat:repeat;background-size:120px 69.28px;padding:1.6rem 5% 1.8rem;font-family:Figtree,Outfit,system-ui,sans-serif;color:#17202A}
+  #hiveLiveWall .hlw-plate{max-width:60rem;margin:0 auto;background:#FFFDF7;border:2px solid #17202A;border-radius:4px;box-shadow:4px 4px 0 #C8922A,0 10px 28px rgba(0,0,0,.18);padding:1rem 1rem 1.1rem}
+  #hiveLiveWall .hlw-head{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;padding-bottom:.6rem;border-bottom:2px solid #17202A}
+  #hiveLiveWall .hlw-onair{display:inline-flex;align-items:center;gap:.4rem;background:#0b0d12;color:#fff;border:2px solid #0b0d12;border-radius:2px;padding:.35rem .5rem;font-family:"Press Start 2P",ui-monospace,"Courier New",monospace;font-size:.6rem;letter-spacing:.08em;line-height:1}
+  #hiveLiveWall .hlw-dot{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 2px rgba(255,59,48,.25)}
+  #hiveLiveWall .hlw-title{margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:1.45rem;line-height:1.15;color:#17202A}
+  #hiveLiveWall .hlw-count{margin-left:auto;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:.8rem;font-weight:700;color:#17202A;border:1px solid #17202A;border-radius:2px;padding:.25rem .45rem;background:#F7F1E6}
+  #hiveLiveWall .hlw-lead{margin:.6rem 0 .8rem;font-size:.92rem;line-height:1.4;color:#2b3440}
+  #hiveLiveWall .hlw-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.75rem}
+  #hiveLiveWall .hlw-list[hidden],#hiveLiveWall .hlw-empty[hidden],#hiveLiveWall .hlw-count[hidden]{display:none}
+  #hiveLiveWall .hlw-card{display:flex;align-items:center;gap:.8rem;background:#fff;border:2px solid #17202A;border-radius:3px;padding:.6rem;min-width:0}
+  #hiveLiveWall .hlw-pic{position:relative;flex:none;width:84px;height:84px;border:2px solid #17202A;border-radius:2px;background:#0b0d1a;overflow:hidden}
+  #hiveLiveWall .hlw-pic img{display:block;width:100%;height:100%;object-fit:cover}
+  #hiveLiveWall .hlw-live{position:absolute;left:0;bottom:0;display:inline-flex;align-items:center;gap:.25rem;background:#0b0d12;color:#fff;font-family:"Press Start 2P",ui-monospace,"Courier New",monospace;font-size:.5rem;letter-spacing:.06em;padding:.22rem .3rem;line-height:1}
+  #hiveLiveWall .hlw-live .hlw-dot{width:.4rem;height:.4rem;box-shadow:none}
+  #hiveLiveWall .hlw-meta{display:flex;flex-direction:column;gap:.3rem;min-width:0;flex:1}
+  #hiveLiveWall .hlw-clock{display:flex;flex-direction:column;gap:.15rem}
+  #hiveLiveWall .hlw-clock-lbl{font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#5a4632}
+  #hiveLiveWall .hlw-clock-num{align-self:flex-start;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:1.25rem;font-weight:700;line-height:1.1;color:#7dff7d;background:#080612;border:1px solid #3a2a7a;border-radius:2px;padding:.2rem .4rem}
+  #hiveLiveWall .hlw-viewers{font-size:.85rem;font-weight:600;color:#17202A}
+  #hiveLiveWall .hlw-watch{align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.3rem .95rem;border-radius:3px;background:#F2A33A;border:2px solid #17202A;color:#17202A;font-weight:800;text-decoration:none}
+  #hiveLiveWall .hlw-watch:focus-visible,#hiveLiveWall .hlw-first:focus-visible{outline:3px solid #C8922A;outline-offset:2px}
+  #hiveLiveWall .hlw-empty{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem .9rem;background:#F7F1E6;border:1px dashed #8a6a3a;border-radius:3px;padding:.7rem .85rem}
+  #hiveLiveWall .hlw-empty-text{margin:0;font-size:.95rem;font-weight:600;color:#17202A}
+  #hiveLiveWall .hlw-first{min-height:44px;padding:.35rem 1rem;border-radius:3px;background:#F2A33A;border:2px solid #17202A;color:#17202A;font:inherit;font-weight:800;cursor:pointer}
+  @media (max-width:480px){#hiveLiveWall.hlw{padding:1.2rem 4% 1.4rem}#hiveLiveWall .hlw-title{font-size:1.25rem}#hiveLiveWall .hlw-count{margin-left:0}}
+  </style>
+
   <aside class="tuts-gap" id="tutsGapGames" aria-hidden="true"><img src="/tuts-gap-flat.svg" width="240" height="260" alt="" decoding="async" loading="lazy"></aside>
   <section class="hero">
     <div class="hero-top">
@@ -9359,6 +9406,8 @@ onAuthStateChanged(auth, boardsOnUser); // after every boardSnap above is regist
   });
   onAuthStateChanged(auth, (u) => hwOnUser(u));
 }
+// Dec 21 (local): Live Now in the Hive directory (public read of hiveLive/{code}; needs the hiveLive rules published).
+try { if (window.ZabHiveWall && window.ZabHiveWall.bind) window.ZabHiveWall.bind({ db, collection, query, limit: (n) => limit(n), onSnapshot }); } catch (e) {}
 </script>
 <p id="prHitToast" hidden role="status" aria-live="polite">PR hit, one <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> earned.</p>
 
@@ -9420,6 +9469,7 @@ footer .footer-explore>a{display:inline-block;margin:.12em .1em}
 .zh-darkback>.footer-netlify{margin-top:0!important}
 .zh-darkback-card{background-color:#0b100e;border-radius:16px;width:auto;margin:.9rem 0 0;padding:0}
 </style>
+<script src="/hive-live-wall.js"></script>
 <script id="honeycombPhase">
 (function(){function a(){document.querySelectorAll("#proofRow,#proveSection,#bppRoom,.home-dict-plate,.zh-proof-sub,.zh-proof-cap,#proveSection .zh-hero-dict-text,#proveSection .zh-prove-hint,#heroHiveNod,#bppRoomTitle,#bppRoom .bpp-room-lead").forEach(function(el){var r=el.getBoundingClientRect();if(!r.width&&!r.height)return;el.style.setProperty("--hx",(-(r.left+window.scrollX)).toFixed(2)+"px");el.style.setProperty("--hy",(-(r.top+window.scrollY)).toFixed(2)+"px");});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",a);else a();window.addEventListener("load",a);window.addEventListener("resize",a);})();
 </script>

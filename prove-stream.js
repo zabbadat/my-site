@@ -223,9 +223,46 @@
     };
   }
 
+
+  // ---- Dec 21 (local): Share link, Save clip, Hive live wall helpers (pure; unit-tested) ----
+  var SHARE_TEXT = "Watch my face-covered live stream on Zabbadat";
+  var WALL_COLL = "hiveLive", WALL_HEARTBEAT_MS = 20000, CLIP_FPS = 30;
+  // Share the watch link: native share sheet when the browser has navigator.share, else copy the link.
+  function sharePlan(nav) { return nav && typeof nav.share === "function" ? "share" : "copy"; }
+  function sharePayload(url) { return { title: "Zabbadat", text: SHARE_TEXT, url: url }; }
+  function clipSupported(win) { try { return typeof win.MediaRecorder === "function" && !!(win.HTMLCanvasElement && win.HTMLCanvasElement.prototype && win.HTMLCanvasElement.prototype.captureStream); } catch (e) { return false; } }
+  function pickClipType(MR) {
+    var c = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+    for (var i = 0; i < c.length; i++) try { if (MR && MR.isTypeSupported && MR.isTypeSupported(c[i])) return c[i]; } catch (e) {}
+    return "";
+  }
+  function clipFileName(type, now) { var d = now || new Date(); return "zabbadat-clip-" + d.toISOString().slice(0, 19).replace(/[:T]/g, "-") + (/mp4/i.test(type || "") ? ".mp4" : ".webm"); }
+  // The clip records ONLY the covered output canvas (#proofOut) video, plus the mic track when the mic is on.
+  // The raw camera video track is never part of it.
+  function clipTracks(canvasStream, rawStream, muted) {
+    var v = canvasStream && canvasStream.getVideoTracks ? canvasStream.getVideoTracks() : [];
+    var a = !muted && rawStream && rawStream.getAudioTracks ? rawStream.getAudioTracks() : [];
+    return v.slice(0, 1).concat(a);
+  }
+  function canShareClipFile(nav, file) { try { return !!(file && nav && typeof nav.canShare === "function" && typeof nav.share === "function" && nav.canShare({ files: [file] })); } catch (e) { return false; } }
+  function isShareCancel(err) { if (!err) return true; return err.name === "AbortError" || /cancel/i.test(String(err.message || err)); }
+  // Directory picture: a site path as is; anything else (an uploaded picture is a data URL) becomes a small JPEG thumbnail.
+  function wallPicFrom(src, thumbDataUrl) {
+    if (typeof src === "string" && /^\/[A-Za-z0-9._\/-]+\.(png|webp|jpe?g)$/.test(src)) return src;
+    if (typeof thumbDataUrl === "string" && /^data:image\/jpeg;base64,/.test(thumbDataUrl) && thumbDataUrl.length <= 60000) return thumbDataUrl;
+    return "/zd-square.png";
+  }
+  // Platform share links for the watch link (desktop / fallback row). X has a prefilled post intent; the others have no
+  // web share intent for a link, so they copy the link and open the platform.
+  function platformShareUrl(platform, url) {
+    if (platform === "x") return "https://x.com/intent/tweet?text=" + encodeURIComponent(SHARE_TEXT) + "&url=" + encodeURIComponent(url);
+    return { tiktok: "https://www.tiktok.com/", instagram: "https://www.instagram.com/", youtube: "https://www.youtube.com/" }[platform] || "";
+  }
   var api = { P: P, ACTIONS: ACTIONS, COVERS: COVERS, CODE_LEN: CODE_LEN, actionLabel: actionLabel, genCode: genCode, isValidCode: isValidCode,
     watchCodeFromUrl: watchCodeFromUrl, watchLink: watchLink, coverFor: coverFor, createGate: createGate, createCoverMotion: createCoverMotion, coverChoice: coverChoice, okPic: okPic, fmtClock: fmtClock,
-    firestoreSig: firestoreSig, localSig: localSig, etStamp: etStamp };
+    firestoreSig: firestoreSig, localSig: localSig, etStamp: etStamp,
+    SHARE_TEXT: SHARE_TEXT, WALL_COLL: WALL_COLL, WALL_HEARTBEAT_MS: WALL_HEARTBEAT_MS, CLIP_FPS: CLIP_FPS, sharePlan: sharePlan, sharePayload: sharePayload, clipSupported: clipSupported,
+    pickClipType: pickClipType, clipFileName: clipFileName, clipTracks: clipTracks, canShareClipFile: canShareClipFile, isShareCancel: isShareCancel, wallPicFrom: wallPicFrom, platformShareUrl: platformShareUrl };
   if (isNode) module.exports = api;
 
   // ===================================== browser side =====================================
@@ -439,6 +476,7 @@
   }
   // Instant exit: the screen, the camera and the clock are put back first (nothing awaited), then the stream is ended with capped waits.
   async function stopAll() {
+    if (S.clip) stopClip(); wallRemove();
     S.gen++; S.starting = false; S.liveBusy = false; S.running = false;
     try { S.raw && S.raw.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
     try { S.outStream && S.outStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
@@ -519,10 +557,11 @@
       }
       var relay = await goRelay(gen); if (gen !== S.gen) return;
       if (p2p || relay) { S.liveAt = Date.now(); paintLive(); }
+      if (p2p && S.code) wallSync();
       else note("liveNote", "Couldn't go live: " + (S.p2pErr === "permission" ? "permission was denied for the watch link" : (S.p2pErr || S.relayNote || "try again")) + ".");
     } finally { if (gen === S.gen) S.liveBusy = false; paintButtons(); paintConsent(); }
   }
-  async function goOffline() { var c = S.caster; S.caster = null; S.liveAt = 0; S.code = ""; S.viewers = 0; if (c) await capped((async function () { return c.stop(); })(), 3000); await stopRelay(); paintLive(); paintButtons(); paintConsent(); }
+  async function goOffline() { wallRemove(); var c = S.caster; S.caster = null; S.liveAt = 0; S.code = ""; S.viewers = 0; if (c) await capped((async function () { return c.stop(); })(), 3000); await stopRelay(); paintLive(); paintButtons(); paintConsent(); }
   function maybeAutoLive() { if (S.running && !S.autoTried && S.user && S.user.uid && hasConsent()) { S.autoTried = true; goLive(); } }
   function paintLive() {
     var box = $("proofLiveBox"); if (!box) return;
@@ -533,6 +572,7 @@
       var link = origin + "/prove.html" + "?watch=" + S.code + (S.sig && S.sig.local ? "&sig=local" : "");
       $("proofCode").textContent = S.code; var a = $("proofLink"); a.href = link; a.textContent = link;
       $("proofViewers").textContent = S.viewers === 1 ? "1 viewer" : S.viewers + " viewers";
+      if (S.wallCode === S.code) wallBeat();
       note("liveNote", "You're live. Anyone with the link can watch. Your face stays covered.");
     } else note("liveNote", "");
   }
@@ -548,8 +588,116 @@
     if (live) { live.disabled = !S.running; live.textContent = (S.caster || S.whip) ? "End stream" : "Go live"; }
     var mu = $("proveMuteBtn"); if (mu) { mu.hidden = !S.running; mu.textContent = S.muted ? "Unmute" : "Mute"; mu.setAttribute("aria-pressed", S.muted ? "true" : "false"); }
     var stop = $("proveStopBtn"); if (stop) stop.hidden = !S.running;
+    var cb = $("proveClipBtn"); if (cb) { cb.hidden = !S.running; var cl = cb.querySelector(".pv-ic-lbl"); if (cl) cl.textContent = S.clip ? "Stop & save clip" : "Save clip"; else cb.textContent = S.clip ? "Stop & save clip" : "Save clip"; cb.setAttribute("aria-pressed", S.clip ? "true" : "false"); }
+    var opt = $("hiveWallOptRow"); if (opt) opt.hidden = !S.running;
   }
   function note(id, t) { var el = $(id); if (el) el.textContent = t || ""; }
+
+
+  // ===================================== Dec 21 (local): Hive live wall listing, Share, Save clip =====================================
+  // -- Live Now in the Hive directory (opt-in) --
+  function wallOptedIn() { var b = $("hiveWallOptRow"); return !!(b && b.getAttribute("aria-checked") === "true"); }
+  function wallFs() { var F = S.F; return F && F.db && F.doc && F.setDoc ? F : null; }
+  function wallPic() {
+    var src = ""; try { src = S.coverImg && S.coverOk ? (S.coverImg.getAttribute("src") || "") : ""; } catch (e) {}
+    try { if (/^https?:/.test(src)) { var u = new root.URL(src); if (u.origin === root.location.origin) src = u.pathname; } } catch (e) {}
+    var thumb = "";
+    if (!/^\//.test(src) && S.coverImg && S.coverOk) {
+      try {
+        var c = doc.createElement("canvas"); c.width = c.height = 128; var x = c.getContext("2d");
+        var iw = S.coverImg.naturalWidth || 128, ih = S.coverImg.naturalHeight || 128, k = Math.max(128 / iw, 128 / ih);
+        x.fillStyle = "#0b0d1a"; x.fillRect(0, 0, 128, 128); x.drawImage(S.coverImg, (128 - iw * k) / 2, (128 - ih * k) / 2, iw * k, ih * k);
+        thumb = c.toDataURL("image/jpeg", 0.75);
+      } catch (e) { thumb = ""; }
+    }
+    return wallPicFrom(src, thumb);
+  }
+  function wallPublish() {
+    var F = wallFs(); if (!F || !S.code || !(S.user && S.user.uid) || !wallOptedIn()) return;
+    var code = S.code;
+    if (S.wallCode === code) { wallBeat(); return; }
+    S.wallCode = code;
+    Promise.resolve().then(function () { return F.setDoc(F.doc(F.db, WALL_COLL, code), { uid: S.user.uid, code: code, pic: wallPic(), viewers: Math.max(0, Math.floor(S.viewers || 0)), startedAt: F.serverTimestamp(), updatedAt: F.serverTimestamp() }); })
+      .then(function () { if (S.wallCode !== code) { wallDelete(code); return; } clearInterval(S.wallT); S.wallT = setInterval(wallBeat, WALL_HEARTBEAT_MS); },
+        function () { if (S.wallCode === code) S.wallCode = ""; note("liveNote", "You're live. Anyone with the link can watch. Your face stays covered. (The Hive live wall listing isn't available right now.)"); });
+  }
+  function wallBeat() {
+    var F = wallFs(); if (!F || !S.wallCode || !F.updateDoc) return;
+    var code = S.wallCode;
+    Promise.resolve().then(function () { return F.updateDoc(F.doc(F.db, WALL_COLL, code), { pic: wallPic(), viewers: Math.max(0, Math.floor(S.viewers || 0)), updatedAt: F.serverTimestamp() }); }).catch(function () {});
+  }
+  function wallDelete(code) {
+    var F = wallFs(); if (!F || !code || !F.deleteDoc) return;
+    try { Promise.resolve(F.deleteDoc(F.doc(F.db, WALL_COLL, code))).catch(function () {}); } catch (e) {}
+  }
+  function wallRemove() { clearInterval(S.wallT); S.wallT = 0; var c = S.wallCode; S.wallCode = ""; if (c) wallDelete(c); }
+  function wallSync() { if (S.code && wallOptedIn()) wallPublish(); else wallRemove(); }
+
+  // -- Share the watch link --
+  function copyLink(t, msg) {
+    var done = function () { note("liveNote", msg || "Link copied."); };
+    try { var cb = root.navigator.clipboard; if (cb && typeof cb.writeText === "function") { var p = cb.writeText(t); if (p && p.then) p.then(done, function () { fallbackCopy(t); done(); }); else done(); return; } } catch (e) {}
+    fallbackCopy(t); done();
+  }
+  function fallbackCopy(t) { try { var ta = doc.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0"; doc.body.appendChild(ta); ta.select(); doc.execCommand("copy"); doc.body.removeChild(ta); } catch (e) {} }
+  function shareLink() {
+    var t = $("proofLink") ? $("proofLink").href : ""; if (!t) return;
+    if (sharePlan(root.navigator) === "share") {
+      try { var p = root.navigator.share(sharePayload(t)); if (p && p.catch) p.catch(function (e) { if (!isShareCancel(e)) copyLink(t); }); return; } catch (e) {}
+    }
+    copyLink(t);
+  }
+  function platformTap(platform) {
+    var t = $("proofLink") ? $("proofLink").href : ""; if (!t) return;
+    if (platform !== "x") copyLink(t, "Link copied. Paste it into your " + ({ tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube" }[platform] || "post") + ".");
+    var u = platformShareUrl(platform, t); if (u) { try { root.open(u, "_blank", "noopener"); } catch (e) {} }
+  }
+
+  // -- Save clip: MediaRecorder on the covered output canvas only --
+  function clipNote(t) { note("clipNote", t); }
+  function startClip() {
+    if (S.clip || !S.running) return;
+    if (!clipSupported(root)) { clipNote("This browser can't save clips. Try the latest Safari, Chrome or Edge."); return; }
+    var out = $("proofOut"); if (!out || !out.captureStream) { clipNote("This browser can't save clips."); return; }
+    var cs;
+    try { cs = out.captureStream(CLIP_FPS); } catch (e) { clipNote("This browser can't save clips."); return; } // the covered canvas viewers see, never the raw camera
+    var tracks = clipTracks(cs, S.raw, S.muted);
+    var type = pickClipType(root.MediaRecorder), mr;
+    try { var ms = new root.MediaStream(tracks); mr = type ? new root.MediaRecorder(ms, { mimeType: type, videoBitsPerSecond: 2500000 }) : new root.MediaRecorder(ms); }
+    catch (e) { try { cs.getVideoTracks().forEach(function (t) { t.stop(); }); } catch (x) {} clipNote("This browser can't save clips."); return; }
+    var rec = { mr: mr, chunks: [], cs: cs, type: type || mr.mimeType || "video/webm" };
+    mr.ondataavailable = function (e) { if (e.data && e.data.size) rec.chunks.push(e.data); };
+    mr.onstop = function () { try { rec.cs.getVideoTracks().forEach(function (t) { t.stop(); }); } catch (e) {} if (S.clip === rec) S.clip = null; finishClip(rec); paintButtons(); };
+    try { mr.start(1000); } catch (e) { clipNote("Couldn't start the clip. Try again."); return; }
+    S.clip = rec; hideClipBox(); clipNote("Recording clip\u2026 your covered picture is what gets saved."); paintButtons();
+  }
+  function stopClip() { var rec = S.clip; if (!rec) return; try { if (rec.mr.state !== "inactive") rec.mr.stop(); } catch (e) {} }
+  function finishClip(rec) {
+    var blob = new Blob(rec.chunks, { type: (rec.type || "video/webm").split(";")[0] });
+    if (!blob.size) { clipNote("The clip was empty. Try again."); return; }
+    var name = clipFileName(blob.type), file = null;
+    try { file = new root.File([blob], name, { type: blob.type }); } catch (e) { file = blob; }
+    if (S.clipUrl) { try { root.URL.revokeObjectURL(S.clipUrl); } catch (e) {} }
+    S.clipUrl = root.URL.createObjectURL(blob); S.clipFile = file; S.clipName = name;
+    var box = $("clipBox"), sv = $("clipSaveLink"), sh = $("clipShareBtn");
+    if (sv) { sv.href = S.clipUrl; sv.download = name; }
+    var canFiles = canShareClipFile(root.navigator, file);
+    if (sh) sh.hidden = !canFiles;
+    if (box) box.hidden = false;
+    clipNote("");
+    var webm = !/mp4/i.test(blob.type || "") ? " Saved as WebM. Some apps need MP4." : "";
+    if (!canFiles && sv) { try { sv.click(); clipNote("Clip saved to your downloads. Your face stays covered." + webm); } catch (e) {} }
+    else clipNote("Clip ready. Share it or save it. Your face stays covered." + webm);
+  }
+  function hideClipBox() { var box = $("clipBox"); if (box) box.hidden = true; }
+  // Share tap: open the system sheet directly (no await first) so iOS keeps the user gesture, same as rec.js.
+  function shareClipFile() {
+    var file = S.clipFile; if (!file) return;
+    if (canShareClipFile(root.navigator, file)) {
+      try { var p = root.navigator.share({ files: [file], title: "Zabbadat", text: SHARE_TEXT }); if (p && p.catch) p.catch(function (e) { if (!isShareCancel(e)) { var sv = $("clipSaveLink"); if (sv) sv.click(); } }); return; } catch (e) {}
+    }
+    var sv2 = $("clipSaveLink"); if (sv2) sv2.click();
+  }
 
   // -- viewer --
   function startViewer(code) {
@@ -591,7 +739,13 @@
     doc.addEventListener("visibilitychange", function () { if (!doc.hidden && S.running) wake(true); });
     var live = $("proofLiveBtn"); if (live) live.addEventListener("click", function () { if (S.caster || S.whip) goOffline(); else goLive(); });
     var cp = $("proofCopy"); if (cp) cp.addEventListener("click", function () { var t = $("proofLink").href; try { root.navigator.clipboard.writeText(t); note("liveNote", "Link copied."); } catch (e) {} });
-    root.addEventListener("pagehide", function () { try { S.raw && S.raw.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} if (S.caster) S.caster.stop(); if (S.whip) { try { S.whip.pc.close(); } catch (e) {} if (S.whip.session) { try { root.fetch(S.whip.session, { method: "DELETE", keepalive: true }); } catch (e) {} } } });
+    var shb = $("proofShare"); if (shb) shb.addEventListener("click", shareLink);
+    Array.prototype.forEach.call(doc.querySelectorAll("[data-share-platform]"), function (b) { b.addEventListener("click", function () { platformTap(b.getAttribute("data-share-platform")); }); });
+    var opt = $("hiveWallOptRow"); if (opt) { opt.setAttribute("aria-checked", "false"); opt.addEventListener("click", function () { var on = opt.getAttribute("aria-checked") !== "true"; opt.setAttribute("aria-checked", on ? "true" : "false"); wallSync(); if (S.code) note("liveNote", on ? "You're live and listed on the Hive live wall." : "You're live. Anyone with the link can watch. Your face stays covered."); }); }
+    var clb = $("proveClipBtn"); if (clb) clb.addEventListener("click", function () { if (S.clip) stopClip(); else startClip(); });
+    var csb = $("clipShareBtn"); if (csb) csb.addEventListener("click", shareClipFile);
+    var cdb = $("clipDoneBtn"); if (cdb) cdb.addEventListener("click", hideClipBox);
+    root.addEventListener("pagehide", function () { try { S.raw && S.raw.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} if (S.caster) S.caster.stop(); if (S.whip) { try { S.whip.pc.close(); } catch (e) {} if (S.whip.session) { try { root.fetch(S.whip.session, { method: "DELETE", keepalive: true }); } catch (e) {} } } wallRemove(); });
     paintButtons();
   }
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", wire); else wire();
