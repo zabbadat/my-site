@@ -65,7 +65,7 @@
     if (!link) return { ok: false, via: "none" };
     if (nav && typeof nav.share === "function") {
       try {
-        var payload = { title: "Zabbadat live", text: "Watch live on Zabbadat", url: link };
+        var payload = { title: "Zabbadat live", text: "Watch my face-covered live stream on Zabbadat", url: link };
         if (!nav.canShare || nav.canShare(payload)) {
           await nav.share(payload);
           return { ok: true, via: "share" };
@@ -300,9 +300,10 @@
       timers.clearTimeout(reconT); reconT = 0;
       var c = S.caster; S.caster = null;
       var st = S.stream; S.stream = null;
-      var code = S.code; S.code = ""; S.viewers = 0;
+      // Unpublish from the Hive wall (and stop its heartbeat) BEFORE the code is cleared: publishHive needs S.code.
       setStatus("");
       try { await publishHive(false); } catch (e) {}
+      S.code = ""; S.viewers = 0;
       if (c) await capped((async function () { try { return await c.stop(); } catch (e) {} })(), STOP_CAP_MS, timers);
       stopTracks(st);
       if (gen === S.gen) { S.listed = false; emit(); }

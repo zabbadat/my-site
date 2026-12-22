@@ -188,6 +188,55 @@ function timers() {
     check("with no share and no clipboard, the watch link is returned for a manual copy", r5.ok === false && r5.via === "manual" && r5.link === link);
   }
 
+  // ---- Hive wall opt-in: publish with the live code, unpublish with the SAME code on Stop live ----
+  {
+    const H = require("../hive-live-wall.js");
+    const docs = {}, intervals = {}, calls = { publish: [], unpublish: [], deleted: [] };
+    let nextT = 1;
+    const F = {
+      db: {}, doc: (db, coll, code) => coll + "/" + code,
+      setDoc: async (ref, d) => { docs[ref] = Object.assign({}, d); },
+      updateDoc: async (ref, d) => { docs[ref] = Object.assign(docs[ref] || {}, d); },
+      deleteDoc: async (ref) => { calls.deleted.push(ref); delete docs[ref]; },
+      serverTimestamp: () => Date.now()
+    };
+    // Same contract as the hive-live-wall.js browser bridge: publish writes hiveLive/{code} and starts a 20 s heartbeat;
+    // unpublish stops that heartbeat and deletes the doc.
+    const hive = {
+      async publish(info) {
+        calls.publish.push(info && info.code);
+        if (!H.isValidCode(info && info.code) || !info.uid) return false;
+        await F.setDoc(F.doc(F.db, H.COLL, info.code), { uid: info.uid, code: info.code, pic: "/zd-square.png", viewers: 0, startedAt: F.serverTimestamp(), updatedAt: F.serverTimestamp() });
+        if (intervals[info.code]) clearInterval(intervals[info.code]);
+        intervals[info.code] = nextT++;
+        return true;
+      },
+      async unpublish(info) {
+        const code = info && info.code;
+        calls.unpublish.push(code);
+        if (code && intervals[code]) delete intervals[code];
+        if (!H.isValidCode(code)) return false;
+        await F.deleteDoc(F.doc(F.db, H.COLL, code));
+        return true;
+      }
+    };
+    const state = { starts: 0, stops: 0 };
+    const sess = WL.createSession({
+      wrapId: "camWrap", root: { ZabHiveLive: hive }, user: { uid: "u1" }, isSignedIn: () => true, sig: fakeSig(), caster: fakeCasterFactory(state),
+      capture: async () => fakeStream(), shieldWaitMs: 0
+    });
+    sess.setListed(true);
+    const live = await sess.goLive();
+    const code = live.code;
+    check("workout Go Live with Hive wall opt-in calls ZabHiveLive.publish with the live code", live.live === true && /^[A-HJ-NP-Z2-9]{5}$/.test(code) && calls.publish.length === 1 && calls.publish[0] === code && !!docs["hiveLive/" + code] && !!intervals[code]);
+    await sess.stop();
+    check("Stop live calls ZabHiveLive.unpublish with that exact code (not an empty string)", calls.unpublish.length === 1 && calls.unpublish[0] === code && calls.unpublish[0] !== "");
+    check("Stop live clears the Hive wall heartbeat timer and removes the hiveLive doc", !intervals[code] && Object.keys(intervals).length === 0 && calls.deleted.length === 1 && calls.deleted[0] === "hiveLive/" + code && !docs["hiveLive/" + code]);
+    check("Stop live still clears the session code after unpublishing", sess.snapshot().code === "" && sess.snapshot().listed === false);
+    const bridge = read("hive-live-wall.js");
+    check("hive-live-wall.js unpublish stops the per-code heartbeat interval before deleting hiveLive/{code}", /async function unpublishWorkout\(info\) \{\s*var code = info && info\.code;\s*if \(code && pubTimers\[code\]\) \{ clearInterval\(pubTimers\[code\]\); delete pubTimers\[code\]; \}/.test(bridge) && /F\.deleteDoc\(F\.doc\(F\.db, COLL, code\)\)/.test(bridge));
+  }
+
   const ok = R.filter(Boolean).length;
   console.log("\n" + ok + "/" + R.length + " passed");
   process.exit(ok === R.length ? 0 : 1);
