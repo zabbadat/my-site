@@ -1721,8 +1721,8 @@ try{
     </figure>
   </div>
   <section class="zh-prove-section" id="proveSection" aria-label="Prove it non-robot live stream">
-    <button class="btn zh-prove" id="proveBtn" type="button" aria-label="press to prove non-robot">press to prove non-robot</button>
-    <p class="zh-hero-bpp-row"><button type="button" class="bpp-room-btn" id="bppSelectHereHero" aria-controls="bpp" aria-expanded="false">brand profile select here</button></p>
+    <button class="btn zh-prove" id="proveBtn" type="button" aria-label="Press to go live &amp; grow your hive">Press to go live &amp; grow your hive</button>
+    <p class="zh-hero-bpp-row"><button type="button" class="bpp-room-btn" id="bppSelectHereHero" aria-controls="bpp" aria-expanded="false">brand profile picture select here</button></p>
     <p class="zh-hero-dict-row"><span class="zh-hero-dict-text" id="proveDictBtn">Earn <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span>, prove non-AI.</span></p>
     <p class="zh-prove-hint" id="proveHint">Go live, grow your hive.</p>
     <p class="zh-hive-nod" id="heroHiveNod"><svg class="zab-bee" viewBox="0 0 32 24" width="22" height="17" aria-hidden="true" focusable="false"><ellipse cx="12" cy="7" rx="5" ry="3" fill="#FFFDF7" fill-opacity=".85" stroke="#C4A574" stroke-width=".6" transform="rotate(-25 12 7)"/><ellipse cx="18.5" cy="6.5" rx="4.5" ry="2.8" fill="#FFFDF7" fill-opacity=".7" stroke="#C4A574" stroke-width=".6" transform="rotate(20 18.5 6.5)"/><ellipse cx="15" cy="14" rx="8" ry="5.2" fill="#F2B233" stroke="#3B2608" stroke-width="1"/><path d="M12.5 9.4v9.2M17 9.1v9.8" stroke="#3B2608" stroke-width="1.8"/><circle cx="24.2" cy="13.2" r="2.6" fill="#3B2608"/><path d="M7 14l-3.2.8" stroke="#3B2608" stroke-width="1.2" stroke-linecap="round"/><path d="M26.3 11.6l2-2.2M26.6 12.6l2.6-.6" stroke="#3B2608" stroke-width=".8" stroke-linecap="round"/></svg><span>Straight from the hive.</span></p>
@@ -1739,7 +1739,7 @@ try{
         </ol>
         <p class="zd-dict-line zd-dict-final">drop your tuts.</p>
       </div>
-      <p class="zd-dict-line zd-dict-grow">Grow your own hive.</p>
+      <p class="zd-dict-line zd-dict-grow">Go live, grow your own hive.</p>
       <p class="zd-dict-line zd-dict-host"><a class="zd-host-btn" href="#host-hive">Inquire about hosting your own honey beehive.</a></p>
     </div>
   </div>
@@ -3009,9 +3009,11 @@ html.proof-fs-open,html.proof-fs-open body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.zh-prove-section .btn.zh-prove{transition:none}.zh-prove-section .btn.zh-prove:hover{transform:none}}
 .zh-title .zh-sub{margin:.6rem 0 0;font-size:clamp(.72rem,3.6vw,1.3rem);line-height:1.4;color:rgba(235,240,236,.78)}
 .zh-title .eyebrow{font-size:4.62vw;letter-spacing:.12em;opacity:.95;margin-bottom:.5rem;white-space:nowrap;text-align:center;width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
-.zh-title .zh-logo-band{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:clamp(13px,4.8vw,60px);margin:.6rem 0 .2rem;color:#fff}
-.zh-title .zh-logo-band > svg.tile-ic{display:block;flex:none;width:clamp(33px,10.4vw,88px);height:clamp(33px,10.4vw,88px)}
-.zh-title .zh-logo-band > svg.zab-ring{display:block;flex:none;width:clamp(13px,4.16vw,35px);height:clamp(13px,4.16vw,35px);margin:0 calc(-1 * clamp(5px,1.9vw,26px))}
+/* Dec 21 (owner): icon band above the proof / prove block larger, bolder and spread across the full length. */
+.zh-title .zh-logo-band{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:clamp(10px,3vw,48px);width:100%;max-width:1180px;margin:.8rem auto .4rem;padding:0 clamp(2px,1vw,12px);box-sizing:border-box;color:#fff}
+.zh-title .zh-logo-band > svg.tile-ic{display:block;flex:none;width:clamp(42px,13.2vw,112px);height:clamp(42px,13.2vw,112px);stroke-width:3}
+.zh-title .zh-logo-band > svg.zab-ring{display:block;flex:none;width:clamp(17px,5.3vw,45px);height:clamp(17px,5.3vw,45px);margin:0}
+.zh-title .zh-logo-band > svg.zab-ring circle{stroke-width:3.2}
 /* Honeycomb sheet (owner Dec 16, design review, owner go): one seamless flat-top hex tile (~72px across, lit from the top left, slight bevel) behind the cream hero and brand profile room, and the dark variant behind the definition and its Prove it non-AI row. Plain CSS + one small SVG each; no canvas, WebGL or JS. Desktop drifts a few px with scroll via a CSS scroll-driven animation; still on phones, coarse pointers and reduced motion. Off (plain backgrounds) while any camera, fullscreen view or the proof picture is open. */
 #proofRow.zh-proof-row,#proveSection.zh-prove-section,#bppRoom{background-image:none;background-repeat:repeat;background-size:72px 62.35px;background-position:0 0;background-attachment:scroll}
 #homeDictBlock.home-dict-block{background-color:#0b0f0e;background-image:none;background-repeat:repeat;background-size:72px 62.35px;background-position:0 0;background-attachment:scroll}
