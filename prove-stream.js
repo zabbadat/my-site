@@ -1098,7 +1098,7 @@
     clipNote("Saving the last 30 seconds\u2026 the live stream stays on.");
     if (!S.clipper) startLiveClipper();
     if (!S.clipper) { clipNote("This browser can't save clips. Try the latest Safari, Chrome or Edge."); return; }
-    S.clipper.clipLast30().then(function (r) { if (r && r.blob) presentClipBlob(r.blob, "last30"); });
+    S.clipper.clipLast30().then(function (r) { if (!(S.caster || S.whip)) return; if (r && r.blob) presentClipBlob(r.blob, "last30"); });
   }
   function appleMobile() {
     try { return /iP(hone|ad|od)/.test(root.navigator.userAgent || "") || (root.navigator.platform === "MacIntel" && root.navigator.maxTouchPoints > 1); } catch (e) { return false; }

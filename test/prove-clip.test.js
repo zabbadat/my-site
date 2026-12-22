@@ -97,7 +97,8 @@ check("post-stream: trim bar with start/end handles, start time, end time and tr
 check("post-stream: trim chrome is squared pixel borders with 44px handles",
   /\.clip-trim\{[^}]*border:2px solid #c6ff00/.test(page) && /\.clip-trim\{[^}]*border-radius:0/.test(page) && /\.clip-trim-h\{[^}]*width:44px;height:44px/.test(page) && /\.clip-trim-bar\{[^}]*height:44px/.test(page));
 check("post-stream: ending a live stream finishes the auto recording and opens the Share/Save review with the trim bar",
-  /async function goOffline\(\) \{ finishLiveClip\(\); wallRemove\(\);/.test(js) && /showTrimForBlob\(blob\)/.test(js) && /id="clipTrim"/.test(page));
+  /async function goOffline\(\) \{ finishLiveClip\(\); wallRemove\(\);/.test(js) && /showTrimForBlob\(blob\)/.test(js) && /id="clipTrim"/.test(page)
+  && /rec\.auto \? "Stream recording ready\. Trim start and end\."/.test(js) && /if \(!\(S\.caster \|\| S\.whip\)\) return; if \(r && r\.blob\) presentClipBlob\(r\.blob, "last30"\)/.test(js));
 check("export path uses 1.8 Mbps / 96 kbps (Save clip and clip tools)",
   /CLIP_VIDEO_BPS = 1800000/.test(js) && /CLIP_AUDIO_BPS = 96000/.test(js) && /videoBitsPerSecond: CLIP_VIDEO_BPS, audioBitsPerSecond: CLIP_AUDIO_BPS/.test(js)
   && /CLIP_VIDEO_BPS = 1800000/.test(clipJs) && /CLIP_AUDIO_BPS = 96000/.test(clipJs));
@@ -153,8 +154,9 @@ async function browser() {
     const dragged = await p.evaluate(() => ({ start: document.getElementById("clipTrimStart").textContent, end: document.getElementById("clipTrimEnd").textContent, dur: document.getElementById("clipTrimDur").textContent }));
     check("browser: dragging trim handles updates start, end and duration", (dragged.start !== before.start || dragged.end !== before.end) && dragged.dur !== "00:00", JSON.stringify({ before, dragged }));
     await p.evaluate(() => window.ZabProve.goOffline()); await p.waitForTimeout(2000);
-    const ended = await p.evaluate(() => ({ live: !!(window.ZabProve._state.caster || window.ZabProve._state.whip), box: !document.getElementById("clipBox").hidden, trim: !document.getElementById("clipTrim").hidden, btnHidden: document.getElementById("proveClip30Btn").hidden, note: document.getElementById("clipNote").textContent }));
+    const ended = await p.evaluate(() => ({ live: !!(window.ZabProve._state.caster || window.ZabProve._state.whip), box: !document.getElementById("clipBox").hidden, trim: !document.getElementById("clipTrim").hidden, btnHidden: document.getElementById("proveClip30Btn").hidden, note: document.getElementById("clipNote").textContent, heading: document.getElementById("clipBoxText").textContent }));
     check("browser: ending the stream hides the 30 s button and keeps the trim review", !ended.live && ended.box && ended.trim && ended.btnHidden, JSON.stringify(ended));
+    check("browser: ending the stream replaces the last-30s card heading with the full recording review", ended.heading === "Stream recording ready. Trim start and end." && /Stream ended/.test(ended.note), JSON.stringify(ended));
     await p.evaluate(() => {
       window.__saved = [];
       const a = document.getElementById("clipSaveLink");
