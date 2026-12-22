@@ -748,5 +748,14 @@
     root.addEventListener("pagehide", function () { try { S.raw && S.raw.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} if (S.caster) S.caster.stop(); if (S.whip) { try { S.whip.pc.close(); } catch (e) {} if (S.whip.session) { try { root.fetch(S.whip.session, { method: "DELETE", keepalive: true }); } catch (e) {} } } wallRemove(); });
     paintButtons();
   }
-  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", wire); else wire();
+  // Home page loads this file for the shared helpers (workout Go live). Only the prove page wires the camera UI.
+  function provePage() {
+    try { if (doc.querySelector && (doc.querySelector("#proofHost") || doc.querySelector("#proofWatch"))) return true; } catch (e) {}
+    try {
+      var path = String((root.location && (root.location.pathname || root.location.href)) || "");
+      if (/prove(\.html)?([?#]|$)/i.test(path) || /\/prove(\.html)?$/i.test(path.split("?")[0])) return true;
+    } catch (e2) {}
+    return false;
+  }
+  if (provePage()) { if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", wire); else wire(); }
 })(typeof window !== "undefined" ? window : (typeof global !== "undefined" ? global : this));

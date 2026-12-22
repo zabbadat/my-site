@@ -793,6 +793,7 @@
       }
     }
     function stopCoolingCam() {
+      try { if (root.ZabWorkoutLive && root.ZabWorkoutLive.stopFor) root.ZabWorkoutLive.stopFor("coolingWrap"); } catch (eLive) {}
       camLoopId += 1;
       camSeq += 1;
       try { if (root.ZabRec && root.ZabRec.onFs) root.ZabRec.onFs("coolingWrap", false); } catch (e0) {}

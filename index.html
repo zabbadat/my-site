@@ -943,6 +943,26 @@ body:has(#plankWrap.cam-fs) #plankStatus,body:has(#plankWrap:fullscreen) #plankS
 .cam-end-btn[hidden]{display:none!important}
 #tbCamWrap,#plankWrap{position:relative}
 .cam-fs > .cam-end-btn{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+/* Workout Go live: squared broadcast-monitor dock. Overlay only; never covers End set, never touches counting. */
+.wl-dock{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:min(18.5rem,58vw);pointer-events:none}
+.wl-dock>*{pointer-events:auto}
+.wl-btn{min-height:44px;min-width:44px;padding:.4rem .75rem;border-radius:0;border:2px solid #7dff7d;background:#080612;color:#7dff7d;font:700 .72rem/1.2 "Press Start 2P",ui-monospace,monospace;letter-spacing:.04em;cursor:pointer;box-shadow:0 0 0 1px #000, inset 0 0 0 1px rgba(125,255,125,.25)}
+.wl-btn:disabled{opacity:.55;cursor:wait}
+.wl-btn.wl-stop{border-color:#ff3b30;color:#ffb4ae}
+.wl-box{width:100%;box-sizing:border-box;padding:.45rem .55rem;border:2px solid #ff3b30;border-radius:0;background:#080612;color:#e8ffe8;font:600 .72rem/1.35 ui-monospace,Menlo,Consolas,monospace;text-align:left}
+.wl-box[hidden],.wl-btn[hidden],.wl-hive[hidden]{display:none!important}
+.wl-tally{display:inline-block;margin:0 0 .25rem;padding:.22rem .4rem;border:1px solid #ff3b30;color:#ff3b30;letter-spacing:.16em;font:700 .62rem/1.45 "Press Start 2P",ui-monospace,monospace}
+.wl-dock.is-reconnect .wl-tally{border-color:#ffd84a;color:#ffd84a}
+.wl-box code{font-size:.95rem;font-weight:800;letter-spacing:.14em;color:#7dff7d}
+.wl-link{display:block;margin:.25rem 0;color:#c6ff00;word-break:break-all;user-select:all;-webkit-user-select:all}
+.wl-status{margin:.3rem 0 0;min-height:1.1em;color:#ffe14d}
+.wl-hive{display:flex;align-items:center;gap:.35rem;margin:.3rem 0 0;color:#e8ffe8}
+.wl-out{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;left:0;bottom:0;z-index:0}
+#coolingWrap .wl-dock,#plankWrap .wl-dock,#camWrap .wl-dock{z-index:8}
+.cam-fs > .wl-dock{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+/* Plank full screen hoists #plankMsg / #plankStatus above the wrap (z-index 10001). Keep the live dock above those bars. */
+body:has(#plankWrap.cam-fs) #plankWrap .wl-dock,body:has(#plankWrap:fullscreen) #plankWrap .wl-dock,body:has(#plankWrap:-webkit-full-screen) #plankWrap .wl-dock{z-index:10002;bottom:calc(10.6rem + env(safe-area-inset-bottom,0px))}
+#plankWrap .wl-dock{z-index:10002}
 
 /* Washers live camera full screen (single + split): CSS-fixed .cam-fs (iOS-safe).
    Solo/cast: the live camera fills the phone to the top edge (PFP cover unchanged, object-fit contain, object-position default/center so the shield stays aligned). Score, time, names, scoring keys, Undo and Submit stay hidden. End and More are small bottom pills; More opens the extra controls sheet. Watch-both split view is unchanged. Exit is End, browser Back / the phone back gesture, or Escape. */
@@ -2422,6 +2442,18 @@ html.zab-cooling-fs #pinHead,html.zab-cooling-fs nav,html.zab-cooling-fs #sessio
             <span class="cooling-cam-pill" id="coolingCamLabel">Sitkari</span>
           </div>
           <button class="btn ghost cam-end-btn cooling-cam-stop" id="coolingCamStopBtn" type="button" hidden style="cursor:pointer">Stop</button>
+          <div class="wl-dock" data-wl="coolingWrap">
+            <button type="button" class="wl-btn" data-wl-go>Go live</button>
+            <button type="button" class="wl-btn wl-stop" data-wl-stop hidden>Stop live</button>
+            <div class="wl-box" data-wl-box hidden>
+              <div class="wl-tally">LIVE</div>
+              <div>CODE <code data-wl-code>-----</code> · <span data-wl-viewers>0 viewers</span></div>
+              <div class="wl-link" data-wl-link></div>
+              <button type="button" class="wl-btn" data-wl-share>Share</button>
+              <label class="wl-hive" data-wl-hive hidden><input type="checkbox" data-wl-hive-on> List on Hive live</label>
+              <p class="wl-status" data-wl-status role="status" aria-live="polite"></p>
+            </div>
+          </div>
         </div>
         <div class="cooling-ring-wrap" id="coolingAlignRing" hidden aria-hidden="true">
           <svg viewBox="0 0 120 120" width="96" height="96" focusable="false">
@@ -3214,6 +3246,18 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
       <button class="btn ghost" id="camFsBtn" type="button">Full screen</button>
       <button class="btn cam-end-btn" id="camEndBtn" type="button" aria-label="End set and turn the camera off">End set</button>
       <video id="camVid" autoplay playsinline muted style="width:100%;border-radius:0 0 14px 14px;background:#101816;transform:scaleX(-1);display:block"></video>
+      <div class="wl-dock" data-wl="camWrap">
+        <button type="button" class="wl-btn" data-wl-go>Go live</button>
+        <button type="button" class="wl-btn wl-stop" data-wl-stop hidden>Stop live</button>
+        <div class="wl-box" data-wl-box hidden>
+          <div class="wl-tally">LIVE</div>
+          <div>CODE <code data-wl-code>-----</code> · <span data-wl-viewers>0 viewers</span></div>
+          <div class="wl-link" data-wl-link></div>
+          <button type="button" class="wl-btn" data-wl-share>Share</button>
+          <label class="wl-hive" data-wl-hive hidden><input type="checkbox" data-wl-hive-on> List on Hive live</label>
+          <p class="wl-status" data-wl-status role="status" aria-live="polite"></p>
+        </div>
+      </div>
     </div>
     <div class="note" id="challengeResult" hidden></div>
    <p class="note" id="camNote">Lean your phone up in front of you, camera facing you, shoulders and hands in frame. The camera counts each full rep. Video stays on this phone.</p>
@@ -3357,6 +3401,18 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
         <p class="plank-side-prompt" id="plankSidePrompt" hidden aria-live="polite"></p>
       </div>
       <button class="btn cam-end-btn" id="plankEndBtn" type="button" aria-label="End set and turn the camera off">End set</button>
+      <div class="wl-dock" data-wl="plankWrap">
+        <button type="button" class="wl-btn" data-wl-go>Go live</button>
+        <button type="button" class="wl-btn wl-stop" data-wl-stop hidden>Stop live</button>
+        <div class="wl-box" data-wl-box hidden>
+          <div class="wl-tally">LIVE</div>
+          <div>CODE <code data-wl-code>-----</code> · <span data-wl-viewers>0 viewers</span></div>
+          <div class="wl-link" data-wl-link></div>
+          <button type="button" class="wl-btn" data-wl-share>Share</button>
+          <label class="wl-hive" data-wl-hive hidden><input type="checkbox" data-wl-hive-on> List on Hive live</label>
+          <p class="wl-status" data-wl-status role="status" aria-live="polite"></p>
+        </div>
+      </div>
     </div>
     <p class="note" id="plankStatus" aria-live="polite">Clock starts on a proper plank.</p>
     <p class="fine">Every camera hold of 10 seconds or more counts as one set. New hold starts the next set without stopping the camera. Signed-in holds post to the Plank House board and today's sets board. Unsigned stays on this phone. Video never uploads.</p>
@@ -3819,6 +3875,8 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
   <script src="/zabba-match.js"></script>
   <script src="/match-pfp-cam.js"></script>
   <script src="/zabba-live.js"></script>
+  <script src="/prove-stream.js"></script>
+  <script src="/workout-live.js"></script>
   <script src="/washers-clock.js"></script>
   <script src="/washers-voice.js"></script>
   <script src="/washers-live-controls.js"></script>
@@ -5949,6 +6007,7 @@ function showCamBox(wrapId, vid) {
 }
 function stopCam() {
   if (typeof endPushOnCameraStop === "function") endPushOnCameraStop();
+  try { if (window.ZabWorkoutLive && window.ZabWorkoutLive.stopFor) window.ZabWorkoutLive.stopFor("camWrap"); } catch (e) {}
   cancelPushStart("Start cancelled.");
   if (typeof openCam === "function") openCam.seq = (openCam.seq || 0) + 1; // a camera still opening is dropped
   poseLoopOn = false; poseLoopId += 1;
@@ -6320,6 +6379,7 @@ function cancelPlankStart() {
 function stopPlankCam() {
   sessionTouch();
   if (plankHold && !plankSaved) { const r = plankHold.stop(performance.now()); plankEnded(r); }
+  try { if (window.ZabWorkoutLive && window.ZabWorkoutLive.stopFor) window.ZabWorkoutLive.stopFor("plankWrap"); } catch (e) {}
   plankLoop = false; plankPreview = false; plankLoopId += 1;
   try { if (window.ZabPfp && window.ZabPfp.clear) window.ZabPfp.clear("plankVid"); } catch (e) {}
   plankSessionStartedAt = 0;
@@ -6716,6 +6776,7 @@ const auth = getAuth(app);
 await setPersistence(auth, browserLocalPersistence).catch(() => {});
 window.zabbaAuth = auth;
 const db = getFirestore(app);
+try { const proofFs = { db, auth, doc, collection, query, where, setDoc, updateDoc, onSnapshot, serverTimestamp, arrayUnion, Timestamp }; if (window.ZabProve && window.ZabProve.setFirestore) window.ZabProve.setFirestore(proofFs); if (window.ZabWorkoutLive && window.ZabWorkoutLive.setFirestore) window.ZabWorkoutLive.setFirestore(proofFs); } catch (e) {}
 // PFP picker (bpp.js): the member's pick and own pictures live under bppPics/{uid} (rules: owner only, PNG data URLs
 // conformed to the built-in PFP, config/bpp.membersOnly gate). Visual only; nothing here touches counting or scores.
 const bppFs = {
@@ -8746,6 +8807,7 @@ function dailyDocSub(u) {
 }
 onAuthStateChanged(auth, (u) => { showUser(u); zabOnUser(u); if (dailySyncOff) { dailySyncOff(); dailySyncOff = null; } if (liveWalkOff) { liveWalkOff(); liveWalkOff = null; } liveRemote = null; paintLiveRemote(); if (u && LW && WS) { liveWalkOff = onSnapshot(doc(db, "liveWalk", u.uid), (d) => { const x = d.exists() ? d.data() : null; liveRemote = x ? { d: x, u: x.updatedAt && x.updatedAt.toMillis ? x.updatedAt.toMillis() : 0, rx: Date.now() } : null; paintLiveRemote(); }, () => {}); } if (u && daily && DS) { daily.checkDay(); dailyDocSub(u); } if (!u && tbCodeCur) tbExit(); if (!u) { if (battleOff) battleOff(); battleOff = null; battleRoom = null; battleCode = null; paintBattle(); } else { resumeBattle(u); paintBattle(); tbResume(u); } tbPaint(); if (!u && glbCodeCur) glbExit(); else if (u) glbResume(u); glbPaint(); if (typeof loadGlbRecord === "function") loadGlbRecord(); if (typeof loadBattleRecord === "function") loadBattleRecord(); if (typeof paintPushTutRecord === "function") paintPushTutRecord(); if (window.ZabLimboPage && window.ZabLimboPage.paintRecord) window.ZabLimboPage.paintRecord(); if (!u && wbCodeCur) wbExit(); else if (u) wbResume(u); if (!u && waCodeCur) waExit(); else if (u) waResume(u); wbPaint(); bbOnUser(u); renderPush(); if (window.ZabbaMembers) window.ZabbaMembers.onUser(u, { watch: (uid, cb) => onSnapshot(doc(db, "members", uid), (d) => cb(d.exists() ? d.data() : null), () => cb(null)) }); merger.onSignedIn(u).catch(() => {}); /* a pending account merge finishes the moment the person is in as the existing account */ });
 onAuthStateChanged(auth, () => { if (typeof paintSectionRecords === "function") paintSectionRecords(); }); // after showUser sets currentUser: sign in / out shows or hides the written PR lines
+onAuthStateChanged(auth, (u) => { try { if (window.ZabWorkoutLive && window.ZabWorkoutLive.setUser) window.ZabWorkoutLive.setUser(u); } catch (e) {} });
 /* ---- Zabba Washers Live Match (zabba-match.js): remote 1v1, real washers on camera, each player scores their own pack of 3,
    turns alternate with a 45 s clock, first to 21. Shared doc matches/{code}; both phones follow it with onSnapshot. ---- */
 const ZM = window.ZabbaMatch;
