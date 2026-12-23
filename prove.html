@@ -296,6 +296,9 @@ html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:
     <style id="liveFromHiveCss">
     .lfh-banner{width:100vw;max-width:100vw;margin:.9rem 0 1rem calc(50% - 50vw);box-sizing:border-box;background:#0D0D0D;color:#D4A017;padding:clamp(1.2rem,4vw,3rem) 3vw;text-align:center;overflow:hidden;border-top:3px solid #D4A017;border-bottom:3px solid #D4A017}
     .lfh-banner .lfh-text{margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(3.6rem,19.5vw,15rem);line-height:.92;letter-spacing:-.02em;color:#D4A017}
+    @media (max-width:430px){.lfh-banner{padding:.85rem 4vw .95rem;margin:.55rem 0 .7rem calc(50% - 50vw)}.lfh-banner .lfh-text{font-size:clamp(2.7rem,16.5vw,4.2rem)}}
+    .prove-steady-tip{margin:0;padding:.2rem .55rem;font-size:.78rem;line-height:1.3;color:#f2f5f3;text-align:center;max-width:22rem}
+    .prove-wrap.cam-fs.is-live #proveSteadyTip,.prove-wrap.cam-fs.is-rec #proveSteadyTip{display:none!important}
     </style>
     <p id="coverNote" class="note small"></p>
     <div class="cover-pick"><button type="button" class="cover-pill" id="coverPillPage" data-cover-open data-cover-aria aria-haspopup="dialog" aria-expanded="false"><img class="cover-thumb" src="/zd-square.png" alt="" width="36" height="36"><span data-cover-label>Choose the picture that covers your face.</span></button></div>
@@ -333,6 +336,7 @@ html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:
         </div>
         <button type="button" class="hive-opt" id="hiveWallOptRow" role="switch" aria-checked="true" aria-describedby="hiveWallOptHint"><span class="hive-sw" id="hiveWallOpt" aria-hidden="true"></span><span class="hive-opt-txt"><span class="hive-opt-lbl">List on the Hive live wall so anyone on zabbadat.com can watch</span><span class="hive-opt-hint" id="hiveWallOptHint">On by default. Turn it off to stay link-only: only people with your watch link can watch.</span></span></button>
         <p class="prove-consent small" id="proveConsentLine" hidden>Going live lets anyone with the link watch. By tapping Go live you confirm you are 18 or older. Only you in frame. Your face stays covered.</p>
+        <p class="prove-steady-tip" id="proveSteadyTip">Prop or mount your phone steady for the tightest face cover.</p>
         <div class="btns">
           <button type="button" class="btn" id="proofLiveBtn" disabled>Go live</button>
           <button type="button" class="btn ghost" id="proveMuteBtn" hidden aria-pressed="false">Mute</button>
@@ -384,7 +388,7 @@ html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:
   </section>
 
   <section id="proofWatch" hidden>
-    <h2>Watching a proof of any action <code id="proofWatchCode"></code></h2>
+    <h2>Live from the hive <code id="proofWatchCode"></code></h2>
     <div class="stage"><video id="proofWatchVid" autoplay playsinline muted webkit-playsinline></video></div>
     <p id="watchNote" class="note">Connecting&hellip;</p>
     <div class="btns"><button type="button" class="btn" onclick="var v=document.getElementById('proofWatchVid');v.muted=!v.muted;this.textContent=v.muted?'Turn sound on':'Mute';">Turn sound on</button>

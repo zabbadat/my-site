@@ -26,7 +26,7 @@
   var isNode = typeof module !== "undefined" && module.exports && typeof require === "function";
   var PF = isNode ? require("./pfp.js") : (root && root.ZabPfp);
   function lib() { return PF || (root && root.ZabPfp) || null; }
-  var P = { pad: 1.15, faceScore: 0.15, faceK: 0.95, lockFrames: 2, shrinkK: 0.04, staleMs: 700, fps: 24, maxW: 1280, logo: "/zd-square.png", fitScore: 0.3, headFromFace: 1.30, headMargin: 1.15 };
+  var P = { pad: 1.15, faceScore: 0.15, faceK: 0.95, lockFrames: 2, shrinkK: 0.04, staleMs: 700, fps: 24, maxW: 1280, logo: "/zd-square.png", fitScore: 0.3, headFromFace: 1.30, headMargin: 1.15, safetyPad: 1.10 };
   var CODE_LEN = 5, ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   var ACTIONS = [{ id: "any", label: "Any real action" }];
   var COVERS = ["bpp", "logo"]; // Brand Profile Picture pick, else the built-in Zabbadat logo (never the Google/X photo)
@@ -61,7 +61,7 @@
     // Head extent = face-landmark radius x headFromFace (1.30). That factor reaches the skull above the ears
     // and the chin below the nose, which the eye/nose/ear box does not include. The cover is headMargin (1.15) times that head.
     var fit = faceFit(kps, w, h);
-    if (fit) return { x: fit.x, y: fit.y, r: fit.r, src: c.src || "head" };
+    if (fit) return padCover({ x: fit.x, y: fit.y, r: fit.r, src: c.src || "head" });
     // Dec 21 (owner): when an eye drops under the confident score the old path fell back to the pfp.js
     // shoulder-width circle (portrait selfie radius ~540-650 px, most of the frame) and stayed big while the
     // eyes flickered. If the face is still located (a confident nose, or one confident eye), size the disc to
@@ -71,10 +71,15 @@
       var lr = loose.r;
       // every confident face point stays inside, except an ear the loose fit judged to be off the head
       face.forEach(function (k) { if (/ear$/.test(k.name || "") && !loose.kept[k.name]) return; if (d0(k, loose) + loose.unit * 0.25 > lr) lr = d0(k, loose) + loose.unit * 0.25; });
-      lr = Math.min(lr, r); // never larger than the older cover it replaces
-      return { x: loose.x, y: loose.y, r: lr, src: c.src || "head" };
+      lr = Math.max(lr, loose.r); // never shrink below the head-sized cover the loose fit needs
+      if (r > 0 && r >= loose.r) lr = Math.min(lr, r); // still cap a runaway disc at the older cover when that cover is at least head-sized
+      return padCover({ x: loose.x, y: loose.y, r: lr, src: c.src || "head" });
     }
-    return { x: x0, y: y0, r: r, src: c.src || "" };
+    return padCover({ x: x0, y: y0, r: r, src: c.src || "" });
+  }
+  function padCover(c) {
+    if (!c || !(c.r > 0)) return c;
+    return { x: c.x, y: c.y, r: c.r * (P.safetyPad || 1), src: c.src || "" };
   }
   // Head-sized cover. Null when the eyes are not both confident, so the older sizing stays for those frames.
   // Face extent is the radius of the eye/nose/ear box (a far ear is dropped). Head extent is that radius times
@@ -154,35 +159,50 @@
   // A move smaller than the hysteresis band does not move the target. A missed detection holds the last
   // disc; after lostMs the sample is null and the frame can go to the blanket.
   function createCoverMotion(opts) {
-    // Dec 21 (owner): smoother tracking, and a cover that shrinks promptly when the person backs up.
-    // Position time constant 110 -> 150 ms (less jitter); radius 180 ms growing, 110 ms shrinking;
-    // shrink speed cap 220 -> 900 px/s (grow stays 220). Fail closed: the drawn disc is never allowed to
-    // leave the latest detected cover circle uncovered (see contain()).
-    var o = Object.assign({ tauMs: 150, tauRMs: 180, tauRShrinkMs: 110, hystPx: 1.5, hystR: 0.04, maxV: 720, maxVr: 220, maxVrShrink: 900, lostMs: 1200, sliceMs: 16 }, opts || {});
+    // Dec 23 (owner live phone test): selfie-range handheld motion lagged and the cover radius pulsed.
+    // Position easing is velocity-adaptive (follow fast when the head jumps, keep 150 ms easing when still).
+    // Radius holds an expanded size for holdShrinkMs before a slow shrink, so shake does not chatter.
+    // Fail closed: contain() runs on every integrate, including missed detections, and again right after
+    // setTarget stores the new cover circle. The drawn disc never leaves the latest needed cover uncovered.
+    var o = Object.assign({ tauMs: 150, tauFastMs: 42, fastPx: 16, tauRMs: 180, tauRShrinkMs: 280, hystPx: 1.5, hystR: 0.04, maxV: 720, maxVFast: 1800, maxVr: 220, maxVrShrink: 160, holdShrinkMs: 300, lostMs: 1200, sliceMs: 16 }, opts || {});
     var st = null;
-    function aim(c) {
-      if (!st.have) { st.tx = c.x; st.ty = c.y; st.tr = c.r; st.x = c.x; st.y = c.y; st.r = c.r; st.have = true; st.src = c.src || ""; return; }
+    function aim(c, now) {
+      if (!st.have) { st.tx = c.x; st.ty = c.y; st.tr = c.r; st.x = c.x; st.y = c.y; st.r = c.r; st.have = true; st.src = c.src || ""; st.heldR = c.r; st.holdUntil = now + o.holdShrinkMs; return; }
       if (Math.hypot(c.x - st.tx, c.y - st.ty) >= o.hystPx) { st.tx = c.x; st.ty = c.y; }
-      if (Math.abs(c.r - st.tr) >= Math.max(1.25, st.tr * o.hystR)) st.tr = c.r;
+      if (c.r >= st.tr - 0.01) {
+        st.tr = Math.max(st.tr, c.r); st.heldR = Math.max(st.heldR || 0, st.tr); st.holdUntil = now + o.holdShrinkMs;
+      } else if (now < (st.holdUntil || 0)) {
+        st.tr = Math.max(st.tr, st.heldR || st.r);
+      } else if (Math.abs(c.r - st.tr) >= Math.max(1.25, st.tr * o.hystR)) {
+        st.tr = c.r;
+      }
       if (c.src) st.src = c.src;
       st.need = { x: c.x, y: c.y, r: c.r };
     }
     function integrate(now) {
       if (!st) return;
       var left = now - st.t;
-      if (!(left > 0)) { st.t = now; return; }
+      if (!(left > 0)) { st.t = now; contain(); return; }
       if (left > 250) left = 250; // a stall is not a teleport
       while (left > 0.01) {
         var step = Math.min(o.sliceMs, left), dt = step / 1000, dist, cap, dx, dy, dr, rcap;
-        dx = (st.tx - st.x) * (1 - Math.exp(-step / o.tauMs));
-        dy = (st.ty - st.y) * (1 - Math.exp(-step / o.tauMs));
-        dist = Math.hypot(dx, dy); cap = o.maxV * dt;
+        var jump = Math.hypot(st.tx - st.x, st.ty - st.y);
+        var fast = jump >= o.fastPx;
+        var tau = fast ? o.tauFastMs : o.tauMs;
+        dx = (st.tx - st.x) * (1 - Math.exp(-step / tau));
+        dy = (st.ty - st.y) * (1 - Math.exp(-step / tau));
+        dist = Math.hypot(dx, dy); cap = (fast ? o.maxVFast : o.maxV) * dt;
         if (dist > cap && dist > 0) { dx *= cap / dist; dy *= cap / dist; }
         st.x += dx; st.y += dy;
-        var shrinking = st.tr < st.r;
-        dr = (st.tr - st.r) * (1 - Math.exp(-step / (shrinking ? o.tauRShrinkMs : o.tauRMs)));
-        rcap = (shrinking ? o.maxVrShrink : o.maxVr) * dt;
-        if (Math.abs(dr) > rcap) dr = (dr < 0 ? -1 : 1) * rcap;
+        var caughtUp = Math.hypot(st.tx - st.x, st.ty - st.y) < 6;
+        var holding = (!caughtUp) || (now < (st.holdUntil || 0) && st.r >= (st.heldR || 0) - 0.5);
+        var shrinking = !holding && st.tr < st.r;
+        if (holding && st.tr < st.r) { dr = 0; }
+        else {
+          dr = (st.tr - st.r) * (1 - Math.exp(-step / (shrinking ? o.tauRShrinkMs : o.tauRMs)));
+          rcap = (shrinking ? o.maxVrShrink : o.maxVr) * dt;
+          if (Math.abs(dr) > rcap) dr = (dr < 0 ? -1 : 1) * rcap;
+        }
         st.r += dr;
         left -= step; st.t += step;
       }
@@ -190,19 +210,20 @@
       contain();
     }
     // Fail closed while easing: the drawn disc must contain the latest detected cover circle, so a lagging
-    // position or a fast shrink can never show an edge of the face. Grows the drawn radius only.
+    // position or a shrink can never show an edge of the face. Grows the drawn radius only.
+    // Runs during missed detections too (lostAt set): the last needed circle stays covered until lostMs.
     function contain() {
-      if (!st || !st.need || st.lostAt) return;
+      if (!st || !st.need) return;
       var need = Math.hypot(st.need.x - st.x, st.need.y - st.y) + st.need.r;
-      if (st.r < need) st.r = need;
+      if (st.r < need) { st.r = need; st.heldR = Math.max(st.heldR || 0, need); st.holdUntil = Math.max(st.holdUntil || 0, (st.t || 0) + 300); }
     }
     return {
       reset: function () { st = null; },
       setTarget: function (c, now) {
         now = +now || 0;
         if (!c || !(c.r > 0)) return;
-        if (!st || now < (st.t || 0)) st = { x: c.x, y: c.y, r: c.r, tx: c.x, ty: c.y, tr: c.r, t: now, seen: now, lostAt: 0, have: true, src: c.src || "", need: { x: c.x, y: c.y, r: c.r } };
-        else { integrate(now); st.lostAt = 0; st.seen = now; aim(c); }
+        if (!st || now < (st.t || 0)) { st = { x: c.x, y: c.y, r: c.r, tx: c.x, ty: c.y, tr: c.r, t: now, seen: now, lostAt: 0, have: true, src: c.src || "", need: { x: c.x, y: c.y, r: c.r }, heldR: c.r, holdUntil: now + o.holdShrinkMs }; contain(); }
+        else { integrate(now); st.lostAt = 0; st.seen = now; aim(c, now); contain(); }
       },
       miss: function (now) { now = +now || 0; if (!st) return; if (!st.lostAt) st.lostAt = now; integrate(now); },
       holding: function (now) { return !!(st && st.have && (!st.lostAt || ( +now || 0) - st.seen < o.lostMs)); },

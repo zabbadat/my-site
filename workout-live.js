@@ -16,7 +16,12 @@
   var CAMS = {
     camWrap: { vid: "camVid", kind: "tuts", label: "TUTS / push-ups", feature: "pushups" },
     plankWrap: { vid: "plankVid", kind: "plank", label: "Plank", feature: "plank" },
-    coolingWrap: { vid: "coolingVid", kind: "breath", label: "Breathing", feature: "sitkari" }
+    coolingWrap: { vid: "coolingVid", kind: "breath", label: "Breathing", feature: "sitkari" },
+    zmCamWrap: { vid: "zmCamVid", kind: "zashers", label: "Zashers", feature: "washers" },
+    zmLiveSlot: { vid: "zlSelf", kind: "zashers", label: "Zashers", feature: "washers" },
+    sqWrap: { vid: "sqVid", kind: "squats", label: "Gyatt Squats", feature: "squats" },
+    glbCamWrap: { vid: "glbVid", kind: "limbo", label: "Limbo Battles", feature: "limbo battle" },
+    m21Wrap: { vid: "m21Vid", kind: "mirror21", label: "Mirror-21", feature: "mirror-21" }
   };
   var FPS = 24, STOP_CAP_MS = 3000, SHIELD_WAIT_MS = 2200, RECONNECT_MS = [800, 1600, 3200, 5000];
 
@@ -206,7 +211,7 @@
       if (!hiveDirectoryAvailable(g) || !S.code) return;
       try {
         var H = g.ZabHiveLive;
-        if (on && S.listed && H.publish) await H.publish({ code: S.code, kind: cam.kind, uid: userUid(), label: cam.label });
+        if (on && S.listed && H.publish) await H.publish({ code: S.code, kind: cam.kind, uid: userUid(), label: cam.label, pic: undefined });
         if (!on && H.unpublish) await H.unpublish({ code: S.code });
       } catch (e) {}
     }
@@ -547,6 +552,7 @@
     if (stop) stop.addEventListener("click", function () { onStop(wrapId); });
     if (share) share.addEventListener("click", function () { onShare(wrapId); });
     if (hiveOn) hiveOn.addEventListener("change", function () { var s = sessionFor(wrapId); s.setListed(!!hiveOn.checked); });
+    if (hiveOn && hiveOn.checked) sessionFor(wrapId).setListed(true);
     paintDock(wrapId);
   }
 

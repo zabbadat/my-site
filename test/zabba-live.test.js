@@ -102,6 +102,7 @@ FakePC.all = [];
   check("player A live -> signed-out viewer connects to seat 0 and gets A's camera track", states["v1:0"] === "live" && streams["v1:0"] && streams["v1:0"].track.id === "camA" && nA === 1);
   const pdoc = Object.entries(S.docs).find(([k]) => k.includes("/peers/"))[1];
   check("signaling doc: offer by viewer, answer by broadcaster, trickle ICE both ways, TTL set, by=null", ZL.sdpOk(pdoc.offer) && ZL.sdpOk(pdoc.answer) && pdoc.vIce.length === 2 && pdoc.cIce.length === 2 && pdoc.expireAt === S.T + ZL.PEER_TTL_MS && pdoc.by === null && pdoc.seat === 0);
+  check("one viewer gets 2000 kbps; more viewers share ~2500 kbps down to 500", ZL.MAX_KBPS === 2000 && ZL.kbpsForViewers(1) === 2000 && ZL.kbpsForViewers(2) === 1250 && ZL.kbpsForViewers(5) === 500 && ZL.kbpsForViewers(10) === 500);
   check("broadcaster bitrate capped", FakePC.all.some((p) => p.maxBitrate === ZL.MAX_KBPS * 1000));
   await cb.start({ code: "K7QX2", seat: 1, uid: "b", stream: camB }); await settle();
   check("player B live -> same viewer now has both streams", states["v1:1"] === "live" && streams["v1:1"].track.id === "camB" && streams["v1:0"].track.id === "camA");

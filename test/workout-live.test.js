@@ -63,7 +63,17 @@ function timers() {
   check("stopping the breathing camera stops the live cast", /function stopCoolingCam\(\) \{\n\s*try \{ if \(root\.ZabWorkoutLive && root\.ZabWorkoutLive\.stopFor\) root\.ZabWorkoutLive\.stopFor\("coolingWrap"\);/.test(cool));
   check("watch link reuses prove-stream.js /prove.html?watch=<CODE>", WL.watchLink("ABCDE") === "https://www.zabbadat.com/prove.html?watch=ABCDE");
   check("Hive list switch stays hidden unless a public directory is actually available", WL.hiveDirectoryAvailable({}) === false && WL.hiveDirectoryAvailable({ ZabHiveLive: { publish() {} } }) === true);
-  check("Washers files were not part of this change (no workout-live hooks)", !/ZabWorkoutLive|workout-live/.test(read("washers-live-controls.js") + read("zabba-live.js") + read("washers.html")));
+  check("Go live dock is on the Zashers match camera (#zmCamWrap) and Live tab camera (#zmLiveSlot)", /data-wl="zmCamWrap"[\s\S]*data-wl-go[^>]*>Go live</.test(html) && /data-wl="zmLiveSlot"[\s\S]*data-wl-go[^>]*>Go live</.test(html));
+  check("Go live dock is on Gyatt Squats (#sqWrap) and Limbo Battles (#glbCamWrap)", /id="sqWrap"[\s\S]*data-wl="sqWrap"[\s\S]*data-wl-go[^>]*>Go live</.test(html) && /id="glbCamWrap"[\s\S]*data-wl="glbCamWrap"[\s\S]*data-wl-go[^>]*>Go live</.test(html));
+  check("new camera docks keep Stop live, code, viewers, Share, and Hive list", ["zmCamWrap", "zmLiveSlot", "sqWrap", "glbCamWrap"].every((id) => {
+    const i = html.indexOf('data-wl="' + id + '"'), chunk = html.slice(i, i + 900);
+    return /data-wl-stop[^>]*>Stop live</.test(chunk) && /data-wl-code/.test(chunk) && /data-wl-viewers/.test(chunk) && /data-wl-share[^>]*>Share</.test(chunk) && /data-wl-hive/.test(chunk);
+  }));
+  check("CAMS labels the new games for the Hive wall", WL.CAMS.zmCamWrap.label === "Zashers" && WL.CAMS.sqWrap.label === "Gyatt Squats" && WL.CAMS.glbCamWrap.label === "Limbo Battles" && WL.CAMS.m21Wrap.label === "Mirror-21" && WL.camOf("zmLiveSlot").vid === "zlSelf");
+  check("Mirror-21 test page has the opt-in Go live dock and loads workout-live.js", /data-wl="m21Wrap"/.test(read("mirror21-test.html")) && /src="\/workout-live\.js"/.test(read("mirror21-test.html")) && /stopFor\("m21Wrap"\)/.test(read("mirror21-page.js")));
+  check("ending Gyatt Squats, Limbo, or the Zashers match camera stops the Hive cast", /stopFor\("sqWrap"\)/.test(read("squat-page.js")) && /stopFor\("sqWrap"\)/.test(read("limbo-page.js")) && /stopFor\("glbCamWrap"\)/.test(html) && /stopFor\("zmCamWrap"\)/.test(read("match-pfp-cam.js")));
+  check("Hive publish writes the activity label", /row\.label/.test(read("hive-live-wall.js")) && /label: cam\.label/.test(js));
+  check("Washers match transport files stay free of a second raw-camera path", !/getUserMedia/.test(js) && !/srcObject/.test(read("zabba-live.js")));
 
   // ---- covered canvas capture ----
   const canvas = { captureStream(fps) { canvas.fps = fps; return fakeStream(); } };

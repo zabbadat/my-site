@@ -16,10 +16,10 @@ function faceR(kps) {
   const c = { x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
   return face.reduce((m, k) => Math.max(m, Math.hypot(k.x - c.x, k.y - c.y)), 0);
 }
-check("head margin is 1.15 and the head is 1.30 times the face-landmark radius", PS.P.headMargin === 1.15 && PS.P.headFromFace === 1.30);
+check("head margin is 1.15, the head is 1.30 times the face-landmark radius, and selfie safety pad is 1.10", PS.P.headMargin === 1.15 && PS.P.headFromFace === 1.30 && PS.P.safetyPad === 1.10);
 {
   const kps = body(400, 220, 1), c = PS.coverFor(kps, 1280, 720), fr = faceR(kps), head = fr * 1.30;
-  check("cover is 1.15 times the estimated head (1.495 times the face extent)", c && Math.abs(c.r / head - 1.15) < 0.02 && Math.abs(c.r / fr - 1.495) < 0.03, JSON.stringify({ r: c && c.r, fr: fr, vsFace: c && c.r / fr, vsHead: c && c.r / head }));
+  check("cover is 1.15 times the estimated head plus 10% safety pad (1.6445 times the face extent)", c && Math.abs(c.r / head - 1.15 * 1.10) < 0.03 && Math.abs(c.r / fr - 1.495 * 1.10) < 0.04, JSON.stringify({ r: c && c.r, fr: fr, vsFace: c && c.r / fr, vsHead: c && c.r / head }));
   const eyes = kps.filter((k) => /eye|nose|ear/.test(k.name));
   check("that disc still contains the eyes, nose and ears", eyes.every((k) => Math.hypot(k.x - c.x, k.y - c.y) <= c.r + 0.5));
 }

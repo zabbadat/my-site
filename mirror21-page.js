@@ -222,6 +222,7 @@
     var ov = $("m21Overlay"); if (ov) { var x = ov.getContext("2d"); if (x) { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, ov.width, ov.height); } }
     stopUiClock();
     paintScore();
+    try { if (window.ZabWorkoutLive && window.ZabWorkoutLive.stopFor) window.ZabWorkoutLive.stopFor("m21Wrap"); } catch (eLive) {}
   }
 
   // Camera hard gate (owner Dec 14): signing in is the minimum to be on camera. The page module in mirror21-test.html fills window.ZabM21Auth

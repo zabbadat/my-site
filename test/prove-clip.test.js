@@ -8,6 +8,7 @@ const page = fs.readFileSync(path.join(root, "prove.html"), "utf8");
 const js = fs.readFileSync(path.join(root, "prove-stream.js"), "utf8");
 const clipJs = fs.readFileSync(path.join(root, "prove-clip.js"), "utf8");
 
+check("live rolling buffer uses one recorder, not two overlapping 30 s slots", /function startRoll\(/.test(clipJs) && /stopRoll\(\)/.test(clipJs) && !/CLIP_STAGGER_MS\) startSlot/.test(clipJs) && !/function startSlot\(/.test(clipJs));
 check("export: 1.8 Mbps video and 96 kbps audio", C.CLIP_VIDEO_BPS === 1800000 && C.CLIP_AUDIO_BPS === 96000
   && C.recorderOptions("video/mp4").videoBitsPerSecond === 1800000 && C.recorderOptions("video/mp4").audioBitsPerSecond === 96000
   && C.recorderOptions("video/mp4").mimeType === "video/mp4");
