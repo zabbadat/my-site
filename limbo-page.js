@@ -196,6 +196,7 @@
     if ($("sqVid")) $("sqVid").srcObject = null;
     hud(false);
     if ($("sqWrap")) $("sqWrap").hidden = true;
+    try { if (window.ZabWorkoutLive && window.ZabWorkoutLive.stopFor) window.ZabWorkoutLive.stopFor("sqWrap"); } catch (eLive) {}
     if (H) { H.camFs("sqWrap", false); if (H.wake) H.wake.stop().catch(function () {}); }
   }
   function buttons(disabled) { $("lbHoldBtn").disabled = disabled; }

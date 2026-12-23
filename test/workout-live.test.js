@@ -63,7 +63,20 @@ function timers() {
   check("stopping the breathing camera stops the live cast", /function stopCoolingCam\(\) \{\n\s*try \{ if \(root\.ZabWorkoutLive && root\.ZabWorkoutLive\.stopFor\) root\.ZabWorkoutLive\.stopFor\("coolingWrap"\);/.test(cool));
   check("watch link reuses prove-stream.js /prove.html?watch=<CODE>", WL.watchLink("ABCDE") === "https://www.zabbadat.com/prove.html?watch=ABCDE");
   check("Hive list switch stays hidden unless a public directory is actually available", WL.hiveDirectoryAvailable({}) === false && WL.hiveDirectoryAvailable({ ZabHiveLive: { publish() {} } }) === true);
-  check("Washers files were not part of this change (no workout-live hooks)", !/ZabWorkoutLive|workout-live/.test(read("washers-live-controls.js") + read("zabba-live.js") + read("washers.html")));
+  check("Go live dock is on the Zashers match camera (#zmCamWrap) and Live tab camera (#zmLiveSlot)", /data-wl="zmCamWrap"[\s\S]*data-wl-go[^>]*>Go live</.test(html) && /data-wl="zmLiveSlot"[\s\S]*data-wl-go[^>]*>Go live</.test(html));
+  check("Go live dock is on Gyatt Squats (#sqWrap) and Limbo Battles (#glbCamWrap)", /id="sqWrap"[\s\S]*data-wl="sqWrap"[\s\S]*data-wl-go[^>]*>Go live</.test(html) && /id="glbCamWrap"[\s\S]*data-wl="glbCamWrap"[\s\S]*data-wl-go[^>]*>Go live</.test(html));
+  check("Limbo Battles Go live dock sits outside #glbCamWrap and flows in normal document order so it cannot cover the camera or player names", /id="glbCamWrap"[^>]*>[\s\S]*?<\/div>\s*<div class="wl-dock wl-dock-limbo" data-wl="glbCamWrap">/.test(html) && /#glbCamWrap\[hidden\]\+\.wl-dock-limbo\{display:none!important\}/.test(html) && /\.wl-dock-limbo\{position:static;/.test(html));
+  check("new camera docks keep Stop live, code, viewers, Share, and Hive list", ["zmCamWrap", "zmLiveSlot", "sqWrap", "glbCamWrap"].every((id) => {
+    const i = html.indexOf('data-wl="' + id + '"'), chunk = html.slice(i, i + 900);
+    return /data-wl-stop[^>]*>Stop live</.test(chunk) && /data-wl-code/.test(chunk) && /data-wl-viewers/.test(chunk) && /data-wl-share[^>]*>Share</.test(chunk) && /data-wl-hive/.test(chunk);
+  }));
+  check("CAMS labels the new games for the Hive wall", WL.CAMS.zmCamWrap.label === "Zashers" && WL.CAMS.sqWrap.label === "Gyatt Squats" && WL.CAMS.glbCamWrap.label === "Limbo Battles" && WL.CAMS.m21Wrap.label === "Mirror-21" && WL.camOf("zmLiveSlot").vid === "zlSelf");
+  check("Mirror-21 test page has the opt-in Go live dock and loads workout-live.js", /data-wl="m21Wrap"/.test(read("mirror21-test.html")) && /src="\/workout-live\.js"/.test(read("mirror21-test.html")) && /stopFor\("m21Wrap"\)/.test(read("mirror21-page.js")));
+  check("ending Gyatt Squats, Limbo, or the Zashers match camera stops the Hive cast", /stopFor\("sqWrap"\)/.test(read("squat-page.js")) && /stopFor\("sqWrap"\)/.test(read("limbo-page.js")) && /stopFor\("glbCamWrap"\)/.test(html) && /stopFor\("zmCamWrap"\)/.test(read("match-pfp-cam.js")));
+  check("Hive publish writes the activity label", /row\.label/.test(read("hive-live-wall.js")) && /label: cam\.label/.test(js));
+  check("wireDock does not create a session just to copy the default Hive checkbox", !/if \(hiveOn && hiveOn\.checked\) sessionFor\(wrapId\)\.setListed\(true\)/.test(js) && /if \(hiveOn\) sess\.setListed\(!!hiveOn\.checked\)/.test(js));
+  check("setFirestore propagates into already-created workout live sessions", /api\.setFirestore = function \(fs\) \{\s*F = fs;\s*Object\.keys\(sessions\)\.forEach/.test(js) && /function setFirestore\(fs\) \{ opts\.F = fs \|\| null; \}/.test(js));
+  check("Washers match transport files stay free of a second raw-camera path", !/getUserMedia/.test(js) && !/srcObject/.test(read("zabba-live.js")));
 
   // ---- covered canvas capture ----
   const canvas = { captureStream(fps) { canvas.fps = fps; return fakeStream(); } };
@@ -235,6 +248,65 @@ function timers() {
     check("Stop live still clears the session code after unpublishing", sess.snapshot().code === "" && sess.snapshot().listed === false);
     const bridge = read("hive-live-wall.js");
     check("hive-live-wall.js unpublish stops the per-code heartbeat interval before deleting hiveLive/{code}", /async function unpublishWorkout\(info\) \{\s*var code = info && info\.code;\s*if \(code && pubTimers\[code\]\) \{ clearInterval\(pubTimers\[code\]\); delete pubTimers\[code\]; \}/.test(bridge) && /F\.deleteDoc\(F\.doc\(F\.db, COLL, code\)\)/.test(bridge));
+  }
+
+  // ---- regression: dock wired with Hive checkbox on BEFORE setFirestore still goes live and lists ----
+  {
+    let pw = null; for (const p of ["/workspace/pwtools/node_modules/playwright", "playwright"]) { try { pw = require(p); break; } catch (e) {} }
+    if (!pw || !fs.existsSync("/usr/bin/google-chrome")) {
+      check("browser: dock checked before setFirestore still goes live and writes hiveLive", false, "playwright or chrome missing");
+    } else {
+      const b = await pw.chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"], headless: true });
+      try {
+        const p = await b.newPage();
+        await p.setContent(`<!doctype html><html><body>
+          <div id="sqWrap">
+            <div class="wl-dock" data-wl="sqWrap">
+              <button type="button" data-wl-go>Go live</button>
+              <button type="button" data-wl-stop hidden>Stop live</button>
+              <div data-wl-box hidden><code data-wl-code>-----</code><span data-wl-viewers>0 viewers</span><div data-wl-link></div>
+              <label data-wl-hive hidden><input type="checkbox" data-wl-hive-on checked> List on Hive live</label>
+              <p data-wl-status></p></div>
+            </div>
+          </div>
+        </body></html>`);
+        await p.addScriptTag({ path: path.join(ROOT, "prove-stream.js") });
+        await p.addScriptTag({ path: path.join(ROOT, "workout-live.js") });
+        const before = await p.evaluate(() => ({ wired: !!document.querySelector('[data-wl="sqWrap"]'), hasSessionApi: !!(window.ZabWorkoutLive && window.ZabWorkoutLive.setFirestore) }));
+        const result = await p.evaluate(async () => {
+          const docs = {};
+          const canvas = document.createElement("canvas"); canvas.width = 64; canvas.height = 64;
+          const ctx = canvas.getContext("2d"); if (ctx) { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, 64, 64); }
+          window.ZabPfp = { isOn: () => true, shieldCanvas: () => canvas, pictureSrc: () => "/zd-square.png" };
+          window.ZabProve = window.ZabProve || {};
+          window.ZabProve.firestoreSig = () => ({
+            setRoot: async () => {}, setCaster: async () => {}, watchPeers: () => () => {}, ts: () => Date.now(), append: (x) => x
+          });
+          window.ZabProve.genCode = () => "ABCDE";
+          window.ZabProve.watchLink = (code) => "/prove.html?watch=" + code;
+          window.ZabProve.coverChoice = () => ({ kind: "logo" });
+          window.ZabbaLive = { caster: () => ({ start: async () => {}, stop: async () => {} }) };
+          const published = [];
+          window.ZabHiveLive = {
+            publish: async (info) => { published.push(info); docs["hiveLive/" + info.code] = info; return true; },
+            unpublish: async () => true
+          };
+          const fsApi = { db: {}, where() {}, arrayUnion() {}, Timestamp: { now: () => Date.now() } };
+          window.ZabWorkoutLive.setFirestore(fsApi);
+          window.ZabWorkoutLive.setUser({ uid: "u-reg" });
+          document.querySelector("[data-wl-go]").click();
+          const t0 = Date.now();
+          while (Date.now() - t0 < 2500) {
+            const snap = window.ZabWorkoutLive.sessionFor("sqWrap").snapshot();
+            if (snap.live || /not ready|Couldn't|Sign in|profile/i.test(snap.status || "")) break;
+            await new Promise((r) => setTimeout(r, 40));
+          }
+          const snap = window.ZabWorkoutLive.sessionFor("sqWrap").snapshot();
+          return { live: snap.live, listed: snap.listed, code: snap.code, status: snap.status, published: published.slice(), hive: docs["hiveLive/" + snap.code] || null };
+        });
+        check("browser: dock checked before setFirestore still goes live and writes hiveLive", before.wired && before.hasSessionApi && result.live === true && result.listed === true && result.code === "ABCDE" && result.published.length === 1 && result.hive && result.hive.uid === "u-reg" && result.hive.label === "Gyatt Squats", JSON.stringify({ before, result }));
+      } finally { await b.close(); }
+    }
   }
 
   const ok = R.filter(Boolean).length;

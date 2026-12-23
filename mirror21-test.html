@@ -52,6 +52,13 @@
     .pfp-row { display: flex; align-items: center; gap: .55rem; font-size: .9rem; margin: .5rem 0 0; color: var(--muted); }
     .pfp-row input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
     .hint { color: var(--muted); font-size: .8rem; margin-top: .8rem; }
+    .wl-dock{position:absolute;right:10px;bottom:10px;z-index:8;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:min(18.5rem,58vw);pointer-events:none}
+    .wl-dock>*{pointer-events:auto}
+    .wl-btn{min-height:44px;min-width:44px;padding:.4rem .75rem;border-radius:0;border:2px solid #7dff7d;background:#080612;color:#7dff7d;font:700 .72rem/1.2 "Press Start 2P",ui-monospace,monospace;cursor:pointer}
+    .wl-btn.wl-stop{border-color:#ff3b30;color:#ffb4ae}
+    .wl-box{width:100%;box-sizing:border-box;padding:.45rem .55rem;border:2px solid #ff3b30;background:#080612;color:#e8ffe8;font:600 .72rem/1.35 ui-monospace,monospace}
+    .wl-box[hidden],.wl-btn[hidden],.wl-hive[hidden]{display:none!important}
+    .wl-out{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
   </style>
 </head>
 <body>
@@ -72,6 +79,18 @@
   <div id="m21Wrap" hidden>
     <video id="m21Vid" autoplay playsinline muted style="width:100%;background:#101816;transform:scaleX(-1);display:block"></video>
     <canvas id="m21Overlay" class="m21-overlay" aria-hidden="true"></canvas>
+          <div class="wl-dock" data-wl="m21Wrap">
+            <button type="button" class="wl-btn" data-wl-go>Go live</button>
+            <button type="button" class="wl-btn wl-stop" data-wl-stop hidden>Stop live</button>
+            <div class="wl-box" data-wl-box hidden>
+              <div class="wl-tally">LIVE</div>
+              <div>CODE <code data-wl-code>-----</code> · <span data-wl-viewers>0 viewers</span></div>
+              <div class="wl-link" data-wl-link></div>
+              <button type="button" class="wl-btn" data-wl-share>Share</button>
+              <label class="wl-hive" data-wl-hive hidden><input type="checkbox" data-wl-hive-on checked> List on Hive live</label>
+              <p class="wl-status" data-wl-status role="status" aria-live="polite"></p>
+            </div>
+          </div>
   </div>
 
   <div class="row">
@@ -92,6 +111,10 @@
   <script src="/push-counter.js"></script>
   <script src="/pose-vision.js"></script>
   <script src="/mirror21.js"></script>
+  <script src="/zabba-live.js"></script>
+  <script src="/prove-stream.js"></script>
+  <script src="/hive-live-wall.js"></script>
+  <script src="/workout-live.js"></script>
   <script src="/mirror21-page.js"></script>
   <script type="module">
     // Camera hard gate (Dec 14): same Firebase session as the home page. Start does nothing until a signed-in uid is here.
@@ -103,7 +126,10 @@
       const { getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js");
       const auth = getAuth(initializeApp(firebaseConfig));
       await setPersistence(auth, browserLocalPersistence).catch(() => {});
-      onAuthStateChanged(auth, (u) => { window.ZabM21Auth = { known: true, uid: u && u.uid ? u.uid : null }; });
+      const { getFirestore, doc, collection, query, where, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, arrayUnion, Timestamp } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js");
+      const db = getFirestore();
+      onAuthStateChanged(auth, (u) => { window.ZabM21Auth = { known: true, uid: u && u.uid ? u.uid : null }; try { if (window.ZabWorkoutLive && window.ZabWorkoutLive.setUser) window.ZabWorkoutLive.setUser(u); } catch (e) {} });
+      try { if (window.ZabProve && window.ZabProve.setFirestore) window.ZabProve.setFirestore({ db, auth, doc, collection, query, where, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, arrayUnion, Timestamp }); if (window.ZabWorkoutLive && window.ZabWorkoutLive.setFirestore) window.ZabWorkoutLive.setFirestore({ db, auth, doc, collection, query, where, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, arrayUnion, Timestamp }); if (window.ZabHiveWall && window.ZabHiveWall.bind) window.ZabHiveWall.bind({ db, auth, doc, collection, query, where, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, arrayUnion, Timestamp }); } catch (e2) {}
     } catch (e) { window.ZabM21Auth = { known: true, uid: null }; }
   </script>
 </body>

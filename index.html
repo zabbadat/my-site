@@ -958,7 +958,10 @@ body:has(#plankWrap.cam-fs) #plankStatus,body:has(#plankWrap:fullscreen) #plankS
 .wl-status{margin:.3rem 0 0;min-height:1.1em;color:#ffe14d}
 .wl-hive{display:flex;align-items:center;gap:.35rem;margin:.3rem 0 0;color:#e8ffe8}
 .wl-out{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;left:0;bottom:0;z-index:0}
-#coolingWrap .wl-dock,#plankWrap .wl-dock,#camWrap .wl-dock{z-index:8}
+#coolingWrap .wl-dock,#plankWrap .wl-dock,#camWrap .wl-dock,#sqWrap .wl-dock,#glbCamWrap .wl-dock,#zmCamBox .wl-dock,#zmLiveSlot .wl-dock{z-index:8}
+/* Limbo camera wrap is only ~16rem: keep Go live in normal flow under the preview so the live panel never covers player names or the camera. */
+#glbCamWrap[hidden]+.wl-dock-limbo{display:none!important}
+.wl-dock-limbo{position:static;right:auto;bottom:auto;left:auto;z-index:8;align-items:stretch;max-width:min(16rem,100%);width:min(16rem,100%);margin:.5rem auto 0;pointer-events:auto}
 .cam-fs > .wl-dock{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 /* Plank full screen hoists #plankMsg / #plankStatus above the wrap (z-index 10001). Keep the live dock above those bars. */
 body:has(#plankWrap.cam-fs) #plankWrap .wl-dock,body:has(#plankWrap:fullscreen) #plankWrap .wl-dock,body:has(#plankWrap:-webkit-full-screen) #plankWrap .wl-dock{z-index:10002;bottom:calc(10.6rem + env(safe-area-inset-bottom,0px))}
@@ -966,6 +969,7 @@ body:has(#plankWrap.cam-fs) #plankWrap .wl-dock,body:has(#plankWrap:fullscreen) 
 
 /* Washers live camera full screen (single + split): CSS-fixed .cam-fs (iOS-safe).
    Solo/cast: the live camera fills the phone to the top edge (PFP cover unchanged, object-fit contain, object-position default/center so the shield stays aligned). Score, time, names, scoring keys, Undo and Submit stay hidden. End and More are small bottom pills; More opens the extra controls sheet. Watch-both split view is unchanged. Exit is End, browser Back / the phone back gesture, or Escape. */
+#zmCamBox,#sqWrap,#glbCamWrap,#m21Wrap{position:relative}
 #zmGame.cam-fs,#zmLiveSlot.cam-fs,#zmCamBox.cam-fs,#zlStage.cam-fs{position:fixed!important;inset:0;top:0;top:var(--zab-fs-top,0px);right:0;bottom:0;left:0;z-index:2147483000;max-width:none!important;width:100%;width:100vw;height:100vh;height:100dvh;height:100lvh;height:var(--zab-fs-h,100lvh);min-height:100vh;min-height:100dvh;min-height:100lvh;min-height:-webkit-fill-available;margin:0!important;padding:0!important;background:#000;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:hidden;overscroll-behavior:none;box-sizing:border-box}
 #zmGame.cam-fs::before,#zmLiveSlot.cam-fs::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * env(safe-area-inset-top,0px) - 120px);height:calc(100% + env(safe-area-inset-top,0px) + 240px);background:#000;z-index:0;pointer-events:none}
 #zmGame:fullscreen,#zmLiveSlot:fullscreen,#zmGame:-webkit-full-screen,#zmLiveSlot:-webkit-full-screen{position:fixed!important;inset:0;z-index:2147483000;width:100%;height:100%;margin:0;padding:0;background:#000}
@@ -1712,7 +1716,7 @@ try{
   </div>
   <div class="zh-title" id="zhTitle">
     <div class="eyebrow">Movement · Breath · 10,000 steps</div>
-    <h1><span class="za-gold">Za</span>bbadat — health equity, gamified wellness, where real movement resides to go live and grow your hive.</h1>
+    <h1><span class="za-gold">Za</span>bbadat — health equity, gamified wellness, where real unaffiliated AI movement resides to go live &amp; grow your hive.</h1>
     <p class="zh-sub">Track &amp; promote your movement — build your brand</p>
     <div class="zh-logo-band" id="zhLogoSlot" role="img" aria-label="Zabbadat activities">
       <svg class="tile-ic" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="9" r="3.5"/><path d="M24 12.5v17M24 29.5l-6 13M24 29.5l6 13M24 20H11v-9M24 20h13v-9M12 20c1-7 8-9 10.5-1M36 20c-1-7-8-9-10.5-1"/><circle cx="11" cy="9" r="2.2"/><circle cx="37" cy="9" r="2.2"/></svg>
@@ -1729,8 +1733,8 @@ try{
       <span class="zh-proof-cap">Your brand profile picture</span>
     </button>
     <div class="zh-proof-text">
-      <p class="zh-proof-head" id="proofHead">proof human non-AI</p>
-      <p class="zh-proof-sub" id="proofSub">Proof of any action</p>
+      <p class="zh-proof-head" id="proofHead">Proof human non-AI</p>
+      <p class="zh-proof-live" id="proofLive">Live from the hive</p>
     </div>
   </div>
   <div class="proof-fs" id="proofFs" role="dialog" aria-modal="true" aria-labelledby="proofFsHead" aria-describedby="proofFsSub" hidden>
@@ -1741,7 +1745,7 @@ try{
     </figure>
   </div>
   <section class="zh-prove-section" id="proveSection" aria-label="Prove it non-robot live stream">
-    <button class="btn zh-prove" id="proveBtn" type="button" aria-label="Press to go live &amp; grow your hive">Press to go live &amp; grow your hive</button>
+    <button class="btn zh-prove" id="proveBtn" type="button" aria-label="Press here, go live, grow your hive">Press here, go live, grow your hive</button>
     <p class="zh-hero-bpp-row"><button type="button" class="bpp-room-btn" id="bppSelectHereHero" aria-controls="bpp" aria-expanded="false">brand profile picture select here</button></p>
     <p class="zh-hero-face-note" id="heroFaceNote">Your brand profile picture covers your face on camera.</p>
     <p class="zh-hero-dict-row"><span class="zh-hero-dict-text" id="proveDictBtn">Earn <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span>, prove non-AI.</span></p>
@@ -1764,6 +1768,74 @@ try{
       <p class="zd-dict-line zd-dict-host"><a class="zd-host-btn" href="#host-hive">Inquire about hosting your own honey beehive.</a></p>
     </div>
   </div>
+
+  <!-- Modern Live from the hive, right under the hero dictionary. Shares one WebRTC viewer with #hiveLiveWall. -->
+  <section id="hiveLiveTop" class="hlt" aria-labelledby="hltTitle" data-live-count="0">
+    <div class="lfh-banner" id="liveFromHiveTop"><img class="lfh-mark lfh-mark-left" src="/za-honey-tile.png" width="800" height="800" alt="" decoding="async"><p class="lfh-text">Live from<br>the hive.</p><img class="lfh-mark lfh-mark-right" src="/za-honey-tile.png" width="800" height="800" alt="" decoding="async"></div>
+    <div class="hlw-plate">
+      <div class="hlw-head">
+        <span class="hlw-onair" aria-hidden="true"><span class="hlw-dot"></span>Live</span>
+        <h2 id="hltTitle" class="hlw-title">Live from the hive</h2>
+        <span class="hlw-count" id="hltCount" hidden></span>
+      </div>
+      <p class="hlw-lead">Live face-covered streams play here automatically. When several members are live, the featured feed rotates. Minimize if you want, or unmute to hear it.</p>
+      <div class="hlw-spot hlw-card" id="hltSpot" hidden></div>
+      <div class="hlw-empty" id="hltEmpty">
+        <p class="hlw-empty-text">No one is live in the Hive right now. Be the first to go live.</p>
+        <button type="button" class="hlw-first" id="hltFirstBtn">Go live, grow your hive</button>
+      </div>
+    </div>
+  </section>
+  <style id="hiveLiveTopCss">
+  /* Modern Live from the hive: Fraunces + Figtree, dark glass, honey-gold trim. */
+  #hiveLiveTop.hlt{background:#0B0D12;padding:1.15rem 5% 1.45rem;font-family:Figtree,Outfit,system-ui,sans-serif;color:#F7F1E6}
+  #hiveLiveTop .lfh-banner{width:100%;max-width:60rem;margin:0 auto;box-sizing:border-box;background:linear-gradient(180deg,rgba(18,21,30,.92),rgba(11,13,18,.96));color:#D4A017;padding:clamp(.85rem,2.6vw,1.5rem) 3vw .75rem;text-align:center;overflow:hidden;border:1px solid rgba(212,160,23,.55);border-bottom:0;border-radius:14px 14px 0 0;display:flex;align-items:center;justify-content:center;gap:clamp(.7rem,2.4vw,1.8rem);backdrop-filter:blur(16px);box-shadow:0 0 0 1px rgba(242,178,51,.18),0 18px 40px rgba(0,0,0,.28)}
+  #hiveLiveTop .lfh-banner .lfh-text{margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(2.5rem,11vw,5.6rem);line-height:.92;letter-spacing:-.02em;color:#D4A017;text-wrap:balance;flex:0 1 auto;min-width:0}
+  #hiveLiveTop .lfh-mark{display:block;width:clamp(52px,7.4vw,96px);height:auto;flex:none;object-fit:contain}
+  #hiveLiveTop .hlw-plate{max-width:60rem;margin:0 auto;background:rgba(18,21,30,.9);border:1px solid rgba(212,160,23,.55);border-top:0;border-radius:0 0 14px 14px;box-shadow:0 18px 40px rgba(0,0,0,.28);padding:1rem 1rem 1.1rem;backdrop-filter:blur(16px)}
+  #hiveLiveTop .hlw-head{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;padding-bottom:.6rem;border-bottom:1px solid rgba(212,160,23,.35)}
+  #hiveLiveTop .hlw-onair{display:inline-flex;align-items:center;gap:.4rem;background:#0B0D12;color:#F7F1E6;border:1px solid #ff3b30;border-radius:999px;padding:.28rem .55rem;font-family:Figtree,Outfit,system-ui,sans-serif;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;line-height:1}
+  #hiveLiveTop[data-live-count="0"] .hlw-onair{display:none}
+  #hiveLiveTop .hlw-dot{display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:#ff3b30;box-shadow:0 0 8px #ff3b30}
+  #hiveLiveTop .hlw-title{margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:1.45rem;line-height:1.15;color:#F7F1E6}
+  #hiveLiveTop .hlw-count{margin-left:auto;font-family:Figtree,Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:.82rem;font-weight:700;color:#F2B233;border:1px solid rgba(212,160,23,.55);border-radius:999px;padding:.22rem .55rem;background:#0B0D12}
+  #hiveLiveTop .hlw-lead{margin:.6rem 0 .8rem;font-size:.92rem;line-height:1.45;color:#E7D7B0}
+  #hiveLiveTop .hlw-spot{margin:0}
+  #hiveLiveTop .hlw-empty[hidden],#hiveLiveTop .hlw-count[hidden],#hiveLiveTop .hlw-spot[hidden],#hiveLiveTop .hlw-rot[hidden],#hiveLiveTop .hlw-game[hidden]{display:none}
+  #hiveLiveTop .hlw-card{display:flex;flex-direction:column;gap:.55rem;background:#0B0D12;border:1px solid rgba(212,160,23,.45);border-radius:12px;padding:.65rem;min-width:0}
+  #hiveLiveTop .hlw-stage{position:relative;width:100%;aspect-ratio:16/10;border:1px solid rgba(212,160,23,.4);border-radius:10px;background:#0D0D0D;overflow:hidden}
+  #hiveLiveTop .hlw-pic{position:absolute;inset:0}
+  #hiveLiveTop .hlw-pic img,#hiveLiveTop .hlw-feed{display:block;width:100%;height:100%;object-fit:contain;background:#0D0D0D}
+  #hiveLiveTop .hlw-feed[hidden],#hiveLiveTop .hlw-spot.is-min .hlw-feed{display:none}
+  #hiveLiveTop .hlw-spot.is-min .hlw-stage{aspect-ratio:auto;height:84px}
+  #hiveLiveTop .hlw-tools,#hiveLiveTop .hlw-rot{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+  #hiveLiveTop .hlw-tools button,#hiveLiveTop .hlw-rot button{min-height:44px;min-width:44px;padding:.35rem .8rem;border-radius:10px;border:1px solid rgba(212,160,23,.7);background:#12151E;color:#F7F1E6;font:700 .86rem/1.2 Figtree,Outfit,system-ui,sans-serif;cursor:pointer}
+  #hiveLiveTop .hlw-rot-lbl{font-family:Figtree,Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:.8rem;font-weight:700;color:#F2B233;border:1px solid rgba(212,160,23,.45);border-radius:999px;padding:.35rem .55rem;background:#0B0D12}
+  #hiveLiveTop .hlw-rot{margin:.15rem 0}
+  #hiveLiveTop .hlw-live{position:absolute;left:.45rem;bottom:.45rem;display:inline-flex;align-items:center;gap:.25rem;background:rgba(11,13,18,.86);color:#fff;font-family:Figtree,Outfit,system-ui,sans-serif;font-size:.68rem;font-weight:700;letter-spacing:.06em;padding:.22rem .4rem;line-height:1;border-radius:999px;border:1px solid #ff3b30}
+  #hiveLiveTop .hlw-live .hlw-dot{width:.4rem;height:.4rem;box-shadow:none}
+  #hiveLiveTop .hlw-meta{display:flex;flex-direction:column;gap:.3rem;min-width:0;flex:1}
+  #hiveLiveTop .hlw-clock{display:flex;flex-direction:column;gap:.15rem}
+  #hiveLiveTop .hlw-clock-lbl{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#F2B233}
+  #hiveLiveTop .hlw-clock-num{align-self:flex-start;font-family:Figtree,Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:1.35rem;font-weight:700;line-height:1.1;color:#F7F1E6;background:#12151E;border:1px solid rgba(212,160,23,.4);border-radius:8px;padding:.2rem .45rem}
+  #hiveLiveTop .hlw-viewers{font-size:.88rem;font-weight:600;color:#F7F1E6}
+  #hiveLiveTop .hlw-game{font-size:.8rem;font-weight:700;letter-spacing:.03em;color:#F2B233}
+  #hiveLiveTop .hlw-watch{align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.35rem 1rem;border-radius:10px;background:#D4A017;border:1px solid #F2B233;color:#0B0D12;font-weight:800;text-decoration:none}
+  #hiveLiveTop .hlw-watch:focus-visible,#hiveLiveTop .hlw-first:focus-visible,#hiveLiveTop .hlw-tools button:focus-visible,#hiveLiveTop .hlw-rot button:focus-visible{outline:3px solid #F7F1E6;outline-offset:2px}
+  #hiveLiveTop .hlw-empty{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem .9rem;background:#0B0D12;border:1px solid rgba(212,160,23,.4);border-radius:12px;padding:.75rem .9rem}
+  #hiveLiveTop .hlw-empty-text{margin:0;font-size:.95rem;font-weight:600;color:#F7F1E6}
+  #hiveLiveTop .hlw-first{min-height:44px;padding:.5rem 1.05rem;border-radius:10px;background:#D4A017;border:1px solid #F2B233;color:#0B0D12;font:800 1rem/1.2 Figtree,Outfit,system-ui,sans-serif;cursor:pointer}
+  @media (max-width:767px){#hiveLiveTop .lfh-banner{flex-direction:column;gap:.45rem;padding:.85rem 4vw .55rem}#hiveLiveTop .lfh-mark{width:48px}#hiveLiveTop .lfh-mark-right{display:none}#hiveLiveTop .lfh-banner .lfh-text{font-size:clamp(2.3rem,13vw,3.4rem)}}
+  @media (max-width:480px){#hiveLiveTop.hlt{padding:.85rem 4% 1.15rem}#hiveLiveTop .hlw-title{font-size:1.25rem}#hiveLiveTop .hlw-count{margin-left:0}}
+  @media (min-width:900px){
+    #hiveLiveTop .hlw-spot{display:grid;grid-template-columns:minmax(280px,1.15fr) minmax(240px,.85fr);gap:.7rem;align-items:start}
+    #hiveLiveTop .hlw-spot .hlw-stage{aspect-ratio:16/9;max-height:280px;background:#0D0D0D}
+    #hiveLiveTop .hlw-spot .hlw-feed,#hiveLiveTop .hlw-spot .hlw-pic img{object-fit:contain;background:#0D0D0D}
+    #hiveLiveTop .hlw-spot .hlw-meta{min-width:0}
+  }
+  #hiveLiveTop .hlw-stage:fullscreen,#hiveLiveTop .hlw-stage:-webkit-full-screen{width:100%;height:100%;max-height:none;aspect-ratio:auto;border:0;border-radius:0;background:#000}
+  #hiveLiveTop .hlw-stage:fullscreen .hlw-feed,#hiveLiveTop .hlw-stage:-webkit-full-screen .hlw-feed,#hiveLiveTop .hlw-stage:fullscreen .hlw-pic img,#hiveLiveTop .hlw-stage:-webkit-full-screen .hlw-pic img{object-fit:contain;background:#000}
+  </style>
 
   <section id="bppRoom" class="bpp-room" aria-labelledby="bppRoomTitle">
     <div class="bpp-room-inner">
@@ -2033,77 +2105,88 @@ try{
   </div>
   <!-- Dec 21 (local): Live Now in the Hive. Opt-in public directory of face-covered Prove streams (hiveLive/{code}); hive-live-wall.js paints it. -->
   <section id="hiveLiveWall" class="hlw" aria-labelledby="hlwTitle" data-live-count="0">
-  <!-- Dec 22 (owner fire): full-bleed display tagline at the top of the Live Now in the Hive wall. Inside the section so it moves with the wall. -->
-    <div class="lfh-banner" id="liveFromHiveHome"><p class="lfh-text">Live from<br>the hive.</p></div>
+  <!-- Dec 22 (owner fire): arcade marquee tagline crowning the CRT broadcast cabinet. Inside the section so it stays with the wall. -->
+    <div class="lfh-banner" id="liveFromHiveHome"><img class="lfh-mark lfh-mark-left" src="/za-honey-tile.png" width="800" height="800" alt="" decoding="async"><p class="lfh-text">Live from<br>the hive.</p><img class="lfh-mark lfh-mark-right" src="/za-honey-tile.png" width="800" height="800" alt="" decoding="async"></div>
     <style id="liveFromHiveCss">
-    #hiveLiveWall .lfh-banner{width:100vw;max-width:100vw;margin:0 0 1.4rem calc(50% - 50vw);box-sizing:border-box;background:#0D0D0D;color:#D4A017;padding:clamp(1.2rem,4vw,3rem) 3vw;text-align:center;overflow:hidden;border-top:3px solid #D4A017;border-bottom:3px solid #D4A017}
-    #hiveLiveWall .lfh-banner .lfh-text{margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(3.6rem,19.5vw,15rem);line-height:.92;letter-spacing:-.02em;color:#D4A017;text-wrap:balance}
+    #hiveLiveWall .lfh-banner{width:100%;max-width:60rem;margin:0 auto;box-sizing:border-box;background:#080612;color:#F2B233;padding:clamp(.85rem,2.8vw,1.55rem) 3vw .7rem;text-align:center;overflow:hidden;border:4px solid #D4A017;border-bottom:0;display:flex;align-items:center;justify-content:center;gap:clamp(.55rem,2vw,1.4rem);box-shadow:0 0 0 3px #2de2e6,0 0 0 6px #080612,0 0 0 9px #ff2d95,0 0 22px rgba(45,226,230,.45),0 0 36px rgba(255,45,149,.28),inset 0 0 28px rgba(242,178,51,.18)}
+    #hiveLiveWall .lfh-banner .lfh-text{margin:0;font-family:"Press Start 2P",ui-monospace,"Courier New",monospace;font-weight:400;font-size:clamp(.95rem,4.4vw,1.85rem);line-height:1.35;letter-spacing:.04em;color:#F2B233;text-wrap:balance;flex:0 1 auto;min-width:0;text-shadow:0 0 8px #F2B233,0 0 18px #D4A017,0 0 28px rgba(45,226,230,.7),3px 3px 0 #3a1030}
+    #hiveLiveWall .lfh-mark{display:block;width:clamp(52px,7.6vw,96px);height:auto;flex:none;object-fit:contain;filter:drop-shadow(0 0 8px rgba(242,178,51,.7))}
+    @media (max-width:767px){#hiveLiveWall .lfh-banner{flex-direction:column;gap:.4rem;padding:.8rem 4vw .55rem}#hiveLiveWall .lfh-mark{width:46px}#hiveLiveWall .lfh-mark-right{display:none}#hiveLiveWall .lfh-banner .lfh-text{font-size:clamp(.82rem,5.2vw,1.15rem)}}
     </style>
     <div class="hlw-plate">
       <div class="hlw-head">
         <span class="hlw-onair" aria-hidden="true"><span class="hlw-dot"></span>ON AIR</span>
-        <h2 id="hlwTitle" class="hlw-title">Live Now in the Hive</h2>
+        <h2 id="hlwTitle" class="hlw-title">Live from the hive</h2>
         <span class="hlw-count" id="hlwCount" hidden></span>
       </div>
       <p class="hlw-lead">Live face-covered streams play here automatically. When several members are live, the featured feed rotates. Minimize if you want, or unmute to hear it.</p>
       <div class="hlw-spot hlw-card" id="hlwSpot" hidden></div>
       <ul class="hlw-list" id="hlwList" hidden></ul>
       <div class="hlw-empty" id="hlwEmpty">
-        <p class="hlw-empty-text">No one is live in the Hive right now. Be the first to go live.</p>
-        <button type="button" class="hlw-first" id="hlwFirstBtn">Go live and grow your hive</button>
+        <p class="hlw-empty-text">The Hive stage is quiet. Step up and start a face-covered stream.</p>
+        <button type="button" class="hlw-first" id="hlwFirstBtn">Go live, grow your hive</button>
       </div>
     </div>
   </section>
   <style id="hiveLiveWallCss">
-  /* Live Now in the Hive (Dec 21, local): Sunroom cream plate on the light honeycomb; squared broadcast-monitor geometry, crisp monospace readouts. */
-  #hiveLiveWall.hlw{background-color:#F7F1E6;background-image:url(/honeycomb-light-major.svg);background-repeat:repeat;background-size:120px 69.28px;padding:1.6rem 5% 1.8rem;font-family:Figtree,Outfit,system-ui,sans-serif;color:#17202A}
-  #hiveLiveWall .hlw-plate{max-width:60rem;margin:0 auto;background:#FFFDF7;border:2px solid #17202A;border-radius:4px;box-shadow:4px 4px 0 #C8922A,0 10px 28px rgba(0,0,0,.18);padding:1rem 1rem 1.1rem}
-  #hiveLiveWall .hlw-head{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;padding-bottom:.6rem;border-bottom:2px solid #17202A}
-  #hiveLiveWall .hlw-onair{display:inline-flex;align-items:center;gap:.4rem;background:#0b0d12;color:#fff;border:2px solid #0b0d12;border-radius:2px;padding:.35rem .5rem;font-family:"Press Start 2P",ui-monospace,"Courier New",monospace;font-size:.6rem;letter-spacing:.08em;line-height:1}
-  #hiveLiveWall .hlw-dot{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 2px rgba(255,59,48,.25)}
-  #hiveLiveWall .hlw-title{margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:1.45rem;line-height:1.15;color:#17202A}
-  #hiveLiveWall .hlw-count{margin-left:auto;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:.8rem;font-weight:700;color:#17202A;border:1px solid #17202A;border-radius:2px;padding:.25rem .45rem;background:#F7F1E6}
-  #hiveLiveWall .hlw-lead{margin:.6rem 0 .8rem;font-size:.92rem;line-height:1.4;color:#2b3440}
+  /* Retro 80s arcade marquee + CRT broadcast cabinet. Scanlines stay on the bezel; the live video stays crisp. */
+  #hiveLiveWall.hlw{--arcade-gold:#F2B233;--arcade-honey:#D4A017;--arcade-cyan:#2de2e6;--arcade-pink:#ff2d95;--arcade-lime:#7dffb3;background:#080612;padding:1.15rem 5% 1.5rem;font-family:Figtree,Outfit,system-ui,sans-serif;color:#F7F1E6}
+  #hiveLiveWall .hlw-plate{position:relative;max-width:60rem;margin:0 auto;background:#12151E;border:4px solid #D4A017;border-radius:0;box-shadow:0 0 0 3px #2de2e6,0 0 0 6px #080612,0 0 0 9px #ff2d95,6px 6px 0 #000,0 0 24px rgba(45,226,230,.4),0 0 40px rgba(255,45,149,.22);padding:1rem 1rem 1.1rem}
+  #hiveLiveWall .hlw-plate::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.05) 0 1px,transparent 1px 3px);opacity:.5;z-index:0}
+  #hiveLiveWall .hlw-plate::after{content:"";position:absolute;inset:8px;pointer-events:none;border:2px solid rgba(125,255,179,.35);box-shadow:inset 0 0 28px rgba(45,226,230,.12),0 0 18px rgba(125,255,179,.18);z-index:0}
+  #hiveLiveWall .hlw-head,#hiveLiveWall .hlw-lead,#hiveLiveWall .hlw-spot,#hiveLiveWall .hlw-list,#hiveLiveWall .hlw-empty{position:relative;z-index:1}
+  #hiveLiveWall .hlw-head{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;padding-bottom:.6rem;border-bottom:2px solid #D4A017}
+  #hiveLiveWall .hlw-onair{display:inline-flex;align-items:center;gap:.4rem;background:#0B0D12;color:#fff;border:2px solid #ff3b30;border-radius:0;padding:.35rem .5rem;font-family:"Press Start 2P",ui-monospace,"Courier New",monospace;font-size:.55rem;letter-spacing:.08em;line-height:1;box-shadow:0 0 10px rgba(255,59,48,.55),0 0 18px rgba(255,45,149,.35)}
+  #hiveLiveWall[data-live-count="0"] .hlw-onair{display:none}
+  #hiveLiveWall .hlw-dot{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:#ff3b30;box-shadow:0 0 8px #ff3b30;animation:hlw-onair 1.4s steps(2,end) infinite}
+  #hiveLiveWall .hlw-title{margin:0;font-family:"Press Start 2P",ui-monospace,"Courier New",monospace;font-weight:400;font-size:.72rem;line-height:1.45;color:#F2B233;text-shadow:0 0 8px #D4A017,0 0 16px rgba(45,226,230,.45)}
+  #hiveLiveWall .hlw-count{margin-left:auto;font-family:"Press Start 2P",ui-monospace,"Courier New",monospace;font-variant-numeric:tabular-nums;font-size:.48rem;font-weight:400;color:#7dff7d;border:2px solid #D4A017;border-radius:0;padding:.35rem .4rem;background:#0B0D12;text-shadow:0 0 8px rgba(125,255,125,.55)}
+  #hiveLiveWall .hlw-lead{margin:.6rem 0 .8rem;font-size:.92rem;line-height:1.4;color:#E7D7B0}
   #hiveLiveWall .hlw-spot{margin:0 0 .75rem}
   #hiveLiveWall .hlw-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:.55rem}
-  #hiveLiveWall .hlw-list[hidden],#hiveLiveWall .hlw-empty[hidden],#hiveLiveWall .hlw-count[hidden],#hiveLiveWall .hlw-spot[hidden],#hiveLiveWall .hlw-rot[hidden]{display:none}
-  #hiveLiveWall .hlw-card{display:flex;flex-direction:column;gap:.55rem;background:#fff;border:2px solid #17202A;border-radius:3px;padding:.6rem;min-width:0}
-  #hiveLiveWall .hlw-stage{position:relative;width:100%;aspect-ratio:16/10;border:2px solid #17202A;border-radius:2px;background:#0b0d1a;overflow:hidden}
+  #hiveLiveWall .hlw-list[hidden],#hiveLiveWall .hlw-empty[hidden],#hiveLiveWall .hlw-count[hidden],#hiveLiveWall .hlw-spot[hidden],#hiveLiveWall .hlw-rot[hidden],#hiveLiveWall .hlw-game[hidden]{display:none}
+  #hiveLiveWall .hlw-card{display:flex;flex-direction:column;gap:.55rem;background:#0B0D12;border:2px solid #D4A017;border-radius:0;padding:.6rem;min-width:0;box-shadow:3px 3px 0 #000,0 0 0 1px #2de2e6}
+  #hiveLiveWall .hlw-stage{position:relative;width:100%;aspect-ratio:16/10;border:3px solid #D4A017;border-radius:0;background:#0D0D0D;overflow:hidden;box-shadow:inset 0 0 0 2px #2de2e6,0 0 16px rgba(45,226,230,.4),0 0 28px rgba(125,255,125,.18)}
   #hiveLiveWall .hlw-pic{position:absolute;inset:0}
-  #hiveLiveWall .hlw-pic img,#hiveLiveWall .hlw-feed{display:block;width:100%;height:100%;object-fit:cover;background:#0b0d1a}
+  #hiveLiveWall .hlw-pic img,#hiveLiveWall .hlw-feed{display:block;width:100%;height:100%;object-fit:contain;background:#0D0D0D}
   #hiveLiveWall .hlw-feed[hidden],#hiveLiveWall .hlw-spot.is-min .hlw-feed{display:none}
   #hiveLiveWall .hlw-spot.is-min .hlw-stage{aspect-ratio:auto;height:84px}
   #hiveLiveWall .hlw-tools,#hiveLiveWall .hlw-rot{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
-  #hiveLiveWall .hlw-tools button,#hiveLiveWall .hlw-rot button,#hiveLiveWall .hlw-pick{min-height:44px;min-width:44px;padding:.3rem .7rem;border-radius:3px;border:2px solid #17202A;background:#F7F1E6;color:#17202A;font:inherit;font-weight:800;cursor:pointer}
-  #hiveLiveWall .hlw-rot-lbl{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:.78rem;font-weight:700;color:#17202A;border:1px solid #17202A;border-radius:2px;padding:.35rem .5rem;background:#F7F1E6}
+  #hiveLiveWall .hlw-tools button,#hiveLiveWall .hlw-rot button,#hiveLiveWall .hlw-pick{min-height:44px;min-width:44px;padding:.35rem .55rem;border-radius:0;border:2px solid #D4A017;background:#0B0D12;color:#F7F1E6;font:400 .52rem/1.35 "Press Start 2P",ui-monospace,monospace;cursor:pointer;box-shadow:2px 2px 0 #000,0 0 8px rgba(45,226,230,.25)}
+  #hiveLiveWall .hlw-rot-lbl{font-family:"Press Start 2P",ui-monospace,"Courier New",monospace;font-variant-numeric:tabular-nums;font-size:.46rem;font-weight:400;color:#7dff7d;border:2px solid #D4A017;border-radius:0;padding:.4rem .4rem;background:#0B0D12}
   #hiveLiveWall .hlw-q{padding:.4rem}
-  #hiveLiveWall .hlw-q.is-on{box-shadow:0 0 0 2px #C8922A}
-  #hiveLiveWall .hlw-pick{display:grid;grid-template-columns:56px 1fr;align-items:center;gap:.5rem;width:100%;text-align:left;background:#fff}
-  #hiveLiveWall .hlw-qpic{position:relative;width:56px;height:56px;border:2px solid #17202A;border-radius:2px;overflow:hidden;background:#0b0d1a}
+  #hiveLiveWall .hlw-q.is-on{box-shadow:0 0 0 2px #F2B233,3px 3px 0 #000,0 0 12px rgba(255,45,149,.45)}
+  #hiveLiveWall .hlw-pick{display:grid;grid-template-columns:56px 1fr;align-items:center;gap:.5rem;width:100%;text-align:left;background:#12151E;font-family:Figtree,Outfit,system-ui,sans-serif;font-weight:800}
+  #hiveLiveWall .hlw-qpic{position:relative;width:56px;height:56px;border:2px solid #D4A017;border-radius:0;overflow:hidden;background:#0b0d1a}
   #hiveLiveWall .hlw-qpic img{display:block;width:100%;height:100%;object-fit:cover}
   #hiveLiveWall .hlw-qmeta{display:flex;flex-direction:column;gap:.2rem;min-width:0}
-  #hiveLiveWall .hlw-qclock{align-self:flex-start;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:.85rem;font-weight:700;line-height:1.1;color:#7dff7d;background:#080612;border:1px solid #3a2a7a;border-radius:2px;padding:.15rem .3rem}
+  #hiveLiveWall .hlw-qclock{align-self:flex-start;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:.85rem;font-weight:700;line-height:1.1;color:#7dff7d;background:#080612;border:1px solid #3a2a7a;border-radius:0;padding:.15rem .3rem;text-shadow:0 0 8px rgba(125,255,125,.5)}
   #hiveLiveWall .hlw-rot{margin:.15rem 0}
-  #hiveLiveWall .hlw-live{position:absolute;left:0;bottom:0;display:inline-flex;align-items:center;gap:.25rem;background:#0b0d12;color:#fff;font-family:"Press Start 2P",ui-monospace,"Courier New",monospace;font-size:.5rem;letter-spacing:.06em;padding:.22rem .3rem;line-height:1}
-  #hiveLiveWall .hlw-live .hlw-dot{width:.4rem;height:.4rem;box-shadow:none}
+  #hiveLiveWall .hlw-live{position:absolute;left:0;bottom:0;display:inline-flex;align-items:center;gap:.25rem;background:#0B0D12;color:#fff;font-family:"Press Start 2P",ui-monospace,"Courier New",monospace;font-size:.42rem;letter-spacing:.06em;padding:.28rem .3rem;line-height:1;border-top:2px solid #ff3b30;border-right:2px solid #ff3b30}
+  #hiveLiveWall .hlw-live .hlw-dot{width:.4rem;height:.4rem;box-shadow:none;animation:none}
   #hiveLiveWall .hlw-meta{display:flex;flex-direction:column;gap:.3rem;min-width:0;flex:1}
   #hiveLiveWall .hlw-clock{display:flex;flex-direction:column;gap:.15rem}
-  #hiveLiveWall .hlw-clock-lbl{font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#5a4632}
-  #hiveLiveWall .hlw-clock-num{align-self:flex-start;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:1.25rem;font-weight:700;line-height:1.1;color:#7dff7d;background:#080612;border:1px solid #3a2a7a;border-radius:2px;padding:.2rem .4rem}
-  #hiveLiveWall .hlw-viewers{font-size:.85rem;font-weight:600;color:#17202A}
-  #hiveLiveWall .hlw-watch{align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.3rem .95rem;border-radius:3px;background:#F2A33A;border:2px solid #17202A;color:#17202A;font-weight:800;text-decoration:none}
-  #hiveLiveWall .hlw-watch:focus-visible,#hiveLiveWall .hlw-first:focus-visible{outline:3px solid #C8922A;outline-offset:2px}
-  #hiveLiveWall .hlw-empty{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem .9rem;background:#F7F1E6;border:1px dashed #8a6a3a;border-radius:3px;padding:.7rem .85rem}
-  #hiveLiveWall .hlw-empty-text{margin:0;font-size:.95rem;font-weight:600;color:#17202A}
-  #hiveLiveWall .hlw-first{min-height:44px;padding:.35rem 1rem;border-radius:3px;background:#F2A33A;border:2px solid #17202A;color:#17202A;font:inherit;font-weight:800;cursor:pointer}
-  @media (max-width:480px){#hiveLiveWall.hlw{padding:1.2rem 4% 1.4rem}#hiveLiveWall .hlw-title{font-size:1.25rem}#hiveLiveWall .hlw-count{margin-left:0}}
+  #hiveLiveWall .hlw-clock-lbl{font-family:"Press Start 2P",ui-monospace,"Courier New",monospace;font-size:.42rem;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:#F2B233}
+  #hiveLiveWall .hlw-clock-num{align-self:flex-start;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:1.25rem;font-weight:700;line-height:1.1;color:#7dff7d;background:#080612;border:2px solid #3a2a7a;border-radius:0;padding:.2rem .4rem;text-shadow:0 0 8px rgba(125,255,125,.55),0 0 16px rgba(45,226,230,.25)}
+  #hiveLiveWall .hlw-viewers{font-size:.85rem;font-weight:600;color:#F7F1E6}
+  #hiveLiveWall .hlw-game{font-family:"Press Start 2P",ui-monospace,"Courier New",monospace;font-size:.46rem;font-weight:400;letter-spacing:.04em;text-transform:uppercase;color:#2de2e6;text-shadow:0 0 8px rgba(45,226,230,.55)}
+  #hiveLiveWall .hlw-watch{align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.4rem .85rem;border-radius:0;background:#F2B233;border:2px solid #D4A017;color:#0B0D12;font:400 .52rem/1.35 "Press Start 2P",ui-monospace,monospace;text-decoration:none;box-shadow:3px 3px 0 #000,0 0 12px rgba(242,178,51,.45)}
+  #hiveLiveWall .hlw-watch:focus-visible,#hiveLiveWall .hlw-first:focus-visible,#hiveLiveWall .hlw-tools button:focus-visible,#hiveLiveWall .hlw-rot button:focus-visible{outline:3px solid #F7F1E6;outline-offset:2px}
+  #hiveLiveWall .hlw-empty{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem .9rem;background:#0B0D12;border:2px solid #D4A017;border-radius:0;padding:.7rem .85rem;box-shadow:inset 0 0 0 1px #2de2e6}
+  #hiveLiveWall .hlw-empty-text{margin:0;font-size:.95rem;font-weight:600;color:#F7F1E6}
+  #hiveLiveWall .hlw-first{min-height:44px;padding:.55rem .9rem;border-radius:0;background:#F2B233;border:3px solid #D4A017;color:#0B0D12;font:400 .62rem/1.4 "Press Start 2P",ui-monospace,monospace;cursor:pointer;box-shadow:4px 4px 0 #000,0 0 16px rgba(242,178,51,.55),0 0 24px rgba(255,45,149,.28)}
+  @keyframes hlw-onair{50%{opacity:.35}}
+  @media (prefers-reduced-motion:reduce){#hiveLiveWall .hlw-dot{animation:none}#hiveLiveWall .hlw-plate::before{opacity:.22}#hiveLiveWall .lfh-banner .lfh-text{text-shadow:0 0 6px #D4A017}}
+  @media (max-width:480px){#hiveLiveWall.hlw{padding:.85rem 4% 1.15rem}#hiveLiveWall .hlw-title{font-size:.58rem}#hiveLiveWall .hlw-count{margin-left:0}#hiveLiveWall .hlw-tools button,#hiveLiveWall .hlw-rot button{font-size:.46rem;padding:.4rem .4rem}#hiveLiveWall .hlw-first{font-size:.52rem}}
   @media (min-width:900px){
     #hiveLiveWall .hlw-spot{display:grid;grid-template-columns:minmax(280px,1.15fr) minmax(240px,.85fr);gap:.7rem;align-items:start}
-    #hiveLiveWall .hlw-spot .hlw-stage{aspect-ratio:16/9;max-height:280px}
+    #hiveLiveWall .hlw-spot .hlw-stage{aspect-ratio:16/9;max-height:280px;background:#0D0D0D}
+    #hiveLiveWall .hlw-spot .hlw-feed,#hiveLiveWall .hlw-spot .hlw-pic img{object-fit:contain;background:#0D0D0D}
     #hiveLiveWall .hlw-spot .hlw-meta{min-width:0}
   }
+  #hiveLiveWall .hlw-stage:fullscreen,#hiveLiveWall .hlw-stage:-webkit-full-screen{width:100%;height:100%;max-height:none;aspect-ratio:auto;border:0;border-radius:0;background:#000;box-shadow:none}
+  #hiveLiveWall .hlw-stage:fullscreen .hlw-feed,#hiveLiveWall .hlw-stage:-webkit-full-screen .hlw-feed,#hiveLiveWall .hlw-stage:fullscreen .hlw-pic img,#hiveLiveWall .hlw-stage:-webkit-full-screen .hlw-pic img{object-fit:contain;background:#000}
   </style>
-
   <aside class="tuts-gap" id="tutsGapGames" aria-hidden="true"><img src="/tuts-gap-flat.svg" width="240" height="260" alt="" decoding="async" loading="lazy"></aside>
   <section class="hero">
     <div class="hero-top">
@@ -3090,9 +3173,11 @@ html.proof-fs-open,html.proof-fs-open body{overflow:hidden}
 .zh-proof-cap{font-family:Figtree,Outfit,sans-serif;font-size:.78rem;letter-spacing:.02em;color:#4a5360;opacity:1}
 .zh-proof-text{flex:none;width:100%;max-width:44rem}
 .zh-proof-text .zh-proof-head{font-family:Fraunces,'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:clamp(2.35rem,7.4vw,4.75rem);line-height:1.03;letter-spacing:-.02em;color:#17202A;text-wrap:balance}
-.zh-proof-text .zh-proof-sub{margin-top:.8rem;font-family:Figtree,Outfit,sans-serif;font-weight:700;font-size:clamp(1.1rem,2.6vw,1.5rem);color:#17202A}
+.zh-proof-text .zh-proof-live{margin:.45rem 0 0;font-family:Figtree,Outfit,sans-serif;font-weight:700;font-size:clamp(1.05rem,2.5vw,1.45rem);line-height:1.25;color:#D4A017}
+.zh-proof-text .zh-proof-sub{margin-top:.55rem;font-family:Figtree,Outfit,sans-serif;font-weight:700;font-size:clamp(1.1rem,2.6vw,1.5rem);color:#17202A}
 .zh-prove-section{padding:1.6rem 6% 2.8rem;background:#F7F1E6;color:#17202A}
 .zh-prove-section .btn.zh-prove,.zh-prove-section .btn.zh-prove:not(.ghost):not(.danger){background:#FF5C2A!important;color:#fff!important;font-family:Figtree,Outfit,sans-serif;font-size:clamp(1.2rem,2.4vw,1.35rem);font-weight:700;border:0;border-radius:999px;outline:0;box-shadow:0 6px 20px rgba(255,92,42,.28);padding:1rem 2.3rem;min-height:3.5rem;transition:transform .28s ease,box-shadow .28s ease}
+@media (max-width:420px){#proveBtn.zh-prove{font-size:.98rem;padding:.85rem 1.05rem;white-space:nowrap;letter-spacing:-.01em}}
 .zh-prove-section .btn.zh-prove:hover{background:#E84E1F!important;color:#fff!important;transform:translateY(-1px)}
 .zh-prove-section .btn.zh-prove:focus-visible{outline:3px solid #17202A;outline-offset:3px}
 .zh-prove-section .zh-prove-hint{color:#4a5360;opacity:1;font-family:Figtree,Outfit,sans-serif;margin-top:.5rem}
@@ -3113,7 +3198,8 @@ html.proof-fs-open,html.proof-fs-open body{overflow:hidden}
 #bppRoom #bpp .bpp-cell.is-sel .bpp-thumb{border-color:#FF5C2A;box-shadow:0 0 0 2px #FF5C2A}
 @media (min-width:701px){#bppRoom{padding:3rem 7% 3.2rem}#bppRoom .bpp-room-inner{flex-direction:row;align-items:center;gap:2.4rem;text-align:left}#bppRoom .bpp-room-pic{width:168px;height:168px}#bppRoom .bpp-room-lead{margin-left:0}}
 /* Hero copy (owner Dec 15, 10:40 PM ET): headline 'proof human non-AI' on one single prominent line, slightly larger; 'Prove it non-AI' line under the prove button. */
-.zh-proof-text .zh-proof-head{font-size:clamp(1.9rem,10.1vw,5.25rem);white-space:nowrap;text-wrap:nowrap}
+.zh-proof-text .zh-proof-head{font-size:clamp(1.9rem,10.1vw,5.25rem);white-space:nowrap;text-wrap:nowrap;max-width:100%;box-sizing:border-box}
+@media (max-width:560px){.zh-proof-text .zh-proof-head{font-size:clamp(1.35rem,8.4vw,2.35rem);white-space:normal;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}}
 @media (max-width:700px){.zh-proof-row{padding-left:2%;padding-right:2%}.zh-proof-text{width:100%;max-width:none}}
 .zh-prove-section .zh-prove-nonai{margin:.85rem 0 0;font-family:Figtree,Outfit,sans-serif;font-weight:700;font-size:clamp(1.05rem,2.4vw,1.3rem);line-height:1.3;color:#17202A}
 @media (prefers-reduced-motion:reduce){.zh-prove-section .btn.zh-prove{transition:none}.zh-prove-section .btn.zh-prove:hover{transform:none}}
@@ -3369,6 +3455,18 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
       </div>
       <p id="lbCap" aria-live="polite" hidden style="margin:0;padding:.5rem .8rem;background:#080612;color:#fff;font-weight:700;text-align:center;font-size:1.05rem;line-height:1.35"></p>
       <button class="btn cam-end-btn" id="sqEndBtn" type="button" aria-label="End set and turn the camera off">End set</button>
+          <div class="wl-dock" data-wl="sqWrap">
+            <button type="button" class="wl-btn" data-wl-go>Go live</button>
+            <button type="button" class="wl-btn wl-stop" data-wl-stop hidden>Stop live</button>
+            <div class="wl-box" data-wl-box hidden>
+              <div class="wl-tally">LIVE</div>
+              <div>CODE <code data-wl-code>-----</code> · <span data-wl-viewers>0 viewers</span></div>
+              <div class="wl-link" data-wl-link></div>
+              <button type="button" class="wl-btn" data-wl-share>Share</button>
+              <label class="wl-hive" data-wl-hive hidden><input type="checkbox" data-wl-hive-on checked> List on Hive live</label>
+              <p class="wl-status" data-wl-status role="status" aria-live="polite"></p>
+            </div>
+          </div>
     </div>
     <p class="note" id="sqStatus" aria-live="polite">Face the camera, whole body in view. A set is ten reps and ends after the tenth. It also ends early if you stay down 15 seconds, go 45 seconds without a rep, sit down and stay down, put your hands on the floor, or leave the frame for 3 seconds. Small wobbles never end a set.</p>
     <p class="fine">Reps come from the camera, not the voice. Today's squats reset at Eastern midnight. Signed-in sets are saved and earn <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span>. Video never uploads.</p>
@@ -3540,7 +3638,19 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
           <div class="row"><button class="btn ghost" id="zmCamBtn" type="button" aria-pressed="false">Camera</button><button class="btn ghost" id="zmCamFacing" type="button" hidden>Front camera</button></div>
           <label class="pfp-row zm-pfp-row" id="zmShowPfpRow" for="zmShowPfp" title="Same setting as Enable profile protection at the top. When on, your profile picture (or the Zabbadat logo) floats above your head here, follows you, and shows in recordings. Off turns all of that off."><input type="checkbox" id="zmShowPfp" role="switch" aria-checked="true" checked><span class="pfp-sw" aria-hidden="true"></span><span class="pfp-lbl">Show my PFP</span><span class="pfp-hint">Picture floats above your head</span></label>
           <div class="zm-cam" id="zmCamWrap" hidden><video id="zmCamVid" autoplay playsinline muted></video><canvas id="zmCamOverlay"></canvas></div>
-          <p class="note" id="zmCamNote">Local preview only. Video never leaves this phone. Tracks one person (the most confident in the frame). The logo stays on the head from the back (tripod facing out) and follows when you turn toward the camera. Accuracy still drops at a long distance.</p>
+          <div class="wl-dock" data-wl="zmCamWrap">
+            <button type="button" class="wl-btn" data-wl-go>Go live</button>
+            <button type="button" class="wl-btn wl-stop" data-wl-stop hidden>Stop live</button>
+            <div class="wl-box" data-wl-box hidden>
+              <div class="wl-tally">LIVE</div>
+              <div>CODE <code data-wl-code>-----</code> · <span data-wl-viewers>0 viewers</span></div>
+              <div class="wl-link" data-wl-link></div>
+              <button type="button" class="wl-btn" data-wl-share>Share</button>
+              <label class="wl-hive" data-wl-hive hidden><input type="checkbox" data-wl-hive-on checked> List on Hive live</label>
+              <p class="wl-status" data-wl-status role="status" aria-live="polite"></p>
+            </div>
+          </div>
+          <p class="note" id="zmCamNote">Local preview only. Video stays on this phone unless you tap Go live. Tracks one person (the most confident in the frame). The logo stays on the head from the back (tripod facing out) and follows when you turn toward the camera. Accuracy still drops at a long distance.</p>
         </div>
         <div id="zmPad" hidden>
           <div class="zm-slots" id="zmSlots" aria-label="Your pack of 3"></div>
@@ -3552,10 +3662,22 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
         <div class="row"><button class="btn" id="zmClaim" type="button" hidden>Time's up: take the turn</button></div>
         <ol class="zm-log" id="zmLog"></ol>
         <div class="row"><button class="btn danger" id="zmForfeit" type="button" hidden>Forfeit</button><button class="btn ghost" id="zmCancel" type="button" hidden>Cancel match</button><button class="btn ghost" id="zmLeave" type="button" hidden>Close</button></div>
-        <div id="zmLiveSlot" class="zl-cast" hidden><!-- Live tab: this player's camera to viewers (zabba-live.js) -->
+        <div id="zmLiveSlot" class="zl-cast" hidden style="position:relative"><!-- Live tab: this player's camera to viewers (zabba-live.js) -->
           <p class="note" id="zlCastHelp">Go live so your opponent and anyone with the code can watch your throws. Prop the phone behind you, tilted at the board. Your face stays covered when Profile is on. Record saves a clip on this phone only until you share it. Video is not uploaded to us.</p>
-          <div class="row" id="zlLiveControls"><button class="btn" id="zlGoLive" type="button">Go live</button><button class="btn ghost rec-btn" id="zmRecBtn" type="button" data-rec="zmLiveSlot" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button><button class="btn ghost" id="zlMute" type="button" hidden aria-pressed="false">Mute</button><button class="btn ghost" id="zlFlip" type="button" hidden>Switch camera</button><button class="btn ghost" id="zlStop" type="button" hidden>Stop live</button><button class="btn ghost" id="zlWatchBoth" type="button">Watch both cameras</button><button class="btn ghost" id="zlYtBtn" type="button" hidden>YouTube</button><button class="btn ghost" id="zlFsBtn" type="button">Full screen</button><button class="btn" id="zlEndBtn" type="button" hidden>End</button><button class="btn ghost" id="zlMoreBtn" type="button" hidden aria-expanded="false" aria-controls="zlLiveControls">More</button></div>
+          <div class="row" id="zlLiveControls"><button class="btn" id="zlGoLive" type="button" hidden>Go live</button><button class="btn ghost rec-btn" id="zmRecBtn" type="button" data-rec="zmLiveSlot" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button><button class="btn ghost" id="zlMute" type="button" hidden aria-pressed="false">Mute</button><button class="btn ghost" id="zlFlip" type="button" hidden>Switch camera</button><button class="btn ghost" id="zlStop" type="button" hidden>Stop live</button><button class="btn ghost" id="zlWatchBoth" type="button">Watch both cameras</button><button class="btn ghost" id="zlYtBtn" type="button" hidden>YouTube</button><button class="btn ghost" id="zlFsBtn" type="button">Full screen</button><button class="btn" id="zlEndBtn" type="button" hidden>End</button><button class="btn ghost" id="zlMoreBtn" type="button" hidden aria-expanded="false" aria-controls="zlLiveControls">More</button></div>
           <div class="zl-self-wrap" style="position:relative"><video class="zl-self" id="zlSelf" playsinline muted autoplay hidden></video></div>
+          <div class="wl-dock" data-wl="zmLiveSlot">
+            <button type="button" class="wl-btn" data-wl-go>Go live</button>
+            <button type="button" class="wl-btn wl-stop" data-wl-stop hidden>Stop live</button>
+            <div class="wl-box" data-wl-box hidden>
+              <div class="wl-tally">LIVE</div>
+              <div>CODE <code data-wl-code>-----</code> · <span data-wl-viewers>0 viewers</span></div>
+              <div class="wl-link" data-wl-link></div>
+              <button type="button" class="wl-btn" data-wl-share>Share</button>
+              <label class="wl-hive" data-wl-hive hidden><input type="checkbox" data-wl-hive-on checked> List on Hive live</label>
+              <p class="wl-status" data-wl-status role="status" aria-live="polite"></p>
+            </div>
+          </div>
           <p class="note" id="zlCastNote" aria-live="polite"></p>
         </div>
       </div>
@@ -3629,12 +3751,24 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
       <p class="note" style="margin:0">Room code. Share it with your opponent.</p>
       <div class="battle-code" id="glbRoomCode">----</div>
       <div class="stats duo">
-        <div class="stat"><b id="glbP1Clock">0:00</b><span id="glbP1s">Player 1</span><span class="fine" id="glbP1state">Waiting</span></div>
-        <div class="stat"><b id="glbP2Clock">0:00</b><span id="glbP2s">Player 2</span><span class="fine" id="glbP2state">Waiting</span></div>
+        <div class="stat"><b id="glbP1Clock">0:00</b><span id="glbP1">Waiting…</span><span id="glbP1s">Player 1</span><span class="fine" id="glbP1state">Waiting</span></div>
+        <div class="stat"><b id="glbP2Clock">0:00</b><span id="glbP2">Waiting…</span><span id="glbP2s">Player 2</span><span class="fine" id="glbP2state">Waiting</span></div>
       </div>
       <div id="glbBoard" class="card wb-board" hidden aria-live="off"><div class="arc-head"><strong>Gyatt Limbo Squat Battles live board</strong></div><div id="glbBoardBody" class="arc"><div class="arc-fx"></div><div class="arc-main"></div></div></div>
       <p class="battle-count" id="glbGo" hidden aria-live="assertive">Go</p>
-      <div id="glbCamWrap" hidden style="margin:.6rem auto;max-width:16rem"><video id="glbVid" autoplay playsinline muted style="width:100%;border-radius:14px;background:#101816;transform:scaleX(-1)"></video><button class="btn cam-end-btn" id="glbEndBtn" type="button" aria-label="End set and turn the camera off">End set</button></div>
+      <div id="glbCamWrap" hidden style="margin:.6rem auto;max-width:16rem;position:relative"><video id="glbVid" autoplay playsinline muted style="width:100%;border-radius:14px;background:#101816;transform:scaleX(-1)"></video><button class="btn cam-end-btn" id="glbEndBtn" type="button" aria-label="End set and turn the camera off">End set</button></div>
+          <div class="wl-dock wl-dock-limbo" data-wl="glbCamWrap">
+            <button type="button" class="wl-btn" data-wl-go>Go live</button>
+            <button type="button" class="wl-btn wl-stop" data-wl-stop hidden>Stop live</button>
+            <div class="wl-box" data-wl-box hidden>
+              <div class="wl-tally">LIVE</div>
+              <div>CODE <code data-wl-code>-----</code> · <span data-wl-viewers>0 viewers</span></div>
+              <div class="wl-link" data-wl-link></div>
+              <button type="button" class="wl-btn" data-wl-share>Share</button>
+              <label class="wl-hive" data-wl-hive hidden><input type="checkbox" data-wl-hive-on checked> List on Hive live</label>
+              <p class="wl-status" data-wl-status role="status" aria-live="polite"></p>
+            </div>
+          </div>
       <p class="note" id="glbCamNote" style="text-align:center"></p>
       <div class="row"><button class="btn ghost rec-btn" type="button" data-rec="glbCamWrap" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button><button class="btn ghost" id="glbCam" type="button" hidden>Turn on camera</button><button class="btn" id="glbReady" type="button" hidden>I'm ready</button><button class="btn ghost" id="glbRematch" type="button" hidden>Rematch</button><button class="btn ghost" id="glbLeave" type="button">Leave</button></div>
     </div>
@@ -7862,6 +7996,7 @@ function glbCamOff() {
   if (glbStream) { glbStream.getTracks().forEach((t) => t.stop()); glbStream = null; }
   const v = $("glbVid"); if (v) v.srcObject = null;
   if ($("glbCamWrap")) $("glbCamWrap").hidden = true;
+  try { if (window.ZabWorkoutLive && window.ZabWorkoutLive.stopFor) window.ZabWorkoutLive.stopFor("glbCamWrap"); } catch (eLive) {}
 }
 // My clock stopped for good (rose over the line, or out of frame 3 s): write the final hold once (retried), camera off.
 // A hold can never be ahead of the shared clock (the rules refuse it by more than 2 s): stay 0.5 s inside that, whatever the phone's own clock says.
@@ -7896,15 +8031,16 @@ function glbPaint() {
   const ps = r ? BR.orderedPlayers(r, glbFs.toMs) : [], pre = !!(r && !BR.started(r) && r.status !== "abandoned"), live = !!(r && r.status === "live");
   const sc = glbScorer && glbLiveT0 != null && !glbStopSent ? glbScorer.state() : null;
   [0, 1].forEach((i) => { const p = ps[i];
-    $("glbP" + (i + 1)).textContent = p ? p.name + (p.uid === me ? " (you)" : "") : "Waiting…";
-    $("glbP" + (i + 1) + "Clock").textContent = p ? GLBm.fmt(p.uid === me && sc ? sc.holdMs : p.holdMs || 0) : "0:00";
+    const nameEl = $("glbP" + (i + 1)), clockEl = $("glbP" + (i + 1) + "Clock"), subEl = $("glbP" + (i + 1) + "s");
+    if (nameEl) nameEl.textContent = p ? p.name + (p.uid === me ? " (you)" : "") : "Waiting…";
+    if (clockEl) clockEl.textContent = p ? GLBm.fmt(p.uid === me && sc ? sc.holdMs : p.holdMs || 0) : "0:00";
     let sub = "Player " + (i + 1);
     if (p && pre) sub += p.ready ? " · Ready ✓" : " · Not ready";
     if (p && (live || (r && r.status === "done"))) {
       if (p.leftAt) sub += " · left"; else if (p.stopped) sub += " · stopped"; else if (live) sub += " · holding";
       if (r.status === "done") sub += r.loseReason === "draw" ? " · DRAW" : p.uid === r.winnerUid ? " · WIN" : "";
     }
-    $("glbP" + (i + 1) + "s").textContent = sub; });
+    if (subEl) subEl.textContent = sub; });
   const mine = r && me && r.players && r.players[me];
   $("glbReady").hidden = !(pre && mine && ps.length === 2);
   if (mine) $("glbReady").textContent = mine.ready ? "Not ready" : "I'm ready";
@@ -9004,7 +9140,7 @@ async function zlPfpLoop(id) {
 function zlPfpWarm() { (typeof ensurePushPose === "function" ? ensurePushPose() : ensurePose()).catch(() => {}); }
 function zlPfpStart() { zlPfpLoop(++zlPfpId); }
 function zlPfpStop() { zlPfpId += 1; try { if (window.ZabPfp && window.ZabPfp.clear) window.ZabPfp.clear("zlSelf"); } catch (e) {} }
-function zlStopTracks() { zlPfpStop(); if (zlStream) { zlStream.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} }); } zlStream = null; try { if (zlCoveredCache && zlCoveredCache.stream) zlCoveredCache.stream.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} }); } catch (e) {} zlCoveredCache = { canvas: null, stream: null }; if (zlYtPc && zlYtPc.close) try { zlYtPc.close(); } catch (e) {} zlYtPc = null; zlYtLowerStop(); const v = $("zlSelf"); if (v) { v.srcObject = null; v.hidden = true; } }
+function zlStopTracks() { try { if (window.ZabWorkoutLive && window.ZabWorkoutLive.stopFor) window.ZabWorkoutLive.stopFor("zmLiveSlot"); } catch (eLive) {} zlPfpStop(); if (zlStream) { zlStream.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} }); } zlStream = null; try { if (zlCoveredCache && zlCoveredCache.stream) zlCoveredCache.stream.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} }); } catch (e) {} zlCoveredCache = { canvas: null, stream: null }; if (zlYtPc && zlYtPc.close) try { zlYtPc.close(); } catch (e) {} zlYtPc = null; zlYtLowerStop(); const v = $("zlSelf"); if (v) { v.srcObject = null; v.hidden = true; } }
 async function zlCastStop(note) {
   const was = !!zlCastCode; zlCastCode = null;
   if (zlCaster) await zlCaster.stop().catch(() => {});
@@ -9093,7 +9229,7 @@ function zlCastPaint() {
   if (zlCastCode && (!open || zlCastCode !== zmCode)) { zlCastStop(zmDoc && zmDoc.status === "finished" ? "Match over: you're off the air." : ""); return; }
   const on = !!zlCastCode;
   const rec = $("zmRecBtn"), mute = $("zlMute"), yt = $("zlYtBtn");
-  $("zlGoLive").hidden = on || !open; $("zlGoLive").disabled = zlBusy || !zlCaster;
+  $("zlGoLive").hidden = true; $("zlGoLive").disabled = zlBusy || !zlCaster;
   $("zlStop").hidden = !on; $("zlFlip").hidden = !on;
   if (rec) rec.hidden = !on; if (mute) { mute.hidden = !on; mute.textContent = zlMuted ? "Unmute" : "Mute"; mute.setAttribute("aria-pressed", zlMuted ? "true" : "false"); }
   if (yt) {
@@ -9544,7 +9680,7 @@ section.hero,#approach,#board,#cooling-box,#todays-hide,#push,#squats,#plank,#st
 .zh-proof-text,.bpp-room-copy{width:fit-content;max-width:100%}
 .zh-proof-text{margin-left:auto;margin-right:auto}
 #proveSection .zh-hero-dict-row,#proveSection .zh-prove-hint{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}
-.zh-proof-head,.zh-proof-sub,.zh-proof-cap,#proveSection .zh-hero-dict-text,#proveSection .zh-prove-hint,#heroHiveNod,#bppRoomTitle,#bppRoom .bpp-room-lead{background-color:#F7F1E6;background-image:none;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:.04em .32em;border-radius:.28em;box-shadow:0 0 0 3px #F7F1E6}
+.zh-proof-head,.zh-proof-live,.zh-proof-sub,.zh-proof-cap,#proveSection .zh-hero-dict-text,#proveSection .zh-prove-hint,#heroHiveNod,#bppRoomTitle,#bppRoom .bpp-room-lead{background-color:#F7F1E6;background-image:none;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:.04em .32em;border-radius:.28em;box-shadow:0 0 0 3px #F7F1E6}
 .zh-proof-cap{display:inline-block}
 #heroHiveNod{width:fit-content;margin-left:auto;margin-right:auto}
 /* minor white: the cream definition plate gets Grok Build's lighter emboss tile (phase-aligned); its paragraphs sit on solid cream chips so the definition stays readable */
@@ -9571,7 +9707,7 @@ footer .footer-explore>a{display:inline-block;margin:.12em .1em}
 .zh-darkback-card{background-color:#0b100e;border-radius:16px;width:auto;margin:.9rem 0 0;padding:0}
 </style>
 <script id="honeycombPhase">
-(function(){function a(){document.querySelectorAll("#proofRow,#proveSection,#bppRoom,.home-dict-plate,.zh-proof-sub,.zh-proof-cap,#proveSection .zh-hero-dict-text,#proveSection .zh-prove-hint,#heroHiveNod,#bppRoomTitle,#bppRoom .bpp-room-lead").forEach(function(el){var r=el.getBoundingClientRect();if(!r.width&&!r.height)return;el.style.setProperty("--hx",(-(r.left+window.scrollX)).toFixed(2)+"px");el.style.setProperty("--hy",(-(r.top+window.scrollY)).toFixed(2)+"px");});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",a);else a();window.addEventListener("load",a);window.addEventListener("resize",a);})();
+(function(){function a(){document.querySelectorAll("#proofRow,#proveSection,#bppRoom,.home-dict-plate,.zh-proof-live,.zh-proof-sub,.zh-proof-cap,#proveSection .zh-hero-dict-text,#proveSection .zh-prove-hint,#heroHiveNod,#bppRoomTitle,#bppRoom .bpp-room-lead").forEach(function(el){var r=el.getBoundingClientRect();if(!r.width&&!r.height)return;el.style.setProperty("--hx",(-(r.left+window.scrollX)).toFixed(2)+"px");el.style.setProperty("--hy",(-(r.top+window.scrollY)).toFixed(2)+"px");});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",a);else a();window.addEventListener("load",a);window.addEventListener("resize",a);})();
 </script>
 </body>
 </html>

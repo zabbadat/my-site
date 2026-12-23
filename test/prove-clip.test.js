@@ -8,6 +8,7 @@ const page = fs.readFileSync(path.join(root, "prove.html"), "utf8");
 const js = fs.readFileSync(path.join(root, "prove-stream.js"), "utf8");
 const clipJs = fs.readFileSync(path.join(root, "prove-clip.js"), "utf8");
 
+check("live rolling buffer uses one recorder, not two overlapping 30 s slots", /function startRoll\(/.test(clipJs) && /stopRoll\(\)/.test(clipJs) && !/CLIP_STAGGER_MS\) startSlot/.test(clipJs) && !/function startSlot\(/.test(clipJs));
 check("export: 1.8 Mbps video and 96 kbps audio", C.CLIP_VIDEO_BPS === 1800000 && C.CLIP_AUDIO_BPS === 96000
   && C.recorderOptions("video/mp4").videoBitsPerSecond === 1800000 && C.recorderOptions("video/mp4").audioBitsPerSecond === 96000
   && C.recorderOptions("video/mp4").mimeType === "video/mp4");
@@ -38,6 +39,17 @@ check("export: file names keep mp4/webm and optional 30s/trim tags",
   const plan = C.lastWindowPlan(45000), plan2 = C.lastWindowPlan(8000);
   check("rolling: lastWindowPlan is [elapsed-30s, elapsed] once past 30 s, else [0, elapsed]",
     plan.startMs === 15000 && plan.endMs === 45000 && plan.durationMs === 30000 && plan2.startMs === 0 && plan2.durationMs === 8000);
+  const rollBlob = C.createRollingBuffer({ windowMs: 30000 });
+  rollBlob.start(0);
+  for (let t = 0; t <= 45000; t += 1000) rollBlob.push(new Blob([new Uint8Array(1000)]), t);
+  const lastBlob = C.blobFromRoll(rollBlob, "video/webm", 45000);
+  const lastSnap = rollBlob.snapshot(45000);
+  const expectSize = lastSnap.chunks.reduce((n, c) => n + (c.data && c.data.size ? c.data.size : 0), 0);
+  check("clip last 30 seconds exports only the rolling window plus the kept init segment",
+    lastBlob && lastBlob.size === expectSize && lastSnap.durationMs === 30000 && lastSnap.chunks[0].init === true && lastSnap.chunks.every((c) => c.init || c.t >= 15000) && lastBlob.size === 32000 && lastBlob.size < 46000,
+    JSON.stringify({ size: lastBlob && lastBlob.size, expectSize, n: lastSnap.chunks.length, d: lastSnap.durationMs }));
+  check("clipLast30 uses blobFromRoll so the export is the last 30 seconds, not every chunk since going live",
+    /blobFromRoll\(roll, type, now\)/.test(clipJs) && /kind: "last30"/.test(clipJs));
 }
 
 // ---- overlapping clean segments ----

@@ -6,7 +6,8 @@
  * The caster writes it when going live (or when ticking the box while live), heartbeats updatedAt every 20 s, and deletes it on
  * End stream / Stop / leaving the page. Readers hide any entry whose heartbeat is older than 90 s (crash, closed tab, lost network).
  * Rules: anyone reads; only the signed-in caster (uid) writes or deletes their own entry (firestore.rules, hiveLive block).
- * The homepage plays one featured inline WebRTC feed. When 2+ streamers are live, that spotlight auto-rotates (45 s default).
+ * The homepage plays one featured inline WebRTC feed on both the modern top stage and the retro arcade wall.
+ * Both stages share that single viewer connection and MediaStream. When 2+ streamers are live, that spotlight auto-rotates (45 s default).
  * Watch full still opens /prove.html?watch=CODE, face covered on the caster's device.
  * Browser: window.ZabHiveWall. Node: require("./hive-live-wall.js").
  */
@@ -28,7 +29,9 @@
   function entryFrom(id, d) {
     if (!d || !isValidCode(id)) return null;
     if (d.code != null && d.code !== id) return null;
-    return { code: id, pic: safePic(d.pic), viewers: clampViewers(d.viewers), startedAt: toMs(d.startedAt), updatedAt: toMs(d.updatedAt) };
+    var label = typeof d.label === "string" ? d.label.replace(/[<>]/g, "").slice(0, 40) : "";
+    var kind = typeof d.kind === "string" ? d.kind.replace(/[^a-z0-9_-]/gi, "").slice(0, 24) : "";
+    return { code: id, pic: safePic(d.pic), viewers: clampViewers(d.viewers), startedAt: toMs(d.startedAt), updatedAt: toMs(d.updatedAt), label: label, kind: kind };
   }
   // Fresh = heartbeat within 90 s. A pending server timestamp (null right after a local write) counts as fresh.
   function isFresh(e, now) { if (!e) return false; if (e.updatedAt == null) return true; return now - e.updatedAt <= STALE_MS; }
@@ -60,20 +63,63 @@
   if (!doc) return;
   root.ZabHiveWall = api;
 
-  // -- home page: the Live Now in the Hive section --
+  // -- home page: modern top stage + retro arcade wall, one shared WebRTC viewer --
   var rows = [], bound = false, tickT = 0, F = null, feeds = {}, io = null, rotateMs = ROTATE_MS, spotOnScreen = true;
   var rot = { code: "", idx: 0, paused: false, timer: 0, starts: 0, stops: 0 };
+  var ui = { muted: true, minimized: false, audioKey: "" };
+  var seen = { hiveLiveTop: true, hiveLiveWall: true };
+  var DECKS = [
+    { key: "top", secId: "hiveLiveTop", plateSel: "#hiveLiveTop .hlw-plate", spotId: "hltSpot", clockId: "hltSpotClock", viewersId: "hltSpotViewers", watchId: "hltSpotWatch", gameId: "hltSpotGame", rotId: "hltRot", rotLabelId: "hltRotLabel", prevId: "hltPrev", nextId: "hltNext", pauseId: "hltPause", emptyId: "hltEmpty", countId: "hltCount", firstId: "hltFirstBtn", listId: "" },
+    { key: "wall", secId: "hiveLiveWall", plateSel: "#hiveLiveWall .hlw-plate", spotId: "hlwSpot", clockId: "hlwSpotClock", viewersId: "hlwSpotViewers", watchId: "hlwSpotWatch", gameId: "hlwSpotGame", rotId: "hlwRot", rotLabelId: "hlwRotLabel", prevId: "hlwPrev", nextId: "hlwNext", pauseId: "hlwPause", emptyId: "hlwEmpty", countId: "hlwCount", firstId: "hlwFirstBtn", listId: "hlwList" }
+  ];
   function el(tag, cls, text) { var e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function signaling() {
     try { if (F && root.ZabProve && root.ZabProve.firestoreSig && F.where && F.arrayUnion && F.Timestamp) return root.ZabProve.firestoreSig(F); } catch (e) {}
     return null;
   }
-  function spotEl() { return doc.getElementById("hlwSpot"); }
+  function decksOnPage() { return DECKS.filter(function (d) { return !!doc.getElementById(d.secId); }); }
+  function spotEl(deck) { return doc.getElementById((deck || DECKS[1]).spotId); }
+  function allSpots() { return decksOnPage().map(function (d) { return ensureSpot(d); }).filter(Boolean); }
+  function allVideos() {
+    var out = [];
+    allSpots().forEach(function (spot) { var v = spot.querySelector(".hlw-feed"); if (v) out.push(v); });
+    return out;
+  }
+  function refreshOnScreen() { spotOnScreen = !!(seen.hiveLiveTop || seen.hiveLiveWall); }
+  function applyMute() {
+    decksOnPage().forEach(function (d) {
+      var spot = ensureSpot(d); if (!spot) return;
+      var video = spot.querySelector(".hlw-feed"), mute = spot.querySelector(".hlw-mute");
+      var hear = !ui.muted && ui.audioKey === d.key;
+      if (video) video.muted = !hear;
+      if (mute) { mute.textContent = ui.muted ? "Unmute" : "Mute"; mute.setAttribute("aria-pressed", ui.muted ? "false" : "true"); }
+    });
+  }
+  function applyMin() {
+    decksOnPage().forEach(function (d) {
+      var spot = ensureSpot(d); if (!spot) return;
+      spot.classList.toggle("is-min", !!ui.minimized);
+      var fold = spot.querySelector(".hlw-fold"), video = spot.querySelector(".hlw-feed");
+      if (fold) { fold.textContent = ui.minimized ? "Expand" : "Minimize"; fold.setAttribute("aria-expanded", ui.minimized ? "false" : "true"); }
+      showFallback(spot, ui.minimized || !video || video.hidden || !video.srcObject);
+      if (!ui.minimized && video && video.srcObject) { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+    });
+  }
+  function attachStream(ms) {
+    allVideos().forEach(function (video) {
+      video.autoplay = true; video.playsInline = true; video.setAttribute("playsinline", ""); video.setAttribute("webkit-playsinline", "");
+      if (ms) { if (video.srcObject !== ms) video.srcObject = ms; }
+      else video.srcObject = null;
+      var p = video.play(); if (p && p.catch) p.catch(function () {});
+    });
+    applyMute();
+    applyMin();
+  }
   function stopFeed(code) {
     var f = feeds[code]; if (!f) return;
     try { if (f.viewer && f.viewer.stop) f.viewer.stop(); } catch (e) {}
     try { if (f.stream && f.stream.getTracks) f.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e3) {} }); } catch (e4) {}
-    try { if (f.video) { f.video.pause(); f.video.srcObject = null; } } catch (e2) {}
+    attachStream(null);
     delete feeds[code];
     rot.stops++;
   }
@@ -83,31 +129,32 @@
     if (img) img.hidden = !on;
     if (vid) vid.hidden = !!on || (cardEl.classList && cardEl.classList.contains("is-min"));
   }
-  function startFeed(cardEl, code) {
-    if (!cardEl || !code) return;
-    if (feeds[code]) return; // already pinned on this streamer: no reconnect
-    var video = cardEl.querySelector(".hlw-feed"); if (!video) return;
-    video.muted = true; video.autoplay = true; video.playsInline = true; video.setAttribute("playsinline", ""); video.setAttribute("webkit-playsinline", "");
+  function showFallbackAll(on) { allSpots().forEach(function (spot) { showFallback(spot, on); }); }
+  function startFeed(code) {
+    if (!code) return;
+    if (feeds[code]) { attachStream(feeds[code].stream); return; } // already pinned on this streamer: no reconnect
+    allSpots();
+    var videos = allVideos(); if (!videos.length) return;
     var sig = signaling(), ZL = root.ZabbaLive;
-    if (!sig || !ZL || !root.RTCPeerConnection) { showFallback(cardEl, true); return; }
-    var hold = { video: video, stream: null, viewer: null };
+    if (!sig || !ZL || !root.RTCPeerConnection) { showFallbackAll(true); return; }
+    var hold = { stream: null, viewer: null };
     feeds[code] = hold;
     rot.starts++;
     hold.viewer = ZL.viewer(sig, {
       by: F && F.auth && F.auth.currentUser ? F.auth.currentUser.uid : null,
       onStream: function (seat, st) {
         if (seat !== 0) return;
-        if (!st) { hold.stream = null; video.srcObject = null; showFallback(cardEl, true); return; }
+        if (!st) { hold.stream = null; attachStream(null); showFallbackAll(true); return; }
         var ms = hold.stream || (hold.stream = new root.MediaStream());
         (st.getTracks ? st.getTracks() : []).forEach(function (t) { ms.getTracks().forEach(function (o) { if (o.kind === t.kind && o !== t) ms.removeTrack(o); }); if (ms.getTracks().indexOf(t) < 0) ms.addTrack(t); });
-        if (video.srcObject !== ms) video.srcObject = ms;
-        showFallback(cardEl, false);
-        var p = video.play(); if (p && p.catch) p.catch(function () {});
+        attachStream(ms);
+        showFallbackAll(false);
       },
       onState: function (seat, s) {
         if (seat !== 0) return;
-        if (s === "full" || s === "failed" || s === "offline" || s === "connecting") showFallback(cardEl, s !== "live" && !(video.srcObject && video.readyState >= 2));
-        if (s === "live") showFallback(cardEl, false);
+        var liveVid = allVideos()[0];
+        if (s === "full" || s === "failed" || s === "offline" || s === "connecting") showFallbackAll(s !== "live" && !(liveVid && liveVid.srcObject && liveVid.readyState >= 2));
+        if (s === "live") showFallbackAll(false);
       }
     });
     hold.viewer.watch(code);
@@ -118,20 +165,18 @@
     if (n < 2 || rot.paused) return;
     rot.timer = setTimeout(function () { rot.timer = 0; stepRotate(1); }, rotateMs);
   }
-  function placeWall(live) {
+  function placeWall() {
+    var top = doc.getElementById("hiveLiveTop"), dict = doc.getElementById("homeDictBlock");
+    if (top && dict && dict.parentNode && dict.nextElementSibling !== top) dict.parentNode.insertBefore(top, dict.nextSibling);
     var wall = doc.getElementById("hiveLiveWall"), games = doc.querySelector(".home-games");
-    if (!wall || !games || !games.parentNode) return;
-    if (live) {
-      if (wall.nextElementSibling !== games) games.parentNode.insertBefore(wall, games);
-    } else if (games.nextElementSibling !== wall) {
-      games.parentNode.insertBefore(wall, games.nextSibling);
-    }
+    if (wall && games && games.parentNode && games.nextElementSibling !== wall) games.parentNode.insertBefore(wall, games.nextSibling);
   }
-  function ensureSpot() {
-    var plate = doc.querySelector("#hiveLiveWall .hlw-plate"); if (!plate) return null;
-    var spot = spotEl();
+  function ensureSpot(deck) {
+    deck = deck || DECKS[1];
+    var plate = doc.querySelector(deck.plateSel); if (!plate) return null;
+    var spot = doc.getElementById(deck.spotId);
     if (spot && spot.querySelector(".hlw-feed")) return spot;
-    if (!spot) { spot = el("div", "hlw-spot hlw-card"); spot.id = "hlwSpot"; }
+    if (!spot) { spot = el("div", "hlw-spot hlw-card"); spot.id = deck.spotId; }
     spot.classList.add("hlw-spot", "hlw-card"); spot.hidden = true;
     var stage = el("div", "hlw-stage");
     var pic = el("div", "hlw-pic");
@@ -147,30 +192,28 @@
     var meta = el("div", "hlw-meta");
     var clock = el("div", "hlw-clock");
     clock.appendChild(el("span", "hlw-clock-lbl", "Proof time"));
-    var t = el("span", "hlw-clock-num", "00:00"); t.id = "hlwSpotClock";
+    var t = el("span", "hlw-clock-num", "00:00"); t.id = deck.clockId;
     clock.appendChild(t);
     meta.appendChild(clock);
-    var viewers = el("div", "hlw-viewers", "0 viewers"); viewers.id = "hlwSpotViewers";
+    var viewers = el("div", "hlw-viewers", "0 viewers"); viewers.id = deck.viewersId;
     meta.appendChild(viewers);
-    var rotBar = el("div", "hlw-rot"); rotBar.id = "hlwRot"; rotBar.hidden = true;
-    var ind = el("span", "hlw-rot-lbl", ""); ind.id = "hlwRotLabel";
-    var prev = el("button", "hlw-prev", "Prev"); prev.type = "button"; prev.id = "hlwPrev";
-    var next = el("button", "hlw-next", "Next"); next.type = "button"; next.id = "hlwNext";
-    var pause = el("button", "hlw-pause", "Pause rotation"); pause.type = "button"; pause.id = "hlwPause"; pause.setAttribute("aria-pressed", "false");
+    var rotBar = el("div", "hlw-rot"); rotBar.id = deck.rotId; rotBar.hidden = true;
+    var ind = el("span", "hlw-rot-lbl", ""); ind.id = deck.rotLabelId;
+    var prev = el("button", "hlw-prev", "Prev"); prev.type = "button"; prev.id = deck.prevId;
+    var next = el("button", "hlw-next", "Next"); next.type = "button"; next.id = deck.nextId;
+    var pause = el("button", "hlw-pause", "Pause rotation"); pause.type = "button"; pause.id = deck.pauseId; pause.setAttribute("aria-pressed", "false");
     rotBar.appendChild(ind); rotBar.appendChild(prev); rotBar.appendChild(next); rotBar.appendChild(pause);
     meta.appendChild(rotBar);
     var tools = el("div", "hlw-tools");
     var mute = el("button", "hlw-mute", "Unmute"); mute.type = "button"; mute.setAttribute("aria-pressed", "false");
-    mute.addEventListener("click", function () { video.muted = !video.muted; mute.textContent = video.muted ? "Unmute" : "Mute"; mute.setAttribute("aria-pressed", video.muted ? "false" : "true"); var p = video.play(); if (p && p.catch) p.catch(function () {}); });
-    var fold = el("button", "hlw-fold", "Minimize"); fold.type = "button"; fold.setAttribute("aria-expanded", "true");
-    fold.addEventListener("click", function () {
-      var min = !spot.classList.contains("is-min");
-      spot.classList.toggle("is-min", min);
-      fold.textContent = min ? "Expand" : "Minimize";
-      fold.setAttribute("aria-expanded", min ? "false" : "true");
-      showFallback(spot, min || video.hidden || !video.srcObject);
-      if (!min) { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+    mute.addEventListener("click", function () {
+      if (ui.muted) { ui.muted = false; ui.audioKey = deck.key; }
+      else ui.muted = true;
+      applyMute();
+      var p = video.play(); if (p && p.catch) p.catch(function () {});
     });
+    var fold = el("button", "hlw-fold", "Minimize"); fold.type = "button"; fold.setAttribute("aria-expanded", "true");
+    fold.addEventListener("click", function () { ui.minimized = !ui.minimized; applyMin(); });
     var full = el("button", "hlw-full", "Fullscreen"); full.type = "button";
     full.addEventListener("click", function () {
       var node = stage.requestFullscreen || stage.webkitRequestFullscreen;
@@ -178,7 +221,7 @@
       var code = spot.getAttribute("data-code");
       try { if (code) root.location.href = watchHref(code); } catch (x2) {}
     });
-    var a = el("a", "hlw-watch", "Watch live"); a.id = "hlwSpotWatch"; a.href = "/prove.html"; a.setAttribute("aria-label", "Watch live face-covered stream");
+    var a = el("a", "hlw-watch", "Watch live"); a.id = deck.watchId; a.href = "/prove.html"; a.setAttribute("aria-label", "Watch live face-covered stream");
     tools.appendChild(mute); tools.appendChild(fold); tools.appendChild(full); tools.appendChild(a);
     meta.appendChild(tools);
     spot.appendChild(meta);
@@ -186,33 +229,42 @@
     next.addEventListener("click", function () { stepRotate(1); });
     pause.addEventListener("click", function () {
       rot.paused = !rot.paused;
-      pause.textContent = rot.paused ? "Resume rotation" : "Pause rotation";
-      pause.setAttribute("aria-pressed", rot.paused ? "true" : "false");
       paintRotChrome(activeEntries(rows, Date.now()).length);
       if (rot.paused) clearRotate(); else armRotate(activeEntries(rows, Date.now()).length);
     });
     if (!spot.parentNode) {
-      var list = doc.getElementById("hlwList");
+      var list = deck.listId ? doc.getElementById(deck.listId) : null;
       if (list) plate.insertBefore(spot, list); else plate.appendChild(spot);
     }
+    if (feeds[rot.code] && feeds[rot.code].stream) attachStream(feeds[rot.code].stream);
     return spot;
   }
   function paintRotChrome(n) {
-    var bar = doc.getElementById("hlwRot"), lbl = doc.getElementById("hlwRotLabel"), pause = doc.getElementById("hlwPause");
-    if (bar) bar.hidden = n < 2;
-    if (lbl) lbl.textContent = rotateLabel(rot.idx, n, rot.paused);
-    if (pause) { pause.textContent = rot.paused ? "Resume rotation" : "Pause rotation"; pause.setAttribute("aria-pressed", rot.paused ? "true" : "false"); }
+    decksOnPage().forEach(function (d) {
+      var bar = doc.getElementById(d.rotId), lbl = doc.getElementById(d.rotLabelId), pause = doc.getElementById(d.pauseId);
+      if (bar) bar.hidden = n < 2;
+      if (lbl) lbl.textContent = rotateLabel(rot.idx, n, rot.paused);
+      if (pause) { pause.textContent = rot.paused ? "Resume rotation" : "Pause rotation"; pause.setAttribute("aria-pressed", rot.paused ? "true" : "false"); }
+    });
   }
   function paintSpot(e, now) {
-    var spot = ensureSpot(); if (!spot || !e) return;
-    spot.hidden = false;
-    spot.setAttribute("data-code", e.code);
-    var img = spot.querySelector(".hlw-pic img");
-    if (img && img.getAttribute("src") !== safePic(e.pic) && (!spot.querySelector(".hlw-feed") || spot.querySelector(".hlw-feed").hidden)) img.src = safePic(e.pic);
-    var clock = doc.getElementById("hlwSpotClock");
-    if (clock) { clock.textContent = e.startedAt ? fmtClock(now - e.startedAt) : "00:00"; clock.setAttribute("data-started", e.startedAt ? String(e.startedAt) : ""); }
-    var viewers = doc.getElementById("hlwSpotViewers"); if (viewers) viewers.textContent = viewersText(e.viewers);
-    var a = doc.getElementById("hlwSpotWatch"); if (a) { a.href = watchHref(e.code); a.setAttribute("aria-label", "Watch live: face-covered stream " + e.code); }
+    if (!e) return;
+    decksOnPage().forEach(function (d) {
+      var spot = ensureSpot(d); if (!spot) return;
+      spot.hidden = false;
+      spot.setAttribute("data-code", e.code);
+      var img = spot.querySelector(".hlw-pic img");
+      if (img && img.getAttribute("src") !== safePic(e.pic) && (!spot.querySelector(".hlw-feed") || spot.querySelector(".hlw-feed").hidden)) img.src = safePic(e.pic);
+      var clock = doc.getElementById(d.clockId);
+      if (clock) { clock.textContent = e.startedAt ? fmtClock(now - e.startedAt) : "00:00"; clock.setAttribute("data-started", e.startedAt ? String(e.startedAt) : ""); }
+      var viewers = doc.getElementById(d.viewersId); if (viewers) viewers.textContent = viewersText(e.viewers);
+      var game = doc.getElementById(d.gameId);
+      if (!game && viewers && viewers.parentNode) { game = el("div", "hlw-game", ""); game.id = d.gameId; viewers.parentNode.insertBefore(game, viewers); }
+      if (game) { game.textContent = e.label || ""; game.hidden = !e.label; }
+      var a = doc.getElementById(d.watchId); if (a) { a.href = watchHref(e.code); a.setAttribute("aria-label", "Watch live: face-covered stream " + e.code); }
+    });
+    applyMute();
+    applyMin();
   }
   function queueCard(e, now, featured) {
     var li = el("li", "hlw-card hlw-q" + (featured ? " is-on" : "")); li.setAttribute("data-code", e.code);
@@ -229,6 +281,7 @@
     var meta = el("span", "hlw-qmeta");
     var clock = el("span", "hlw-qclock", e.startedAt ? fmtClock(now - e.startedAt) : "00:00"); clock.setAttribute("data-started", e.startedAt ? String(e.startedAt) : "");
     meta.appendChild(clock);
+    if (e.label) meta.appendChild(el("span", "hlw-game", e.label));
     meta.appendChild(el("span", "hlw-viewers", viewersText(e.viewers)));
     btn.appendChild(meta);
     btn.addEventListener("click", function () { pickCode(e.code); });
@@ -241,6 +294,9 @@
     var img = li.querySelector(".hlw-qpic img"); if (img && img.getAttribute("src") !== safePic(e.pic)) img.src = safePic(e.pic);
     var clock = li.querySelector(".hlw-qclock"); if (clock) { clock.textContent = e.startedAt ? fmtClock(now - e.startedAt) : "00:00"; clock.setAttribute("data-started", e.startedAt ? String(e.startedAt) : ""); }
     var viewers = li.querySelector(".hlw-viewers"); if (viewers) viewers.textContent = viewersText(e.viewers);
+    var game = li.querySelector(".hlw-game");
+    if (e.label) { if (!game) { game = el("span", "hlw-game", e.label); if (viewers && viewers.parentNode) viewers.parentNode.insertBefore(game, viewers); } else game.textContent = e.label; }
+    else if (game && game.parentNode) game.parentNode.removeChild(game);
   }
   function feature(code, act, now, reconnect) {
     var n = act.length, i = 0;
@@ -248,13 +304,13 @@
     if (i >= n) { i = 0; code = n ? act[0].code : ""; }
     var changed = rot.code !== code;
     rot.idx = i; rot.code = code || "";
-    if (!code) { stopAllFeeds(); var gone = spotEl(); if (gone) gone.hidden = true; clearRotate(); return; }
+    if (!code) { stopAllFeeds(); allSpots().forEach(function (gone) { gone.hidden = true; }); clearRotate(); return; }
     paintSpot(act[i], now);
     paintRotChrome(n);
     if (reconnect || !feeds[code]) {
       if (reconnect) stopAllFeeds();
-      if (spotOnScreen) startFeed(spotEl(), code);
-    }
+      if (spotOnScreen) startFeed(code);
+    } else attachStream(feeds[code].stream);
     if (n < 2 || rot.paused) clearRotate();
     else if (changed || reconnect || !rot.timer) armRotate(n);
   }
@@ -288,32 +344,41 @@
     });
     list.hidden = act.length < 2;
   }
+  function paintDeckEmpty(live, n) {
+    decksOnPage().forEach(function (d) {
+      var sec = doc.getElementById(d.secId); if (!sec) return;
+      var empty = doc.getElementById(d.emptyId), cnt = doc.getElementById(d.countId), spot = doc.getElementById(d.spotId);
+      sec.setAttribute("data-live-count", String(n));
+      if (!live) {
+        if (spot) spot.hidden = true;
+        if (empty) empty.hidden = false;
+        if (cnt) { cnt.textContent = ""; cnt.hidden = true; }
+      } else {
+        if (empty) empty.hidden = true;
+        if (cnt) { cnt.textContent = n === 1 ? "1 live now" : n + " live now"; cnt.hidden = false; }
+      }
+    });
+  }
   function paint() {
-    var sec = doc.getElementById("hiveLiveWall"); if (!sec) return;
-    var empty = doc.getElementById("hlwEmpty");
+    if (!doc.getElementById("hiveLiveWall") && !doc.getElementById("hiveLiveTop")) return;
     var now = Date.now(), act = activeEntries(rows, now);
-    placeWall(act.length > 0);
+    placeWall();
     if (!act.length) {
       clearRotate(); stopAllFeeds(); rot.code = ""; rot.idx = 0;
-      var spot = spotEl(); if (spot) spot.hidden = true;
       var list = doc.getElementById("hlwList"); if (list) { list.innerHTML = ""; list.hidden = true; }
-      if (empty) empty.hidden = false;
-      sec.setAttribute("data-live-count", "0");
-      var cnt0 = doc.getElementById("hlwCount"); if (cnt0) { cnt0.textContent = ""; cnt0.hidden = true; }
+      paintDeckEmpty(false, 0);
       paintRotChrome(0);
       return;
     }
-    if (empty) empty.hidden = true;
+    paintDeckEmpty(true, act.length);
     var stay = rot.code && act.some(function (e) { return e.code === rot.code; });
     if (stay) feature(rot.code, act, now, false); // pin: heartbeat updates never reconnect
     else feature(act[0].code, act, now, true);
     paintQueue(act, now);
-    sec.setAttribute("data-live-count", String(act.length));
-    var cnt = doc.getElementById("hlwCount"); if (cnt) { cnt.textContent = act.length === 1 ? "1 live now" : act.length + " live now"; cnt.hidden = false; }
   }
   function tick() {
     var now = Date.now();
-    var nums = doc.querySelectorAll("#hiveLiveWall .hlw-clock-num, #hiveLiveWall .hlw-qclock");
+    var nums = doc.querySelectorAll("#hiveLiveTop .hlw-clock-num, #hiveLiveWall .hlw-clock-num, #hiveLiveWall .hlw-qclock");
     for (var i = 0; i < nums.length; i++) { var s = +nums[i].getAttribute("data-started"); if (s) nums[i].textContent = fmtClock(now - s); }
     if (rows.some(function (e) { return !isFresh(e, now); })) paint(); // a heartbeat went stale: drop that card
   }
@@ -327,7 +392,7 @@
   api.stepRotate = stepRotate;
   api.pickCode = pickCode;
   api.bind = function (fsApi) {
-    F = fsApi || F || root.ZabHiveWallFs || root.ZabHiveWallPending; if (bound || !F || !doc.getElementById("hiveLiveWall")) return false; bound = true;
+    F = fsApi || F || root.ZabHiveWallFs || root.ZabHiveWallPending; if (bound || !F || (!doc.getElementById("hiveLiveWall") && !doc.getElementById("hiveLiveTop"))) return false; bound = true;
     try {
       var q = F.query ? F.query(F.collection(F.db, COLL), F.limit ? F.limit(60) : undefined) : F.collection(F.db, COLL);
       if (F.query && !F.limit) q = F.query(F.collection(F.db, COLL));
@@ -339,23 +404,28 @@
     clearInterval(tickT); tickT = setInterval(tick, 1000);
     if (!io && root.IntersectionObserver) io = new root.IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        spotOnScreen = !!en.isIntersecting;
-        if (spotOnScreen) { if (rot.code) startFeed(spotEl(), rot.code); }
-        else stopAllFeeds();
+        var id = en.target && en.target.id;
+        if (id) seen[id] = !!en.isIntersecting;
       });
+      refreshOnScreen();
+      if (spotOnScreen) { if (rot.code) startFeed(rot.code); }
+      else stopAllFeeds();
     }, { threshold: 0.15 });
-    var wall = doc.getElementById("hiveLiveWall");
+    var top = doc.getElementById("hiveLiveTop"), wall = doc.getElementById("hiveLiveWall");
+    if (io && top) io.observe(top);
     if (io && wall) io.observe(wall);
-    else spotOnScreen = true;
+    if (!io) spotOnScreen = true;
     paint();
     return true;
   };
   function wireFirst() {
-    var b = doc.getElementById("hlwFirstBtn"); if (!b || b.__hlw) return; b.__hlw = 1;
-    b.addEventListener("click", function () {
-      var p = doc.getElementById("proveBtn");
-      if (p) { try { p.click(); return; } catch (e) {} }
-      try { root.location.href = "/prove.html"; } catch (e) {}
+    ["hlwFirstBtn", "hltFirstBtn"].forEach(function (id) {
+      var b = doc.getElementById(id); if (!b || b.__hlw) return; b.__hlw = 1;
+      b.addEventListener("click", function () {
+        var p = doc.getElementById("proveBtn");
+        if (p) { try { p.click(); return; } catch (e) {} }
+        try { root.location.href = "/prove.html"; } catch (e) {}
+      });
     });
   }
   // -- workout-live.js bridge: opt-in publishing to hiveLive/{code} --
@@ -371,10 +441,13 @@
     var code = info && info.code, uid = info && info.uid;
     if (!isValidCode(code) || !uid) return false;
     try {
-      await F.setDoc(F.doc(F.db, COLL, code), {
+      var row = {
         uid: uid, code: code, pic: safePic(info.pic || currentPic()),
         viewers: clampViewers(info.viewers || 0), startedAt: F.serverTimestamp(), updatedAt: F.serverTimestamp()
-      });
+      };
+      if (info.label) row.label = String(info.label).slice(0, 40);
+      if (info.kind) row.kind = String(info.kind).slice(0, 24);
+      await F.setDoc(F.doc(F.db, COLL, code), row);
       clearInterval(pubTimers[code]);
       pubTimers[code] = setInterval(function () {
         if (!F || !F.updateDoc) return;

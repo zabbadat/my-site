@@ -1017,16 +1017,18 @@ service cloud.firestore {
       function hn() { return request.resource.data; }
       function hPicOk(p) { return p is string && p.size() <= 60000
         && (p.matches('^/[A-Za-z0-9._/-]+\\.(png|webp|jpe?g)$') || p.matches('^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$')); }
-      function hShapeOk() { return hn().keys().hasOnly(['uid','code','pic','viewers','startedAt','updatedAt'])
+      function hShapeOk() { return hn().keys().hasOnly(['uid','code','pic','viewers','startedAt','updatedAt','label','kind'])
         && hn().keys().hasAll(['uid','code','pic','viewers','startedAt','updatedAt'])
         && hn().code == code && hPicOk(hn().pic)
-        && hn().viewers is int && hn().viewers >= 0 && hn().viewers <= 100000; }
+        && hn().viewers is int && hn().viewers >= 0 && hn().viewers <= 100000
+        && (!('label' in hn()) || (hn().label is string && hn().label.size() > 0 && hn().label.size() <= 40))
+        && (!('kind' in hn()) || (hn().kind is string && hn().kind.size() > 0 && hn().kind.size() <= 24)); }
       allow read: if true;
       allow create: if request.auth != null && code.matches('^[A-HJ-NP-Z2-9]{5}$') && hShapeOk()
         && hn().uid == request.auth.uid && hn().startedAt == request.time && hn().updatedAt == request.time;
       allow update: if request.auth != null && resource.data.uid == request.auth.uid && hShapeOk()
         && hn().uid == resource.data.uid && hn().startedAt == resource.data.startedAt
-        && hn().diff(resource.data).affectedKeys().hasOnly(['pic','viewers','updatedAt'])
+        && hn().diff(resource.data).affectedKeys().hasOnly(['pic','viewers','updatedAt','label','kind'])
         && hn().updatedAt == request.time;
       allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
     }

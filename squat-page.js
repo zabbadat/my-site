@@ -130,6 +130,7 @@
     if (st.stream) { try { st.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} st.stream = null; }
     if ($("sqVid")) $("sqVid").srcObject = null;
     if ($("sqWrap")) $("sqWrap").hidden = true;
+    try { if (window.ZabWorkoutLive && window.ZabWorkoutLive.stopFor) window.ZabWorkoutLive.stopFor("sqWrap"); } catch (eLive) {}
     if (H) { H.camFs("sqWrap", false); if (H.wake) H.wake.stop().catch(function () {}); }
   }
   function stopCadence() { if (st.cadenceTimer) { clearTimeout(st.cadenceTimer); st.cadenceTimer = null; } if (cadence) cadence.stop("set"); }

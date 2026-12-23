@@ -298,6 +298,7 @@
   function stop() {
     start.seq = (start.seq || 0) + 1; // a camera still opening is dropped
     loopId += 1; looping = false; on = false; stopTracks(); if (floater) floater.reset(); clearOverlay(); paintButtons();
+    try { if (root.ZabWorkoutLive && root.ZabWorkoutLive.stopFor) root.ZabWorkoutLive.stopFor("zmCamWrap"); } catch (eLive) {}
     if (live) setNote(noteDefault);
   }
   async function setFacing(next) {

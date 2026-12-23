@@ -13,7 +13,7 @@ const pt = seg("async function poseTick(", "const CAM_CONSTRAINTS");
   check("push-ups / TUT camera (#camVid): every pose frame, before the set starts", /ZabPfp\.frame\(vid, pose \? pose\.keypoints : \[\], tFrame\)/.test(pt) && pt.indexOf("ZabPfp.frame") < pt.indexOf("pushCounter.update"));
   check("plank / plank push press (#plankVid) from camera open", /ZabPfp\.plankFrame\(vid, kps/.test(seg("async function plankTick(", "function newPlankHold(")));
   check("TUT Battle (#tbVid) before Go", /ZabPfp\.frame\(v, kps, tFrame\)/.test(seg("async function tbPose()", "// 3:00 reached")));
-  check("Go live self preview (#zlSelf): PFP loop starts as soon as the camera is attached (and on flip), clears on stop", /v\.srcObject = zlStream; v\.hidden = false;[^\n]*zlPfpStart\(\)/.test(html) && /\$\("zlSelf"\)\.srcObject = s; zlPfpStart\(\)/.test(html) && /function zlStopTracks\(\) \{ zlPfpStop\(\);/.test(html));
+  check("Go live self preview (#zlSelf): PFP loop starts as soon as the camera is attached (and on flip), clears on stop", /v\.srcObject = zlStream; v\.hidden = false;[^\n]*zlPfpStart\(\)/.test(html) && /\$\("zlSelf"\)\.srcObject = s; zlPfpStart\(\)/.test(html) && /function zlStopTracks\(\) \{[\s\S]{0,180}zlPfpStop\(\);/.test(html));
   check("#zlSelf overlay has a positioned parent", /<div class="zl-self-wrap" style="position:relative"><video class="zl-self" id="zlSelf"/.test(html));
   check("#zlSelf follows the same switch (isOn) and is unmirrored", /ZabPfp\.isOn\(\)/.test(fnSrc("zlPfpLoop")) && /flipHorizontal: false/.test(fnSrc("zlPfpLoop")));
   check("Live Match camera keeps its PFP from camera open", /applyShow\(\); \/\/ starts the avatar loop/.test(fs.readFileSync(path.join(ROOT, "match-pfp-cam.js"), "utf8")));

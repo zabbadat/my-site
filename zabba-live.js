@@ -1,7 +1,7 @@
 /* Zabba Washers Live Match, public Live tab (video): each player can "Go live" from the match panel and their phone camera
  * streams to anyone watching the match by its 5-character code (?live=CODE or #live=CODE, signed-out allowed).
  * Transport: WebRTC, one peer connection per viewer per broadcaster (mesh, video plus optional microphone audio).
- * The phone sends one copy of its media per viewer, so viewers are capped at MAX_VIEWERS per broadcaster (upload ~ viewers x MAX_KBPS).
+ * The phone sends one copy of its media per viewer, so viewers are capped at MAX_VIEWERS per broadcaster (upload ~ viewers x per-viewer kbps). One viewer gets MAX_KBPS (2000); more viewers share ~2500 kbps, floored at MIN_KBPS (500).
  * Signaling: Firestore, under the match doc (all fields validated by firestore.rules, see "Live tab signaling"):
  *   matches/{code}/casters/{seat}   seat "0"|"1", written only by that seat's player:
  *     { uid, live: bool, sid (random session id, new each Go live), facing: "environment"|"user", updatedAt }
@@ -20,7 +20,8 @@
  */
 (function (root) {
   const CODE_LEN = 5, ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const MAX_VIEWERS = 10, MAX_KBPS = 500, SDP_MAX = 20000, ICE_MAX = 600, ICE_COUNT = 30, PID_LEN = 20, SID_LEN = 12;
+  const MAX_VIEWERS = 10, MAX_KBPS = 2000, MIN_KBPS = 500, SDP_MAX = 20000, ICE_MAX = 600, ICE_COUNT = 30, PID_LEN = 20, SID_LEN = 12;
+  function kbpsForViewers(n) { n = Math.max(1, Math.floor(+n || 1)); return Math.min(MAX_KBPS, Math.max(MIN_KBPS, Math.round(2500 / n))); }
   const STALE_MS = 75000, HEARTBEAT_MS = 25000, PEER_TTL_MS = 2 * 60 * 60 * 1000, RETRY_MS = 4000, MAX_RETRIES = 3;
   const STUN = [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }];
   const config = {
@@ -167,7 +168,9 @@
     let code = null, seat = null, sid = null, uid = null, track = null, audioTrack = null, facing = "environment", off = null, beat = null, muted = false;
     const peers = new Map(); // pid -> { pc, q, nIce, sender, done }
     const count = () => [...peers.values()].filter((p) => !p.full && !p.closed).length;
-    const viewers = () => { try { opts.onViewers && opts.onViewers(count()); } catch (e) {} };
+    const viewers = () => { try { opts.onViewers && opts.onViewers(count()); } catch (e) {} rebalanceBitrate(); };
+    function paintMotion(t) { try { if (t && t.kind === "video") t.contentHint = "motion"; } catch (e) {} }
+    function rebalanceBitrate() { peers.forEach((p) => { if (p && p.sender && !p.closed) limitBitrate(p.sender); }); }
     function drop(pid) { const p = peers.get(pid); if (!p) return; p.closed = true; try { p.pc && p.pc.close(); } catch (e) {} viewers(); }
     async function onPeer(id, d) {
       let p = peers.get(id);
@@ -207,11 +210,12 @@
       else if (!p.closed && d) p.last = d; // still waiting for TURN: keep the newest snapshot (viewer ICE) for addIce
     }
     async function addIce(p, d) { if (d) p.last = d; if (!p.ready) return; d = p.last; const l = (d && d.vIce) || []; while (p.nIce < l.length) { const c = iceObj(l[p.nIce++]); if (c) { try { await p.pc.addIceCandidate(c); } catch (e) {} } } p.last = d; }
-    function limitBitrate(sender) { try { if (!sender || !sender.getParameters) return; const prm = sender.getParameters(); if (!prm.encodings || !prm.encodings.length) prm.encodings = [{}]; prm.encodings[0].maxBitrate = MAX_KBPS * 1000; const r = sender.setParameters(prm); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+    function limitBitrate(sender) { try { if (!sender || !sender.getParameters) return; const prm = sender.getParameters(); if (!prm.encodings || !prm.encodings.length) prm.encodings = [{}]; prm.encodings[0].maxBitrate = kbpsForViewers(count()) * 1000; prm.degradationPreference = "maintain-framerate"; const r = sender.setParameters(prm); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
     async function start(o) {
       if (code) await stop();
       code = o.code; seat = o.seat; uid = o.uid; facing = o.facing || "environment"; sid = randId(SID_LEN, opts.rand);
       track = hooks.sourceTrack(o.stream); if (!track) throw new Error("No camera video to send.");
+      paintMotion(track);
       audioTrack = hooks.sourceAudio(o.stream) || null; muted = !!o.muted;
       loadTurn(opts.turn); // warm the TURN credentials before the first viewer arrives
       await sig.setCaster(code, String(seat), { uid, live: true, sid, facing, updatedAt: sig.ts() });
@@ -221,7 +225,7 @@
       return sid;
     }
     /* swap the outgoing video (camera flip, or a canvas.captureStream() overlay track) for every viewer, no renegotiation */
-    async function setTrack(t, newFacing) { track = t; if (newFacing) facing = newFacing;
+    async function setTrack(t, newFacing) { track = t; paintMotion(track); if (newFacing) facing = newFacing;
       await Promise.all([...peers.values()].filter((p) => p.sender && !p.closed).map((p) => p.sender.replaceTrack(t).catch(() => {})));
       if (code && newFacing) await sig.setCaster(code, String(seat), { uid, live: true, sid, facing, updatedAt: sig.ts() }).catch(() => {}); }
     async function setAudioTrack(t) { audioTrack = t || null;
@@ -288,7 +292,7 @@
     function refresh() { const c = code; if (c) watch(c); }
     return { watch, stop, refresh, get code() { return code; }, _seats: seats };
   }
-  const api = { CODE_LEN, MAX_VIEWERS, MAX_KBPS, SDP_MAX, ICE_MAX, ICE_COUNT, PID_LEN, SID_LEN, STALE_MS, HEARTBEAT_MS, PEER_TTL_MS, STUN, PEER_KEYS, config, hooks,
+  const api = { CODE_LEN, MAX_VIEWERS, MAX_KBPS, MIN_KBPS, SDP_MAX, ICE_MAX, ICE_COUNT, PID_LEN, SID_LEN, STALE_MS, HEARTBEAT_MS, PEER_TTL_MS, STUN, PEER_KEYS, config, hooks, kbpsForViewers,
     randId, normCode, isValidCode, liveCodeFromUrl, liveLinkFor, iceServers, loadTurn, turnState, TURN_TIMEOUT_MS, pidOk, sidOk, sdpOk, iceOk, iceStr, iceObj, casterLive, newPeer, checkWrite, publicView, caster, viewer };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.ZabbaLive = api;

@@ -64,13 +64,14 @@ check("is-live follows S.caster || S.whip and clears when the stream ends", /cla
 // smoothing
 {
   const src = js.slice(js.indexOf("function createCoverMotion"), js.indexOf("function createCoverMotion") + 3000);
-  check("smoothing: position tau 110 -> 150 ms; radius shrink tau 110 ms, shrink speed cap 220 -> 900 px/s", /tauMs: 150/.test(src) && /tauRShrinkMs: 110/.test(src) && /maxVrShrink: 900/.test(src) && /maxVr: 220/.test(src));
-  // person backs up: radius target drops 200 -> 80
+  check("smoothing: still-head tau 150 ms; shrink holds ~300 ms then eases (tauRShrinkMs 280, maxVrShrink 160)", /tauMs: 150/.test(src) && /tauFastMs: 42/.test(src) && /tauRShrinkMs: 280/.test(src) && /maxVrShrink: 160/.test(src) && /holdShrinkMs: 300/.test(src) && /maxVr: 220/.test(src));
+  // person backs up: radius target drops 200 -> 80; hold ~300 ms, then a slower shrink
   const m = PS.createCoverMotion();
   m.setTarget({ x: 100, y: 100, r: 200 }, 0);
-  let t = 0, t90 = null;
-  for (t = 16; t <= 2000; t += 16) { m.setTarget({ x: 100, y: 100, r: 80 }, t); const s = m.sample(t); if (t90 == null && s.r <= 80 + 0.1 * 120) t90 = t; }
-  check(`backing up: cover shrinks 90% of the way within 600 ms (took ${t90} ms)`, t90 != null && t90 <= 600);
+  let t = 0, t90 = null, held = true;
+  for (t = 16; t <= 2500; t += 16) { m.setTarget({ x: 100, y: 100, r: 80 }, t); const s = m.sample(t); if (t < 280 && s.r < 190) held = false; if (t90 == null && s.r <= 80 + 0.1 * 120) t90 = t; }
+  check("backing up: expanded radius holds for about 300 ms before shrinking", held);
+  check(`backing up: cover shrinks 90% of the way after the hold (took ${t90} ms)`, t90 != null && t90 >= 300 && t90 <= 1800);
   // fail closed: fast move, drawn disc always contains the latest detection
   const m2 = PS.createCoverMotion();
   let ok = true, worst = 0;

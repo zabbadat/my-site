@@ -12,6 +12,7 @@
   var CLIP_TIMESLICE_MS = 1000;
   var CLIP_STAGGER_MS = 15000;
   var CLIP_FPS = 30;
+  var ROLL_FPS = 15; // lighter rolling capture while live so MoveNet stays fast; Save clip / auto-record stay at CLIP_FPS
   var TRIM_MIN_MS = 1000;
   var SHARE_TEXT = "Watch my face-covered live stream on Zabbadat";
 
@@ -150,14 +151,23 @@
     var endMs = elapsedMs, startMs = Math.max(0, endMs - durationMs);
     return { startMs: startMs, endMs: endMs, durationMs: durationMs, ready: durationMs > 0 };
   }
+  function blobFromRoll(roll, type, now) {
+    if (!roll) return null;
+    var snap = roll.snapshot(now);
+    if (!snap.ready) return null;
+    var parts = [];
+    for (var i = 0; i < snap.chunks.length; i++) if (snap.chunks[i] && snap.chunks[i].data) parts.push(snap.chunks[i].data);
+    if (!parts.length) return null;
+    try { return new Blob(parts, { type: (type || "video/webm").split(";")[0] }); } catch (e) { return null; }
+  }
 
   var api = {
     CLIP_WINDOW_MS: CLIP_WINDOW_MS, CLIP_VIDEO_BPS: CLIP_VIDEO_BPS, CLIP_AUDIO_BPS: CLIP_AUDIO_BPS,
-    CLIP_TIMESLICE_MS: CLIP_TIMESLICE_MS, CLIP_STAGGER_MS: CLIP_STAGGER_MS, CLIP_FPS: CLIP_FPS, TRIM_MIN_MS: TRIM_MIN_MS,
+    CLIP_TIMESLICE_MS: CLIP_TIMESLICE_MS, CLIP_STAGGER_MS: CLIP_STAGGER_MS, CLIP_FPS: CLIP_FPS, ROLL_FPS: ROLL_FPS, TRIM_MIN_MS: TRIM_MIN_MS,
     recorderOptions: recorderOptions, pickClipType: pickClipType, clipFileName: clipFileName, fmtMs: fmtMs,
     createRollingBuffer: createRollingBuffer, segmentSlots: segmentSlots, pickSegment: pickSegment,
     clampTrim: clampTrim, trimFromRatio: trimFromRatio, trimFromPointer: trimFromPointer, exportPlan: exportPlan,
-    lastWindowPlan: lastWindowPlan
+    lastWindowPlan: lastWindowPlan, blobFromRoll: blobFromRoll
   };
   if (isNode) module.exports = api;
 
@@ -188,7 +198,7 @@
       try { if (rec.mr.state !== "inactive") rec.mr.stop(); else done(); } catch (e) { done(); }
     });
   }
-  function captureCovered(canvas, rawStream, muted) {
+  function captureCovered(canvas, rawStream, muted, fps) {
     var cs = canvas.captureStream(CLIP_FPS);
     var v = cs.getVideoTracks ? cs.getVideoTracks() : [];
     var a = !muted && rawStream && rawStream.getAudioTracks ? rawStream.getAudioTracks() : [];
@@ -198,97 +208,64 @@
 
   function createLiveClipper(hooks) {
     hooks = hooks || {};
-    var liveAt = 0, slots = [], session = null, busy = false, timer = 0;
+    var liveAt = 0, rec = null, busy = false;
     function canvas() { return hooks.canvas ? hooks.canvas() : $("proofOut"); }
     function raw() { return hooks.raw ? hooks.raw() : null; }
     function muted() { return hooks.muted ? !!hooks.muted() : false; }
     function supported() {
       try { return typeof root.MediaRecorder === "function" && canvas() && canvas().captureStream; } catch (e) { return false; }
     }
-    function startSlot() {
-      if (!supported()) return null;
+    function startRoll() {
+      if (rec || !supported()) return rec;
       var cap;
       try { cap = captureCovered(canvas(), raw(), muted()); } catch (e) { return null; }
-      var rec;
-      try { rec = makeRecorder(cap.tracks, root.MediaRecorder); } catch (e) { stopTracks(cap.cs); return null; }
-      rec.cs = cap.cs; rec.slotStart = Date.now(); rec.complete = false; rec.blob = null;
-      rec.roll = createRollingBuffer(); rec.roll.start(rec.slotStart);
-      rec.mr.ondataavailable = function (e) { if (e.data && e.data.size) { rec.chunks.push(e.data); rec.roll.push(e.data, Date.now()); } };
-      slots.push(rec);
+      try {
+        rec = makeRecorder(cap.tracks, root.MediaRecorder); rec.cs = cap.cs; rec.roll = createRollingBuffer(); rec.roll.start(Date.now());
+        (function (slot) {
+          slot.mr.ondataavailable = function (e) { if (e.data && e.data.size) { slot.chunks.push(e.data); if (slot.roll) slot.roll.push(e.data, Date.now()); } };
+        })(rec);
+      } catch (e) { stopTracks(cap.cs); rec = null; }
       return rec;
     }
-    function finishSlot(rec) {
-      if (!rec || rec.complete) return Promise.resolve(rec && rec.blob);
-      rec.complete = true;
-      return stopRecorder(rec).then(function (blob) {
-        rec.blob = blob; rec.endedAt = Date.now(); rec.durationMs = rec.endedAt - rec.slotStart;
-        stopTracks(rec.cs); rec.cs = null; return blob;
-      });
-    }
-    function rotate() {
-      if (!liveAt) return;
-      var now = Date.now();
-      slots.forEach(function (rec) { if (!rec.complete && now - rec.slotStart >= CLIP_WINDOW_MS) finishSlot(rec); });
-      var active = slots.filter(function (r) { return !r.complete; });
-      if (!active.length || now - active[active.length - 1].slotStart >= CLIP_STAGGER_MS) startSlot();
-      slots = slots.filter(function (r) { return !r.complete || (now - (r.endedAt || r.slotStart) < CLIP_WINDOW_MS + CLIP_STAGGER_MS); });
-    }
-    function startSession() {
-      if (session || !supported()) return;
-      var cap;
-      try { cap = captureCovered(canvas(), raw(), muted()); } catch (e) { return; }
-      try {
-        var rec = makeRecorder(cap.tracks, root.MediaRecorder); rec.cs = cap.cs; rec.roll = createRollingBuffer(); rec.roll.start(Date.now());
-        rec.mr.ondataavailable = function (e) { if (e.data && e.data.size) { rec.chunks.push(e.data); rec.roll.push(e.data, Date.now()); } };
-        session = rec;
-      } catch (e) { stopTracks(cap.cs); session = null; }
-    }
-    function stopSession() {
-      var rec = session; session = null;
-      if (!rec) return Promise.resolve(null);
-      return stopRecorder(rec).then(function (blob) { stopTracks(rec.cs); return blob; });
+    function stopRoll() {
+      var hold = rec; rec = null;
+      if (!hold) return Promise.resolve(null);
+      return stopRecorder(hold).then(function (blob) { stopTracks(hold.cs); hold.cs = null; return blob; });
     }
     return {
       startLive: function () {
         if (liveAt) return;
         liveAt = Date.now();
-        startSlot();
-        clearInterval(timer); timer = setInterval(rotate, 1000);
+        startRoll();
       },
       stopLive: function () {
-        liveAt = 0; clearInterval(timer); timer = 0;
-        var pending = slots.slice(); slots = [];
-        pending.forEach(function (r) { if (!r.complete) finishSlot(r); else stopTracks(r.cs); });
-        return stopSession();
+        liveAt = 0;
+        return stopRoll();
       },
       abort: function () {
-        liveAt = 0; clearInterval(timer); timer = 0;
-        slots.forEach(function (r) { try { if (r.mr && r.mr.state !== "inactive") r.mr.stop(); } catch (e) {} stopTracks(r.cs); });
-        slots = [];
-        if (session) { try { if (session.mr && session.mr.state !== "inactive") session.mr.stop(); } catch (e) {} stopTracks(session.cs); session = null; }
+        liveAt = 0;
+        if (rec) { try { if (rec.mr && rec.mr.state !== "inactive") rec.mr.stop(); } catch (e) {} stopTracks(rec.cs); rec = null; }
       },
       live: function () { return !!liveAt; },
       clipLast30: function () {
         if (busy) return Promise.resolve(null);
         if (!liveAt) { note("clipNote", "Go live to clip the last 30 seconds."); return Promise.resolve(null); }
         if (!supported()) { note("clipNote", "This browser can't save clips. Try the latest Safari, Chrome or Edge."); return Promise.resolve(null); }
+        if (!rec) startRoll();
         busy = true;
         note("clipNote", "Saving the last 30 seconds\u2026 the live stream stays on.");
-        rotate();
-        var now = Date.now();
-        var view = slots.map(function (r) {
-          var end = r.complete ? (r.endedAt || now) : now;
-          return { rec: r, start: r.slotStart, end: end, durationMs: end - r.slotStart, complete: !!r.complete, blob: r.blob };
-        });
-        var pick = pickSegment(view, now, CLIP_WINDOW_MS);
-        var rec = pick && pick.rec;
-        var done = rec ? (rec.complete ? Promise.resolve(rec.blob) : finishSlot(rec).then(function (b) { startSlot(); return b; })) : Promise.resolve(null);
-        return done.then(function (blob) {
+        var roll = rec && rec.roll, type = rec && rec.type;
+        // Finalize the single rolling recorder so the last timeslice lands, then export only the
+        // last 30 seconds plus the kept init segment. Restart a fresh recorder; never two overlapping slots.
+        return stopRoll().then(function () {
+          var now = Date.now();
+          var blob = blobFromRoll(roll, type, now);
+          var snap = roll && roll.snapshot ? roll.snapshot(now) : null;
+          if (liveAt) startRoll();
           busy = false;
           if (!blob || !blob.size) { note("clipNote", "The 30 second clip was empty. Try again."); return null; }
-          var dur = rec ? Math.min(CLIP_WINDOW_MS, rec.durationMs || (Date.now() - rec.slotStart)) : CLIP_WINDOW_MS;
-          return { blob: blob, durationMs: dur, kind: "last30" };
-        }, function () { busy = false; note("clipNote", "Couldn't save the 30 second clip. Try again."); return null; });
+          return { blob: blob, durationMs: snap && snap.durationMs ? snap.durationMs : CLIP_WINDOW_MS, kind: "last30" };
+        }, function () { busy = false; if (liveAt) startRoll(); note("clipNote", "Couldn't save the 30 second clip. Try again."); return null; });
       }
     };
   }

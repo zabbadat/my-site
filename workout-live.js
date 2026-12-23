@@ -16,7 +16,12 @@
   var CAMS = {
     camWrap: { vid: "camVid", kind: "tuts", label: "TUTS / push-ups", feature: "pushups" },
     plankWrap: { vid: "plankVid", kind: "plank", label: "Plank", feature: "plank" },
-    coolingWrap: { vid: "coolingVid", kind: "breath", label: "Breathing", feature: "sitkari" }
+    coolingWrap: { vid: "coolingVid", kind: "breath", label: "Breathing", feature: "sitkari" },
+    zmCamWrap: { vid: "zmCamVid", kind: "zashers", label: "Zashers", feature: "washers" },
+    zmLiveSlot: { vid: "zlSelf", kind: "zashers", label: "Zashers", feature: "washers" },
+    sqWrap: { vid: "sqVid", kind: "squats", label: "Gyatt Squats", feature: "squats" },
+    glbCamWrap: { vid: "glbVid", kind: "limbo", label: "Limbo Battles", feature: "limbo battle" },
+    m21Wrap: { vid: "m21Vid", kind: "mirror21", label: "Mirror-21", feature: "mirror-21" }
   };
   var FPS = 24, STOP_CAP_MS = 3000, SHIELD_WAIT_MS = 2200, RECONNECT_MS = [800, 1600, 3200, 5000];
 
@@ -206,7 +211,7 @@
       if (!hiveDirectoryAvailable(g) || !S.code) return;
       try {
         var H = g.ZabHiveLive;
-        if (on && S.listed && H.publish) await H.publish({ code: S.code, kind: cam.kind, uid: userUid(), label: cam.label });
+        if (on && S.listed && H.publish) await H.publish({ code: S.code, kind: cam.kind, uid: userUid(), label: cam.label, pic: undefined });
         if (!on && H.unpublish) await H.unpublish({ code: S.code });
       } catch (e) {}
     }
@@ -311,10 +316,11 @@
     }
     function setListed(on) { S.listed = !!on; if (S.live) publishHive(S.listed); emit(); }
     function setUser(u) { opts.user = u && u.uid ? u : null; if (!opts.user && S.want) stop(); }
+    function setFirestore(fs) { opts.F = fs || null; }
     function notifyDrop(why) { onDrop(why || "manual"); }
     return {
       goLive: goLive, stop: stop, reconnect: reconnect, notifyDrop: notifyDrop, setListed: setListed, setUser: setUser,
-      snapshot: snapshot, state: S, cam: cam
+      setFirestore: setFirestore, snapshot: snapshot, state: S, cam: cam
     };
   }
 
@@ -451,6 +457,11 @@
       onChange: function () { paintDock(wrapId); }
     });
     sessions[wrapId] = sess;
+    try {
+      var dock = dockOf(wrapId);
+      var hiveOn = dock && dock.querySelector("[data-wl-hive-on]");
+      if (hiveOn) sess.setListed(!!hiveOn.checked);
+    } catch (e) {}
     return sess;
   }
 
@@ -483,6 +494,9 @@
     if (!(root.ZabPfp && root.ZabPfp.isOn && root.ZabPfp.isOn())) {
       var sess0 = sessionFor(wrapId); sess0.state.status = "Turn on profile protection to go live. The stream never sends an uncovered face.";
       paintDock(wrapId); return;
+    }
+    if (wrapId === "zmLiveSlot" && typeof root.zlGoLive === "function") {
+      try { await root.zlGoLive(); } catch (eLive) {}
     }
     paintLoop(wrapId);
     var sess = sessionFor(wrapId);
@@ -573,7 +587,12 @@
     Object.keys(sessions).forEach(function (id) { sessions[id].setUser(user); });
     if (!user) stopAll();
   };
-  api.setFirestore = function (fs) { F = fs; };
+  api.setFirestore = function (fs) {
+    F = fs;
+    Object.keys(sessions).forEach(function (id) {
+      try { if (sessions[id] && sessions[id].setFirestore) sessions[id].setFirestore(fs); } catch (e) {}
+    });
+  };
   api.stopFor = stopFor;
   api.stopAll = stopAll;
   api.sessionFor = sessionFor;
