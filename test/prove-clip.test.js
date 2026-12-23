@@ -107,6 +107,10 @@ check("cam-fs hides the Netlify badge/drawer so bottom clip buttons stay clickab
 check("Save clip tap gives status feedback and uses the share sheet on Apple mobile when file share exists",
   /function saveClipTap\(/.test(js) && /Saving clip/.test(js) && /appleMobile\(\)/.test(js) && /\$\("clipSaveLink"\); if \(csv\) csv\.addEventListener\("click", saveClipTap\)/.test(js)
   && /Clip ready\. Tap Save clip or Share clip/.test(js));
+check("share failure downloads once and does not click Save clip, which would re-enter the Apple share path",
+  /function downloadClipFile\(/.test(js) && /if \(!isShareCancel\(e\)\) downloadClipFile\(\)/.test(js) && !/if \(!isShareCancel\(e\)\) \{ var sv = \$\("clipSaveLink"\)/.test(js));
+check("phone clip review reserves space under Exit and scrolls inside the card",
+  /:has\(#clipBox:not\(\[hidden\]\)\) \.prove-controls\{top:calc\(62px/.test(page) && /:has\(#clipBox:not\(\[hidden\]\)\) \.clip-box\{[^}]*max-height:min\(52dvh,28rem\)/.test(page));
 check("clip tools record the covered canvas, never a raw camera <video> in the streamer section",
   /canvas\.captureStream\(CLIP_FPS\)/.test(clipJs) && !/<video/.test(page.slice(page.indexOf('<section id="proofHost">'), page.indexOf('<section id="proofWatch"'))));
 check("Hive wall lists by default and native Zabbadat badge stays on",
@@ -144,8 +148,14 @@ async function browser() {
     const live = await p.evaluate(() => ({ live: !!(window.ZabProve._state.caster || window.ZabProve._state.whip), btnHidden: document.getElementById("proveClip30Btn").hidden, clipper: !!(window.ZabProve._state.clipper && window.ZabProve._state.clipper.live()) }));
     check("browser: going live shows Clip last 30 seconds and starts the rolling buffer without dropping the stream", live.live && !live.btnHidden && live.clipper, JSON.stringify(live));
     await p.evaluate(() => document.getElementById("proveClip30Btn").click()); await p.waitForTimeout(2500);
-    const clipped = await p.evaluate(() => ({ live: !!(window.ZabProve._state.caster || window.ZabProve._state.whip), box: !document.getElementById("clipBox").hidden, note: document.getElementById("clipNote").textContent, size: window.ZabProve._state.clipFile && window.ZabProve._state.clipFile.size, trim: !document.getElementById("clipTrim").hidden, start: document.getElementById("clipTrimStart").textContent, end: document.getElementById("clipTrimEnd").textContent, dur: document.getElementById("clipTrimDur").textContent }));
+    const clipped = await p.evaluate(() => {
+      const box = (id) => { const el = document.getElementById(id); const r = el.getBoundingClientRect(); return { t: r.top, b: r.bottom, l: r.left, r: r.right, hidden: !!el.hidden }; };
+      const hit = (a, b) => !(a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t);
+      const exit = box("proveExitX"), end = box("proofLiveBtn");
+      return { live: !!(window.ZabProve._state.caster || window.ZabProve._state.whip), box: !document.getElementById("clipBox").hidden, note: document.getElementById("clipNote").textContent, size: window.ZabProve._state.clipFile && window.ZabProve._state.clipFile.size, trim: !document.getElementById("clipTrim").hidden, start: document.getElementById("clipTrimStart").textContent, end: document.getElementById("clipTrimEnd").textContent, dur: document.getElementById("clipTrimDur").textContent, endTop: end.t, endVisible: end.t >= 0 && end.b <= window.innerHeight, exitClear: !hit(exit, end) };
+    });
     check("browser: one tap saves a clip, stream stays live, trim readouts are visible", clipped.live && clipped.box && clipped.size > 0 && clipped.trim && /^\d{2}:\d{2}$/.test(clipped.start) && /^\d{2}:\d{2}$/.test(clipped.end) && /^\d{2}:\d{2}$/.test(clipped.dur), JSON.stringify(clipped));
+    check("browser: with the clip card open, End stream stays in the 390px viewport and does not overlap Exit", clipped.live && clipped.endVisible && clipped.exitClear && clipped.endTop >= 0, JSON.stringify(clipped));
     const before = await p.evaluate(() => ({ start: document.getElementById("clipTrimStart").textContent, end: document.getElementById("clipTrimEnd").textContent, dur: document.getElementById("clipTrimDur").textContent }));
     const bar = await p.$("#clipTrimBar");
     const box = await bar.boundingBox();
@@ -154,8 +164,14 @@ async function browser() {
     const dragged = await p.evaluate(() => ({ start: document.getElementById("clipTrimStart").textContent, end: document.getElementById("clipTrimEnd").textContent, dur: document.getElementById("clipTrimDur").textContent }));
     check("browser: dragging trim handles updates start, end and duration", (dragged.start !== before.start || dragged.end !== before.end) && dragged.dur !== "00:00", JSON.stringify({ before, dragged }));
     await p.evaluate(() => window.ZabProve.goOffline()); await p.waitForTimeout(2000);
-    const ended = await p.evaluate(() => ({ live: !!(window.ZabProve._state.caster || window.ZabProve._state.whip), box: !document.getElementById("clipBox").hidden, trim: !document.getElementById("clipTrim").hidden, btnHidden: document.getElementById("proveClip30Btn").hidden, note: document.getElementById("clipNote").textContent, heading: document.getElementById("clipBoxText").textContent }));
+    const ended = await p.evaluate(() => {
+      const box = (id) => { const el = document.getElementById(id); const r = el.getBoundingClientRect(); return { t: r.top, b: r.bottom, l: r.left, r: r.right }; };
+      const hit = (a, b) => !(a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t);
+      const exit = box("proveExitX"), go = box("proofLiveBtn"), stop = box("proveStopBtn"), note = box("clipNote");
+      return { live: !!(window.ZabProve._state.caster || window.ZabProve._state.whip), box: !document.getElementById("clipBox").hidden, trim: !document.getElementById("clipTrim").hidden, btnHidden: document.getElementById("proveClip30Btn").hidden, note: document.getElementById("clipNote").textContent, heading: document.getElementById("clipBoxText").textContent, exitClear: !hit(exit, go), stopClear: !hit(stop, note), goTop: go.t };
+    });
     check("browser: ending the stream hides the 30 s button and keeps the trim review", !ended.live && ended.box && ended.trim && ended.btnHidden, JSON.stringify(ended));
+    check("browser: after End stream, Exit does not overlap Go live and Stop and exit does not overlap the status note", ended.exitClear && ended.stopClear && ended.goTop >= 0, JSON.stringify(ended));
     check("browser: ending the stream replaces the last-30s card heading with the full recording review", ended.heading === "Stream recording ready. Trim start and end." && /Stream ended/.test(ended.note), JSON.stringify(ended));
     await p.evaluate(() => {
       window.__saved = [];

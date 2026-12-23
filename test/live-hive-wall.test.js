@@ -22,6 +22,7 @@ check("home cards keep a Watch live link to the native feed", /Watch live/.test(
 check("rotation: 45 s default, wrap-around next/prev, and queue label", H.ROTATE_MS === 45000 && H.nextRotateIndex(0, 3, 1) === 1 && H.nextRotateIndex(2, 3, 1) === 0 && H.nextRotateIndex(0, 3, -1) === 2 && H.rotateLabel(0, 3, false) === "1 of 3 · Auto-rotating" && H.rotateLabel(1, 3, true) === "2 of 3 · Paused" && H.rotateLabel(0, 1, false) === "");
 check("rotation: Next, Prev, Pause rotation, queue tap, and teardown on switch", /Pause rotation/.test(wall) && /Resume rotation/.test(wall) && /hlwPrev/.test(wall) && /hlwNext/.test(wall) && /pickCode/.test(wall) && /stopAllFeeds/.test(wall) && /already pinned on this streamer/.test(wall));
 check("index: squared broadcast-monitor geometry and monospace clock readouts, cream plate", /#hiveLiveWall \.hlw-plate\{[^}]*border:2px solid #17202A;border-radius:4px/.test(idx) && /hlw-clock-num\{[^}]*ui-monospace/.test(idx) && /#hiveLiveWall \.hlw-plate\{[^}]*background:#FFFDF7/.test(idx));
+check("index: desktop spotlight uses a side-by-side stage so controls fit a 1280x800 screen", /@media \(min-width:900px\)\{[^}]*#hiveLiveWall \.hlw-spot\{display:grid;grid-template-columns:minmax\(280px,1\.15fr\) minmax\(240px,\.85fr\)/.test(idx) && /#hiveLiveWall \.hlw-spot \.hlw-stage\{aspect-ratio:16\/9;max-height:280px\}/.test(idx));
 check("wall: watch links use prove.html's existing ?watch=CODE param", H.watchHref("ABCDE") === "/prove.html?watch=" + "ABCDE" && PS.watchCodeFromUrl("?watch=ABCDE") === "ABCDE");
 {
   const now = 1000000;

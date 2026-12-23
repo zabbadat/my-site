@@ -2091,6 +2091,11 @@ try{
   #hiveLiveWall .hlw-empty-text{margin:0;font-size:.95rem;font-weight:600;color:#17202A}
   #hiveLiveWall .hlw-first{min-height:44px;padding:.35rem 1rem;border-radius:3px;background:#F2A33A;border:2px solid #17202A;color:#17202A;font:inherit;font-weight:800;cursor:pointer}
   @media (max-width:480px){#hiveLiveWall.hlw{padding:1.2rem 4% 1.4rem}#hiveLiveWall .hlw-title{font-size:1.25rem}#hiveLiveWall .hlw-count{margin-left:0}}
+  @media (min-width:900px){
+    #hiveLiveWall .hlw-spot{display:grid;grid-template-columns:minmax(280px,1.15fr) minmax(240px,.85fr);gap:.7rem;align-items:start}
+    #hiveLiveWall .hlw-spot .hlw-stage{aspect-ratio:16/9;max-height:280px}
+    #hiveLiveWall .hlw-spot .hlw-meta{min-width:0}
+  }
   </style>
 
   <aside class="tuts-gap" id="tutsGapGames" aria-hidden="true"><img src="/tuts-gap-flat.svg" width="240" height="260" alt="" decoding="async" loading="lazy"></aside>

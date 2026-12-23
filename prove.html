@@ -262,6 +262,15 @@
     .prove-wrap.cam-fs.is-rec #proveStopBtn,
     .prove-wrap.cam-fs.is-rec #proofLiveBtn{display:none!important}
     .prove-tag{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.06em;background:#0e1412;color:#c6ff00;border-radius:999px;padding:.15rem .6rem}
+    /* Clip review stays below Exit and scrolls inside the card so phone controls are not shoved off the top. */
+    .prove-wrap.cam-fs .prove-controls{max-height:100%;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
+    .prove-wrap.cam-fs:has(#clipBox:not([hidden])) .prove-controls{top:calc(62px + env(safe-area-inset-top,0px));bottom:0;justify-content:flex-start;padding-top:6px}
+    .prove-wrap.cam-fs:has(#clipBox:not([hidden])) .clip-box{width:100%;max-height:min(52dvh,28rem);overflow-x:hidden;overflow-y:auto}
+    .prove-wrap.cam-fs:has(#clipBox:not([hidden])) .clip-trim canvas{max-height:16vh}
+    @media (min-width:701px){
+      .prove-wrap.cam-fs:has(#clipBox:not([hidden])) .clip-box{max-height:min(62dvh,34rem)}
+      .prove-wrap.cam-fs:has(#clipBox:not([hidden])) .clip-trim canvas{max-height:24vh}
+    }
   </style>
   <link rel="stylesheet" href="/auth-buttons.css">
 <style id="honeycombCss">

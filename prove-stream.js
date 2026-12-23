@@ -1103,6 +1103,14 @@
   function appleMobile() {
     try { return /iP(hone|ad|od)/.test(root.navigator.userAgent || "") || (root.navigator.platform === "MacIntel" && root.navigator.maxTouchPoints > 1); } catch (e) { return false; }
   }
+  function downloadClipFile() {
+    var sv = $("clipSaveLink"), file = S.clipFile;
+    if (!file || !sv || !sv.href) { clipNote("Couldn't save the clip. Try Share clip."); return; }
+    clipNote("Saving clip to your downloads\u2026");
+    var a = doc.createElement("a");
+    a.href = sv.href; a.download = sv.getAttribute("download") || S.clipName || "zabbadat-clip";
+    a.rel = "noopener"; doc.body.appendChild(a); a.click(); a.remove();
+  }
   function saveClipTap(e) {
     var file = S.clipFile; if (!file) { clipNote("No clip to save yet."); return; }
     clipNote("Saving clip\u2026");
@@ -1111,17 +1119,20 @@
       shareClipFile();
       return;
     }
-    var sv = $("clipSaveLink");
-    if (sv && sv.href) { clipNote("Saving clip to your downloads\u2026"); }
-    else clipNote("Couldn't save the clip. Try Share clip.");
+    downloadClipFile();
   }
   // Share tap: open the system sheet directly (no await first) so iOS keeps the user gesture, same as rec.js.
+  // A non-cancel share failure downloads once. It must not click Save clip, or Apple Save would re-enter share.
   function shareClipFile() {
     var file = S.clipFile; if (!file) return;
     if (canShareClipFile(root.navigator, file)) {
-      try { var p = root.navigator.share({ files: [file], title: "Zabbadat", text: SHARE_TEXT }); if (p && p.catch) p.catch(function (e) { if (!isShareCancel(e)) { var sv = $("clipSaveLink"); if (sv) sv.click(); } }); return; } catch (e) {}
+      try {
+        var p = root.navigator.share({ files: [file], title: "Zabbadat", text: SHARE_TEXT });
+        if (p && p.catch) p.catch(function (e) { if (!isShareCancel(e)) downloadClipFile(); });
+        return;
+      } catch (e) { if (!isShareCancel(e)) downloadClipFile(); return; }
     }
-    var sv2 = $("clipSaveLink"); if (sv2) sv2.click();
+    downloadClipFile();
   }
 
   // -- viewer --
