@@ -65,6 +65,7 @@ function timers() {
   check("Hive list switch stays hidden unless a public directory is actually available", WL.hiveDirectoryAvailable({}) === false && WL.hiveDirectoryAvailable({ ZabHiveLive: { publish() {} } }) === true);
   check("Go live dock is on the Zashers match camera (#zmCamWrap) and Live tab camera (#zmLiveSlot)", /data-wl="zmCamWrap"[\s\S]*data-wl-go[^>]*>Go live</.test(html) && /data-wl="zmLiveSlot"[\s\S]*data-wl-go[^>]*>Go live</.test(html));
   check("Go live dock is on Gyatt Squats (#sqWrap) and Limbo Battles (#glbCamWrap)", /id="sqWrap"[\s\S]*data-wl="sqWrap"[\s\S]*data-wl-go[^>]*>Go live</.test(html) && /id="glbCamWrap"[\s\S]*data-wl="glbCamWrap"[\s\S]*data-wl-go[^>]*>Go live</.test(html));
+  check("Limbo Battles Go live dock sits outside #glbCamWrap and flows in normal document order so it cannot cover the camera or player names", /id="glbCamWrap"[^>]*>[\s\S]*?<\/div>\s*<div class="wl-dock wl-dock-limbo" data-wl="glbCamWrap">/.test(html) && /#glbCamWrap\[hidden\]\+\.wl-dock-limbo\{display:none!important\}/.test(html) && /\.wl-dock-limbo\{position:static;/.test(html));
   check("new camera docks keep Stop live, code, viewers, Share, and Hive list", ["zmCamWrap", "zmLiveSlot", "sqWrap", "glbCamWrap"].every((id) => {
     const i = html.indexOf('data-wl="' + id + '"'), chunk = html.slice(i, i + 900);
     return /data-wl-stop[^>]*>Stop live</.test(chunk) && /data-wl-code/.test(chunk) && /data-wl-viewers/.test(chunk) && /data-wl-share[^>]*>Share</.test(chunk) && /data-wl-hive/.test(chunk);

@@ -96,7 +96,7 @@
     .prove-wrap:not(.cam-fs){display:none}
     /* iOS Safari: a percent-height canvas inside a flex item resolves to auto and collapses to a small 16:9 box, so the canvas is absolutely positioned over the stage (same as the other camera screens' video) */
     .prove-wrap.cam-fs{position:fixed!important;inset:0;z-index:9999;margin:0;max-width:none;background:#000;display:flex;flex-direction:column;color:#fff;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;box-sizing:border-box}
-    .prove-wrap.cam-fs .stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;background:#000}
+    .prove-wrap.cam-fs .stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;background:#000}
     .stage .tag{z-index:2}
     .prove-wrap.cam-fs .stage .tag{top:calc(4.2rem + env(safe-area-inset-top,0px));left:.6rem}
     .prove-exit{display:none}
@@ -104,7 +104,7 @@
     .prove-wrap.cam-fs .arcade-strip{position:absolute;top:0;left:0;right:0;z-index:3;flex:none;border-radius:0;padding:.3rem .6rem 0;padding-top:calc(.3rem + env(safe-area-inset-top,0px));background:linear-gradient(to bottom,rgba(8,6,18,.85),rgba(8,6,18,.35) 80%,transparent);border-bottom:0;box-shadow:none;pointer-events:none}
     .prove-wrap.cam-fs .arcade-strip .arcade-num{font-size:30px}
     .prove-wrap.cam-fs .prove-label{display:none}
-    /* the stage fills the whole viewport (behind the clock strip and the pills); the canvas covers it edge to edge */
+    /* the stage fills the whole viewport (behind the clock strip and the pills); the canvas fits inside it without cropping */
     .prove-wrap.cam-fs .stage{position:absolute;inset:0;z-index:0;border-radius:0;aspect-ratio:auto;background:#000}
     /* controls float over the video as small translucent pills along the bottom (like the other camera screens' End / More); the container itself takes no taps */
     .prove-wrap.cam-fs .prove-controls{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 calc(10px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(10px + env(safe-area-inset-left,0px));background:none;pointer-events:none;box-sizing:border-box}
