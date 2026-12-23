@@ -291,6 +291,12 @@ html:is(.prove-fs,:has(#proveWrap.cam-fs),:has(#proofWatch:not([hidden])),:has(:
     <h1 id="proofTitle">Proof of humanity over AI</h1>
     <p class="sub">Proof of any action</p>
     <p id="proveTagline">Go live, grow your hive.</p>
+    <!-- Dec 22 (owner fire): full-bleed display tagline near the Go Live section. -->
+    <div class="lfh-banner" id="liveFromHiveProve"><p class="lfh-text">Live from<br>the hive.</p></div>
+    <style id="liveFromHiveCss">
+    .lfh-banner{width:100vw;max-width:100vw;margin:.9rem 0 1rem calc(50% - 50vw);box-sizing:border-box;background:#0D0D0D;color:#D4A017;padding:clamp(1.2rem,4vw,3rem) 3vw;text-align:center;overflow:hidden;border-top:3px solid #D4A017;border-bottom:3px solid #D4A017}
+    .lfh-banner .lfh-text{margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(3.6rem,19.5vw,15rem);line-height:.92;letter-spacing:-.02em;color:#D4A017}
+    </style>
     <p id="coverNote" class="note small"></p>
     <div class="cover-pick"><button type="button" class="cover-pill" id="coverPillPage" data-cover-open data-cover-aria aria-haspopup="dialog" aria-expanded="false"><img class="cover-thumb" src="/zd-square.png" alt="" width="36" height="36"><span data-cover-label>Choose the picture that covers your face.</span></button></div>
     <div class="bcast-mode plat-pick" id="proveBcastModePage" role="group" aria-label="Where to go live: pick one or more">

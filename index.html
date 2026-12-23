@@ -2033,6 +2033,12 @@ try{
   </div>
   <!-- Dec 21 (local): Live Now in the Hive. Opt-in public directory of face-covered Prove streams (hiveLive/{code}); hive-live-wall.js paints it. -->
   <section id="hiveLiveWall" class="hlw" aria-labelledby="hlwTitle" data-live-count="0">
+  <!-- Dec 22 (owner fire): full-bleed display tagline at the top of the Live Now in the Hive wall. Inside the section so it moves with the wall. -->
+    <div class="lfh-banner" id="liveFromHiveHome"><p class="lfh-text">Live from<br>the hive.</p></div>
+    <style id="liveFromHiveCss">
+    #hiveLiveWall .lfh-banner{width:100vw;max-width:100vw;margin:0 0 1.4rem calc(50% - 50vw);box-sizing:border-box;background:#0D0D0D;color:#D4A017;padding:clamp(1.2rem,4vw,3rem) 3vw;text-align:center;overflow:hidden;border-top:3px solid #D4A017;border-bottom:3px solid #D4A017}
+    #hiveLiveWall .lfh-banner .lfh-text{margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(3.6rem,19.5vw,15rem);line-height:.92;letter-spacing:-.02em;color:#D4A017;text-wrap:balance}
+    </style>
     <div class="hlw-plate">
       <div class="hlw-head">
         <span class="hlw-onair" aria-hidden="true"><span class="hlw-dot"></span>ON AIR</span>
