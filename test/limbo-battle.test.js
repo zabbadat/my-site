@@ -69,12 +69,14 @@ check("section #limbobattles is a battles-hub tabpanel with heading, rules, crea
   && /3 seconds/.test(sec) && /0\.5 seconds/.test(sec) && /before Go/.test(sec)
   && /id="glbCreate"/.test(sec) && /id="glbJoin"/.test(sec) && /id="glbReady"/.test(sec)
   && /id="glbP1Clock">0:00</.test(sec) && /id="glbP2Clock">0:00</.test(sec)
+  && /id="glbP1">Waiting…</.test(sec) && /id="glbP2">Waiting…</.test(sec)
   && /id="glbRankBody"/.test(sec));
 check("hub card and deep link #limbobattles are present; not an Activate & Earn tab",
   /data-battle-tab="limbobattles"[^>]*aria-controls="limbobattles"[^>]*>Gyatt Limbo Squat Battles<\/button>/.test(html)
   && !/id="pe-tab-limbobattles"/.test(html) && !/PE_TABS = \[[^\]]*limbobattles/.test(html));
 check("limbo-battle.js is loaded; rooms are on limboBattles (live start, no countdown state), no wager, no blocked status",
   /src="\/limbo-battle\.js"/.test(html) && /function glbPaint/.test(html)
+  && /const nameEl = \$\("glbP" \+ \(i \+ 1\)\)/.test(html) && /if \(nameEl\) nameEl\.textContent/.test(html)
   && /const glbFs = mkBattleFs\("limboBattles"\)/.test(html) && /BR\.controller\(glbFs, \{ leadMs: 3000, startStatus: "live" \}\)/.test(html)
   && !/mkWager\("limbo"/.test(html) && !/wagerGate\("limbo"/.test(html) && !/glbBlocked|ROOMS_BLOCKED|aren't live yet/.test(html)
   && !/mkBattleFs\("tutBattles"\).*glb/.test(html) && /glb\.createRoom\(u\)/.test(html) && /glb\.joinRoom\(/.test(html) && /glb\.setReady\(/.test(html)

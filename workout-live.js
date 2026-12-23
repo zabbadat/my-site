@@ -316,10 +316,11 @@
     }
     function setListed(on) { S.listed = !!on; if (S.live) publishHive(S.listed); emit(); }
     function setUser(u) { opts.user = u && u.uid ? u : null; if (!opts.user && S.want) stop(); }
+    function setFirestore(fs) { opts.F = fs || null; }
     function notifyDrop(why) { onDrop(why || "manual"); }
     return {
       goLive: goLive, stop: stop, reconnect: reconnect, notifyDrop: notifyDrop, setListed: setListed, setUser: setUser,
-      snapshot: snapshot, state: S, cam: cam
+      setFirestore: setFirestore, snapshot: snapshot, state: S, cam: cam
     };
   }
 
@@ -456,6 +457,11 @@
       onChange: function () { paintDock(wrapId); }
     });
     sessions[wrapId] = sess;
+    try {
+      var dock = dockOf(wrapId);
+      var hiveOn = dock && dock.querySelector("[data-wl-hive-on]");
+      if (hiveOn) sess.setListed(!!hiveOn.checked);
+    } catch (e) {}
     return sess;
   }
 
@@ -552,7 +558,6 @@
     if (stop) stop.addEventListener("click", function () { onStop(wrapId); });
     if (share) share.addEventListener("click", function () { onShare(wrapId); });
     if (hiveOn) hiveOn.addEventListener("change", function () { var s = sessionFor(wrapId); s.setListed(!!hiveOn.checked); });
-    if (hiveOn && hiveOn.checked) sessionFor(wrapId).setListed(true);
     paintDock(wrapId);
   }
 
@@ -579,7 +584,12 @@
     Object.keys(sessions).forEach(function (id) { sessions[id].setUser(user); });
     if (!user) stopAll();
   };
-  api.setFirestore = function (fs) { F = fs; };
+  api.setFirestore = function (fs) {
+    F = fs;
+    Object.keys(sessions).forEach(function (id) {
+      try { if (sessions[id] && sessions[id].setFirestore) sessions[id].setFirestore(fs); } catch (e) {}
+    });
+  };
   api.stopFor = stopFor;
   api.stopAll = stopAll;
   api.sessionFor = sessionFor;
