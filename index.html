@@ -1779,7 +1779,7 @@ try{
       <div class="hlw-spot hlw-card" id="hltSpot" hidden></div>
       <div class="hlw-empty" id="hltEmpty">
         <p class="hlw-empty-text">No one is live in the Hive right now. Be the first to go live.</p>
-        <button type="button" class="hlw-first" id="hltFirstBtn">Go live grow your hive</button>
+        <button type="button" class="hlw-first" id="hltFirstBtn">Go live, grow your hive</button>
       </div>
     </div>
   </section>
@@ -1792,6 +1792,7 @@ try{
   #hiveLiveTop .hlw-plate{max-width:60rem;margin:0 auto;background:rgba(18,21,30,.9);border:1px solid rgba(212,160,23,.55);border-top:0;border-radius:0 0 14px 14px;box-shadow:0 18px 40px rgba(0,0,0,.28);padding:1rem 1rem 1.1rem;backdrop-filter:blur(16px)}
   #hiveLiveTop .hlw-head{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;padding-bottom:.6rem;border-bottom:1px solid rgba(212,160,23,.35)}
   #hiveLiveTop .hlw-onair{display:inline-flex;align-items:center;gap:.4rem;background:#0B0D12;color:#F7F1E6;border:1px solid #ff3b30;border-radius:999px;padding:.28rem .55rem;font-family:Figtree,Outfit,system-ui,sans-serif;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;line-height:1}
+  #hiveLiveTop[data-live-count="0"] .hlw-onair{display:none}
   #hiveLiveTop .hlw-dot{display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:#ff3b30;box-shadow:0 0 8px #ff3b30}
   #hiveLiveTop .hlw-title{margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:1.45rem;line-height:1.15;color:#F7F1E6}
   #hiveLiveTop .hlw-count{margin-left:auto;font-family:Figtree,Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:.82rem;font-weight:700;color:#F2B233;border:1px solid rgba(212,160,23,.55);border-radius:999px;padding:.22rem .55rem;background:#0B0D12}
@@ -2119,8 +2120,8 @@ try{
       <div class="hlw-spot hlw-card" id="hlwSpot" hidden></div>
       <ul class="hlw-list" id="hlwList" hidden></ul>
       <div class="hlw-empty" id="hlwEmpty">
-        <p class="hlw-empty-text">No one is live in the Hive right now. Be the first to go live.</p>
-        <button type="button" class="hlw-first" id="hlwFirstBtn">Go live grow your hive</button>
+        <p class="hlw-empty-text">The Hive stage is quiet. Step up and start a face-covered stream.</p>
+        <button type="button" class="hlw-first" id="hlwFirstBtn">Go live, grow your hive</button>
       </div>
     </div>
   </section>
@@ -2133,6 +2134,7 @@ try{
   #hiveLiveWall .hlw-head,#hiveLiveWall .hlw-lead,#hiveLiveWall .hlw-spot,#hiveLiveWall .hlw-list,#hiveLiveWall .hlw-empty{position:relative;z-index:1}
   #hiveLiveWall .hlw-head{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;padding-bottom:.6rem;border-bottom:2px solid #D4A017}
   #hiveLiveWall .hlw-onair{display:inline-flex;align-items:center;gap:.4rem;background:#0B0D12;color:#fff;border:2px solid #ff3b30;border-radius:0;padding:.35rem .5rem;font-family:"Press Start 2P",ui-monospace,"Courier New",monospace;font-size:.55rem;letter-spacing:.08em;line-height:1;box-shadow:0 0 10px rgba(255,59,48,.55),0 0 18px rgba(255,45,149,.35)}
+  #hiveLiveWall[data-live-count="0"] .hlw-onair{display:none}
   #hiveLiveWall .hlw-dot{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:#ff3b30;box-shadow:0 0 8px #ff3b30;animation:hlw-onair 1.4s steps(2,end) infinite}
   #hiveLiveWall .hlw-title{margin:0;font-family:"Press Start 2P",ui-monospace,"Courier New",monospace;font-weight:400;font-size:.72rem;line-height:1.45;color:#F2B233;text-shadow:0 0 8px #D4A017,0 0 16px rgba(45,226,230,.45)}
   #hiveLiveWall .hlw-count{margin-left:auto;font-family:"Press Start 2P",ui-monospace,"Courier New",monospace;font-variant-numeric:tabular-nums;font-size:.48rem;font-weight:400;color:#7dff7d;border:2px solid #D4A017;border-radius:0;padding:.35rem .4rem;background:#0B0D12;text-shadow:0 0 8px rgba(125,255,125,.55)}
@@ -3172,6 +3174,7 @@ html.proof-fs-open,html.proof-fs-open body{overflow:hidden}
 .zh-proof-text .zh-proof-sub{margin-top:.55rem;font-family:Figtree,Outfit,sans-serif;font-weight:700;font-size:clamp(1.1rem,2.6vw,1.5rem);color:#17202A}
 .zh-prove-section{padding:1.6rem 6% 2.8rem;background:#F7F1E6;color:#17202A}
 .zh-prove-section .btn.zh-prove,.zh-prove-section .btn.zh-prove:not(.ghost):not(.danger){background:#FF5C2A!important;color:#fff!important;font-family:Figtree,Outfit,sans-serif;font-size:clamp(1.2rem,2.4vw,1.35rem);font-weight:700;border:0;border-radius:999px;outline:0;box-shadow:0 6px 20px rgba(255,92,42,.28);padding:1rem 2.3rem;min-height:3.5rem;transition:transform .28s ease,box-shadow .28s ease}
+@media (max-width:420px){#proveBtn.zh-prove{font-size:.98rem;padding:.85rem 1.05rem;white-space:nowrap;letter-spacing:-.01em}}
 .zh-prove-section .btn.zh-prove:hover{background:#E84E1F!important;color:#fff!important;transform:translateY(-1px)}
 .zh-prove-section .btn.zh-prove:focus-visible{outline:3px solid #17202A;outline-offset:3px}
 .zh-prove-section .zh-prove-hint{color:#4a5360;opacity:1;font-family:Figtree,Outfit,sans-serif;margin-top:.5rem}
@@ -3644,7 +3647,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
               <p class="wl-status" data-wl-status role="status" aria-live="polite"></p>
             </div>
           </div>
-          <p class="note" id="zmCamNote">Local preview only. Video never leaves this phone. Tracks one person (the most confident in the frame). The logo stays on the head from the back (tripod facing out) and follows when you turn toward the camera. Accuracy still drops at a long distance.</p>
+          <p class="note" id="zmCamNote">Local preview only. Video stays on this phone unless you tap Go live. Tracks one person (the most confident in the frame). The logo stays on the head from the back (tripod facing out) and follows when you turn toward the camera. Accuracy still drops at a long distance.</p>
         </div>
         <div id="zmPad" hidden>
           <div class="zm-slots" id="zmSlots" aria-label="Your pack of 3"></div>
@@ -3658,7 +3661,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
         <div class="row"><button class="btn danger" id="zmForfeit" type="button" hidden>Forfeit</button><button class="btn ghost" id="zmCancel" type="button" hidden>Cancel match</button><button class="btn ghost" id="zmLeave" type="button" hidden>Close</button></div>
         <div id="zmLiveSlot" class="zl-cast" hidden style="position:relative"><!-- Live tab: this player's camera to viewers (zabba-live.js) -->
           <p class="note" id="zlCastHelp">Go live so your opponent and anyone with the code can watch your throws. Prop the phone behind you, tilted at the board. Your face stays covered when Profile is on. Record saves a clip on this phone only until you share it. Video is not uploaded to us.</p>
-          <div class="row" id="zlLiveControls"><button class="btn" id="zlGoLive" type="button">Go live</button><button class="btn ghost rec-btn" id="zmRecBtn" type="button" data-rec="zmLiveSlot" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button><button class="btn ghost" id="zlMute" type="button" hidden aria-pressed="false">Mute</button><button class="btn ghost" id="zlFlip" type="button" hidden>Switch camera</button><button class="btn ghost" id="zlStop" type="button" hidden>Stop live</button><button class="btn ghost" id="zlWatchBoth" type="button">Watch both cameras</button><button class="btn ghost" id="zlYtBtn" type="button" hidden>YouTube</button><button class="btn ghost" id="zlFsBtn" type="button">Full screen</button><button class="btn" id="zlEndBtn" type="button" hidden>End</button><button class="btn ghost" id="zlMoreBtn" type="button" hidden aria-expanded="false" aria-controls="zlLiveControls">More</button></div>
+          <div class="row" id="zlLiveControls"><button class="btn" id="zlGoLive" type="button" hidden>Go live</button><button class="btn ghost rec-btn" id="zmRecBtn" type="button" data-rec="zmLiveSlot" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button><button class="btn ghost" id="zlMute" type="button" hidden aria-pressed="false">Mute</button><button class="btn ghost" id="zlFlip" type="button" hidden>Switch camera</button><button class="btn ghost" id="zlStop" type="button" hidden>Stop live</button><button class="btn ghost" id="zlWatchBoth" type="button">Watch both cameras</button><button class="btn ghost" id="zlYtBtn" type="button" hidden>YouTube</button><button class="btn ghost" id="zlFsBtn" type="button">Full screen</button><button class="btn" id="zlEndBtn" type="button" hidden>End</button><button class="btn ghost" id="zlMoreBtn" type="button" hidden aria-expanded="false" aria-controls="zlLiveControls">More</button></div>
           <div class="zl-self-wrap" style="position:relative"><video class="zl-self" id="zlSelf" playsinline muted autoplay hidden></video></div>
           <div class="wl-dock" data-wl="zmLiveSlot">
             <button type="button" class="wl-btn" data-wl-go>Go live</button>
@@ -9224,7 +9227,7 @@ function zlCastPaint() {
   if (zlCastCode && (!open || zlCastCode !== zmCode)) { zlCastStop(zmDoc && zmDoc.status === "finished" ? "Match over: you're off the air." : ""); return; }
   const on = !!zlCastCode;
   const rec = $("zmRecBtn"), mute = $("zlMute"), yt = $("zlYtBtn");
-  $("zlGoLive").hidden = on || !open; $("zlGoLive").disabled = zlBusy || !zlCaster;
+  $("zlGoLive").hidden = true; $("zlGoLive").disabled = zlBusy || !zlCaster;
   $("zlStop").hidden = !on; $("zlFlip").hidden = !on;
   if (rec) rec.hidden = !on; if (mute) { mute.hidden = !on; mute.textContent = zlMuted ? "Unmute" : "Mute"; mute.setAttribute("aria-pressed", zlMuted ? "true" : "false"); }
   if (yt) {

@@ -495,6 +495,9 @@
       var sess0 = sessionFor(wrapId); sess0.state.status = "Turn on profile protection to go live. The stream never sends an uncovered face.";
       paintDock(wrapId); return;
     }
+    if (wrapId === "zmLiveSlot" && typeof root.zlGoLive === "function") {
+      try { await root.zlGoLive(); } catch (eLive) {}
+    }
     paintLoop(wrapId);
     var sess = sessionFor(wrapId);
     sess.setUser(user);

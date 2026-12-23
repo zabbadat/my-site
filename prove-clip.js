@@ -151,6 +151,15 @@
     var endMs = elapsedMs, startMs = Math.max(0, endMs - durationMs);
     return { startMs: startMs, endMs: endMs, durationMs: durationMs, ready: durationMs > 0 };
   }
+  function blobFromRoll(roll, type, now) {
+    if (!roll) return null;
+    var snap = roll.snapshot(now);
+    if (!snap.ready) return null;
+    var parts = [];
+    for (var i = 0; i < snap.chunks.length; i++) if (snap.chunks[i] && snap.chunks[i].data) parts.push(snap.chunks[i].data);
+    if (!parts.length) return null;
+    try { return new Blob(parts, { type: (type || "video/webm").split(";")[0] }); } catch (e) { return null; }
+  }
 
   var api = {
     CLIP_WINDOW_MS: CLIP_WINDOW_MS, CLIP_VIDEO_BPS: CLIP_VIDEO_BPS, CLIP_AUDIO_BPS: CLIP_AUDIO_BPS,
@@ -158,7 +167,7 @@
     recorderOptions: recorderOptions, pickClipType: pickClipType, clipFileName: clipFileName, fmtMs: fmtMs,
     createRollingBuffer: createRollingBuffer, segmentSlots: segmentSlots, pickSegment: pickSegment,
     clampTrim: clampTrim, trimFromRatio: trimFromRatio, trimFromPointer: trimFromPointer, exportPlan: exportPlan,
-    lastWindowPlan: lastWindowPlan
+    lastWindowPlan: lastWindowPlan, blobFromRoll: blobFromRoll
   };
   if (isNode) module.exports = api;
 
@@ -197,15 +206,6 @@
   }
   function stopTracks(cs) { try { cs && cs.getTracks && cs.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} }
 
-  function blobFromRoll(roll, type, now) {
-    if (!roll) return null;
-    var snap = roll.snapshot(now);
-    if (!snap.ready) return null;
-    var parts = [];
-    for (var i = 0; i < snap.chunks.length; i++) if (snap.chunks[i] && snap.chunks[i].data) parts.push(snap.chunks[i].data);
-    if (!parts.length) return null;
-    try { return new Blob(parts, { type: (type || "video/webm").split(";")[0] }); } catch (e) { return null; }
-  }
   function createLiveClipper(hooks) {
     hooks = hooks || {};
     var liveAt = 0, rec = null, busy = false;
@@ -254,14 +254,17 @@
         if (!rec) startRoll();
         busy = true;
         note("clipNote", "Saving the last 30 seconds\u2026 the live stream stays on.");
-        var started = rec && rec.startedAt ? rec.startedAt : Date.now();
-        // Finalize the single rolling recorder so the clip is a real MediaRecorder blob, then start a fresh one.
-        // One recorder at a time (plus the separate full-stream auto-record), never two overlapping 30 s slots.
-        return stopRoll().then(function (blob) {
+        var roll = rec && rec.roll, type = rec && rec.type;
+        // Finalize the single rolling recorder so the last timeslice lands, then export only the
+        // last 30 seconds plus the kept init segment. Restart a fresh recorder; never two overlapping slots.
+        return stopRoll().then(function () {
+          var now = Date.now();
+          var blob = blobFromRoll(roll, type, now);
+          var snap = roll && roll.snapshot ? roll.snapshot(now) : null;
           if (liveAt) startRoll();
           busy = false;
           if (!blob || !blob.size) { note("clipNote", "The 30 second clip was empty. Try again."); return null; }
-          return { blob: blob, durationMs: Math.min(CLIP_WINDOW_MS, Math.max(0, Date.now() - started)), kind: "last30" };
+          return { blob: blob, durationMs: snap && snap.durationMs ? snap.durationMs : CLIP_WINDOW_MS, kind: "last30" };
         }, function () { busy = false; if (liveAt) startRoll(); note("clipNote", "Couldn't save the 30 second clip. Try again."); return null; });
       }
     };
