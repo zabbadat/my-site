@@ -28,7 +28,7 @@ check("sitemap lists every page: " + want.length, want.every((u) => locs.include
 check("every public page's canonical equals its sitemap URL", publicPages.every((f, i) => (html[f].match(/rel="canonical" href="([^"]+)"/) || [])[1] === want[i]));
 const pages2 = publicPages.filter((f) => !["index.html", "rules.html"].includes(f));
 check("new pages: title <= 60, description 120-158, one H1, og/twitter image, canonical", pages2.every((f) => { const h = html[f], t = (h.match(/<title>([^<]*)<\/title>/) || [])[1] || "", d = (h.match(/name="description" content="([^"]*)"/) || [])[1] || "";
-  return t.length <= 60 && d.length >= 120 && d.length <= 158 && (h.match(/<h1>/g) || []).length === 1 && /og:image" content="https:\/\/www\.zabbadat\.com\/og-zd-v2\.png"/.test(h) && /twitter:image" content="https:\/\/www\.zabbadat\.com\/og-zd-v2\.png"/.test(h); }));
+  return t.replace(/&amp;/g, "&").length <= 60 && d.replace(/&amp;/g, "&").length >= 120 && d.replace(/&amp;/g, "&").length <= 158 && (h.match(/<h1[\s>]/g) || []).length === 1 && /og:image" content="https:\/\/www\.zabbadat\.com\/og-zd-v2\.png"/.test(h) && /twitter:image" content="https:\/\/www\.zabbadat\.com\/og-zd-v2\.png"/.test(h); }));
 const titles = pages.map((f) => (html[f].match(/<title>([^<]*)<\/title>/) || [])[1]); check("titles are unique", new Set(titles).size === titles.length);
 check("new pages carry no street address / location text and no LocalBusiness", pages2.every((f) => !/streetAddress|addressLocality|South Jersey|LocalBusiness/.test(html[f])));
 const jl = [...html["index.html"].matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]))[0];

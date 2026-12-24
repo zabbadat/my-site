@@ -241,8 +241,10 @@
       await ZLcaster.start({ code: S.code, seat: 0, uid: uid, stream: st, facing: "user", muted: true });
       if (gen !== S.gen) { try { await ZLcaster.stop(); } catch (e) {} return; }
       S.live = true; S.reconnecting = false; S.retries = 0;
-      setStatus("You're live. Anyone with the link can watch. Your face stays covered.");
       await publishHive(true);
+      setStatus(S.listed
+        ? "You're live. You're listed on the Hive live wall. Uncheck to stay link-only."
+        : "You're live. Anyone with the link can watch. Your face stays covered.");
     }
     var reconT = 0;
     function scheduleReconnect() {
@@ -314,7 +316,16 @@
       if (gen === S.gen) { S.listed = false; emit(); }
       return snapshot();
     }
-    function setListed(on) { S.listed = !!on; if (S.live) publishHive(S.listed); emit(); }
+    function setListed(on) {
+      S.listed = !!on;
+      if (S.live) {
+        publishHive(S.listed);
+        S.status = S.listed
+          ? "You're listed on the Hive live wall. Uncheck to stay link-only."
+          : "You're live. Anyone with the link can watch. Your face stays covered.";
+      }
+      emit();
+    }
     function setUser(u) { opts.user = u && u.uid ? u : null; if (!opts.user && S.want) stop(); }
     function setFirestore(fs) { opts.F = fs || null; }
     function notifyDrop(why) { onDrop(why || "manual"); }

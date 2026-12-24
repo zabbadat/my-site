@@ -122,7 +122,7 @@ check("any-action label, single action", PS.actionLabel() === "Any real action" 
       check("washers (no lane) unchanged: LIVE_WHIP_URL + its own user/password", sent[0] && sent[0].u === "http://live.zabbadat.com:8889/washers/whip" && sent[0].init.headers.Authorization === "Basic " + Buffer.from("wu:wp").toString("base64"));
     } finally { global.fetch = savedFetch; KEYS.forEach((k) => { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; }); } }
   check("page: Go live needs sign-in (signed-out visitors can preview only)", /Sign in on the home page to go live/.test(js) && /S\.user && S\.user\.uid/.test(js));
-  check("page: preview build is noindex; hero text on the page is the same headline and subline", /name="robots" content="noindex/.test(page) && /<h1 id="proofTitle">Proof of humanity over AI<\/h1>/.test(page) && /<p class="sub">Proof of any action<\/p>/.test(page));
+  check("page: public /prove is indexable; hero text on the page is the same headline and subline", !/name="robots" content="noindex/.test(page) && /<link rel="canonical" href="https:\/\/www\.zabbadat\.com\/prove">/.test(page) && /<h1 id="proofTitle">Proof of humanity over AI<\/h1>/.test(page) && /<p class="sub">Brand up, face down\. Get seen without being seen\.<\/p>/.test(page));
   check("cover source is pfp.js pictureSrc() (Brand Profile Picture, then logo); the account photo is never read", /L\.pictureSrc\(\)/.test(js) && !/photoUrl|photoURL/.test(js) && /\/bpp\.js/.test(page) && /ZabBpp\.onUser\(u, bppFs\)/.test(page));
   {
     const PC = require("../prove-cover.js"), bppJs = require("../bpp.js"), cjs = fs.readFileSync(path.join(__dirname, "..", "prove-cover.js"), "utf8");
