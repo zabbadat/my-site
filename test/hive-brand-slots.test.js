@@ -62,12 +62,16 @@ check("index: loads hive-slots.js and binds Firestore hiveSlots", /<script src="
 
 check("hero eyebrow is Movement · Brand · Breath · 10,000 steps with honey-gold Brand",
   /<div class="eyebrow">Movement · <span class="zh-brand-word">Brand<\/span> · Breath · 10,000 steps<\/div>/.test(idx)
-  && /\.zh-title \.eyebrow \.zh-brand-word\{color:#D4A017!important;font-weight:800/.test(idx));
+  && /\.zh-title \.eyebrow \.zh-brand-word\{color:#D4A017!important;font-weight:800/.test(idx)
+  && /\.zh-title \.eyebrow\{[^}]*white-space:nowrap/.test(idx)
+  && /\.zh-title \.eyebrow\{[^}]*font-weight:800/.test(idx));
 check("owner-locked hero h1 is unchanged", /<h1><span class="za-gold">Za<\/span>bbadat — health equity, gamified wellness, where real unaffiliated AI movement resides to go live &amp; grow your hive\.<\/h1>/.test(idx));
-check("giant hero stage fills the top .zh-hero block with mute, fullscreen, promo reel, and Go live / Schedule slot CTAs; the Za Honey tile is not in that block",
+check("giant hero stage fills the top .zh-hero block with mute, fullscreen, promo reel, and Go live / Schedule slot CTAs; a small Za Honey tile with Powered by: sits under the screen",
   /<div class="zh-hero">\s*<div class="zh-hero-stage" id="zhHeroStage"/.test(idx)
-  && !/<div class="zh-hero">[\s\S]*?class="zh-hero-link"[\s\S]*?<\/div>\s*<div class="home-art"/.test(idx)
+  && /id="zhHeroStage"[\s\S]*?<p class="zh-powered"><span>Powered by:<\/span><\/p>\s*<a class="zh-hero-link" href="#za-honey"/.test(idx)
+  && idx.indexOf('id="zhHeroStage"') < idx.indexOf('class="zh-hero-link"')
   && idx.indexOf('id="zhHeroStage"') < idx.indexOf('class="home-art"')
+  && !/<p class="zh-powered"><span>Powered by:<\/span><\/p>\s*<div class="zh-hero">/.test(idx)
   && /class="zh-hero-feed"/.test(idx) && /class="zh-hero-mute"/.test(idx) && /class="zh-hero-full"/.test(idx) && /class="zh-hero-go">Go live</.test(idx) && /class="zh-hero-slot">Schedule slot</.test(idx)
   && /\/promo\/zabbadat-hero-promo\.mp4/.test(idx) && /id="za-honey"/.test(idx));
 check("hero mode is live when anyone is live, otherwise promo", H.heroMode(0) === "promo" && H.heroMode(2) === "live");
@@ -141,8 +145,8 @@ async function browser() {
         return {
           overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
           heroFits: !!(sr && sr.left >= -1 && sr.right <= window.innerWidth + 1 && sr.width > 40),
-          giant: !!(sr && scr && sr.width >= Math.min(window.innerWidth * 0.9, 1000) && scr.width / Math.max(scr.height, 1) > 1.6 && scr.width / Math.max(scr.height, 1) < 1.9),
-          noTopHoneyTile: !(hero && hero.querySelector(".zh-hero-link")),
+          giant: !!(sr && scr && sr.width >= Math.min(window.innerWidth * 0.52, 680) && scr.width / Math.max(scr.height, 1) > 1.6 && scr.width / Math.max(scr.height, 1) < 1.9),
+          smallHoneyTile: (() => { const a = hero && hero.querySelector(".zh-hero-link"); const p = hero && hero.querySelector(".zh-powered"); if (!a || !p || !sr) return false; const ar = a.getBoundingClientRect(); return ar.width >= 100 && ar.width <= 120 && p.getBoundingClientRect().top >= sr.bottom - 2 && /Powered by:/.test(p.textContent); })(),
           mode: stage && stage.getAttribute("data-mode"),
           promoVideo: !!(stage && stage.querySelector(".zh-hero-promo") && !stage.querySelector(".zh-hero-promo").hidden),
           promoShown: !!(stage && ((stage.querySelector(".zh-hero-promo") && !stage.querySelector(".zh-hero-promo").hidden) || (stage.querySelector(".zh-hero-spot") && !stage.querySelector(".zh-hero-spot").hidden))),
@@ -160,7 +164,7 @@ async function browser() {
         };
       });
       check("browser " + vp.name + ": giant hero promo reel, Brand eyebrow, slot picker, checked docks, no overflow",
-        (vp.w === 390 ? !home.overflow : home.heroFits) && home.giant && home.noTopHoneyTile && home.mode === "promo" && home.promoShown && home.liveHidden && home.cta
+        (vp.w === 390 ? !home.overflow : home.heroFits) && home.giant && home.smallHoneyTile && home.mode === "promo" && home.promoShown && home.liveHidden && home.cta
         && home.eyebrow === "Movement · Brand · Breath · 10,000 steps" && home.brandColor === "rgb(212, 160, 23)" && home.promoFullShown && home.promoMuteShown && home.eyebrowFits
         && home.title === "Brand up, face down. Get seen without being seen."
         && home.slotCount >= 12 && home.signIn && home.docks.every((d) => d.checked && d.go),

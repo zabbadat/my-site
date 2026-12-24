@@ -15,11 +15,13 @@ check("hero eyebrow stays Movement · Brand · Breath · 10,000 steps",
   /<div class="eyebrow">Movement · <span class="zh-brand-word">Brand<\/span> · Breath · 10,000 steps<\/div>/.test(idx));
 check("zero retired brand spelling in homepage, hive wall, and this test's user-facing copy",
   !new RegExp("p" + "ona", "i").test(idx + wall) && /Zabbadat/.test(idx));
-check("top .zh-hero is only the giant #zhHeroStage; Za Honey tile is gone from that block",
+check("top .zh-hero leads with the giant #zhHeroStage, then Powered by: and a small Za Honey tile",
   /<div class="zh-hero">\s*<div class="zh-hero-stage" id="zhHeroStage"/.test(idx)
   && heroBlock.indexOf('id="zhHeroStage"') >= 0
-  && heroBlock.indexOf("zh-hero-link") < 0
-  && !/<div class="zh-hero">[\s\S]*?<a class="zh-hero-link"/.test(idx));
+  && /<\/div>\s*<p class="zh-powered"><span>Powered by:<\/span><\/p>\s*<a class="zh-hero-link" href="#za-honey"/.test(heroBlock)
+  && idx.indexOf('id="zhHeroStage"') < idx.indexOf('<p class="zh-powered">')
+  && !/<p class="zh-powered"><span>Powered by:<\/span><\/p>\s*<div class="zh-hero">/.test(idx)
+  && /\.zh-hero-link\{[^}]*width:110px/.test(idx));
 check("Za Honey section and later logos stay on the page",
   /<section id="za-honey"/.test(idx) && /za-honey-logo\.png/.test(idx) && /za-honey-tile\.png/.test(idx)
   && /za-honey-logo-lg\.png/.test(idx));
@@ -93,6 +95,7 @@ async function browser() {
   try {
     for (const vp of [
       { w: 1440, h: 900, name: "1440" },
+      { w: 1280, h: 800, name: "1280" },
       { w: 390, h: 844, name: "390" },
       { w: 375, h: 812, name: "375" },
       { w: 1920, h: 1080, name: "1920" }
@@ -118,7 +121,8 @@ async function browser() {
           stageH: sr && sr.height,
           screenRatio: scr && scr.height ? scr.width / scr.height : 0,
           centered: !!(sr && Math.abs((sr.left + sr.right) / 2 - window.innerWidth / 2) < 24),
-          noTile: !(hero && hero.querySelector(".zh-hero-link")),
+          smallTile: (() => { const a = hero && hero.querySelector(".zh-hero-link"); const p = hero && hero.querySelector(".zh-powered"); if (!a || !p || !stage) return false; const ar = a.getBoundingClientRect(); const pr = p.getBoundingClientRect(); return ar.width >= 100 && ar.width <= 120 && pr.top >= sr.bottom - 2 && ar.top >= pr.bottom - 2 && /Powered by:/.test(p.textContent); })(),
+          noPoweredAbove: !document.querySelector(".zh-powered + .zh-hero") && !(document.querySelector(".zh-hero") && document.querySelector(".zh-hero").previousElementSibling && /Powered by:/.test(document.querySelector(".zh-hero").previousElementSibling.textContent || "")),
           mode: stage && stage.getAttribute("data-mode"),
           reel: stage && stage.getAttribute("data-reel"),
           promoVisible: !!(promo && !promo.hidden),
@@ -131,18 +135,19 @@ async function browser() {
           brand: stage && stage.querySelector(".zh-hero-brandbar") && stage.querySelector(".zh-hero-brandbar").textContent,
           reelLbl: stage && stage.querySelector(".zh-hero-reel-lbl") && stage.querySelector(".zh-hero-reel-lbl").textContent,
           eyebrow: eyebrow && eyebrow.textContent.replace(/\s+/g, " ").trim(),
-          eyebrowFits: !!(er && er.left >= 4 && er.right <= window.innerWidth - 4 && eyebrow.scrollWidth <= eyebrow.clientWidth + 2),
+          eyebrowFits: !!(er && er.left >= 4 && er.right <= window.innerWidth - 4 && eyebrow.scrollWidth <= eyebrow.clientWidth + 2 && getComputedStyle(eyebrow).whiteSpace === "nowrap" && er.height < parseFloat(getComputedStyle(eyebrow).fontSize) * 1.7),
+          eyebrowSize: eyebrow && parseFloat(getComputedStyle(eyebrow).fontSize),
           h1: h1 && h1.innerHTML,
           honeySection: !!document.getElementById("za-honey")
         };
       });
-      const minW = vp.w <= 700 ? vp.w * 0.9 : Math.min(1000, vp.w * 0.7);
-      check("browser " + vp.name + ": giant centered hero screen, promo clip, controls, unclipped eyebrow, no top Za Honey tile",
-        !home.overflow && home.centered && home.noTile && home.stageW >= minW && home.screenRatio > 1.6 && home.screenRatio < 1.9
+      const minW = vp.w <= 700 ? vp.w * 0.9 : Math.min(680, vp.w * 0.55);
+      check("browser " + vp.name + ": giant centered hero screen, promo clip, controls, unclipped eyebrow, small Za Honey tile under Powered by:",
+        !home.overflow && home.centered && home.smallTile && home.noPoweredAbove && home.stageW >= minW && home.screenRatio > 1.6 && home.screenRatio < 1.9
         && home.mode === "promo" && home.promoVisible && /zabbadat-hero-promo\.mp4/.test(home.promoSrc || "")
         && home.mute && home.full && home.dots === 5 && home.pause && home.next
         && home.brand === "ZABBADAT · LIVE HIVE STAGE" && home.reelLbl === "PROMO REEL"
-        && home.eyebrow === "Movement · Brand · Breath · 10,000 steps" && home.eyebrowFits
+        && home.eyebrow === "Movement · Brand · Breath · 10,000 steps" && home.eyebrowFits && home.eyebrowSize >= (vp.w <= 390 ? 13 : 28)
         && home.h1 === '<span class="za-gold">Za</span>bbadat — health equity, gamified wellness, where real unaffiliated AI movement resides to go live &amp; grow your hive.'
         && home.honeySection,
         JSON.stringify(home));
