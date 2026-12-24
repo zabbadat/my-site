@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-273E209E9K"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-273E209E9K');
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Zabbadat Custom Shirt Studio</title>
+  <link rel="canonical" href="https://www.zabbadat.com/merch">
+  <meta name="description" content="Design a Bella+Canvas 3001 Zabbadat tee with interchangeable logos and brand phrases on fixed Gelato print spots, then export print-ready files.">
+  <meta name="theme-color" content="#0e1412">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Zabbadat">
+  <meta property="og:title" content="Zabbadat Custom Shirt Studio">
+  <meta property="og:description" content="Design a Bella+Canvas 3001 Zabbadat tee with interchangeable logos and brand phrases on fixed Gelato print spots, then export print-ready files.">
+  <meta property="og:url" content="https://www.zabbadat.com/merch">
+  <meta property="og:image" content="https://www.zabbadat.com/og-zd-v2.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Zabbadat Custom Shirt Studio">
+  <meta name="twitter:description" content="Design a Bella+Canvas 3001 Zabbadat tee with interchangeable logos and brand phrases on fixed Gelato print spots, then export print-ready files.">
+  <meta name="twitter:image" content="https://www.zabbadat.com/og-zd-v2.png">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#0e1412; --bg-2:#15201c; --card:#1b2723; --text:#eef4f1; --muted:#9aada4; --gold:#D4A017; --line:rgba(212,160,23,.38); }
+    * { box-sizing:border-box; }
+    html, body { margin:0; max-width:100%; overflow-x:hidden; background:var(--bg); color:var(--text); font-family:Figtree,Outfit,system-ui,sans-serif; }
+    body { min-height:100vh; }
+    a { color:var(--gold); }
+    .wrap { width:min(1180px,100%); margin:0 auto; padding:1rem 1rem 2.5rem; }
+    header.top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.7rem; margin-bottom:1rem; }
+    .brand { display:flex; align-items:center; gap:.55rem; color:var(--text); text-decoration:none; font-weight:800; }
+    .brand img { width:36px; height:36px; }
+    .za-gold { color:var(--gold); }
+    h1 { font-family:Outfit,sans-serif; font-size:clamp(1.45rem,3vw,2.1rem); margin:.15rem 0 .35rem; }
+    .sub { color:var(--muted); margin:0 0 1rem; max-width:46rem; }
+    .studio { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:1rem; align-items:start; }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:1rem; min-width:0; }
+    .panel h2 { font-size:1rem; margin:0 0 .7rem; letter-spacing:.04em; text-transform:uppercase; color:var(--gold); }
+    .preview-tools, .row, .chips, .presets { display:flex; flex-wrap:wrap; gap:.45rem; }
+    button, select, input[type="number"], input[type="text"] { font:inherit; }
+    button.chip, button.preset, button.view, button.swatch, .btn { min-height:44px; border-radius:999px; border:1px solid var(--line); background:#121a17; color:var(--text); cursor:pointer; }
+    button.chip, button.preset, button.view, .btn { padding:.4rem .9rem; font-weight:700; }
+    button.is-on, button.view.is-on { background:var(--gold); color:#0e1412; border-color:#F2B233; }
+    button.swatch { width:44px; padding:0; background:var(--sw); box-shadow:inset 0 0 0 2px rgba(255,255,255,.18); }
+    button.swatch.is-on { outline:3px solid var(--gold); outline-offset:2px; }
+    .btn.gold { background:var(--gold); color:#0e1412; border-color:#F2B233; }
+    .stage { position:relative; background:radial-gradient(circle at 50% 20%,rgba(212,160,23,.16),#0b100e 62%); border-radius:16px; min-height:420px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+    .view-pane { width:100%; display:flex; justify-content:center; padding:.6rem; }
+    .view-pane[hidden] { display:none !important; }
+    .shirt-wrap .tee { filter: drop-shadow(0 10px 18px rgba(0,0,0,.45)); }
+    .print-guide { background:rgba(212,160,23,.06); }
+    .shirt-wrap { position:relative; width:min(360px,92%); }
+    .shirt-wrap.sleeves { width:min(220px,46%); }
+    .sleeves-row { display:flex; justify-content:center; gap:.6rem; width:100%; }
+    .tee { display:block; width:100%; height:auto; }
+    .print-guide { position:absolute; border:1.5px dashed rgba(212,160,23,.7); border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:.25rem; text-align:center; overflow:hidden; }
+    .print-guide.is-empty { opacity:.55; }
+    .guide-lbl { position:absolute; top:.15rem; left:.2rem; right:.2rem; font-size:.58rem; letter-spacing:.08em; text-transform:uppercase; color:rgba(247,241,230,.7); }
+    .place-center-chest, .place-center { left:27%; right:27%; top:28%; height:38%; }
+    .place-left-chest { left:46%; width:26%; top:24%; height:22%; }
+    .place-upper-back { left:27%; right:27%; top:22%; height:22%; }
+    .place-center-back { left:24%; right:24%; top:28%; height:40%; }
+    #guideSleeveL, #guideSleeveR { left:28%; right:28%; top:28%; height:20%; }
+    .spot-art { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.2rem; width:100%; height:100%; transform:scale(var(--k,1)); }
+    .mark-mono, .mark-photo { display:block; width:58%; max-height:62%; aspect-ratio:1 / 1; background-size:contain; background-repeat:no-repeat; background-position:center; -webkit-mask-size:contain; mask-size:contain; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; -webkit-mask-position:center; mask-position:center; object-fit:contain; }
+    .mark-mono.is-line { width:70%; }
+    .mark-mono.is-wide { width:92%; aspect-ratio:7 / 1; max-height:42%; }
+    .mark-photo { width:70%; aspect-ratio:auto; max-height:70%; }
+    .logo-pick img.is-wide { width:56px; height:16px; }
+    .wordmark { font-weight:800; font-size:clamp(.7rem,2.4vw,.95rem); letter-spacing:.04em; }
+    .phrase { font-size:clamp(.62rem,2.1vw,.86rem); line-height:1.15; max-width:100%; }
+    .logo-picks { display:flex; flex-wrap:wrap; gap:.4rem; margin:.2rem 0 .45rem; }
+    .logo-pick { min-height:44px; min-width:44px; display:inline-flex; align-items:center; gap:.4rem; padding:.25rem .55rem; border-radius:12px; border:1px solid var(--line); background:#0e1412; color:var(--text); cursor:pointer; }
+    .logo-pick img, .logo-pick .mini-mark { width:28px; height:28px; object-fit:contain; }
+    .logo-pick.is-on { border-color:var(--gold); box-shadow:0 0 0 2px rgba(212,160,23,.35); }
+    .logo-pick .mini-word { font-size:.72rem; font-weight:800; }
+    .spot-card { border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:.75rem; margin:.55rem 0; background:#141c19; }
+    .spot-card.is-off { opacity:.78; }
+    .spot-card h3 { margin:0 0 .45rem; font-size:.95rem; }
+    label { display:flex; flex-direction:column; gap:.2rem; font-size:.82rem; color:var(--muted); margin:.35rem 0; }
+    select, input[type="text"], input[type="number"] { min-height:44px; border-radius:10px; border:1px solid var(--line); background:#0e1412; color:var(--text); padding:.35rem .6rem; width:100%; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; }
+    .note, .price { color:var(--muted); font-size:.88rem; line-height:1.4; }
+    .warn { background:#3a2a10; color:#f2d48a; border-radius:10px; padding:.55rem .7rem; }
+    .drawer { margin-top:.7rem; }
+    pre { white-space:pre-wrap; word-break:break-word; background:#0b100e; border-radius:12px; padding:.7rem; max-height:280px; overflow:auto; font-size:.75rem; }
+    footer { margin-top:1.4rem; color:var(--muted); font-size:.85rem; }
+    @media (max-width:860px) {
+      .studio { grid-template-columns:1fr; }
+      .grid2 { grid-template-columns:1fr; }
+      .stage { min-height:340px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="/"><img src="/zd-v2-mark.svg" width="36" height="36" alt=""><span><span class="za-gold">Za</span>bbadat</span></a>
+      <a href="/">Back to Zabbadat</a>
+    </header>
+    <h1>Custom Shirt Studio</h1>
+    <p class="sub">Build a Bella+Canvas 3001 tee with interchangeable Zabbadat logos, the Za Honey mark, the zabbadat.com wordmark, and brand phrases on fixed Gelato print spots.</p>
+
+    <div class="studio">
+      <section class="panel" aria-labelledby="previewTitle">
+        <h2 id="previewTitle">Live preview</h2>
+        <div class="preview-tools" role="tablist" aria-label="Shirt view">
+          <button type="button" class="view is-on" data-view-btn="front" aria-pressed="true">Front</button>
+          <button type="button" class="view" data-view-btn="back" aria-pressed="false">Back</button>
+          <button type="button" class="view" data-view-btn="sleeves" aria-pressed="false">Sleeves</button>
+        </div>
+        <div class="stage" id="previewStage" data-view="front">
+          <div class="view-pane" id="viewFront">
+            <div class="shirt-wrap">
+              <div id="shirtFront"></div>
+              <div class="print-guide" id="guideFront"></div>
+            </div>
+          </div>
+          <div class="view-pane" id="viewBack" hidden>
+            <div class="shirt-wrap">
+              <div id="shirtBack"></div>
+              <div class="print-guide" id="guideBack"></div>
+            </div>
+          </div>
+          <div class="view-pane" id="viewSleeves" hidden>
+            <div class="sleeves-row">
+              <div class="shirt-wrap sleeves"><div id="shirtSleeveL"></div><div class="print-guide" id="guideSleeveL"></div></div>
+              <div class="shirt-wrap sleeves"><div id="shirtSleeveR"></div><div class="print-guide" id="guideSleeveR"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="row" style="margin-top:.8rem">
+          <button type="button" class="btn gold" id="saveBtn">Save design</button>
+          <button type="button" class="btn" id="resetBtn">Reset</button>
+        </div>
+        <p class="note" id="saveNote" role="status"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="buildTitle">
+        <h2 id="buildTitle">Garment and print spots</h2>
+        <p class="note">Bella+Canvas 3001 fitted unisex tee. Colors and sizes map to Gelato US print areas.</p>
+        <p><strong>Shirt color</strong></p>
+        <div class="chips" id="colorRow"></div>
+        <p><strong>Size</strong></p>
+        <div class="chips" id="sizeRow"></div>
+        <label>Quantity <input id="qty" type="number" min="1" max="20" value="1"></label>
+        <p class="price" id="priceEst"></p>
+
+        <p><strong>Quick-start presets</strong></p>
+        <div class="presets" id="presetRow"></div>
+
+        <article class="spot-card" id="spot-front">
+          <h3>Front</h3>
+          <div class="grid2">
+            <label>Layout <select data-layout></select></label>
+            <label>Placement <select data-placement><option value="center-chest">Center Chest</option><option value="left-chest">Left Chest</option></select></label>
+          </div>
+          <label data-emb-wrap hidden><span><input type="checkbox" data-embroidery> Embroidery (Gelato chest-left-embroidery)</span></label>
+          <div data-logo-wrap>
+            <p class="note">Logos and marks</p>
+            <div class="logo-picks" data-logo-gallery="front"></div>
+            <label>Logo <select data-logo></select></label>
+          </div>
+          <div data-phrase-wrap hidden>
+            <label>Phrase <select data-phrase></select></label>
+            <label data-custom-wrap hidden>Custom phrase <input data-custom type="text" maxlength="60" placeholder="Up to 60 characters"></label>
+          </div>
+          <div class="grid2">
+            <label>Ink <select data-ink></select></label>
+            <label>Type <select data-type></select></label>
+          </div>
+          <label>Size scale <select data-scale></select></label>
+        </article>
+
+        <article class="spot-card" id="spot-back">
+          <h3>Back</h3>
+          <div class="grid2">
+            <label>Layout <select data-layout></select></label>
+            <label>Placement <select data-placement><option value="upper-back">Upper Back</option><option value="center-back">Center Back</option></select></label>
+          </div>
+          <div data-logo-wrap>
+            <p class="note">Logos and marks</p>
+            <div class="logo-picks" data-logo-gallery="back"></div>
+            <label>Logo <select data-logo></select></label>
+          </div>
+          <div data-phrase-wrap hidden>
+            <label>Phrase <select data-phrase></select></label>
+            <label data-custom-wrap hidden>Custom phrase <input data-custom type="text" maxlength="60" placeholder="Up to 60 characters"></label>
+          </div>
+          <div class="grid2">
+            <label>Ink <select data-ink></select></label>
+            <label>Type <select data-type></select></label>
+          </div>
+          <label>Size scale <select data-scale></select></label>
+        </article>
+
+        <article class="spot-card" id="spot-sleeveLeft">
+          <h3>Left Sleeve</h3>
+          <label>Layout <select data-layout></select></label>
+          <div data-logo-wrap>
+            <p class="note">Logos and marks</p>
+            <div class="logo-picks" data-logo-gallery="sleeveLeft"></div>
+            <label>Logo <select data-logo></select></label>
+          </div>
+          <div data-phrase-wrap hidden>
+            <label>Phrase <select data-phrase></select></label>
+            <label data-custom-wrap hidden>Custom phrase <input data-custom type="text" maxlength="60"></label>
+          </div>
+          <div class="grid2">
+            <label>Ink <select data-ink></select></label>
+            <label>Type <select data-type></select></label>
+          </div>
+          <label>Size scale <select data-scale></select></label>
+        </article>
+
+        <article class="spot-card" id="spot-sleeveRight">
+          <h3>Right Sleeve</h3>
+          <label>Layout <select data-layout></select></label>
+          <div data-logo-wrap>
+            <p class="note">Logos and marks</p>
+            <div class="logo-picks" data-logo-gallery="sleeveRight"></div>
+            <label>Logo <select data-logo></select></label>
+          </div>
+          <div data-phrase-wrap hidden>
+            <label>Phrase <select data-phrase></select></label>
+            <label data-custom-wrap hidden>Custom phrase <input data-custom type="text" maxlength="60"></label>
+          </div>
+          <div class="grid2">
+            <label>Ink <select data-ink></select></label>
+            <label>Type <select data-type></select></label>
+          </div>
+          <label>Size scale <select data-scale></select></label>
+        </article>
+
+        <p class="warn" id="inkWarn" hidden></p>
+
+        <h2 id="exportPanel">Print-ready export</h2>
+        <p class="note">Download 300 DPI sRGB transparent PNGs for each active spot. Front and back export at 4725 × 5906 px. Sleeves export at 1170 × 1050 px. Black ink on a black shirt stays transparent per Gelato DTG practice.</p>
+        <div class="row">
+          <button type="button" class="btn gold" id="downloadBtn">Download Print-Ready PNGs</button>
+          <button type="button" class="btn" id="payloadBtn">Preview Gelato API Payload</button>
+        </div>
+        <p class="note" id="exportNote" role="status"></p>
+        <div class="drawer" id="payloadDrawer" hidden>
+          <div class="row">
+            <button type="button" class="btn" id="copyJsonBtn">Copy JSON</button>
+          </div>
+          <p class="note" id="fnNote"></p>
+          <pre id="payloadJson"></pre>
+        </div>
+      </section>
+    </div>
+    <footer>
+      <p>Zabbadat Custom Shirt Studio. Gelato ordering stays in draft until GELATO_API_KEY is set in Netlify. This page does not place a live production order.</p>
+    </footer>
+  </div>
+  <script src="/merch-studio.js"></script>
+  <script src="/gelato-order.js"></script>
+  <script src="/merch-app.js"></script>
+</body>
+</html>
