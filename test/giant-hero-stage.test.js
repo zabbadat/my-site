@@ -7,7 +7,7 @@ const H = require("../hive-live-wall.js");
 const R = []; const check = (n, ok, why) => { console.log((ok ? "PASS" : "FAIL") + "  " + n + (ok || !why ? "" : " :: " + why)); R.push(!!ok); };
 
 const LOCKED_H1 = '<h1><span class="za-gold">Za</span>bbadat — health equity, gamified wellness, where real unaffiliated AI movement resides to go live &amp; grow your hive.</h1>';
-const heroBlock = (idx.match(/<div class="zh-hero">[\s\S]*?<\/div>\s*<div class="home-art"/) || [""])[0];
+const heroBlock = (idx.match(/<div class="zh-hero">[\s\S]*?<\/div>\s*<div class="zh-title"/) || [""])[0];
 const promoPath = path.join(root, "promo", "zabbadat-hero-promo.mp4");
 
 check("owner-locked homepage h1 is verbatim", idx.includes(LOCKED_H1));
@@ -19,6 +19,8 @@ check("top .zh-hero leads with the giant #zhHeroStage, then Powered by: and a sm
   /<div class="zh-hero">\s*<div class="zh-hero-stage" id="zhHeroStage"/.test(idx)
   && heroBlock.indexOf('id="zhHeroStage"') >= 0
   && /<\/div>\s*<p class="zh-powered"><span>Powered by:<\/span><\/p>\s*<a class="zh-hero-link" href="#za-honey"/.test(heroBlock)
+  && idx.indexOf('class="home-art"') < idx.indexOf('class="home-line"')
+  && idx.indexOf('class="home-line"') < idx.indexOf('id="zhHeroStage"')
   && idx.indexOf('id="zhHeroStage"') < idx.indexOf('<p class="zh-powered">')
   && !/<p class="zh-powered"><span>Powered by:<\/span><\/p>\s*<div class="zh-hero">/.test(idx)
   && /\.zh-hero-link\{[^}]*width:110px/.test(idx));
@@ -26,9 +28,9 @@ check("Za Honey section and later logos stay on the page",
   /<section id="za-honey"/.test(idx) && /za-honey-logo\.png/.test(idx) && /za-honey-tile\.png/.test(idx)
   && /za-honey-logo-lg\.png/.test(idx));
 check("giant stage CSS is a widescreen centerpiece, not a 280px side box",
-  /\.zh-hero-stage\{[^}]*width:min\(1040px,94vw\)/.test(idx)
+  /\.zh-hero-stage\{[^}]*width:min\(1360px,98vw\)/.test(idx)
   && /\.zh-hero-screen\{[^}]*aspect-ratio:16\/9/.test(idx)
-  && /@media \(max-width:700px\)\{[\s\S]*?\.zh-hero-stage\{width:min\(100%,96vw\)/.test(idx)
+  && /@media \(max-width:700px\)\{[\s\S]*?\.zh-hero-stage\{width:min\(100%,98\.5vw\)/.test(idx)
   && !/\.zh-hero-stage\{[^}]*width:min\(280px,34vw\)/.test(idx)
   && !/\.zh-hero-stage\{flex:0 0 auto;width:min\(320px,88vw\)\}/.test(idx));
 check("broadcast bars, LIVE FROM THE HIVE, PROMO REEL, dots, pause/next, unmute, fullscreen, Go live, Schedule slot are in the hero markup",
@@ -141,7 +143,7 @@ async function browser() {
           honeySection: !!document.getElementById("za-honey")
         };
       });
-      const minW = vp.w <= 700 ? vp.w * 0.9 : Math.min(680, vp.w * 0.55);
+      const minW = vp.w <= 700 ? vp.w * 0.94 : Math.min(1100, vp.w * 0.9);
       check("browser " + vp.name + ": giant centered hero screen, promo clip, controls, unclipped eyebrow, small Za Honey tile under Powered by:",
         !home.overflow && home.centered && home.smallTile && home.noPoweredAbove && home.stageW >= minW && home.screenRatio > 1.6 && home.screenRatio < 1.9
         && home.mode === "promo" && home.promoVisible && /zabbadat-hero-promo\.mp4/.test(home.promoSrc || "")

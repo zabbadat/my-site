@@ -19,15 +19,16 @@ const approach = html.indexOf('<section id="approach">');
 const practice = html.indexOf('id="practiceLine"');
 const claim = html.indexOf("Pitch Zashers, walk your steps, claim your free starter pack");
 
-check("one logo strip after the giant hero, exact home-line, no second copy under tiles",
-  art > 0 && ten > 0 && ten < zh && zh < powered && powered < art && art < line && games > dict && art < hero
+check("one logo strip before the giant hero, exact home-line, no second copy under tiles",
+  art > 0 && ten > 0 && ten < art && art < line && line < zh && zh < powered && games > dict && art < hero
   && html.split('class="home-art"').length === 2
   && html.split('class="home-line">Breathe. Activate. Score. Win. Rank. Reward.').length === 2
   && !/class="home-games"[\s\S]*?<\/div>\s*<div class="home-art"/.test(html));
 
-check("page-top 10K sits just after the nav, then giant .zh-hero, then the logo strip (no nutrition in between)",
-  ten > 0 && ten > html.indexOf("</nav>") && zh > ten && art > zh && line > art
+check("page-top 10K sits just after the nav, then logo strip and home-line, then giant .zh-hero (no nutrition in between)",
+  ten > 0 && ten > html.indexOf("</nav>") && art > ten && line > art && zh > line
   && /<\/header>\s*<div class="pe-10k" id="playEarn10k">/.test(html.slice(html.indexOf("</header>"), ten + 80))
+  && /class="home-line">Breathe\. Activate\. Score\. Win\. Rank\. Reward\.<\/p>\s*<div class="zh-hero"/.test(html)
   && !/<p class="zh-powered"><span>Powered by:<\/span><\/p>\s*<div class="zh-hero"/.test(html)
   && !(ten < nut && nut < zh));
 
@@ -43,9 +44,11 @@ check("Powered by: sits directly above the small Za Honey tile under the giant s
 check("every standalone Za Honey logo or tile has Powered by: directly above it, except Live from the Hive side stamps",
   /<div class="zh-logo-credit zh-lockup-credit"><p class="zh-powered"><span>Powered by:<\/span><\/p><a class="zh-logo-link zh-lockup-link"/.test(html)
   && /<div class="zh-logo-credit zh-mark-credit"><p class="zh-powered"><span>Powered by:<\/span><\/p><a class="zh-logo-link zh-mark-link"/.test(html)
-  && /<section id="za-honey"[\s\S]*?<p class="zh-powered"><span>Powered by:<\/span><\/p>\s*<p class="zh-credit">/.test(html)
+  && /<section id="za-honey"[\s\S]*?<div class="zh-logo-credit"><p class="zh-powered"><span>Powered by:<\/span><\/p><p class="zh-credit"><a class="zh-logo-link"/.test(html)
   && /<div class="zh-logo-credit"><p class="zh-powered"><span>Powered by:<\/span><\/p><div class="zh-tile">/.test(html)
-  && /<div class="zh-logo-credit footer-credit-wrap"><p class="zh-powered"><span>Powered by:<\/span><\/p><p class="footer-credit">/.test(html)
+  && /<div class="zh-logo-credit footer-credit-wrap"><p class="zh-powered"><span>Powered by:<\/span><\/p><p class="footer-credit"><a class="zh-logo-link"/.test(html)
+  && !/Powered by Za Honey/.test(html)
+  && !/Powered by:<\/span><\/p>\s*<p class="zh-powered"/.test(html)
   && !/lfh-mark[\s\S]{0,80}Powered by:/.test(html)
   && (html.match(/<p class="zh-powered"><span>Powered by:<\/span><\/p>/g) || []).length >= 6);
 

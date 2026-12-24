@@ -70,7 +70,8 @@ check("giant hero stage fills the top .zh-hero block with mute, fullscreen, prom
   /<div class="zh-hero">\s*<div class="zh-hero-stage" id="zhHeroStage"/.test(idx)
   && /id="zhHeroStage"[\s\S]*?<p class="zh-powered"><span>Powered by:<\/span><\/p>\s*<a class="zh-hero-link" href="#za-honey"/.test(idx)
   && idx.indexOf('id="zhHeroStage"') < idx.indexOf('class="zh-hero-link"')
-  && idx.indexOf('id="zhHeroStage"') < idx.indexOf('class="home-art"')
+  && idx.indexOf('class="home-art"') < idx.indexOf('class="home-line"')
+  && idx.indexOf('class="home-line"') < idx.indexOf('id="zhHeroStage"')
   && !/<p class="zh-powered"><span>Powered by:<\/span><\/p>\s*<div class="zh-hero">/.test(idx)
   && /class="zh-hero-feed"/.test(idx) && /class="zh-hero-mute"/.test(idx) && /class="zh-hero-full"/.test(idx) && /class="zh-hero-go">Go live</.test(idx) && /class="zh-hero-slot">Schedule slot</.test(idx)
   && /\/promo\/zabbadat-hero-promo\.mp4/.test(idx) && /id="za-honey"/.test(idx));
@@ -145,7 +146,7 @@ async function browser() {
         return {
           overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
           heroFits: !!(sr && sr.left >= -1 && sr.right <= window.innerWidth + 1 && sr.width > 40),
-          giant: !!(sr && scr && sr.width >= Math.min(window.innerWidth * 0.52, 680) && scr.width / Math.max(scr.height, 1) > 1.6 && scr.width / Math.max(scr.height, 1) < 1.9),
+          giant: !!(sr && scr && sr.width >= Math.min(window.innerWidth * 0.94, 1100) && scr.width / Math.max(scr.height, 1) > 1.6 && scr.width / Math.max(scr.height, 1) < 1.9),
           smallHoneyTile: (() => { const a = hero && hero.querySelector(".zh-hero-link"); const p = hero && hero.querySelector(".zh-powered"); if (!a || !p || !sr) return false; const ar = a.getBoundingClientRect(); return ar.width >= 100 && ar.width <= 120 && p.getBoundingClientRect().top >= sr.bottom - 2 && /Powered by:/.test(p.textContent); })(),
           mode: stage && stage.getAttribute("data-mode"),
           promoVideo: !!(stage && stage.querySelector(".zh-hero-promo") && !stage.querySelector(".zh-hero-promo").hidden),

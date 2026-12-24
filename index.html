@@ -1488,10 +1488,9 @@ section.hero{padding-bottom:.65rem}
     #live-cameras .card { margin-top: 1rem; }
 
 /* Za Honey: hero tile under the header band and the #za-honey section (owner Nov 29) */
-.zh-hero{display:flex;justify-content:center;align-items:center;flex-direction:column;gap:0;padding:.35rem 1rem .7rem;background:#0b0f0e;box-sizing:border-box;max-width:100%}
-.zh-hero .zh-powered{margin:.65rem 0 .2rem}
-.zh-hero-stage{flex:1 1 auto;width:min(1040px,94vw);max-width:100%;min-width:0;margin:0 auto;background:#0B0D12;border:2px solid rgba(212,160,23,.72);border-radius:18px;padding:.55rem;box-shadow:0 18px 48px rgba(0,0,0,.42),0 0 0 1px rgba(242,178,51,.18);color:#F7F1E6;font-family:Figtree,Outfit,system-ui,sans-serif;box-sizing:border-box}
-@media (min-width:701px){.zh-hero-stage{width:min(1040px,94vw,calc((100vh - 25.5rem) * 16 / 9))}}
+.zh-hero{display:flex;justify-content:center;align-items:center;flex-direction:column;gap:0;padding:.2rem .35rem .55rem;background:#0b0f0e;box-sizing:border-box;max-width:100%}
+.zh-hero .zh-powered{margin:.45rem 0 .12rem}
+.zh-hero-stage{flex:1 1 auto;width:min(1360px,98vw);max-width:100%;min-width:0;margin:0 auto;background:#0B0D12;border:2px solid rgba(212,160,23,.72);border-radius:18px;padding:.4rem;box-shadow:0 18px 48px rgba(0,0,0,.42),0 0 0 1px rgba(242,178,51,.18);color:#F7F1E6;font-family:Figtree,Outfit,system-ui,sans-serif;box-sizing:border-box}
 .zh-hero-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.45rem .7rem;padding:.2rem .15rem}
 .zh-hero-bar-top{padding:.15rem .2rem .45rem}
 .zh-hero-bar-bot{padding:.5rem .15rem .1rem}
@@ -1525,8 +1524,8 @@ section.hero{padding-bottom:.65rem}
 .zh-hero-stage:fullscreen,.zh-hero-stage:-webkit-full-screen,.zh-hero-screen:fullscreen,.zh-hero-screen:-webkit-full-screen{width:100%;height:100%;max-width:none;aspect-ratio:auto;border:0;border-radius:0;background:#000;padding:.6rem}
 .zh-hero-stage:fullscreen .zh-hero-screen,.zh-hero-stage:-webkit-full-screen .zh-hero-screen{aspect-ratio:auto;height:calc(100% - 7.5rem)}
 @media (max-width:700px){
-  .zh-hero{align-items:center;padding-left:.5rem;padding-right:.5rem}
-  .zh-hero-stage{width:min(100%,96vw);padding:.4rem;border-radius:14px}
+  .zh-hero{align-items:center;padding-left:.2rem;padding-right:.2rem}
+  .zh-hero-stage{width:min(100%,98.5vw);padding:.28rem;border-radius:14px}
   .zh-hero-bar-bot{justify-content:center}
   .zh-hero-spot-title{font-size:clamp(1.15rem,6.4vw,1.7rem)}
 }
@@ -1750,6 +1749,13 @@ try{
 }catch(e){}
 })();
 </script>
+  <div class="home-art" aria-hidden="true">
+    <img class="big" src="/zd-v2-mark.svg" width="330" height="330" alt="">
+    <img class="small" src="/zd-v2-mark.svg" width="46" height="46" alt="">
+    <p class="word">Zabbadat</p>
+  </div>
+  <p class="home-line">Breathe. Activate. Score. Win. Rank. Reward.</p>
+
   <div class="zh-hero">
     <div class="zh-hero-stage" id="zhHeroStage" data-mode="promo" data-reel="video" aria-label="Hive live stream and Zabbadat highlights">
       <div class="zh-hero-bar zh-hero-bar-top">
@@ -1792,13 +1798,6 @@ try{
     <p class="zh-powered"><span>Powered by:</span></p>
     <a class="zh-hero-link" href="#za-honey" aria-label="Za Honey: jump to the Za Honey section"><picture><source srcset="/za-honey-tile.webp" type="image/webp"><img src="/za-honey-tile.png" width="800" height="800" alt="Za Honey shirt: gold Za periodic tile with the ZD mark, all natural, local." decoding="async"></picture></a>
   </div>
-  <div class="home-art" aria-hidden="true">
-    <img class="big" src="/zd-v2-mark.svg" width="330" height="330" alt="">
-    <img class="small" src="/zd-v2-mark.svg" width="46" height="46" alt="">
-    <p class="word">Zabbadat</p>
-  </div>
-  <p class="home-line">Breathe. Activate. Score. Win. Rank. Reward.</p>
-
   <div class="zh-title" id="zhTitle">
     <div class="eyebrow">Movement · <span class="zh-brand-word">Brand</span> · Breath · 10,000 steps</div>
     <h1><span class="za-gold">Za</span>bbadat — health equity, gamified wellness, where real unaffiliated AI movement resides to go live &amp; grow your hive.</h1>
@@ -3944,8 +3943,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
 
   <section id="za-honey" aria-labelledby="zaHoneyTitle">
     <h2 id="zaHoneyTitle">Za Honey</h2>
-    <p class="zh-powered"><span>Powered by:</span></p>
-    <p class="zh-credit"><span>Powered by Za Honey</span><a class="zh-logo-link" href="#za-honey" aria-label="Za Honey: go to the Za Honey section"><picture><source srcset="/za-honey-logo.webp" type="image/webp"><img src="/za-honey-logo.png" width="207" height="240" alt="Za Honey logo" loading="lazy" decoding="async"></picture></a><span class="zh-shopify" data-shopify-url="">Za Honey on Shopify, coming soon</span></p>
+    <div class="zh-logo-credit"><p class="zh-powered"><span>Powered by:</span></p><p class="zh-credit"><a class="zh-logo-link" href="#za-honey" aria-label="Za Honey: go to the Za Honey section"><picture><source srcset="/za-honey-logo.webp" type="image/webp"><img src="/za-honey-logo.png" width="207" height="240" alt="Za Honey logo" loading="lazy" decoding="async"></picture></a><span class="zh-shopify" data-shopify-url="">Za Honey on Shopify, coming soon</span></p></div>
     <div class="zh-wrap">
       <div class="zh-logo-credit"><p class="zh-powered"><span>Powered by:</span></p><div class="zh-tile"><picture><source srcset="/za-honey-tile.webp" type="image/webp"><img src="/za-honey-tile.png" width="800" height="800" alt="Za Honey shirt: gold Za periodic tile with the ZD mark, all natural, local." loading="lazy" decoding="async"></picture></div></div>
       <div class="zh-copy">
@@ -4133,7 +4131,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
   <div class="zh-darkback">
   <p class="footer-netlify" style="font-size:.72rem;opacity:.55;margin:.4rem 0 0"><a href="https://www.netlify.com" rel="noopener" style="color:inherit">Powered by Netlify</a></p>
   </div>
-  <div class="zh-logo-credit footer-credit-wrap"><p class="zh-powered"><span>Powered by:</span></p><p class="footer-credit"><span>Powered by Za Honey</span><a class="zh-logo-link" href="#za-honey" aria-label="Za Honey: go to the Za Honey section"><picture><source srcset="/za-honey-logo.webp" type="image/webp"><img src="/za-honey-logo.png" width="207" height="240" alt="Za Honey logo" loading="lazy" decoding="async"></picture></a><span class="zh-shopify" data-shopify-url="">Za Honey on Shopify, coming soon</span></p></div>
+  <div class="zh-logo-credit footer-credit-wrap"><p class="zh-powered"><span>Powered by:</span></p><p class="footer-credit"><a class="zh-logo-link" href="#za-honey" aria-label="Za Honey: go to the Za Honey section"><picture><source srcset="/za-honey-logo.webp" type="image/webp"><img src="/za-honey-logo.png" width="207" height="240" alt="Za Honey logo" loading="lazy" decoding="async"></picture></a><span class="zh-shopify" data-shopify-url="">Za Honey on Shopify, coming soon</span></p></div>
   </footer>
   <script src="/step-detector.js"></script>
   <script src="/push-session.js"></script>
