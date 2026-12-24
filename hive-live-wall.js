@@ -622,13 +622,67 @@
       var v = heroUi.mode === "live" ? heroLiveVideo() : promoVid;
       if (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
     });
-    if (full) full.addEventListener("click", function () {
-      var stage = h;
-      var node = stage.requestFullscreen || stage.webkitRequestFullscreen;
-      if (node) { try { node.call(stage); return; } catch (x) {} }
+    function heroNativeFs() { return doc.fullscreenElement || doc.webkitFullscreenElement || null; }
+    function heroNativeFsOn() { var fs = heroNativeFs(); return !!(fs && (fs === h || h.contains(fs))); }
+    function heroIsFs() { return !!(heroNativeFsOn() || h.classList.contains("zh-hero-fs")); }
+    function setHeroFsChrome() {
+      var on = heroIsFs();
+      doc.documentElement.classList.toggle("zh-hero-fs-on", on);
+      if (doc.body) doc.body.classList.toggle("zh-hero-fs-on", on);
+      if (full) full.textContent = on ? "Exit" : "Fullscreen";
+    }
+    function setHeroFsLabel() { setHeroFsChrome(); }
+    function enterHeroFsFallback() {
+      h.classList.add("zh-hero-fs");
+      setHeroFsChrome();
+    }
+    function exitHeroFsFallback() {
+      h.classList.remove("zh-hero-fs");
+      setHeroFsChrome();
+    }
+    function exitHeroFs() {
+      if (h.classList.contains("zh-hero-fs")) { exitHeroFsFallback(); return; }
+      var fs = heroNativeFs();
+      if (!fs) { setHeroFsLabel(); return; }
+      var ex = doc.exitFullscreen || doc.webkitExitFullscreen;
+      if (ex) { try { var p = ex.call(doc); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+    }
+    function enterHeroFs() {
+      var node = h.requestFullscreen || h.webkitRequestFullscreen;
+      if (node) {
+        try {
+          var req = node.call(h);
+          if (req && req.then) {
+            req.then(function () { setHeroFsLabel(); }).catch(function () { enterHeroFsFallback(); });
+            return;
+          }
+          setTimeout(function () { if (!heroNativeFs()) enterHeroFsFallback(); else setHeroFsLabel(); }, 80);
+          return;
+        } catch (x) {}
+      }
       var screen = h.querySelector(".zh-hero-screen") || h;
       var node2 = screen.requestFullscreen || screen.webkitRequestFullscreen;
-      if (node2) { try { node2.call(screen); } catch (x2) {} }
+      if (node2 && screen !== h) {
+        try {
+          var req2 = node2.call(screen);
+          if (req2 && req2.then) {
+            req2.then(function () { setHeroFsLabel(); }).catch(function () { enterHeroFsFallback(); });
+            return;
+          }
+          setTimeout(function () { if (!heroNativeFs()) enterHeroFsFallback(); else setHeroFsLabel(); }, 80);
+          return;
+        } catch (x2) {}
+      }
+      enterHeroFsFallback();
+    }
+    if (full) full.addEventListener("click", function () {
+      if (heroIsFs()) exitHeroFs();
+      else enterHeroFs();
+    });
+    doc.addEventListener("fullscreenchange", setHeroFsLabel);
+    doc.addEventListener("webkitfullscreenchange", setHeroFsLabel);
+    doc.addEventListener("keydown", function (ev) {
+      if (ev && ev.key === "Escape" && h.classList.contains("zh-hero-fs")) exitHeroFsFallback();
     });
     if (go) go.addEventListener("click", function () {
       var p = doc.getElementById("proveBtn");

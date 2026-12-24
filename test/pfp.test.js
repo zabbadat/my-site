@@ -116,7 +116,12 @@ function loadPfp(w) { const ctx = Object.assign({}, w); ctx.window = ctx; vm.cre
 
 // 4. page wiring
 const nav = html.slice(html.indexOf("<nav>"), html.indexOf("</nav>"));
-check("PFP row sits in the flow under the mini dashboard, right before the BPP row (moved out of the nav), toggle first then the exact label", html.indexOf('id="playEarn10k"') < html.indexOf('id="pfpRow"') && /<\/label>\n  <p class="pfp-protect-def" id="pfpProtectDef">/.test(html) && /<label class="pfp-row" id="pfpRow" for="pfpToggle"[^>]*hidden><input type="checkbox" id="pfpToggle" role="switch"[^>]*><span class="pfp-sw"[^>]*><\/span><span class="pfp-lbl">Enable profile protection - cover your face, promote your brand.<\/span><span class="sr-only-pfp">[^<]+<\/span><\/label>/.test(html));
+check("PFP row sits in the flow under the mini dashboard, right before the BPP row (moved out of the nav), toggle first then the exact label", html.indexOf('id="playEarn10k"') < html.indexOf('id="pfpRow"') && /<\/label>\n  <p class="pfp-protect-def" id="pfpProtectDef">/.test(html) && /<label class="pfp-row" id="pfpRow" for="pfpToggle"[^>]*hidden><input type="checkbox" id="pfpToggle" role="switch"[^>]*><span class="pfp-sw"[^>]*><\/span><span class="pfp-lbl">Enable profile protection - cover your face, promote your brand, show your market, be seen without being seen, brand up face down.<\/span><span class="sr-only-pfp">[^<]+<\/span><\/label>/.test(html));
+check("profile protection label wraps beside the switch and the retired short line is gone",
+  /#pfpRow \.pfp-lbl\{white-space:normal;overflow-wrap:break-word/.test(html)
+  && /#pfpRow\.pfp-row\{[^}]*align-items:flex-start/.test(html)
+  && !/Enable profile protection - cover your face, promote your brand\.<\/span>/.test(html)
+  && (html.match(/Enable profile protection - cover your face, promote your brand, show your market, be seen without being seen, brand up face down\./g) || []).length === 1);
 check("pfp.js loaded before the page scripts", html.indexOf('<script src="/pfp.js"></script>') > 0 && html.indexOf('<script src="/pfp.js"></script>') < html.indexOf("function poseTick("));
 const tick = html.slice(html.indexOf("async function poseTick("), html.indexOf("async function openCam()"));
 check("push-ups/TUT: overlay fed after Vision rescue, before the counter, with the same keypoints", /visionRescue\(pose, vid, tFrame\);[^\n]*\n\s+if \(window\.ZabPfp\) window\.ZabPfp\.frame\(vid, pose \? pose\.keypoints : \[\], tFrame\);/.test(tick) && tick.indexOf("ZabPfp.frame") < tick.indexOf("pushCounter.update("));
