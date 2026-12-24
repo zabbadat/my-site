@@ -25,7 +25,9 @@
   "use strict";
   var isNode = typeof module !== "undefined" && module.exports && typeof require === "function";
   var PF = isNode ? require("./pfp.js") : (root && root.ZabPfp);
+  var SC = isNode ? require("./stream-cam.js") : (root && root.ZabStreamCam);
   function lib() { return PF || (root && root.ZabPfp) || null; }
+  function cams() { return SC || (root && root.ZabStreamCam) || null; }
   var P = { pad: 1.15, faceScore: 0.15, faceK: 0.95, lockFrames: 2, shrinkK: 0.04, staleMs: 700, fps: 24, maxW: 1280, logo: "/zd-square.png", fitScore: 0.3, headFromFace: 1.30, headMargin: 1.15, safetyPad: 1.10 };
   var CODE_LEN = 5, ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   var ACTIONS = [{ id: "any", label: "Any real action" }];
@@ -482,7 +484,8 @@
   var S = { user: null, F: null, sig: null, action: "move", prompt: "", coverImg: null, coverKind: "logo", coverOk: false,
     raw: null, vid: null, snap: null, out: null, outStream: null, running: false, gate: createGate(), det: null, detP: null, detErr: "",
     lastPoseT: 0, mode: "blanket", frames: { cover: 0, blanket: 0 }, caster: null, code: "", liveAt: 0, viewers: 0, viewer: null, muted: false, gen: 0, authKnown: false, wantCam: false, authT: 0, signGate: null,
-    bcast: "builtin", plats: { builtin: true, youtube: false, twitch: false, kick: false, tiktok: false }, relayHealth: "idle", whipSup: null, whipGrace: 0, whipWaitT: 0, fallbackBusy: false };
+    bcast: "builtin", plats: { builtin: true, youtube: false, twitch: false, kick: false, tiktok: false }, relayHealth: "idle", whipSup: null, whipGrace: 0, whipWaitT: 0, fallbackBusy: false,
+    quality: "standard", deviceId: "", facing: "user", camList: [], switching: false };
   api._state = S;
 
   // -- pose engine: same libraries and self-hosted MoveNet Lightning v4 as index.html (WebGL, then WASM, then CPU) --
@@ -569,7 +572,114 @@
     var st = $("proofTrack"); if (st) st.textContent = mode === "cover" ? "Face covered and tracking" : (why ? why : "Face hidden: finding you");
     if (root.__proofFrameHook) try { root.__proofFrameHook(mode, c); } catch (e) {}
   }
-  function sizeTo(vw, vh) { var k = vw > P.maxW ? P.maxW / vw : 1, w = Math.round(vw * k), h = Math.round(vh * k); [S.snap, S.out, S.grab].forEach(function (cv) { if (cv && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } }); return k; }
+  function sizeTo(vw, vh) {
+    var C = cams(), sized = C ? C.canvasSize(vw, vh, S.quality) : null;
+    var k = sized ? sized.k : (vw > P.maxW ? P.maxW / vw : 1);
+    var w = sized ? sized.w : Math.round(vw * k), h = sized ? sized.h : Math.round(vh * k);
+    [S.snap, S.out, S.grab].forEach(function (cv) { if (cv && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } });
+    paintCamInd();
+    return k;
+  }
+  function coverOn() { try { var Z = lib(); return !Z || !Z.isOn || Z.isOn(); } catch (e) { return true; } }
+  function paintCamInd() {
+    var C = cams(), el = $("proveCamInd"); if (!el) return;
+    var w = S.vid && S.vid.videoWidth, h = S.vid && S.vid.videoHeight;
+    el.hidden = !S.running;
+    el.textContent = C ? C.indicatorText({ quality: S.quality, width: w, height: h, coverOn: coverOn() }) : ((S.quality === "pro" ? "1080p" : "720p") + " · Face cover active");
+  }
+  function fillCamSelect(sel, list, selected) {
+    var C = cams();
+    if (C && C.fillPicker) return C.fillPicker(sel, list, selected, doc);
+    if (!sel) return;
+    sel.hidden = !(list && list.length > 1);
+  }
+  async function refreshCamList(preferNew) {
+    var C = cams(); if (!C) return [];
+    var prev = S.camList || [];
+    var list = await C.enumerate(root.navigator);
+    S.camList = list;
+    var added = C.newlyAdded(prev, list);
+    var extNew = C.pickExternal(added);
+    if (preferNew && extNew) { S.deviceId = extNew.deviceId; C.saveDevice(S.deviceId); }
+    else if (S.deviceId && !list.some(function (d) { return d.deviceId === S.deviceId; })) {
+      var fallback = C.pickPreferred(list, "", true, false);
+      S.deviceId = fallback ? fallback.deviceId : "";
+      C.saveDevice(S.deviceId);
+    } else {
+      var pref = C.pickPreferred(list, C.storedDevice() || S.deviceId, true, C.storedExplicit());
+      if (pref) { S.deviceId = pref.deviceId; if (!C.storedExplicit()) C.saveDevice(S.deviceId); }
+    }
+    fillCamSelect($("proveCamPick"), list, S.deviceId);
+    fillCamSelect($("proveCamPickPage"), list, S.deviceId);
+    ["proveQuality", "proveQualityPage"].forEach(function (id) { var q = $(id); if (q) q.value = S.quality; });
+    return list;
+  }
+  function proveVideoConstraints() {
+    var C = cams();
+    var portrait = !!(root.innerHeight > root.innerWidth);
+    if (C) return C.videoConstraints({ quality: S.quality, deviceId: S.deviceId || "", facing: S.facing || "user", portrait: portrait });
+    return portrait ? { width: { ideal: 720 }, height: { ideal: 1280 }, facingMode: "user" } : { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" };
+  }
+  async function openProveStream() {
+    var vc = proveVideoConstraints();
+    try { return await root.navigator.mediaDevices.getUserMedia({ video: vc, audio: true }); }
+    catch (e0) {
+      if (e0 && /NotAllowed|Permission|NotFound|Overconstrained/i.test(e0.name || "")) {
+        try { return await root.navigator.mediaDevices.getUserMedia({ video: vc, audio: false }); }
+        catch (e1) {
+          var C = cams();
+          if (S.deviceId && C) {
+            S.deviceId = ""; C.saveDevice("");
+            var fb = C.fallbackConstraints({ quality: S.quality, portrait: !!(root.innerHeight > root.innerWidth), facing: S.facing || "user", audio: false });
+            return await root.navigator.mediaDevices.getUserMedia(fb);
+          }
+          throw e1;
+        }
+      }
+      throw e0;
+    }
+  }
+  async function attachProveVideo(stream) {
+    var v = doc.createElement("video"); v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.srcObject = new root.MediaStream(stream.getVideoTracks());
+    S.vid = v; try { await v.play(); } catch (e) {}
+    return v;
+  }
+  async function rebuildOutStream() {
+    if (!S.out || !S.out.captureStream) return;
+    var vt = S.out.captureStream(P.fps).getVideoTracks()[0];
+    var audio = S.raw && S.raw.getAudioTracks ? S.raw.getAudioTracks() : [];
+    S.outStream = new root.MediaStream([vt].concat(audio));
+    try { if (S.caster && S.caster.setTrack) await S.caster.setTrack(vt, S.facing || "user"); } catch (e) {}
+    applyProveBitrate();
+  }
+  function applyProveBitrate() {
+    var C = cams(); if (!C) return;
+    var bps = C.liveBitrate(S.quality);
+    try {
+      if (S.caster && S.caster.setMaxBitrate) S.caster.setMaxBitrate(bps);
+      if (S.whip && S.whip.pc) C.applyStreamBitrate(S.whip.pc, bps);
+    } catch (e) {}
+  }
+  async function restartProveCamera() {
+    if (!S.running || S.switching) return;
+    S.switching = true;
+    var gen = S.gen;
+    compose("blanket", null, "Switching camera… your face stays hidden until it locks.");
+    try {
+      var next = await openProveStream();
+      if (gen !== S.gen) { try { next.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} return; }
+      try { S.raw && S.raw.getTracks().forEach(function (t) { t.stop(); }); } catch (e2) {}
+      S.raw = next;
+      await attachProveVideo(next);
+      if (S.gate) S.gate.reset(); if (S.motion) S.motion.reset();
+      await rebuildOutStream();
+      await refreshCamList(false);
+      paintCamInd();
+    } catch (e3) {
+      note("camNote", "Couldn't switch that camera. The previous camera stays on, and your face stays covered.");
+    }
+    S.switching = false;
+  }
 
   // -- the loop: detect on a grab canvas; paint every frame toward the latest face --
   async function loop() {
@@ -658,18 +768,36 @@
     note("camNote", "Opening your camera\u2026");
     // Same as the other camera sessions: full screen in the tap, with the cover (the whole frame masked, the Brand Profile
     // Picture large in the middle) on screen from the first frame, before any camera picture exists.
-    var OW = root.innerHeight > root.innerWidth ? 720 : 1280, OH = OW === 720 ? 1280 : 720; // upright phone: an upright frame
+    var C0 = cams(); if (C0) { S.quality = C0.storedQuality(); S.deviceId = C0.storedDevice(); }
+    var portrait0 = !!(root.innerHeight > root.innerWidth);
+    var OW = portrait0 ? (S.quality === "pro" ? 1080 : 720) : (S.quality === "pro" ? 1920 : 1280), OH = portrait0 ? (S.quality === "pro" ? 1920 : 1280) : (S.quality === "pro" ? 1080 : 720); // upright phone: an upright frame
     S.out = $("proofOut"); S.out.width = OW; S.out.height = OH; S.muted = false; setFs(true);
     compose("blanket", null, "Opening your camera\u2026 your face stays hidden until it locks.");
     try {
       var portrait = !!(root.innerHeight > root.innerWidth); // upright phone: ask for an upright picture so the stream fills the screen instead of a small landscape band in the middle
       var vc = portrait ? { width: { ideal: 720 }, height: { ideal: 1280 }, facingMode: "user" } : { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" };
+      if (S.quality === "pro") vc = portrait ? { width: { ideal: 1080 }, height: { ideal: 1920 }, frameRate: { ideal: 30, max: 30 } } : { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30, max: 30 } };
+      if (S.deviceId) vc.deviceId = { exact: S.deviceId };
+      S.vc = vc;
       try { S.raw = await root.navigator.mediaDevices.getUserMedia({ video: vc, audio: true }); }
       catch (e0) { if (e0 && /NotAllowed|Permission|NotFound|Overconstrained/i.test(e0.name || "")) S.raw = await root.navigator.mediaDevices.getUserMedia({ video: vc, audio: false }); else throw e0; } // mic denied or missing: video-only
+      if (!S.raw) S.raw = await openProveStream();
     } catch (e) { if (gen !== S.gen) return; S.starting = false; setFs(false); try { var o0 = S.out; o0.getContext("2d").clearRect(0, 0, o0.width, o0.height); } catch (x) {} note("camNote", "Camera blocked or unavailable. Allow camera access and try again."); return; }
     if (gen !== S.gen) { try { S.raw && S.raw.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} S.raw = null; return; } // left while the camera was still opening
-    var v = doc.createElement("video"); v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.srcObject = new root.MediaStream(S.raw.getVideoTracks()); // detached: the raw picture is never put on the page
-    S.vid = v; try { await v.play(); } catch (e) {}
+    await attachProveVideo(S.raw);
+    try { await refreshCamList(true); } catch (eCam) {}
+    if (S.deviceId) {
+      var openedId = "";
+      try { var opened = S.raw && S.raw.getVideoTracks && S.raw.getVideoTracks()[0]; openedId = (opened && opened.getSettings && opened.getSettings().deviceId) || ""; } catch (eSet) {}
+      if (openedId && openedId !== S.deviceId) {
+        try {
+          var switched = await openProveStream();
+          try { S.raw.getTracks().forEach(function (t) { t.stop(); }); } catch (eStop) {}
+          S.raw = switched;
+          await attachProveVideo(switched);
+        } catch (eSwitch) {}
+      }
+    }
     if (gen !== S.gen) { try { S.raw && S.raw.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} S.raw = null; S.vid = null; return; }
     S.snap = doc.createElement("canvas"); S.grab = doc.createElement("canvas");
     S.out.width = OW; S.out.height = OH; S.gate.reset(); if (S.motion) S.motion.reset(); S.running = true;
@@ -864,7 +992,8 @@
       await sig.setRoot(code, { uid: uid, action: "any", cover: S.coverKind, expireAt: Date.now() + 12 * 3600000 });
       if (gen !== S.gen) return false; // left while signaling was opening
       var cst = ZL.caster(sig, { onViewers: function (n) { S.viewers = n; paintLive(); } }); S.caster = cst;
-      await cst.start({ code: code, seat: 0, uid: uid, stream: S.outStream, facing: "user", muted: S.muted });
+      await cst.start({ code: code, seat: 0, uid: uid, stream: S.outStream, facing: S.facing || "user", muted: S.muted });
+      applyProveBitrate();
       if (gen !== S.gen) { capped((async function () { return cst.stop(); })(), 3000); if (S.caster === cst) S.caster = null; return false; }
       S.code = code; return true;
     } catch (e) { S.caster = null; S.code = ""; S.p2pErr = (e && e.code === "permission-denied") ? "permission" : ((e && e.message) || "failed"); return false; }
@@ -1031,7 +1160,7 @@
     try { cs = out.captureStream(CLIP_FPS); } catch (e) { clipNote("This browser can't save clips."); return; } // the covered canvas viewers see, never the raw camera
     var tracks = clipTracks(cs, S.raw, S.muted);
     var type = pickClipType(root.MediaRecorder), mr;
-    try { var ms = new root.MediaStream(tracks); mr = type ? new root.MediaRecorder(ms, { mimeType: type, videoBitsPerSecond: CLIP_VIDEO_BPS, audioBitsPerSecond: CLIP_AUDIO_BPS }) : new root.MediaRecorder(ms, { videoBitsPerSecond: CLIP_VIDEO_BPS, audioBitsPerSecond: CLIP_AUDIO_BPS }); }
+    try { var clipBps = (cams() && S.quality === "pro") ? cams().clipBitrate("pro") : CLIP_VIDEO_BPS; var ms = new root.MediaStream(tracks); mr = type ? new root.MediaRecorder(ms, { mimeType: type, videoBitsPerSecond: clipBps, audioBitsPerSecond: CLIP_AUDIO_BPS }) : new root.MediaRecorder(ms, { videoBitsPerSecond: clipBps, audioBitsPerSecond: CLIP_AUDIO_BPS }); }
     catch (e) { try { cs.getVideoTracks().forEach(function (t) { t.stop(); }); } catch (x) {} clipNote("This browser can't save clips."); return; }
     var rec = { mr: mr, chunks: [], bytes: 0, capped: false, auto: !!(opts && opts.auto), cs: cs, type: type || mr.mimeType || "video/webm",
       startedAt: Date.now(), cover0: S.frames.cover, blanket0: S.frames.blanket,
@@ -1211,6 +1340,16 @@
     doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && S.fs) stopAll(); });
     doc.addEventListener("visibilitychange", function () { if (!doc.hidden && S.running) wake(true); });
     var live = $("proofLiveBtn"); if (live) live.addEventListener("click", function () { if (S.caster || S.whip) goOffline(); else goLive(); });
+    function bindCamUi(pickId, flipId, qualId) {
+      var pick = $(pickId), flip = $(flipId), qual = $(qualId);
+      if (pick) pick.addEventListener("change", function () { S.deviceId = pick.value || ""; if (cams()) cams().saveDevice(S.deviceId, null, true); if (S.running) restartProveCamera(); });
+      if (flip) flip.addEventListener("click", function () { S.facing = S.facing === "environment" ? "user" : "environment"; S.deviceId = ""; if (cams()) cams().saveDevice(""); if (S.running) restartProveCamera(); });
+      if (qual) qual.addEventListener("change", function () { S.quality = qual.value === "pro" ? "pro" : "standard"; if (cams()) cams().saveQuality(S.quality); if (S.running) restartProveCamera(); else { ["proveQuality", "proveQualityPage"].forEach(function (id) { var q = $(id); if (q) q.value = S.quality; }); } });
+    }
+    bindCamUi("proveCamPick", "proveCamFlip", "proveQuality");
+    bindCamUi("proveCamPickPage", "proveCamFlipPage", "proveQualityPage");
+    try { if (cams()) { S.quality = cams().storedQuality(); S.deviceId = cams().storedDevice(); } refreshCamList(false); } catch (eList) {}
+    try { if (root.navigator.mediaDevices && root.navigator.mediaDevices.addEventListener) root.navigator.mediaDevices.addEventListener("devicechange", function () { refreshCamList(true).then(function () { if (S.running) restartProveCamera(); }); }); } catch (eDev) {}
     ["Page", ""].forEach(function (suf) {
       PLATS.forEach(function (k) { var el = $(platId(k) + suf); if (el) el.addEventListener("click", function () { setPlat(k); }); });
     });

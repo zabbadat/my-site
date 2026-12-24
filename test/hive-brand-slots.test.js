@@ -91,8 +91,8 @@ check("hive-live-wall paints the hero stage and attaches the live feed there", /
 check("#hltTitle is the Brand up, face down line, not the duplicate Live from the hive subheading",
   /<h2 id="hltTitle" class="hlw-title">Brand up, face down\. Get seen without being seen\.<\/h2>/.test(idx)
   && !/<h2 id="hltTitle" class="hlw-title">Live from the hive<\/h2>/.test(idx));
-check("BPP descriptions stay practical and do not echo the hive slogan twice",
-  /id="bppRoomLead">Pick the picture that covers your face on camera\./.test(idx)
+check("BPP room lead uses the owner two-line copy; picker lead stays practical",
+  /id="bppRoomLead">Pick the picture that covers your face on camera\.<br>Your selection puts your brand on every camera whenever you record or go live\. Be seen without being seen\. Brand up, face down\./.test(idx)
   && /class="bpp-lead"><span data-bpp-label><\/span>: pick the picture that covers your face on camera\./.test(idx)
   && !/id="bppRoomLead">Brand up, face down\./.test(idx));
 check("/prove title, subtitle, and meta replace Proof of any action",

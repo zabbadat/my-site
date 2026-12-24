@@ -84,7 +84,7 @@ check("is-live follows S.caster || S.whip and clears when the stream ends", /cla
   check(`fail closed: drawn disc always contains the latest detected cover during fast motion (worst gap ${worst.toFixed(2)} px)`, ok);
 }
 // auto record + clip tuning
-check("clip compression: 1.8 Mbps video, 96 kbps audio", PS.CLIP_VIDEO_BPS === 1800000 && PS.CLIP_AUDIO_BPS === 96000 && /videoBitsPerSecond: CLIP_VIDEO_BPS, audioBitsPerSecond: CLIP_AUDIO_BPS/.test(js) && !/videoBitsPerSecond: 2500000/.test(js));
+check("clip compression: 1.8 Mbps video, 96 kbps audio", PS.CLIP_VIDEO_BPS === 1800000 && PS.CLIP_AUDIO_BPS === 96000 && /videoBitsPerSecond: clipBps, audioBitsPerSecond: CLIP_AUDIO_BPS/.test(js) && /CLIP_VIDEO_BPS/.test(js) && !/videoBitsPerSecond: 2500000/.test(js));
 check("clip memory cap 150 MB finalizes cleanly", PS.CLIP_MAX_BYTES === 150 * 1024 * 1024 && /rec\.bytes >= CLIP_MAX_BYTES/.test(js) && /mr\.stop\(\)/.test(js));
 check("MP4 preferred (iPhone) then WebM", PS.pickClipType({ isTypeSupported: (t) => /mp4/.test(t) }) === "video/mp4;codecs=avc1,mp4a.40.2");
 check("Go live auto-starts the on-device recording once the stream is up", /if \(gen === S\.gen && \(S\.caster \|\| S\.whip\)\) autoStartLiveClip\(\);/.test(js) && /function autoStartLiveClip\(\) \{[\s\S]{0,300}startClip\(\{ auto: true \}\)/.test(js));

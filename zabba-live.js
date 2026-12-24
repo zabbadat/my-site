@@ -241,7 +241,8 @@
       await sig.setCaster(c, String(s), { uid, live: false, sid, facing, updatedAt: sig.ts() }).catch(() => {});
       await Promise.all(ids.map((id) => (sig.deletePeer ? sig.deletePeer(c, id).catch(() => {}) : null)));
     }
-    return { start, stop, setTrack, setAudioTrack, setMuted, get muted() { return muted; }, get live() { return !!code; }, get sid() { return sid; }, get viewers() { return count(); }, _peers: peers };
+    function setMaxBitrate(bps) { const n = Math.max(100000, Math.round(+bps || 0)); peers.forEach((p) => { if (!p || !p.sender || p.closed) return; try { const prm = p.sender.getParameters(); if (!prm.encodings || !prm.encodings.length) prm.encodings = [{}]; prm.encodings[0].maxBitrate = n; const r = p.sender.setParameters(prm); if (r && r.catch) r.catch(() => {}); } catch (e) {} }); }
+    return { start, stop, setTrack, setAudioTrack, setMuted, setMaxBitrate, get muted() { return muted; }, get live() { return !!code; }, get sid() { return sid; }, get viewers() { return count(); }, _peers: peers };
   }
 
   /* ---- viewer (anyone with the code; one connection per live seat) ----

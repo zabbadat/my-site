@@ -1047,6 +1047,7 @@ body:has(#zmGame.cam-fs) #sessionStrip,body:has(#zmLiveSlot.cam-fs) #sessionStri
 
     /* Washers live controls (modular: #zabbaMatch player chrome; can move to a Live section later) */
     #zlLiveControls{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
+    #zlCamPick.is-external,#zlCamPick.has-external,[data-wl-cam-pick].is-external,[data-wl-cam-pick].has-external{outline:2px solid #c6ff00;box-shadow:0 0 0 2px rgba(198,255,0,.35)}
     #zmElapsed,.zm-clock,.zl-clock{font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.04em;color:var(--pink-2);margin-left:.45rem}
     .zm-seat{position:relative}
     .zm-seat .zm-clock{display:block;font-size:.85rem;margin-top:.15rem}
@@ -1495,39 +1496,83 @@ section.hero{padding-bottom:.65rem}
 .zh-hero-bar-top{padding:.15rem .2rem .45rem}
 .zh-hero-bar-bot{padding:.5rem .15rem .1rem}
 .zh-hero-liveflag,.zh-hero-brandbar,.zh-hero-reel-lbl{display:inline-flex;align-items:center;gap:.4rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;line-height:1.15}
-.zh-hero-liveflag{color:#fff;font-size:clamp(.78rem,1.6vw,.95rem)}
+.zh-hero-liveflag{color:#fff;font-size:clamp(1rem,1.7vw,1.2rem)}
 .zh-hero-liveflag[hidden],.zh-hero-brandbar[hidden],.zh-hero-reel-lbl[hidden],.zh-hero-dots[hidden],.zh-hero-reel-ctrl[hidden],.zh-hero-progress[hidden]{display:none}
-.zh-hero-brandbar,.zh-hero-reel-lbl{color:#D4A017;font-size:clamp(.72rem,1.5vw,.88rem)}
+.zh-hero-brandbar,.zh-hero-reel-lbl{color:#D4A017;font-size:clamp(.95rem,1.6vw,1.15rem)}
 .zh-hero-dot{display:inline-block;width:.62rem;height:.62rem;border-radius:50%;background:#ff3b30;box-shadow:0 0 10px #ff3b30;flex:none}
 .zh-hero-screen{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0D0D0D;border:1px solid rgba(212,160,23,.45)}
 .zh-hero-feed,.zh-hero-promo{display:block;width:100%;height:100%;object-fit:contain;background:#0D0D0D}
 .zh-hero-feed[hidden],.zh-hero-promo[hidden],.zh-hero-spot[hidden],.zh-hero-cta[hidden],.zh-hero-mute[hidden],.zh-hero-full[hidden]{display:none}
-.zh-hero-spot{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;padding:clamp(.8rem,3vw,1.8rem);text-align:center;cursor:pointer;background:radial-gradient(circle at 50% 18%,rgba(212,160,23,.28),#0B0D12 72%);transition:opacity .45s ease,transform .45s ease}
+.zh-hero-spot{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;padding:clamp(1.7rem,3.2vw,2.1rem) clamp(.85rem,3vw,1.8rem) clamp(.9rem,3vw,1.8rem);text-align:center;cursor:pointer;background:radial-gradient(circle at 50% 18%,rgba(212,160,23,.28),#0B0D12 72%);transition:opacity .45s ease,transform .45s ease;box-sizing:border-box;overflow:hidden}
 .zh-hero-spot.is-swap{opacity:0;transform:scale(1.015)}
-.zh-hero-spot img{width:clamp(72px,12vw,128px);height:clamp(72px,12vw,128px);object-fit:contain;border-radius:16px}
+.zh-hero-spot img{width:clamp(72px,12vw,128px);height:clamp(72px,12vw,128px);object-fit:contain;border-radius:16px;flex:none}
 .zh-hero-spot img.zh-hero-spot-logo{width:clamp(56px,9vw,96px);height:auto;border-radius:0}
-.zh-hero-spot-kicker{margin:0;font-weight:800;font-size:clamp(.72rem,1.6vw,.9rem);letter-spacing:.12em;text-transform:uppercase;color:#F2B233}
-.zh-hero-spot-title{margin:0;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(1.35rem,4.2vw,2.6rem);line-height:1.12;color:#F7F1E6;text-wrap:balance;max-width:18ch}
-.zh-hero-spot-line{margin:0;font-size:clamp(.88rem,2vw,1.2rem);line-height:1.35;color:#E7D7B0;max-width:36rem;text-wrap:balance}
-.zh-hero-spot-cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:.25rem;padding:.4rem 1rem;border-radius:10px;background:#D4A017;border:1px solid #F2B233;color:#0B0D12;font:800 .92rem/1.2 Figtree,Outfit,system-ui,sans-serif;text-decoration:none}
-.zh-hero-pill{position:absolute;left:.55rem;top:.55rem;display:inline-flex;align-items:center;gap:.3rem;background:rgba(11,13,18,.86);color:#fff;font-size:clamp(.68rem,1.4vw,.8rem);font-weight:800;letter-spacing:.06em;padding:.28rem .5rem;border-radius:999px;border:1px solid #D4A017;z-index:2}
+.zh-hero-spot-kicker,.zh-hero-spot-title,.zh-hero-spot-line,.zh-hero-spot-cta,.zh-hero-pill,.zh-hero-brandbar,.zh-hero-reel-lbl,.zh-hero-liveflag{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.zh-hero-spot-kicker{margin:0;font-weight:800;font-size:clamp(1.05rem,1.8vw,1.25rem);letter-spacing:.1em;text-transform:uppercase;color:#F2B233;max-width:100%;overflow-wrap:break-word}
+.zh-hero-spot-title{margin:0;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(1.85rem,4.6vw,3.1rem);line-height:1.12;color:#F7F1E6;text-wrap:balance;max-width:18ch;overflow-wrap:break-word}
+.zh-hero-spot-line{margin:0;font-size:clamp(1.15rem,2.2vw,1.45rem);line-height:1.35;color:#E7D7B0;max-width:36rem;text-wrap:balance;overflow-wrap:break-word}
+.zh-hero-spot-cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:.25rem;padding:.45rem 1.1rem;border-radius:10px;background:#D4A017;border:1px solid #F2B233;color:#0B0D12;font:800 1.1rem/1.2 Figtree,Outfit,system-ui,sans-serif;text-decoration:none;max-width:100%;box-sizing:border-box}
+.zh-hero-pill{position:absolute;left:.55rem;top:.55rem;display:inline-flex;align-items:center;gap:.3rem;background:rgba(11,13,18,.86);color:#fff;font-size:clamp(.9rem,1.5vw,1.05rem);font-weight:800;letter-spacing:.06em;padding:.32rem .58rem;border-radius:999px;border:1px solid #D4A017;z-index:2;max-width:calc(100% - 1.1rem);box-sizing:border-box}
 .zh-hero-pill.is-live{border-color:#ff3b30}
 .zh-hero-progress{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(247,241,230,.16);z-index:2}
 .zh-hero-progress-fill{display:block;height:100%;width:0;background:#D4A017;transition:width .2s linear}
 .zh-hero-tools,.zh-hero-cta,.zh-hero-reel-ctrl,.zh-hero-dots{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
-.zh-hero-tools button,.zh-hero-cta button,.zh-hero-reel-ctrl button,.zh-hero-dots button{min-height:44px;min-width:44px;padding:.35rem .8rem;border-radius:10px;border:1px solid rgba(212,160,23,.7);background:#12151E;color:#F7F1E6;font:700 .82rem/1.2 Figtree,Outfit,system-ui,sans-serif;cursor:pointer}
+.zh-hero-tools button,.zh-hero-cta button,.zh-hero-reel-ctrl button,.zh-hero-dots button{min-height:44px;min-width:44px;padding:.35rem .8rem;border-radius:10px;border:1px solid rgba(212,160,23,.7);background:#12151E;color:#F7F1E6;font:700 .95rem/1.2 Figtree,Outfit,system-ui,sans-serif;cursor:pointer}
 .zh-hero-dots button{position:relative;min-width:44px;padding:.35rem;border-radius:999px;background:transparent;border-color:transparent;color:transparent}
 .zh-hero-dots button::after{content:"";position:absolute;left:50%;top:50%;width:.72rem;height:.72rem;margin:-.36rem 0 0 -.36rem;border-radius:50%;background:#3a3324;border:1px solid #D4A017;box-sizing:border-box}
 .zh-hero-dots button[aria-selected="true"]{background:transparent;border-color:transparent;color:transparent}
 .zh-hero-dots button[aria-selected="true"]::after{background:#D4A017;border-color:#F2B233}
 .zh-hero-cta .zh-hero-go{background:#D4A017;border-color:#F2B233;color:#0B0D12;font-weight:800}
-.zh-hero-stage:fullscreen,.zh-hero-stage:-webkit-full-screen,.zh-hero-screen:fullscreen,.zh-hero-screen:-webkit-full-screen{width:100%;height:100%;max-width:none;aspect-ratio:auto;border:0;border-radius:0;background:#000;padding:.6rem}
-.zh-hero-stage:fullscreen .zh-hero-screen,.zh-hero-stage:-webkit-full-screen .zh-hero-screen{aspect-ratio:auto;height:calc(100% - 7.5rem)}
+.zh-hero-stage:fullscreen,.zh-hero-stage:-webkit-full-screen,.zh-hero-stage.zh-hero-fs,.zh-hero-screen:fullscreen,.zh-hero-screen:-webkit-full-screen{display:flex;flex-direction:column;width:100%;height:100%;height:100dvh;max-width:none;aspect-ratio:auto;border:0;border-radius:0;background:#000;padding:calc(.45rem + env(safe-area-inset-top,0px)) calc(.45rem + env(safe-area-inset-right,0px)) calc(.45rem + env(safe-area-inset-bottom,0px)) calc(.45rem + env(safe-area-inset-left,0px));box-sizing:border-box}
+.zh-hero-stage.zh-hero-fs{position:fixed!important;inset:0;z-index:2147483000;margin:0}
+html.zh-hero-fs-on,html.zh-hero-fs-on body,html:has(#zhHeroStage:fullscreen),html:has(#zhHeroStage:-webkit-full-screen){overflow:hidden}
+.zh-hero-stage:fullscreen .zh-hero-screen,.zh-hero-stage:-webkit-full-screen .zh-hero-screen,.zh-hero-stage.zh-hero-fs .zh-hero-screen{flex:1 1 auto;min-height:0;aspect-ratio:auto;height:auto}
+.zh-hero-stage:fullscreen .zh-hero-bar,.zh-hero-stage:-webkit-full-screen .zh-hero-bar,.zh-hero-stage.zh-hero-fs .zh-hero-bar{flex:0 0 auto}
+.zh-hero-stage:fullscreen .zh-hero-brandbar,.zh-hero-stage:-webkit-full-screen .zh-hero-brandbar,.zh-hero-stage.zh-hero-fs .zh-hero-brandbar,
+.zh-hero-stage:fullscreen .zh-hero-reel-lbl,.zh-hero-stage:-webkit-full-screen .zh-hero-reel-lbl,.zh-hero-stage.zh-hero-fs .zh-hero-reel-lbl{font-size:clamp(1.05rem,2.4vw,1.35rem)}
+.zh-hero-stage:fullscreen .zh-hero-liveflag,.zh-hero-stage:-webkit-full-screen .zh-hero-liveflag,.zh-hero-stage.zh-hero-fs .zh-hero-liveflag{font-size:clamp(1.1rem,2.5vw,1.4rem)}
+.zh-hero-stage:fullscreen .zh-hero-spot-kicker,.zh-hero-stage:-webkit-full-screen .zh-hero-spot-kicker,.zh-hero-stage.zh-hero-fs .zh-hero-spot-kicker{font-size:clamp(1.2rem,3.2vw,1.7rem)}
+.zh-hero-stage:fullscreen .zh-hero-spot-title,.zh-hero-stage:-webkit-full-screen .zh-hero-spot-title,.zh-hero-stage.zh-hero-fs .zh-hero-spot-title{font-size:clamp(2.15rem,6.4vw,4.2rem);max-width:16ch}
+.zh-hero-stage:fullscreen .zh-hero-spot-line,.zh-hero-stage:-webkit-full-screen .zh-hero-spot-line,.zh-hero-stage.zh-hero-fs .zh-hero-spot-line{font-size:clamp(1.28rem,3.4vw,1.85rem);max-width:40rem}
+.zh-hero-stage:fullscreen .zh-hero-spot-cta,.zh-hero-stage:-webkit-full-screen .zh-hero-spot-cta,.zh-hero-stage.zh-hero-fs .zh-hero-spot-cta{font-size:clamp(1.15rem,2.6vw,1.4rem);min-height:48px;padding:.55rem 1.25rem}
+.zh-hero-stage:fullscreen .zh-hero-pill,.zh-hero-stage:-webkit-full-screen .zh-hero-pill,.zh-hero-stage.zh-hero-fs .zh-hero-pill{font-size:clamp(1rem,2.2vw,1.25rem);padding:.38rem .7rem}
+.zh-hero-stage:fullscreen .zh-hero-spot img,.zh-hero-stage:-webkit-full-screen .zh-hero-spot img,.zh-hero-stage.zh-hero-fs .zh-hero-spot img{width:clamp(88px,16vw,168px);height:clamp(88px,16vw,168px)}
+.zh-hero-stage:fullscreen .zh-hero-tools button,.zh-hero-stage:-webkit-full-screen .zh-hero-tools button,.zh-hero-stage.zh-hero-fs .zh-hero-tools button,
+.zh-hero-stage:fullscreen .zh-hero-cta button,.zh-hero-stage:-webkit-full-screen .zh-hero-cta button,.zh-hero-stage.zh-hero-fs .zh-hero-cta button,
+.zh-hero-stage:fullscreen .zh-hero-reel-ctrl button,.zh-hero-stage:-webkit-full-screen .zh-hero-reel-ctrl button,.zh-hero-stage.zh-hero-fs .zh-hero-reel-ctrl button{font-size:1.05rem}
 @media (max-width:700px){
   .zh-hero{align-items:center;padding-left:.2rem;padding-right:.2rem}
   .zh-hero-stage{width:min(100%,98.5vw);padding:.28rem;border-radius:14px}
   .zh-hero-bar-bot{justify-content:center}
-  .zh-hero-spot-title{font-size:clamp(1.15rem,6.4vw,1.7rem)}
+  .zh-hero-brandbar,.zh-hero-reel-lbl{font-size:clamp(.9rem,3.7vw,1.02rem);letter-spacing:.05em}
+  .zh-hero-liveflag{font-size:clamp(.95rem,3.9vw,1.08rem)}
+  .zh-hero-pill{font-size:clamp(.88rem,3.6vw,1rem)}
+  .zh-hero-spot-kicker{font-size:clamp(1rem,4.2vw,1.15rem);letter-spacing:.08em}
+  .zh-hero-spot-title{font-size:clamp(1.7rem,7.6vw,2.15rem);max-width:16ch}
+  .zh-hero-spot-line{font-size:clamp(1.12rem,4.6vw,1.28rem)}
+  .zh-hero-spot-cta{font-size:1.05rem}
+  .zh-hero-tools button,.zh-hero-cta button,.zh-hero-reel-ctrl button{font-size:.95rem}
+  #zhHeroStage[data-reel="slides"] .zh-hero-screen{aspect-ratio:1/1}
+  #zhHeroStage[data-reel="slides"] .zh-hero-spot{gap:.42rem;padding:2.15rem .7rem .85rem}
+  #zhHeroStage[data-reel="slides"] .zh-hero-spot img{width:clamp(56px,16vw,72px);height:clamp(56px,16vw,72px)}
+  #zhHeroStage[data-reel="slides"] .zh-hero-spot img.zh-hero-spot-logo{width:clamp(48px,13vw,64px);height:auto}
+  .zh-hero-stage:fullscreen .zh-hero-spot-kicker,.zh-hero-stage:-webkit-full-screen .zh-hero-spot-kicker,.zh-hero-stage.zh-hero-fs .zh-hero-spot-kicker{font-size:clamp(1.15rem,4.8vw,1.4rem)}
+  .zh-hero-stage:fullscreen .zh-hero-spot-title,.zh-hero-stage:-webkit-full-screen .zh-hero-spot-title,.zh-hero-stage.zh-hero-fs .zh-hero-spot-title{font-size:clamp(2.05rem,9vw,2.55rem)}
+  .zh-hero-stage:fullscreen .zh-hero-spot-line,.zh-hero-stage:-webkit-full-screen .zh-hero-spot-line,.zh-hero-stage.zh-hero-fs .zh-hero-spot-line{font-size:clamp(1.25rem,5.2vw,1.5rem)}
+  .zh-hero-stage:fullscreen .zh-hero-brandbar,.zh-hero-stage:-webkit-full-screen .zh-hero-brandbar,.zh-hero-stage.zh-hero-fs .zh-hero-brandbar,
+  .zh-hero-stage:fullscreen .zh-hero-reel-lbl,.zh-hero-stage:-webkit-full-screen .zh-hero-reel-lbl,.zh-hero-stage.zh-hero-fs .zh-hero-reel-lbl{font-size:clamp(1rem,4.2vw,1.18rem)}
+  .zh-hero-stage:fullscreen .zh-hero-pill,.zh-hero-stage:-webkit-full-screen .zh-hero-pill,.zh-hero-stage.zh-hero-fs .zh-hero-pill{font-size:clamp(1rem,4.2vw,1.15rem)}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .zh-hero-stage:fullscreen,.zh-hero-stage:-webkit-full-screen,.zh-hero-stage.zh-hero-fs{padding:.28rem .4rem}
+  .zh-hero-stage:fullscreen .zh-hero-spot,.zh-hero-stage:-webkit-full-screen .zh-hero-spot,.zh-hero-stage.zh-hero-fs .zh-hero-spot{gap:.28rem;padding:1.7rem .8rem .55rem}
+  .zh-hero-stage:fullscreen .zh-hero-spot img,.zh-hero-stage:-webkit-full-screen .zh-hero-spot img,.zh-hero-stage.zh-hero-fs .zh-hero-spot img{width:52px;height:52px}
+  .zh-hero-stage:fullscreen .zh-hero-spot img.zh-hero-spot-logo,.zh-hero-stage:-webkit-full-screen .zh-hero-spot img.zh-hero-spot-logo,.zh-hero-stage.zh-hero-fs .zh-hero-spot img.zh-hero-spot-logo{width:44px;height:auto}
+  .zh-hero-stage:fullscreen .zh-hero-spot-kicker,.zh-hero-stage:-webkit-full-screen .zh-hero-spot-kicker,.zh-hero-stage.zh-hero-fs .zh-hero-spot-kicker{font-size:1.15rem}
+  .zh-hero-stage:fullscreen .zh-hero-spot-title,.zh-hero-stage:-webkit-full-screen .zh-hero-spot-title,.zh-hero-stage.zh-hero-fs .zh-hero-spot-title{font-size:clamp(1.7rem,4.6vw,2.05rem);max-width:22ch}
+  .zh-hero-stage:fullscreen .zh-hero-spot-line,.zh-hero-stage:-webkit-full-screen .zh-hero-spot-line,.zh-hero-stage.zh-hero-fs .zh-hero-spot-line{font-size:1.22rem;max-width:42rem}
+  .zh-hero-stage:fullscreen .zh-hero-spot-cta,.zh-hero-stage:-webkit-full-screen .zh-hero-spot-cta,.zh-hero-stage.zh-hero-fs .zh-hero-spot-cta{min-height:44px;font-size:1.05rem;margin-top:.1rem}
+  .zh-hero-stage:fullscreen .zh-hero-bar-bot,.zh-hero-stage:-webkit-full-screen .zh-hero-bar-bot,.zh-hero-stage.zh-hero-fs .zh-hero-bar-bot{padding-top:.28rem}
 }
 @media (prefers-reduced-motion: reduce){.zh-hero-spot{transition:none}.zh-hero-progress-fill{transition:none}}
 .zh-hero + .home-dict{margin-top:0;padding-top:.25rem;padding-bottom:1.15rem;background:#0b0f0e}
@@ -1629,7 +1674,7 @@ section.hero{padding-bottom:.65rem}
     </div>
   </div>
 
-<label class="pfp-row" id="pfpRow" for="pfpToggle" title="When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, Push Press TUT Battles and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone." hidden><input type="checkbox" id="pfpToggle" role="switch" aria-checked="true" checked><span class="pfp-sw" aria-hidden="true"></span><span class="pfp-lbl">Enable profile protection - cover your face, promote your brand.</span><span class="sr-only-pfp">When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, Push Press TUT Battles and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone.</span></label>
+<label class="pfp-row" id="pfpRow" for="pfpToggle" title="When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, Push Press TUT Battles and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone." hidden><input type="checkbox" id="pfpToggle" role="switch" aria-checked="true" checked><span class="pfp-sw" aria-hidden="true"></span><span class="pfp-lbl">Enable profile protection - cover your face, promote your brand, show your market, be seen without being seen, brand up face down.</span><span class="sr-only-pfp">When on, the Zabbadat logo covers your face and follows your head during push-ups, TUT, Push Press TUT Battles and plank. Your body still shows, so reps count the same. Recordings show the logo too. Video never leaves your phone.</span></label>
   <p class="pfp-protect-def" id="pfpProtectDef"><span class="pfp-bpp-name">BPP - Brand Profile Picture.</span> <span class="pfp-def-hook">Brand up</span> <a class="btn pfp-def-bpp" id="pfpDefBpp" href="#bpp">Get BPP</a> <a class="pe-mini-go" id="goToDash" href="#userDash">Dashboard</a></p>
 
 <div id="sessionStrip" class="arcade-strip" hidden>
@@ -1971,7 +2016,7 @@ try{
       <div class="bpp-room-pic"><img id="bppRoomImg" src="/zd-square.png" width="512" height="512" alt="Your brand profile picture" decoding="async"></div>
       <div class="bpp-room-copy">
         <h2 id="bppRoomTitle">Brand profile pics</h2>
-        <p class="bpp-room-lead" id="bppRoomLead">Pick the picture that covers your face on camera. Your pictures on every camera if you're recorded.</p>
+        <p class="bpp-room-lead" id="bppRoomLead">Pick the picture that covers your face on camera.<br>Your selection puts your brand on every camera whenever you record or go live. Be seen without being seen. Brand up, face down.</p>
         <button type="button" class="bpp-room-btn" id="bppSelectHere" aria-controls="bpp" aria-expanded="false">brand profile picture select here</button>
       </div>
     </div>
@@ -3243,7 +3288,9 @@ body.has-bpp #bppSection.bpp-section:not([hidden]){display:block;margin:20px aut
 /* Dec 7 (staged, not live): only the nav is pinned. In normal flow under it: mini dashboard #playEarn10k, then the enable-protection
    switch #pfpRow (moved out of the nav; signed-in only, as before) with the BPP row #pfpProtectDef, then the banner and band. */
 #pinHead + #playEarn10k.pe-10k{margin-top:calc(var(--navh,4.6rem) + .75rem);margin-bottom:0}
-#pfpRow.pfp-row{display:flex;flex-wrap:nowrap;align-items:center;gap:.3rem .4rem;margin:.75rem var(--home-edge) 0;padding:0;min-height:44px;box-sizing:border-box;font-size:.8rem;line-height:1.25;color:var(--text);cursor:pointer}
+#pfpRow.pfp-row{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:.3rem .4rem;margin:.75rem var(--home-edge) 0;padding:.15rem 0;min-height:44px;max-width:100%;box-sizing:border-box;font-size:.8rem;line-height:1.3;color:var(--text);cursor:pointer}
+#pfpRow .pfp-sw{margin-top:.12rem}
+#pfpRow .pfp-lbl{white-space:normal;overflow-wrap:break-word;word-wrap:break-word}
 #pfpRow.pfp-row[hidden]{display:none}
 #pfpRow + #pfpProtectDef{margin-top:.25rem;margin-bottom:0}
 /* Signed out only: the Sign in badge is first (before the wordmark) and is the filled brand-gradient primary button. Signed-in badge unchanged. */
@@ -3317,7 +3364,7 @@ html.proof-fs-open,html.proof-fs-open body{overflow:hidden}
 #bppRoom .bpp-room-pic img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;background:#17202A}
 #bppRoom .bpp-room-copy{min-width:0}
 #bppRoom #bppRoomTitle{margin:0 0 .5rem;font-family:Fraunces,'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:clamp(1.85rem,7vw,2.75rem);line-height:1.08;letter-spacing:-.01em;color:#17202A}
-#bppRoom .bpp-room-lead{margin:0 auto 1.1rem;max-width:30rem;font-size:clamp(1rem,2.4vw,1.15rem);line-height:1.5;color:#4a5360}
+#bppRoom .bpp-room-lead{margin:0 auto 1.1rem;max-width:min(30rem,100%);font-size:clamp(1rem,2.4vw,1.15rem);line-height:1.5;color:#4a5360;overflow-wrap:anywhere;box-sizing:border-box}
 :is(#bppRoom,#proveSection) .bpp-room-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.75rem 1.6rem;border-radius:999px;border:2px solid #FF5C2A;background:#FF5C2A;color:#fff;font-family:Figtree,Outfit,sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:.01em;cursor:pointer;transition:background .2s ease,color .2s ease}
 :is(#bppRoom,#proveSection) .bpp-room-btn:hover{background:#E84E1F;border-color:#E84E1F;color:#fff}
 :is(#bppRoom,#proveSection) .bpp-room-btn:focus-visible{outline:3px solid #1C6BFF;outline-offset:3px}
@@ -3345,7 +3392,7 @@ html.proof-fs-open,html.proof-fs-open body{overflow:hidden}
 /* Honeycomb sheet (owner Dec 16, design review, owner go): one seamless flat-top hex tile (~72px across, lit from the top left, slight bevel) behind the cream hero and brand profile room, and the dark variant behind the definition and its Prove it non-AI row. Plain CSS + one small SVG each; no canvas, WebGL or JS. Desktop drifts a few px with scroll via a CSS scroll-driven animation; still on phones, coarse pointers and reduced motion. Off (plain backgrounds) while any camera, fullscreen view or the proof picture is open. */
 #proofRow.zh-proof-row,#proveSection.zh-prove-section,#bppRoom{background-image:none;background-repeat:repeat;background-size:72px 62.35px;background-position:0 0;background-attachment:scroll}
 #homeDictBlock.home-dict-block{background-color:#0b0f0e;background-image:none;background-repeat:repeat;background-size:72px 62.35px;background-position:0 0;background-attachment:scroll}
-html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap:not([hidden])),:has(#coolingWrap:not([hidden])),:has(#tbCamWrap:not([hidden])),:has(#glbCamWrap:not([hidden])),:has(#zmCamWrap:not([hidden])),:has(#bppSnap:not([hidden])),:has(.cam-fs),:has(:fullscreen),:has(#proofFs:not([hidden])),:has(#todays-hide.th-fs),.zab-solo-cam-fs,.zab-cooling-fs,.th-fs-on,.proof-fs-open) :is(#proofRow.zh-proof-row,#proveSection.zh-prove-section,#bppRoom,#homeDictBlock.home-dict-block){background-image:none;animation:none}
+html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap:not([hidden])),:has(#coolingWrap:not([hidden])),:has(#tbCamWrap:not([hidden])),:has(#glbCamWrap:not([hidden])),:has(#zmCamWrap:not([hidden])),:has(#bppSnap:not([hidden])),:has(.cam-fs),:has(:fullscreen),:has(#proofFs:not([hidden])),:has(#todays-hide.th-fs),.zab-solo-cam-fs,.zab-cooling-fs,.th-fs-on,.proof-fs-open,.zh-hero-fs-on) :is(#proofRow.zh-proof-row,#proveSection.zh-prove-section,#bppRoom,#homeDictBlock.home-dict-block){background-image:none;animation:none}
 
 /* Dec 16 batch (owner): honeycomb more prominent + 3D (SVG tiles), hero text scrim, definition cream plate with black lettering, plain-text hero line, tagline "Go live, grow your hive.", bee / hive nods. */
 #proofRow.zh-proof-row,#proveSection.zh-prove-section{position:relative}
@@ -3796,7 +3843,9 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
         <div class="row"><button class="btn danger" id="zmForfeit" type="button" hidden>Forfeit</button><button class="btn ghost" id="zmCancel" type="button" hidden>Cancel match</button><button class="btn ghost" id="zmLeave" type="button" hidden>Close</button></div>
         <div id="zmLiveSlot" class="zl-cast" hidden style="position:relative"><!-- Live tab: this player's camera to viewers (zabba-live.js) -->
           <p class="note" id="zlCastHelp">Go live so your opponent and anyone with the code can watch your throws. Prop the phone behind you, tilted at the board. Your face stays covered when Profile is on. Record saves a clip on this phone only until you share it. Video is not uploaded to us.</p>
-          <div class="row" id="zlLiveControls"><button class="btn" id="zlGoLive" type="button" hidden>Go live</button><button class="btn ghost rec-btn" id="zmRecBtn" type="button" data-rec="zmLiveSlot" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button><button class="btn ghost" id="zlMute" type="button" hidden aria-pressed="false">Mute</button><button class="btn ghost" id="zlFlip" type="button" hidden>Switch camera</button><button class="btn ghost" id="zlStop" type="button" hidden>Stop live</button><button class="btn ghost" id="zlWatchBoth" type="button">Watch both cameras</button><button class="btn ghost" id="zlYtBtn" type="button" hidden>YouTube</button><button class="btn ghost" id="zlFsBtn" type="button">Full screen</button><button class="btn" id="zlEndBtn" type="button" hidden>End</button><button class="btn ghost" id="zlMoreBtn" type="button" hidden aria-expanded="false" aria-controls="zlLiveControls">More</button></div>
+          <div class="row" id="zlLiveControls"><button class="btn" id="zlGoLive" type="button" hidden>Go live</button><button class="btn ghost rec-btn" id="zmRecBtn" type="button" data-rec="zmLiveSlot" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button><button class="btn ghost" id="zlMute" type="button" hidden aria-pressed="false">Mute</button><button class="btn ghost" id="zlFlip" type="button" hidden>Switch camera</button><select id="zlCamPick" aria-label="Camera" hidden></select><select id="zlQuality" aria-label="Stream quality" hidden><option value="standard">Standard 720p</option><option value="pro">Pro 1080p</option></select><button class="btn ghost" id="zlStop" type="button" hidden>Stop live</button><button class="btn ghost" id="zlWatchBoth" type="button">Watch both cameras</button><button class="btn ghost" id="zlYtBtn" type="button" hidden>YouTube</button><button class="btn ghost" id="zlFsBtn" type="button">Full screen</button><button class="btn" id="zlEndBtn" type="button" hidden>End</button><button class="btn ghost" id="zlMoreBtn" type="button" hidden aria-expanded="false" aria-controls="zlLiveControls">More</button></div>
+          <p class="small" id="zlCamHint" style="max-width:100%;overflow-wrap:anywhere">DJI Osmo Pocket / USB webcam supported — 1080p Pro keeps Profile Protection active on every frame</p>
+          <p class="small" id="zlCamInd" hidden></p>
           <div class="zl-self-wrap" style="position:relative"><video class="zl-self" id="zlSelf" playsinline muted autoplay hidden></video></div>
           <div class="wl-dock" data-wl="zmLiveSlot">
             <button type="button" class="wl-btn" data-wl-go>Go live</button>
@@ -4168,6 +4217,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
   <script src="/zabba-match.js"></script>
   <script src="/match-pfp-cam.js"></script>
   <script src="/zabba-live.js"></script>
+  <script src="/stream-cam.js"></script>
   <script src="/prove-stream.js"></script>
   <script src="/workout-live.js"></script>
   <script src="/washers-clock.js"></script>
@@ -6178,6 +6228,25 @@ async function poseTick(id = poseLoopId) {
 }
 
 const CAM_CONSTRAINTS = { video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false };
+function workoutCamConstraints() {
+  try {
+    const C = window.ZabStreamCam; if (!C) return CAM_CONSTRAINTS;
+    const q = C.storedQuality(), id = C.storedDevice();
+    if (q !== "pro" && !id) return CAM_CONSTRAINTS;
+    return { video: C.videoConstraints({ quality: q, deviceId: id, facing: "user", portrait: false }), audio: false };
+  } catch (e) { return CAM_CONSTRAINTS; }
+}
+window.zabRestartWorkoutCam = async function (wrapId) {
+  const map = { camWrap: ["camVid", "camStream"], plankWrap: ["plankVid", "plankStream"], coolingWrap: ["coolingVid", "coolingStream"], sqWrap: ["sqVid", "sqStream"], zmCamWrap: ["zmCamVid", "zmCamStream"], glbCamWrap: ["glbVid", "glbStream"], zmLiveSlot: ["zlSelf", "zlStream"] };
+  const pair = map[wrapId]; if (!pair) return;
+  const vid = $(pair[0]); if (!vid || !vid.srcObject) return;
+  try {
+    const next = await navigator.mediaDevices.getUserMedia(workoutCamConstraints());
+    const old = vid.srcObject; vid.srcObject = next; try { await vid.play(); } catch (e) {}
+    try { if (window.ZabPfp && window.ZabPfp.opened) window.ZabPfp.opened(vid); } catch (e2) {}
+    if (old && old.getTracks) old.getTracks().forEach((t) => { try { t.stop(); } catch (e3) {} });
+  } catch (e4) {}
+};
 function camErrorText(e) {
   if (e && e.zabPose && e.message) return String(e.message); // pose engine could not start (no backend / no model): say so, not "camera"
   const name = e && e.name ? String(e.name) : "", msg = e && e.message ? String(e.message) : "";
@@ -9247,7 +9316,7 @@ const zlSig = {
   updatePeer: (code, pid, p) => updateDoc(doc(db, "matches", code, "peers", pid), p),
   // no deletePeer from the page (site rule: no client-side deletes); old peers docs expire via the peers.expireAt TTL policy
 };
-let zlStream = null, zlFacing = "environment", zlCastCode = null, zlBusy = false, zlViewers = 0;
+let zlStream = null, zlFacing = "environment", zlCastCode = null, zlBusy = false, zlViewers = 0, zlCamList = [];
 const zlWake = typeof makeWake === "function" ? makeWake("zlCastNote") : null;
 const zlCaster = ZL && window.RTCPeerConnection ? ZL.caster(zlSig, { onViewers: (n) => { zlViewers = n; zlCastPaint(); } }) : null;
 const zlCastNote = (t) => { const el = $("zlCastNote"); if (el) el.textContent = t || ""; };
@@ -9279,7 +9348,12 @@ async function zlCastStop(note) {
   if (zlCaster) await zlCaster.stop().catch(() => {});
   zlStopTracks(); if (zlWake) zlWake.stop(); if (was && zlv) zlv.refresh(); if (note) zlCastNote(note); if (window.WashersFs) window.WashersFs.exitCast(); zlCastPaint();
 }
-const zlCam = (facing, deviceId) => window.WashersLive ? window.WashersLive.getCamera(facing, deviceId) : navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: deviceId ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } } : { facingMode: { ideal: facing }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } } });
+const zlCam = (facing, deviceId) => {
+  const C = window.ZabStreamCam, q = C && C.storedQuality ? C.storedQuality() : "standard";
+  const id = deviceId || (C && C.storedDevice ? C.storedDevice() : "");
+  const video = C && C.videoConstraints ? C.videoConstraints({ quality: q, deviceId: id, facing: facing, portrait: false }) : (id ? { deviceId: { exact: id }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } } : { facingMode: { ideal: facing }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } });
+  return window.WashersLive ? window.WashersLive.getCamera(facing, id) : navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: video });
+};
 // YouTube only (owner Nov 20): burn the "Zabbadat" lower-third card into the WHIP stream on the device, drawn over the
 // already-covered PFP shield (the cover is painted first and never skipped); the relay stays -c copy, no ffmpeg overlay.
 // The local preview, match viewers and Record keep the plain covered stream. PFP on + no shield = no new frame, never raw.
@@ -9344,6 +9418,8 @@ async function zlGoLive() {
     const outbound = zlOutbound();
     if (window.ZabPfp && window.ZabPfp.isOn && window.ZabPfp.isOn() && (!ready || !outbound || !outbound.getVideoTracks().length)) throw new Error("Profile cover isn't ready. Keep your face in frame and tap Go live again.");
     await zlCaster.start({ code: zmCode, seat, uid: currentUser.uid, stream: outbound || zlStream, facing: zlFacing, muted: zlMuted });
+    if (zlCaster.setMaxBitrate && window.ZabStreamCam) zlCaster.setMaxBitrate(window.ZabStreamCam.liveBitrate(window.ZabStreamCam.storedQuality()));
+    zlRefreshCams(true);
     zlCastCode = zmCode; if (zlv) zlv.refresh(); zlPaintSelf(); if (window.WashersFs) window.WashersFs.enterCast();
   } catch (e) { if (!zlCastCode) { zlStopTracks(); if (zlWake) zlWake.stop(); if (window.WashersFs) window.WashersFs.exitCast(); } zlCastNote(e && e.name === "NotAllowedError" ? "Camera or mic blocked. Allow camera and microphone for this app and try again." : (e && e.code === "permission-denied" ? "Couldn't go live on this match." : (e && e.message) || "Couldn't start the camera.")); }
   finally { zlBusy = false; zlCastPaint(); }
@@ -9364,6 +9440,9 @@ function zlCastPaint() {
   const rec = $("zmRecBtn"), mute = $("zlMute"), yt = $("zlYtBtn");
   $("zlGoLive").hidden = true; $("zlGoLive").disabled = zlBusy || !zlCaster;
   $("zlStop").hidden = !on; $("zlFlip").hidden = !on;
+  if ($("zlCamPick")) $("zlCamPick").hidden = !on;
+  if ($("zlQuality")) { $("zlQuality").hidden = !on; if (window.ZabStreamCam) $("zlQuality").value = window.ZabStreamCam.storedQuality(); }
+  if ($("zlCamInd")) { $("zlCamInd").hidden = !on; if (on && window.ZabStreamCam) { const v = $("zlSelf"); $("zlCamInd").textContent = window.ZabStreamCam.indicatorText({ quality: window.ZabStreamCam.storedQuality(), width: v && v.videoWidth, height: v && v.videoHeight, coverOn: !(window.ZabPfp && window.ZabPfp.isOn) || window.ZabPfp.isOn() }); } }
   if (rec) rec.hidden = !on; if (mute) { mute.hidden = !on; mute.textContent = zlMuted ? "Unmute" : "Mute"; mute.setAttribute("aria-pressed", zlMuted ? "true" : "false"); }
   if (yt) {
     if (!on) { yt.hidden = true; zlYtReady = false; zlYtProbed = false; }
@@ -9388,6 +9467,42 @@ function zlCastPaint() {
 if (ZL) {
   $("zlGoLive").onclick = () => zlGoLive();
   $("zlStop").onclick = () => zlCastStop("You're off the air.");
+  async function zlRefreshCams(preferNew) {
+    const C = window.ZabStreamCam, pick = $("zlCamPick"); if (!C || !pick) return;
+    const prev = zlCamList || [];
+    const list = await C.enumerate(navigator);
+    zlCamList = list;
+    const added = C.newlyAdded(prev, list), ext = C.pickExternal(added);
+    if (preferNew && ext) C.saveDevice(ext.deviceId);
+    const pref = C.pickPreferred(list, C.storedDevice(), true, C.storedExplicit());
+    if (C.fillPicker) C.fillPicker(pick, list, pref && pref.deviceId, document);
+    else {
+      pick.innerHTML = "";
+      list.forEach((d) => { const o = document.createElement("option"); o.value = d.deviceId; o.textContent = d.label; pick.appendChild(o); });
+      if (pref) pick.value = pref.deviceId;
+    }
+    pick.hidden = !zlCastCode || !(list.length > 1 || (pref && pref.external) || list.some((d) => d.external));
+  }
+  async function zlSwitchCam(deviceId) {
+    if (!zlCastCode || zlBusy) return; zlBusy = true;
+    try {
+      if (window.ZabStreamCam) window.ZabStreamCam.saveDevice(deviceId || "", null, true);
+      const s = await zlCam(zlFacing, deviceId || "");
+      const old = zlStream; zlStream = s; $("zlSelf").srcObject = s; zlPfpStart();
+      await zlWaitShield(2000);
+      const out = zlOutbound();
+      await zlCaster.setTrack((out && out.getVideoTracks()[0]) || ZL.hooks.sourceTrack(s), zlFacing);
+      if (zlCaster.setAudioTrack) await zlCaster.setAudioTrack(s.getAudioTracks()[0] || null);
+      if (zlCaster.setMaxBitrate && window.ZabStreamCam) zlCaster.setMaxBitrate(window.ZabStreamCam.liveBitrate(window.ZabStreamCam.storedQuality()));
+      if (old) old.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} });
+      zlPaintSelf(); zlCastPaint();
+    } catch (e) { zlCastNote("Couldn't switch camera."); }
+    finally { zlBusy = false; zlCastPaint(); }
+  }
+  if ($("zlCamPick")) $("zlCamPick").onchange = () => zlSwitchCam($("zlCamPick").value);
+  if ($("zlQuality")) $("zlQuality").onchange = () => { if (window.ZabStreamCam) window.ZabStreamCam.saveQuality($("zlQuality").value); zlSwitchCam(window.ZabStreamCam && window.ZabStreamCam.storedDevice()); };
+  try { if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener("devicechange", () => zlRefreshCams(true)); } catch (eCam) {}
+  zlRefreshCams(false);
   $("zlFlip").onclick = async () => { if (!zlCastCode || zlBusy) return; zlBusy = true;
     const next = zlFacing === "environment" ? "user" : "environment";
     try { const s = await zlCam(next); const old = zlStream; zlStream = s; zlFacing = next; $("zlSelf").srcObject = s; zlPfpStart();
@@ -9829,9 +9944,9 @@ section.hero,#approach,#board,#cooling-box,#todays-hide,#push,#squats,#plank,#st
 #homeDictBlock .home-dict-plate>.home-dict{margin-top:1.6rem}
 #homeDictBlock .home-dict-plate>.home-dict-tagline{margin-top:1.8rem}
 .zh-proof-cap{display:inline-block}
-html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap:not([hidden])),:has(#coolingWrap:not([hidden])),:has(#tbCamWrap:not([hidden])),:has(#glbCamWrap:not([hidden])),:has(#zmCamWrap:not([hidden])),:has(#bppSnap:not([hidden])),:has(.cam-fs),:has(:fullscreen),:has(#proofFs:not([hidden])),:has(#todays-hide.th-fs),.zab-solo-cam-fs,.zab-cooling-fs,.th-fs-on,.proof-fs-open){background-image:none;animation:none}
-html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap:not([hidden])),:has(#coolingWrap:not([hidden])),:has(#tbCamWrap:not([hidden])),:has(#glbCamWrap:not([hidden])),:has(#zmCamWrap:not([hidden])),:has(#bppSnap:not([hidden])),:has(.cam-fs),:has(:fullscreen),:has(#proofFs:not([hidden])),:has(#todays-hide.th-fs),.zab-solo-cam-fs,.zab-cooling-fs,.th-fs-on,.proof-fs-open) body{background-color:#0e1412}
-html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap:not([hidden])),:has(#coolingWrap:not([hidden])),:has(#tbCamWrap:not([hidden])),:has(#glbCamWrap:not([hidden])),:has(#zmCamWrap:not([hidden])),:has(#bppSnap:not([hidden])),:has(.cam-fs),:has(:fullscreen),:has(#proofFs:not([hidden])),:has(#todays-hide.th-fs),.zab-solo-cam-fs,.zab-cooling-fs,.th-fs-on,.proof-fs-open) :is(#proofRow.zh-proof-row,#proveSection.zh-prove-section,#bppRoom){background-image:none}
+html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap:not([hidden])),:has(#coolingWrap:not([hidden])),:has(#tbCamWrap:not([hidden])),:has(#glbCamWrap:not([hidden])),:has(#zmCamWrap:not([hidden])),:has(#bppSnap:not([hidden])),:has(.cam-fs),:has(:fullscreen),:has(#proofFs:not([hidden])),:has(#todays-hide.th-fs),.zab-solo-cam-fs,.zab-cooling-fs,.th-fs-on,.proof-fs-open,.zh-hero-fs-on){background-image:none;animation:none}
+html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap:not([hidden])),:has(#coolingWrap:not([hidden])),:has(#tbCamWrap:not([hidden])),:has(#glbCamWrap:not([hidden])),:has(#zmCamWrap:not([hidden])),:has(#bppSnap:not([hidden])),:has(.cam-fs),:has(:fullscreen),:has(#proofFs:not([hidden])),:has(#todays-hide.th-fs),.zab-solo-cam-fs,.zab-cooling-fs,.th-fs-on,.proof-fs-open,.zh-hero-fs-on) body{background-color:#0e1412}
+html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap:not([hidden])),:has(#coolingWrap:not([hidden])),:has(#tbCamWrap:not([hidden])),:has(#glbCamWrap:not([hidden])),:has(#zmCamWrap:not([hidden])),:has(#bppSnap:not([hidden])),:has(.cam-fs),:has(:fullscreen),:has(#proofFs:not([hidden])),:has(#todays-hide.th-fs),.zab-solo-cam-fs,.zab-cooling-fs,.th-fs-on,.proof-fs-open,.zh-hero-fs-on) :is(#proofRow.zh-proof-row,#proveSection.zh-prove-section,#bppRoom){background-image:none}
 /* QA b753ef9 blocker (Dec 16): solid dark backings behind dark-section text that sat on the bold honeycomb. Grid, cell size, line weight, text colors and opacities unchanged. */
 #cooling-box>h2,#cooling-box>.section-sub,#cooling-box>.lead,#cooling-box>.tut-theme,#cooling-box>.fine,
 #membership>h2,#membership>.lead,#membership>#memberStatus,
