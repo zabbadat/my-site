@@ -1033,6 +1033,33 @@ service cloud.firestore {
       allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
     }
 
+    // ---- Scheduled 10-minute Hive live slots (hiveSlots/{YYYYMMDD-HHMM}). ----
+    match /hiveSlots/{slotId} {
+      function sn() { return request.resource.data; }
+      function slotPicOk(p) { return p is string && p.size() <= 60000
+        && (p.matches('^/[A-Za-z0-9._/-]+\\.(png|webp|jpe?g)$') || p.matches('^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$')); }
+      function slotShapeOk() { return sn().keys().hasOnly(['uid','label','kind','startAt','endAt','createdAt','handle','pic'])
+        && sn().keys().hasAll(['uid','label','kind','startAt','endAt','createdAt'])
+        && sn().uid is string && sn().uid.size() > 0 && sn().uid.size() <= 128
+        && sn().label is string && sn().label.size() > 0 && sn().label.size() <= 40
+        && sn().kind is string && sn().kind.size() > 0 && sn().kind.size() <= 24
+        && sn().startAt is int && sn().endAt is int
+        && sn().endAt == sn().startAt + 600000
+        && sn().startAt % 600000 == 0
+        && sn().createdAt == request.time
+        && (!('handle' in sn()) || (sn().handle is string && sn().handle.size() > 0 && sn().handle.size() <= 32))
+        && (!('pic' in sn()) || slotPicOk(sn().pic)); }
+      allow read: if true;
+      allow create: if request.auth != null
+        && slotId.matches('^[0-9]{8}-(0[0-9]|1[0-9]|2[0-3])(00|10|20|30|40|50)$')
+        && slotShapeOk()
+        && sn().uid == request.auth.uid
+        && sn().startAt >= request.time.toMillis() - 600000
+        && sn().startAt < request.time.toMillis() + 7200000;
+      allow update: if false;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
     // ---- Proof-clip ZA rewards (Phase 1, staged; NOT published). ----
     // Client writes clip evidence, a pending claim, and bounded daily / weekly / streak counters.
     // users/{uid}.zabBalance and zabLedger stay server-only (same as zab-earn.js).

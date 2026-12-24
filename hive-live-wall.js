@@ -53,9 +53,36 @@
     return (i + 1) + " of " + n + " · " + (paused ? "Paused" : "Auto-rotating");
   }
 
+  // Modular hero playlist: drop in MP4 clips, old replays, or advertiser spots. Empty src is skipped.
+  var PROMO_PLAYLIST = [
+    { type: "spot", id: "za-honey", title: "Za Honey", line: "Brand up, face down.", href: "#za-honey", pic: "/za-honey-tile.png" },
+    { type: "spot", id: "host-hive", title: "Host a Hive", line: "Grow your hive.", href: "#host-hive", pic: "/zd-square.png" },
+    { type: "spot", id: "breath", title: "Breath Equity", line: "Get seen without being seen.", href: "#cooling-box", pic: "/zd-square.png" },
+    { type: "spot", id: "zashers", title: "Zashers", line: "Brand up, face down.", href: "#battles-hub", pic: "/zd-square.png" },
+    { type: "spot", id: "squats", title: "Gyatt Squats", line: "Get seen without being seen.", href: "#squats", pic: "/zd-square.png" },
+    { type: "spot", id: "limbo", title: "Limbo Battles", line: "Brand up, face down.", href: "#limbobattles", pic: "/zd-square.png" },
+    { type: "spot", id: "mirror21", title: "Mirror-21", line: "Get seen without being seen.", href: "/mirror21-test.html", pic: "/zd-square.png" },
+    { type: "spot", id: "tuts", title: "TUTs", line: "Brand up, face down.", href: "#push", pic: "/zd-square.png" },
+    { type: "spot", id: "steps", title: "Step Equity", line: "Get seen without being seen.", href: "#steps", pic: "/zd-square.png" }
+  ];
+  var PROMO_MS = 6000;
+  function playablePromo(list) {
+    return (list || PROMO_PLAYLIST).filter(function (item) {
+      if (!item || !item.type) return false;
+      if (item.type === "mp4") return typeof item.src === "string" && item.src.length > 0;
+      return item.type === "spot" && !!item.title;
+    });
+  }
+  function heroMode(liveCount) { return (Math.floor(+liveCount || 0) > 0) ? "live" : "promo"; }
+  function nextPromoIndex(i, n) {
+    n = Math.floor(+n || 0); if (n <= 0) return 0;
+    i = Math.floor(+i || 0); if (i < 0 || i >= n) i = 0;
+    return (i + 1) % n;
+  }
+
   var api = { COLL: COLL, STALE_MS: STALE_MS, HEARTBEAT_MS: HEARTBEAT_MS, MAX_PIC: MAX_PIC, THUMB: THUMB, ROTATE_MS: ROTATE_MS, isValidCode: isValidCode, okPic: okPic, safePic: safePic,
     watchHref: watchHref, toMs: toMs, entryFrom: entryFrom, isFresh: isFresh, activeEntries: activeEntries, fmtClock: fmtClock, viewersText: viewersText, clampViewers: clampViewers,
-    nextRotateIndex: nextRotateIndex, rotateLabel: rotateLabel };
+    nextRotateIndex: nextRotateIndex, rotateLabel: rotateLabel, PROMO_PLAYLIST: PROMO_PLAYLIST, PROMO_MS: PROMO_MS, playablePromo: playablePromo, heroMode: heroMode, nextPromoIndex: nextPromoIndex };
   if (isNode) module.exports = api;
 
   // ===================================== browser side =====================================
@@ -67,7 +94,8 @@
   var rows = [], bound = false, tickT = 0, F = null, feeds = {}, io = null, rotateMs = ROTATE_MS, spotOnScreen = true;
   var rot = { code: "", idx: 0, paused: false, timer: 0, starts: 0, stops: 0 };
   var ui = { muted: true, minimized: false, audioKey: "" };
-  var seen = { hiveLiveTop: true, hiveLiveWall: true };
+  var heroUi = { muted: true, idx: 0, timer: 0, mode: "promo" };
+  var seen = { hiveLiveTop: true, hiveLiveWall: true, zhHeroStage: true };
   var DECKS = [
     { key: "top", secId: "hiveLiveTop", plateSel: "#hiveLiveTop .hlw-plate", spotId: "hltSpot", clockId: "hltSpotClock", viewersId: "hltSpotViewers", watchId: "hltSpotWatch", gameId: "hltSpotGame", rotId: "hltRot", rotLabelId: "hltRotLabel", prevId: "hltPrev", nextId: "hltNext", pauseId: "hltPause", emptyId: "hltEmpty", countId: "hltCount", firstId: "hltFirstBtn", listId: "" },
     { key: "wall", secId: "hiveLiveWall", plateSel: "#hiveLiveWall .hlw-plate", spotId: "hlwSpot", clockId: "hlwSpotClock", viewersId: "hlwSpotViewers", watchId: "hlwSpotWatch", gameId: "hlwSpotGame", rotId: "hlwRot", rotLabelId: "hlwRotLabel", prevId: "hlwPrev", nextId: "hlwNext", pauseId: "hlwPause", emptyId: "hlwEmpty", countId: "hlwCount", firstId: "hlwFirstBtn", listId: "hlwList" }
@@ -80,12 +108,15 @@
   function decksOnPage() { return DECKS.filter(function (d) { return !!doc.getElementById(d.secId); }); }
   function spotEl(deck) { return doc.getElementById((deck || DECKS[1]).spotId); }
   function allSpots() { return decksOnPage().map(function (d) { return ensureSpot(d); }).filter(Boolean); }
+  function heroRoot() { return doc.getElementById("zhHeroStage"); }
+  function heroLiveVideo() { var h = heroRoot(); return h ? h.querySelector(".zh-hero-feed") : null; }
   function allVideos() {
     var out = [];
     allSpots().forEach(function (spot) { var v = spot.querySelector(".hlw-feed"); if (v) out.push(v); });
+    var hv = heroLiveVideo(); if (hv) out.push(hv);
     return out;
   }
-  function refreshOnScreen() { spotOnScreen = !!(seen.hiveLiveTop || seen.hiveLiveWall); }
+  function refreshOnScreen() { spotOnScreen = !!(seen.hiveLiveTop || seen.hiveLiveWall || seen.zhHeroStage); }
   function applyMute() {
     decksOnPage().forEach(function (d) {
       var spot = ensureSpot(d); if (!spot) return;
@@ -94,6 +125,9 @@
       if (video) video.muted = !hear;
       if (mute) { mute.textContent = ui.muted ? "Unmute" : "Mute"; mute.setAttribute("aria-pressed", ui.muted ? "false" : "true"); }
     });
+    var hv = heroLiveVideo(), hm = heroRoot() && heroRoot().querySelector(".zh-hero-mute");
+    if (hv) hv.muted = !!heroUi.muted;
+    if (hm) { hm.textContent = heroUi.muted ? "Unmute" : "Mute"; hm.setAttribute("aria-pressed", heroUi.muted ? "false" : "true"); }
   }
   function applyMin() {
     decksOnPage().forEach(function (d) {
@@ -359,15 +393,118 @@
       }
     });
   }
+  function stopPromo() {
+    if (heroUi.timer) { clearTimeout(heroUi.timer); heroUi.timer = 0; }
+    var h = heroRoot(); if (!h) return;
+    var pv = h.querySelector(".zh-hero-promo");
+    if (pv) { try { pv.pause(); } catch (e) {} pv.removeAttribute("src"); pv.hidden = true; }
+  }
+  function armPromo() {
+    if (heroUi.timer) { clearTimeout(heroUi.timer); heroUi.timer = 0; }
+    var items = playablePromo();
+    if (heroUi.mode !== "promo" || items.length < 2) return;
+    heroUi.timer = setTimeout(function () { heroUi.timer = 0; heroUi.idx = nextPromoIndex(heroUi.idx, items.length); paintHero(0); }, PROMO_MS);
+  }
+  function paintHero(liveCount, featured) {
+    var h = heroRoot(); if (!h) return;
+    var mode = heroMode(liveCount);
+    heroUi.mode = mode;
+    h.setAttribute("data-mode", mode);
+    var liveVid = h.querySelector(".zh-hero-feed");
+    var promoVid = h.querySelector(".zh-hero-promo");
+    var spot = h.querySelector(".zh-hero-spot");
+    var pill = h.querySelector(".zh-hero-pill");
+    var mute = h.querySelector(".zh-hero-mute");
+    var full = h.querySelector(".zh-hero-full");
+    var cta = h.querySelector(".zh-hero-cta");
+    if (mode === "live") {
+      stopPromo();
+      if (spot) spot.hidden = true;
+      if (promoVid) promoVid.hidden = true;
+      if (liveVid) { liveVid.hidden = false; liveVid.muted = !!heroUi.muted; }
+      if (pill) { pill.hidden = false; pill.textContent = "LIVE"; pill.classList.add("is-live"); pill.classList.remove("is-promo"); }
+      if (mute) mute.hidden = false;
+      if (full) full.hidden = false;
+      if (cta) cta.hidden = true;
+      if (featured && liveVid && liveVid.srcObject) { var p = liveVid.play(); if (p && p.catch) p.catch(function () {}); }
+      return;
+    }
+    if (liveVid) { liveVid.hidden = true; liveVid.srcObject = null; }
+    if (pill) { pill.hidden = false; pill.textContent = "Zabbadat"; pill.classList.add("is-promo"); pill.classList.remove("is-live"); }
+    if (mute) mute.hidden = true;
+    if (full) full.hidden = false;
+    if (cta) cta.hidden = false;
+    var items = playablePromo();
+    if (!items.length) {
+      if (spot) { spot.hidden = false; spot.textContent = "Brand up, face down."; }
+      if (promoVid) promoVid.hidden = true;
+      return;
+    }
+    if (heroUi.idx >= items.length) heroUi.idx = 0;
+    var item = items[heroUi.idx];
+    if (item.type === "mp4" && promoVid) {
+      if (spot) spot.hidden = true;
+      promoVid.hidden = false;
+      promoVid.muted = true;
+      promoVid.loop = items.length === 1;
+      promoVid.playsInline = true;
+      if (promoVid.getAttribute("src") !== item.src) promoVid.setAttribute("src", item.src);
+      var pp = promoVid.play(); if (pp && pp.catch) pp.catch(function () {});
+      promoVid.onended = function () { if (heroUi.mode === "promo") { heroUi.idx = nextPromoIndex(heroUi.idx, items.length); paintHero(0); } };
+    } else {
+      if (promoVid) { try { promoVid.pause(); } catch (e) {} promoVid.hidden = true; }
+      if (spot) {
+        spot.hidden = false;
+        var img = spot.querySelector("img"), title = spot.querySelector(".zh-hero-spot-title"), line = spot.querySelector(".zh-hero-spot-line");
+        if (img) { img.src = item.pic || FALLBACK_PIC; img.alt = item.title || "Zabbadat"; }
+        if (title) title.textContent = item.title || "Zabbadat";
+        if (line) line.textContent = item.line || "Get seen without being seen.";
+        if (item.href) spot.setAttribute("data-href", item.href); else spot.removeAttribute("data-href");
+      }
+    }
+    armPromo();
+  }
+  function wireHero() {
+    var h = heroRoot(); if (!h || h.__zhHero) return; h.__zhHero = 1;
+    var mute = h.querySelector(".zh-hero-mute"), full = h.querySelector(".zh-hero-full");
+    var go = h.querySelector(".zh-hero-go"), slot = h.querySelector(".zh-hero-slot");
+    if (mute) mute.addEventListener("click", function () {
+      heroUi.muted = !heroUi.muted;
+      applyMute();
+      var v = heroLiveVideo(); if (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    });
+    if (full) full.addEventListener("click", function () {
+      var stage = h.querySelector(".zh-hero-screen") || h;
+      var node = stage.requestFullscreen || stage.webkitRequestFullscreen;
+      if (node) { try { node.call(stage); return; } catch (x) {} }
+    });
+    if (go) go.addEventListener("click", function () {
+      var p = doc.getElementById("proveBtn");
+      if (p) { try { p.click(); return; } catch (e) {} }
+      try { root.location.href = "/prove.html"; } catch (e2) {}
+    });
+    if (slot) slot.addEventListener("click", function () {
+      var t = doc.getElementById("hiveSlots");
+      if (t && t.scrollIntoView) try { t.scrollIntoView({ behavior: "smooth", block: "start" }); return; } catch (e) {}
+      try { root.location.hash = "#hiveSlots"; } catch (e2) {}
+    });
+    var spot = h.querySelector(".zh-hero-spot");
+    if (spot) spot.addEventListener("click", function () {
+      var href = spot.getAttribute("data-href"); if (!href) return;
+      try { if (href.charAt(0) === "#") { var eln = doc.querySelector(href); if (eln && eln.scrollIntoView) eln.scrollIntoView({ behavior: "smooth" }); else root.location.hash = href; } else root.location.href = href; } catch (e) {}
+    });
+  }
   function paint() {
-    if (!doc.getElementById("hiveLiveWall") && !doc.getElementById("hiveLiveTop")) return;
+    if (!doc.getElementById("hiveLiveWall") && !doc.getElementById("hiveLiveTop") && !heroRoot()) return;
     var now = Date.now(), act = activeEntries(rows, now);
     placeWall();
+    wireHero();
     if (!act.length) {
       clearRotate(); stopAllFeeds(); rot.code = ""; rot.idx = 0;
       var list = doc.getElementById("hlwList"); if (list) { list.innerHTML = ""; list.hidden = true; }
       paintDeckEmpty(false, 0);
       paintRotChrome(0);
+      paintHero(0);
       return;
     }
     paintDeckEmpty(true, act.length);
@@ -375,6 +512,8 @@
     if (stay) feature(rot.code, act, now, false); // pin: heartbeat updates never reconnect
     else feature(act[0].code, act, now, true);
     paintQueue(act, now);
+    var feat = act.filter(function (e) { return e.code === rot.code; })[0] || act[0];
+    paintHero(act.length, feat);
   }
   function tick() {
     var now = Date.now();
@@ -392,7 +531,7 @@
   api.stepRotate = stepRotate;
   api.pickCode = pickCode;
   api.bind = function (fsApi) {
-    F = fsApi || F || root.ZabHiveWallFs || root.ZabHiveWallPending; if (bound || !F || (!doc.getElementById("hiveLiveWall") && !doc.getElementById("hiveLiveTop"))) return false; bound = true;
+    F = fsApi || F || root.ZabHiveWallFs || root.ZabHiveWallPending; if (bound || !F || (!doc.getElementById("hiveLiveWall") && !doc.getElementById("hiveLiveTop") && !heroRoot())) return false; bound = true;
     try {
       var q = F.query ? F.query(F.collection(F.db, COLL), F.limit ? F.limit(60) : undefined) : F.collection(F.db, COLL);
       if (F.query && !F.limit) q = F.query(F.collection(F.db, COLL));
@@ -411,9 +550,10 @@
       if (spotOnScreen) { if (rot.code) startFeed(rot.code); }
       else stopAllFeeds();
     }, { threshold: 0.15 });
-    var top = doc.getElementById("hiveLiveTop"), wall = doc.getElementById("hiveLiveWall");
+    var top = doc.getElementById("hiveLiveTop"), wall = doc.getElementById("hiveLiveWall"), hero = heroRoot();
     if (io && top) io.observe(top);
     if (io && wall) io.observe(wall);
+    if (io && hero) io.observe(hero);
     if (!io) spotOnScreen = true;
     paint();
     return true;
@@ -467,7 +607,8 @@
     Object.keys(pubTimers).forEach(function (c) { unpublishWorkout({ code: c }); });
     clearRotate();
     stopAllFeeds();
+    stopPromo();
   });
-  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", function () { wireFirst(); paint(); if (!bound && (root.ZabHiveWallPending || root.ZabHiveWallFs)) api.bind(root.ZabHiveWallPending || root.ZabHiveWallFs); });
-  else { wireFirst(); paint(); if (!bound && (root.ZabHiveWallPending || root.ZabHiveWallFs)) api.bind(root.ZabHiveWallPending || root.ZabHiveWallFs); }
+  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", function () { wireFirst(); wireHero(); paint(); if (!bound && (root.ZabHiveWallPending || root.ZabHiveWallFs)) api.bind(root.ZabHiveWallPending || root.ZabHiveWallFs); });
+  else { wireFirst(); wireHero(); paint(); if (!bound && (root.ZabHiveWallPending || root.ZabHiveWallFs)) api.bind(root.ZabHiveWallPending || root.ZabHiveWallFs); }
 })(typeof window !== "undefined" ? window : (typeof global !== "undefined" ? global : this));

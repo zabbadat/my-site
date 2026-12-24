@@ -47,6 +47,10 @@ function timers() {
   check("Go live dock is on the push-up / TUT camera (#camWrap)", /id="camWrap"[\s\S]*data-wl="camWrap"[\s\S]*data-wl-go[^>]*>Go live</.test(html));
   check("Go live dock is on the plank camera (#plankWrap)", /id="plankWrap"[\s\S]*data-wl="plankWrap"[\s\S]*data-wl-go[^>]*>Go live</.test(html));
   check("Go live dock is on the breathing camera (#coolingWrap)", /id="coolingWrap"[\s\S]*data-wl="coolingWrap"[\s\S]*data-wl-go[^>]*>Go live</.test(html));
+  check("Hive list switch is checked by default on Breath Equity, push-ups/TUTs, and plank, matching the other docks", ["coolingWrap", "camWrap", "plankWrap", "sqWrap", "zmCamWrap", "zmLiveSlot", "glbCamWrap"].every((id) => {
+    const i = html.indexOf('data-wl="' + id + '"'), chunk = html.slice(i, i + 900);
+    return /data-wl-hive-on checked/.test(chunk);
+  }) && /data-wl="m21Wrap"[\s\S]{0,900}data-wl-hive-on checked/.test(read("mirror21-test.html")));
   check("each dock has Stop live, stream code, viewer count, Share, and the Hive list switch", ["camWrap", "plankWrap", "coolingWrap"].every((id) => {
     const i = html.indexOf('data-wl="' + id + '"'), chunk = html.slice(i, i + 900);
     return /data-wl-stop[^>]*>Stop live</.test(chunk) && /data-wl-code/.test(chunk) && /data-wl-viewers/.test(chunk) && /data-wl-share[^>]*>Share</.test(chunk) && /data-wl-hive/.test(chunk);

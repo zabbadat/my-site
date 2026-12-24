@@ -16,19 +16,19 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Zabbadat™ — Go Live, Prove Non-AI &amp; Gamified Wellness</title>
-  <meta name="description" content="Go live with your brand profile picture covering your face. Prove any real action, train push-ups, plank, TUTs, breath &amp; steps, play Zashers, and earn ZA.">
+  <meta name="description" content="Brand up, face down. Get seen without being seen. Go live with your brand profile picture covering your face, train push-ups, plank, TUTs, breath &amp; steps, play Zashers, and earn ZA.">
   <link rel="canonical" href="https://www.zabbadat.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Zabbadat™">
   <meta property="og:title" content="Zabbadat™ — Go Live, Prove Non-AI &amp; Gamified Wellness">
-  <meta property="og:description" content="Go live with your brand profile picture covering your face. Prove any real action, train push-ups, plank, TUTs, breath &amp; steps, play Zashers, and earn ZA.">
+  <meta property="og:description" content="Brand up, face down. Get seen without being seen. Go live with your brand profile picture covering your face, train push-ups, plank, TUTs, breath &amp; steps, play Zashers, and earn ZA.">
   <meta property="og:url" content="https://www.zabbadat.com/">
   <meta property="og:image" content="https://www.zabbadat.com/og-zd-v2.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Zabbadat™ — Go Live, Prove Non-AI &amp; Gamified Wellness">
-<meta name="twitter:description" content="Go live with your brand profile picture covering your face. Prove any real action, train push-ups, plank, TUTs, breath &amp; steps, play Zashers, and earn ZA.">
+<meta name="twitter:description" content="Brand up, face down. Get seen without being seen. Go live with your brand profile picture covering your face, train push-ups, plank, TUTs, breath &amp; steps, play Zashers, and earn ZA.">
     <meta name="twitter:image" content="https://www.zabbadat.com/og-zd-v2.png">
   <meta name="theme-color" content="#0e1412">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -43,7 +43,7 @@
     "name": "Zabbadat",
     "alternateName": "Zabadat",
     "url": "https://www.zabbadat.com/",
-    "description": "Go live doing any real action with your brand profile picture covering your face, train solo movement practice (breathing, push-ups, plank, TUTs, 10,000 steps), play Zashers, and earn ZA.",
+    "description": "Brand up, face down. Get seen without being seen. Go live with your brand profile picture covering your face, train solo movement practice (breathing, push-ups, plank, TUTs, 10,000 steps), play Zashers, and earn ZA.",
     "publisher": {
       "@id": "https://www.zabbadat.com/#org"
     }
@@ -1488,8 +1488,27 @@ section.hero{padding-bottom:.65rem}
     #live-cameras .card { margin-top: 1rem; }
 
 /* Za Honey: hero tile under the header band and the #za-honey section (owner Nov 29) */
-.zh-hero{display:flex;justify-content:center;padding:1.6rem 1rem 1.4rem;background:#0b0f0e}
+.zh-hero{display:flex;justify-content:center;align-items:center;gap:clamp(.55rem,1.8vw,1.25rem);padding:1.6rem 1rem 1.4rem;background:#0b0f0e;box-sizing:border-box;max-width:100%}
 .zh-powered + .zh-hero{padding:0 1rem .35rem}
+.zh-hero-stage{flex:0 1 280px;width:min(280px,34vw);max-width:100%;min-width:0;background:#0B0D12;border:1px solid rgba(212,160,23,.55);border-radius:14px;padding:.45rem;box-shadow:0 10px 28px rgba(0,0,0,.28);color:#F7F1E6;font-family:Figtree,Outfit,system-ui,sans-serif}
+.zh-hero-screen{position:relative;width:100%;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:#0D0D0D;border:1px solid rgba(212,160,23,.4)}
+.zh-hero-feed,.zh-hero-promo{display:block;width:100%;height:100%;object-fit:contain;background:#0D0D0D}
+.zh-hero-feed[hidden],.zh-hero-promo[hidden],.zh-hero-spot[hidden],.zh-hero-cta[hidden],.zh-hero-mute[hidden],.zh-hero-full[hidden]{display:none}
+.zh-hero-spot{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.28rem;padding:.55rem;text-align:center;cursor:pointer;background:radial-gradient(circle at 50% 20%,rgba(212,160,23,.18),#0B0D12 70%)}
+.zh-hero-spot img{width:52px;height:52px;object-fit:contain;border-radius:10px}
+.zh-hero-spot-title{margin:0;font-weight:800;font-size:.92rem;color:#F2B233}
+.zh-hero-spot-line{margin:0;font-size:.72rem;line-height:1.3;color:#E7D7B0}
+.zh-hero-pill{position:absolute;left:.4rem;bottom:.4rem;display:inline-flex;align-items:center;gap:.25rem;background:rgba(11,13,18,.86);color:#fff;font-size:.64rem;font-weight:800;letter-spacing:.06em;padding:.2rem .4rem;border-radius:999px;border:1px solid #D4A017}
+.zh-hero-pill.is-live{border-color:#ff3b30}
+.zh-hero-tools,.zh-hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin-top:.4rem}
+.zh-hero-tools button,.zh-hero-cta button{min-height:44px;min-width:44px;padding:.3rem .7rem;border-radius:10px;border:1px solid rgba(212,160,23,.7);background:#12151E;color:#F7F1E6;font:700 .78rem/1.2 Figtree,Outfit,system-ui,sans-serif;cursor:pointer}
+.zh-hero-cta .zh-hero-go{background:#D4A017;border-color:#F2B233;color:#0B0D12;font-weight:800}
+.zh-hero-screen:fullscreen,.zh-hero-screen:-webkit-full-screen{width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0;background:#000}
+@media (max-width:700px){
+  .zh-hero{flex-direction:column;align-items:center;gap:.45rem;padding-left:.7rem;padding-right:.7rem}
+  .zh-hero-stage{flex:0 0 auto;width:min(320px,88vw)}
+  .zh-hero .zh-hero-link{margin-top:.15rem}
+}
 .zh-hero + .home-dict{margin-top:0;padding-top:.25rem;padding-bottom:1.15rem;background:#0b0f0e}
 .zh-hero + .promo-banner{margin-top:0}
 .zh-hero-link{display:block;position:relative;width:min(440px,84vw);border-radius:22px;cursor:pointer;line-height:0;transition:transform .15s,filter .15s;margin-top:calc(min(440px, 84vw) * -0.1375 + 10px);margin-bottom:calc(min(440px, 84vw) * -0.1375 + 6px);pointer-events:none}
@@ -1712,10 +1731,30 @@ try{
 
   <p class="zh-powered"><span>Powered by:</span></p>
   <div class="zh-hero">
+    <div class="zh-hero-stage" id="zhHeroStage" data-mode="promo" aria-label="Hive live stream and Zabbadat highlights">
+      <div class="zh-hero-screen">
+        <video class="zh-hero-feed" playsinline muted autoplay hidden aria-label="Live face-covered Hive stream"></video>
+        <video class="zh-hero-promo" playsinline muted loop hidden aria-label="Zabbadat promo clip"></video>
+        <div class="zh-hero-spot">
+          <img src="/za-honey-tile.png" width="52" height="52" alt="" decoding="async">
+          <p class="zh-hero-spot-title">Za Honey</p>
+          <p class="zh-hero-spot-line">Brand up, face down.</p>
+        </div>
+        <span class="zh-hero-pill is-promo">Zabbadat</span>
+      </div>
+      <div class="zh-hero-tools">
+        <button type="button" class="zh-hero-mute" hidden aria-pressed="false">Unmute</button>
+        <button type="button" class="zh-hero-full">Fullscreen</button>
+      </div>
+      <div class="zh-hero-cta">
+        <button type="button" class="zh-hero-go">Go live</button>
+        <button type="button" class="zh-hero-slot">Schedule slot</button>
+      </div>
+    </div>
     <a class="zh-hero-link" href="#za-honey" aria-label="Za Honey: jump to the Za Honey section"><picture><source srcset="/za-honey-tile.webp" type="image/webp"><img src="/za-honey-tile.png" width="800" height="800" alt="Za Honey shirt: gold Za periodic tile with the ZD mark, all natural, local." fetchpriority="high" decoding="async"></picture></a>
   </div>
   <div class="zh-title" id="zhTitle">
-    <div class="eyebrow">Movement · Breath · 10,000 steps</div>
+    <div class="eyebrow">Movement · <span class="zh-brand-word">Brand</span> · Breath · 10,000 steps</div>
     <h1><span class="za-gold">Za</span>bbadat — health equity, gamified wellness, where real unaffiliated AI movement resides to go live &amp; grow your hive.</h1>
     <p class="zh-sub">Track &amp; promote your movement — build your brand</p>
     <div class="zh-logo-band" id="zhLogoSlot" role="img" aria-label="Zabbadat activities">
@@ -1741,7 +1780,7 @@ try{
     <button type="button" class="proof-fs-close" id="proofFsClose" aria-label="Close full-screen picture">&times;</button>
     <figure class="proof-fs-fig">
       <img id="proofFsImg" src="/zd-square.png" width="1024" height="1024" alt="Your brand profile picture" decoding="async">
-      <figcaption class="proof-fs-text"><p class="proof-fs-head" id="proofFsHead">Proof of humanity over AI</p><p class="proof-fs-sub" id="proofFsSub">Proof of any action</p></figcaption>
+      <figcaption class="proof-fs-text"><p class="proof-fs-head" id="proofFsHead">Proof of humanity over AI</p><p class="proof-fs-sub" id="proofFsSub">Brand up, face down. Get seen without being seen.</p></figcaption>
     </figure>
   </div>
   <section class="zh-prove-section" id="proveSection" aria-label="Prove it non-robot live stream">
@@ -1775,14 +1814,40 @@ try{
     <div class="hlw-plate">
       <div class="hlw-head">
         <span class="hlw-onair" aria-hidden="true"><span class="hlw-dot"></span>Live</span>
-        <h2 id="hltTitle" class="hlw-title">Live from the hive</h2>
+        <h2 id="hltTitle" class="hlw-title">Brand up, face down. Get seen without being seen.</h2>
         <span class="hlw-count" id="hltCount" hidden></span>
       </div>
-      <p class="hlw-lead">Live face-covered streams play here automatically. When several members are live, the featured feed rotates. Minimize if you want, or unmute to hear it.</p>
+      <p class="hlw-lead">Brand up, face down. Live face-covered streams play here automatically. When several members are live, the featured feed rotates. Instant Go live still works whenever the stage is open, or reserve a 10-minute slot below.</p>
       <div class="hlw-spot hlw-card" id="hltSpot" hidden></div>
       <div class="hlw-empty" id="hltEmpty">
         <p class="hlw-empty-text">No one is live in the Hive right now. Be the first to go live.</p>
         <button type="button" class="hlw-first" id="hltFirstBtn">Go live, grow your hive</button>
+      </div>
+      <div class="hive-slots" id="hiveSlots">
+        <div class="hs-head">
+          <h3 id="hiveSlotsTitle">Schedule a 10-min live slot</h3>
+          <p class="hs-lead">Reserve an open 10-minute spotlight on the Hive stage. Times show in your local time. Instant Go live still works whenever the stage is open.</p>
+        </div>
+        <div class="hs-list" id="hiveSlotsList" role="list"></div>
+        <p class="hs-pick" id="hiveSlotsPick"></p>
+        <label class="hs-kind-lbl" for="hiveSlotsKind">Movement</label>
+        <select id="hiveSlotsKind" class="hs-kind">
+          <option value="prove">Proof</option>
+          <option value="breath">Breathing</option>
+          <option value="tuts">TUTS / push-ups</option>
+          <option value="plank">Plank</option>
+          <option value="squats">Gyatt Squats</option>
+          <option value="limbo">Limbo Battles</option>
+          <option value="zashers">Zashers</option>
+          <option value="mirror21">Mirror-21</option>
+          <option value="steps">Step Equity</option>
+        </select>
+        <div class="hs-actions">
+          <button type="button" class="hs-reserve" id="hiveSlotsReserve">Reserve</button>
+          <button type="button" class="hs-cancel" id="hiveSlotsCancel" hidden>Cancel</button>
+          <button type="button" class="hs-signin" id="hiveSlotsSignIn">Sign in to reserve a slot</button>
+        </div>
+        <p class="hs-note" id="hiveSlotsNote" role="status" aria-live="polite"></p>
       </div>
     </div>
   </section>
@@ -1797,7 +1862,25 @@ try{
   #hiveLiveTop .hlw-onair{display:inline-flex;align-items:center;gap:.4rem;background:#0B0D12;color:#F7F1E6;border:1px solid #ff3b30;border-radius:999px;padding:.28rem .55rem;font-family:Figtree,Outfit,system-ui,sans-serif;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;line-height:1}
   #hiveLiveTop[data-live-count="0"] .hlw-onair{display:none}
   #hiveLiveTop .hlw-dot{display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:#ff3b30;box-shadow:0 0 8px #ff3b30}
-  #hiveLiveTop .hlw-title{margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:1.45rem;line-height:1.15;color:#F7F1E6}
+  #hiveLiveTop .hlw-title{margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(.92rem,2.4vw,1.28rem);line-height:1.2;color:#F7F1E6;white-space:nowrap}
+  #hiveLiveTop .hive-slots{margin:.85rem 0 0;padding:.75rem .8rem .85rem;background:#0B0D12;border:1px solid rgba(212,160,23,.4);border-radius:12px}
+  #hiveLiveTop .hs-head h3{margin:0 0 .25rem;font-family:Fraunces,Georgia,serif;font-size:1.05rem;color:#F2B233}
+  #hiveLiveTop .hs-lead{margin:0 0 .6rem;font-size:.84rem;line-height:1.4;color:#E7D7B0}
+  #hiveLiveTop .hs-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:.4rem}
+  #hiveLiveTop .hs-slot{display:flex;flex-direction:column;align-items:flex-start;gap:.12rem;min-height:44px;padding:.4rem .5rem;border-radius:10px;border:1px solid rgba(212,160,23,.45);background:#12151E;color:#F7F1E6;font:700 .78rem/1.2 Figtree,Outfit,system-ui,sans-serif;cursor:pointer;text-align:left}
+  #hiveLiveTop .hs-slot.is-sel{box-shadow:0 0 0 2px #F2B233}
+  #hiveLiveTop .hs-slot.is-booked{opacity:.72}
+  #hiveLiveTop .hs-slot.is-yours{border-color:#F2B233}
+  #hiveLiveTop .hs-state{font-size:.68rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#F2B233}
+  #hiveLiveTop .hs-label{font-size:.68rem;font-weight:600;color:#E7D7B0}
+  #hiveLiveTop .hs-pick{margin:.5rem 0 .35rem;font-size:.82rem;color:#F7F1E6}
+  #hiveLiveTop .hs-kind-lbl{display:block;margin:.15rem 0 .2rem;font-size:.75rem;font-weight:700;color:#F2B233}
+  #hiveLiveTop .hs-kind{min-height:44px;width:100%;max-width:18rem;border-radius:10px;border:1px solid rgba(212,160,23,.55);background:#12151E;color:#F7F1E6;font:600 .9rem Figtree,Outfit,system-ui,sans-serif;padding:.35rem .55rem}
+  #hiveLiveTop .hs-actions{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.55rem}
+  #hiveLiveTop .hs-actions button{min-height:44px;padding:.4rem .9rem;border-radius:10px;border:1px solid #F2B233;background:#D4A017;color:#0B0D12;font:800 .9rem Figtree,Outfit,system-ui,sans-serif;cursor:pointer}
+  #hiveLiveTop .hs-cancel,#hiveLiveTop .hs-signin{background:#12151E;color:#F7F1E6;border-color:rgba(212,160,23,.7)}
+  #hiveLiveTop .hs-note{margin:.45rem 0 0;min-height:1.2em;font-size:.8rem;color:#E7D7B0}
+  @media (max-width:480px){#hiveLiveTop .hlw-title{white-space:normal;font-size:.95rem}}
   #hiveLiveTop .hlw-count{margin-left:auto;font-family:Figtree,Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:.82rem;font-weight:700;color:#F2B233;border:1px solid rgba(212,160,23,.55);border-radius:999px;padding:.22rem .55rem;background:#0B0D12}
   #hiveLiveTop .hlw-lead{margin:.6rem 0 .8rem;font-size:.92rem;line-height:1.45;color:#E7D7B0}
   #hiveLiveTop .hlw-spot{margin:0}
@@ -1826,7 +1909,7 @@ try{
   #hiveLiveTop .hlw-empty-text{margin:0;font-size:.95rem;font-weight:600;color:#F7F1E6}
   #hiveLiveTop .hlw-first{min-height:44px;padding:.5rem 1.05rem;border-radius:10px;background:#D4A017;border:1px solid #F2B233;color:#0B0D12;font:800 1rem/1.2 Figtree,Outfit,system-ui,sans-serif;cursor:pointer}
   @media (max-width:767px){#hiveLiveTop .lfh-banner{flex-direction:column;gap:.45rem;padding:.85rem 4vw .55rem}#hiveLiveTop .lfh-mark{width:48px}#hiveLiveTop .lfh-mark-right{display:none}#hiveLiveTop .lfh-banner .lfh-text{font-size:clamp(2.3rem,13vw,3.4rem)}}
-  @media (max-width:480px){#hiveLiveTop.hlt{padding:.85rem 4% 1.15rem}#hiveLiveTop .hlw-title{font-size:1.25rem}#hiveLiveTop .hlw-count{margin-left:0}}
+  @media (max-width:480px){#hiveLiveTop.hlt{padding:.85rem 4% 1.15rem}#hiveLiveTop .hlw-count{margin-left:0}}
   @media (min-width:900px){
     #hiveLiveTop .hlw-spot{display:grid;grid-template-columns:minmax(280px,1.15fr) minmax(240px,.85fr);gap:.7rem;align-items:start}
     #hiveLiveTop .hlw-spot .hlw-stage{aspect-ratio:16/9;max-height:280px;background:#0D0D0D}
@@ -1842,14 +1925,14 @@ try{
       <div class="bpp-room-pic"><img id="bppRoomImg" src="/zd-square.png" width="512" height="512" alt="Your brand profile picture" decoding="async"></div>
       <div class="bpp-room-copy">
         <h2 id="bppRoomTitle">Brand profile pics</h2>
-        <p class="bpp-room-lead" id="bppRoomLead">Pick the picture that covers your face on camera. Your pictures on every camera if you're recorded.</p>
+        <p class="bpp-room-lead" id="bppRoomLead">Brand up, face down. Pick the picture that covers your face on camera so you can get seen without being seen. Your pictures on every camera if you're recorded.</p>
         <button type="button" class="bpp-room-btn" id="bppSelectHere" aria-controls="bpp" aria-expanded="false">brand profile picture select here</button>
       </div>
     </div>
   <section id="bppSection" class="bpp-section" hidden>
     <div class="card bpp" id="bpp" aria-labelledby="bppTitle" hidden>
       <h2 id="bppTitle"><span data-bpp-label></span> <span class="bpp-badge" data-bpp-acronym aria-hidden="true"></span></h2>
-      <p class="bpp-lead"><span data-bpp-label></span>: pick the picture that covers your face on camera. Your pick shows on every camera, in your recorded clips and on your profile.</p>
+      <p class="bpp-lead"><span data-bpp-label></span>: Brand up, face down. Pick the picture that covers your face on camera. Your pick shows on every camera, in your recorded clips and on your profile. Get seen without being seen.</p>
       <p class="bpp-locked" id="bppLocked" hidden><span data-bpp-label></span> with your own pictures is a members-only perk right now. You can still pick a built-in one.</p>
       <div class="bpp-viewer">
         <button class="bpp-arrow" id="bppPrev" type="button" aria-label="Previous picture">&#8249;</button>
@@ -2119,7 +2202,7 @@ try{
         <h2 id="hlwTitle" class="hlw-title">Live from the hive</h2>
         <span class="hlw-count" id="hlwCount" hidden></span>
       </div>
-      <p class="hlw-lead">Live face-covered streams play here automatically. When several members are live, the featured feed rotates. Minimize if you want, or unmute to hear it.</p>
+      <p class="hlw-lead">Brand up, face down. Live face-covered streams play here automatically. When several members are live, the featured feed rotates. Get seen without being seen.</p>
       <div class="hlw-spot hlw-card" id="hlwSpot" hidden></div>
       <ul class="hlw-list" id="hlwList" hidden></ul>
       <div class="hlw-empty" id="hlwEmpty">
@@ -2560,7 +2643,7 @@ html.zab-cooling-fs #pinHead,html.zab-cooling-fs nav,html.zab-cooling-fs #sessio
               <div>CODE <code data-wl-code>-----</code> · <span data-wl-viewers>0 viewers</span></div>
               <div class="wl-link" data-wl-link></div>
               <button type="button" class="wl-btn" data-wl-share>Share</button>
-              <label class="wl-hive" data-wl-hive hidden><input type="checkbox" data-wl-hive-on> List on Hive live</label>
+              <label class="wl-hive" data-wl-hive hidden><input type="checkbox" data-wl-hive-on checked> List on Hive live</label>
               <p class="wl-status" data-wl-status role="status" aria-live="polite"></p>
             </div>
           </div>
@@ -3205,6 +3288,8 @@ html.proof-fs-open,html.proof-fs-open body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.zh-prove-section .btn.zh-prove{transition:none}.zh-prove-section .btn.zh-prove:hover{transform:none}}
 .zh-title .zh-sub{margin:.6rem 0 0;font-size:clamp(.72rem,3.6vw,1.3rem);line-height:1.4;color:rgba(235,240,236,.78)}
 .zh-title .eyebrow{font-size:4.62vw;letter-spacing:.12em;opacity:.95;margin-bottom:.5rem;white-space:nowrap;text-align:center;width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
+.zh-title .eyebrow .zh-brand-word{color:#D4A017!important;font-weight:800;letter-spacing:.14em}
+@media (max-width:480px){.zh-title .eyebrow{white-space:normal;letter-spacing:.08em;font-size:clamp(.68rem,3.5vw,.92rem);line-height:1.35;padding:0 .4rem;box-sizing:border-box}}
 /* Dec 21 (owner): icon band above the proof / prove block larger, bolder and spread across the full length. */
 .zh-title .zh-logo-band{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:clamp(10px,3vw,48px);width:100%;max-width:1180px;margin:.8rem auto .4rem;padding:0 clamp(2px,1vw,12px);box-sizing:border-box;color:#fff}
 .zh-title .zh-logo-band > svg.tile-ic{display:block;flex:none;width:clamp(42px,13.2vw,112px);height:clamp(42px,13.2vw,112px);stroke-width:3}
@@ -3367,7 +3452,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
           <div>CODE <code data-wl-code>-----</code> · <span data-wl-viewers>0 viewers</span></div>
           <div class="wl-link" data-wl-link></div>
           <button type="button" class="wl-btn" data-wl-share>Share</button>
-          <label class="wl-hive" data-wl-hive hidden><input type="checkbox" data-wl-hive-on> List on Hive live</label>
+          <label class="wl-hive" data-wl-hive hidden><input type="checkbox" data-wl-hive-on checked> List on Hive live</label>
           <p class="wl-status" data-wl-status role="status" aria-live="polite"></p>
         </div>
       </div>
@@ -3534,7 +3619,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
           <div>CODE <code data-wl-code>-----</code> · <span data-wl-viewers>0 viewers</span></div>
           <div class="wl-link" data-wl-link></div>
           <button type="button" class="wl-btn" data-wl-share>Share</button>
-          <label class="wl-hive" data-wl-hive hidden><input type="checkbox" data-wl-hive-on> List on Hive live</label>
+          <label class="wl-hive" data-wl-hive hidden><input type="checkbox" data-wl-hive-on checked> List on Hive live</label>
           <p class="wl-status" data-wl-status role="status" aria-live="polite"></p>
         </div>
       </div>
@@ -4060,6 +4145,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
   <script src="/limbo-page.js" defer></script>
   <script src="/limbo-battle.js"></script>
   <script src="/hive-live-wall.js"></script>
+  <script src="/hive-slots.js"></script>
   <script type="module">
     const PHONE_GIS_HASH = (typeof location !== "undefined" && location.hash) || "";
     const PHONE_GIS_SEARCH = (typeof location !== "undefined" && location.search) || "";
@@ -9645,6 +9731,12 @@ try {
   if (window.ZabHiveWall && window.ZabHiveWall.bind) window.ZabHiveWall.bind(window.ZabHiveWallFs);
   else window.ZabHiveWallPending = window.ZabHiveWallFs;
 } catch (e) { window.ZabHiveWallPending = window.ZabHiveWallFs; }
+window.ZabHiveSlotsFs = { db, auth, collection, query, where, onSnapshot, doc, setDoc, deleteDoc, getDoc, getDocs, serverTimestamp };
+try {
+  if (window.ZabHiveSlots && window.ZabHiveSlots.bind) window.ZabHiveSlots.bind(window.ZabHiveSlotsFs);
+  else window.ZabHiveSlotsPending = window.ZabHiveSlotsFs;
+} catch (e) { window.ZabHiveSlotsPending = window.ZabHiveSlotsFs; }
+onAuthStateChanged(auth, (u) => { try { if (window.ZabHiveSlots && window.ZabHiveSlots.setUser) window.ZabHiveSlots.setUser(u); } catch (e) {} });
 </script>
 <p id="prHitToast" hidden role="status" aria-live="polite">PR hit, one <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> earned.</p>
 

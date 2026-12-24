@@ -32,6 +32,15 @@
   var COVERS = ["bpp", "logo"]; // Brand Profile Picture pick, else the built-in Zabbadat logo (never the Google/X photo)
   var FACE = /^(nose|left_eye|right_eye|left_ear|right_ear)$/;
   function actionLabel() { return "Any real action"; }
+  function wallLabel() {
+    var a = actionLabel();
+    if (typeof a === "string") {
+      a = a.replace(/[<>]/g, "").trim();
+      if (a && a !== "Any real action" && a.length <= 40) return a.slice(0, 40);
+    }
+    return "Proof";
+  }
+  function wallKind() { return "prove"; }
   function genCode(rand) { var s = "", r = rand || Math.random; for (var i = 0; i < CODE_LEN; i++) s += ALPHABET[Math.floor(r() * ALPHABET.length) % ALPHABET.length]; return s; }
   function isValidCode(s) { if (typeof s !== "string" || s.length !== CODE_LEN) return false; for (var i = 0; i < s.length; i++) if (ALPHABET.indexOf(s[i]) < 0) return false; return true; }
   function watchCodeFromUrl(search) { var m = /[?&]watch=([A-Za-z0-9]+)/.exec(search || ""); var c = m ? m[1].toUpperCase() : ""; return isValidCode(c) ? c : ""; }
@@ -460,7 +469,7 @@
     watchCodeFromUrl: watchCodeFromUrl, watchLink: watchLink, coverFor: coverFor, createGate: createGate, createCoverMotion: createCoverMotion, coverChoice: coverChoice, okPic: okPic, fmtClock: fmtClock,
     firestoreSig: firestoreSig, localSig: localSig, etStamp: etStamp,
     SHARE_TEXT: SHARE_TEXT, WALL_COLL: WALL_COLL, WALL_HEARTBEAT_MS: WALL_HEARTBEAT_MS, CLIP_FPS: CLIP_FPS, CLIP_VIDEO_BPS: CLIP_VIDEO_BPS, CLIP_AUDIO_BPS: CLIP_AUDIO_BPS, CLIP_MAX_BYTES: CLIP_MAX_BYTES, sharePlan: sharePlan, sharePayload: sharePayload, clipSupported: clipSupported,
-    pickClipType: pickClipType, clipFileName: clipFileName, clipTracks: clipTracks, canShareClipFile: canShareClipFile, isShareCancel: isShareCancel, wallPicFrom: wallPicFrom, platformShareUrl: platformShareUrl,
+    pickClipType: pickClipType, clipFileName: clipFileName, clipTracks: clipTracks, canShareClipFile: canShareClipFile, isShareCancel: isShareCancel, wallPicFrom: wallPicFrom, wallLabel: wallLabel, wallKind: wallKind, platformShareUrl: platformShareUrl,
     BCAST: BCAST, WHIP_FN: WHIP_FN, WHIP_RETRY: WHIP_RETRY,
     normalizeBcastMode: normalizeBcastMode, PLATS: PLATS, normalizePlats: normalizePlats, togglePlat: togglePlat, externalDests: externalDests, relayUrlFor: relayUrlFor, platsMode: platsMode, backoffMs: backoffMs, isProveWhipUrl: isProveWhipUrl, whipHealthLabel: whipHealthLabel, createWhipSupervisor: createWhipSupervisor };
   if (isNode) module.exports = api;
@@ -976,7 +985,7 @@
     var code = S.code;
     if (S.wallCode === code) { wallBeat(); return; }
     S.wallCode = code;
-    Promise.resolve().then(function () { return F.setDoc(F.doc(F.db, WALL_COLL, code), { uid: uid, code: code, pic: wallPic(), viewers: Math.max(0, Math.floor(S.viewers || 0)), startedAt: F.serverTimestamp(), updatedAt: F.serverTimestamp() }); })
+    Promise.resolve().then(function () { return F.setDoc(F.doc(F.db, WALL_COLL, code), { uid: uid, code: code, pic: wallPic(), viewers: Math.max(0, Math.floor(S.viewers || 0)), startedAt: F.serverTimestamp(), updatedAt: F.serverTimestamp(), label: wallLabel(), kind: wallKind() }); })
       .then(function () { if (S.wallCode !== code) { wallDelete(code); return; } clearInterval(S.wallT); S.wallT = setInterval(wallBeat, WALL_HEARTBEAT_MS); },
         function (err) { if (S.wallCode === code) S.wallCode = ""; note("liveNote", "You're live. Anyone with the link can watch. Your face stays covered. (Hive live wall listing failed: " + ((err && err.message) || "write rejected") + ")"); });
   }
