@@ -68,21 +68,35 @@ check("hero video block sits left of the Za Honey emblem, with mute, fullscreen,
   idx.indexOf('id="zhHeroStage"') < idx.indexOf('class="zh-hero-link"')
   && /class="zh-hero-feed"/.test(idx) && /class="zh-hero-mute"/.test(idx) && /class="zh-hero-full"/.test(idx) && /class="zh-hero-go">Go live</.test(idx) && /class="zh-hero-slot">Schedule slot</.test(idx));
 check("hero mode is live when anyone is live, otherwise promo", H.heroMode(0) === "promo" && H.heroMode(2) === "live");
-check("promo playlist covers the Zabbadat showcase spots and skips empty MP4 slots",
-  ["Za Honey", "Host a Hive", "Breath Equity", "Zashers", "Gyatt Squats", "Limbo Battles", "Mirror-21", "TUTs", "Step Equity"].every((t) => H.PROMO_PLAYLIST.some((x) => x.title === t))
+check("promo playlist is five distinct hooks and skips empty MP4 slots",
+  H.PROMO_PLAYLIST.length === 5
+  && ["Go live with your face covered", "Reserve a 10-minute slot on the Hive schedule", "Host a hive of your own", "Za Honey — all natural, local", "Advertise on the Hive"].every((t) => H.PROMO_PLAYLIST.some((x) => x.title === t))
+  && H.PROMO_PLAYLIST.some((x) => x.href === "mailto:zabbadat@gmail.com")
   && H.playablePromo([{ type: "mp4", src: "" }, { type: "spot", title: "Za Honey" }]).length === 1
-  && H.nextPromoIndex(8, 9) === 0);
+  && H.nextPromoIndex(4, 5) === 0);
 check("hive-live-wall paints the hero stage and attaches the live feed there", /function paintHero\(/.test(wall) && /zh-hero-feed/.test(wall) && /heroMode\(liveCount\)/.test(wall) && /zhHeroStage/.test(wall));
 
 check("#hltTitle is the Brand up, face down line, not the duplicate Live from the hive subheading",
   /<h2 id="hltTitle" class="hlw-title">Brand up, face down\. Get seen without being seen\.<\/h2>/.test(idx)
   && !/<h2 id="hltTitle" class="hlw-title">Live from the hive<\/h2>/.test(idx));
-check("BPP room and picker copy carry Brand up, face down / Get seen without being seen",
-  /id="bppRoomLead">Brand up, face down\./.test(idx) && /Get seen without being seen/.test(idx) && /Brand up, face down/.test(rd("bpp.js") + idx));
+check("BPP descriptions stay practical and do not echo the hive slogan twice",
+  /id="bppRoomLead">Pick the picture that covers your face on camera\./.test(idx)
+  && /class="bpp-lead"><span data-bpp-label><\/span>: pick the picture that covers your face on camera\./.test(idx)
+  && !/id="bppRoomLead">Brand up, face down\./.test(idx));
 check("/prove title, subtitle, and meta replace Proof of any action",
   /Brand up, face down/.test(page) && /Get seen without being seen/.test(page) && !/Proof of any action/.test(page));
 check("llms.txt and home SEO descriptions carry the new positioning",
-  /Brand up, face down/.test(llms) && /Get seen without being seen/.test(llms) && /Brand up, face down/.test(idx) && /Get seen without being seen/.test(idx));
+  /Brand up, face down/.test(llms) && /Get seen without being seen/.test(llms) && /Brand up, face down/.test(idx)
+  && /What does "Brand up, face down" mean\?/.test(llms) && /How do 10-minute Hive live slots work\?/.test(llms) && /Does my camera stay private until I go live\?/.test(llms));
+check("home and prove titles, sitemap, and default-on Hive listing copy are updated",
+  /<title>Zabbadat™ — Brand Up, Face Down: Go Live &amp; Prove Non-AI<\/title>/.test(idx)
+  && /<title>Go Live Face-Covered — Brand Up, Face Down \| Zabbadat<\/title>/.test(page)
+  && /<loc>https:\/\/www\.zabbadat\.com\/prove<\/loc>/.test(rd("sitemap.xml"))
+  && /<lastmod>2026-12-23<\/lastmod>/.test(rd("sitemap.xml"))
+  && /Listed on the Hive schedule/.test(idx)
+  && /Come back then and tap Go live/.test(slotsJs)
+  && /You're listed on the Hive live wall\. Uncheck to stay link-only\./.test(rd("workout-live.js"))
+  && /white-space:normal;text-wrap:balance/.test(idx));
 check("brand spelling is Zabbadat only in the new user-facing files", !/Pona/i.test(idx + page + llms + slotsJs + wall) && !/Zabadat/.test(slotsJs + wall.replace(/alternateName": "Zabadat"/g, "")));
 
 async function browser() {
@@ -122,6 +136,8 @@ async function browser() {
           promoShown: !!(stage && stage.querySelector(".zh-hero-spot") && !stage.querySelector(".zh-hero-spot").hidden),
           liveHidden: !!(stage && stage.querySelector(".zh-hero-feed") && stage.querySelector(".zh-hero-feed").hidden),
           cta: !!(stage && stage.querySelector(".zh-hero-go") && stage.querySelector(".zh-hero-slot")),
+          promoFullHidden: !!(stage && stage.querySelector(".zh-hero-full") && stage.querySelector(".zh-hero-full").hidden),
+          eyebrowFits: (() => { const el = document.querySelector(".zh-title .eyebrow"); if (!el) return false; const r = el.getBoundingClientRect(); return r.left >= 8 && r.right <= window.innerWidth - 8 && el.scrollWidth <= el.clientWidth + 1; })(),
           leftOfEmblem: !!(sr && er && (window.innerWidth <= 700 ? sr.bottom <= er.top + 8 : sr.right <= er.left + 8)),
           eyebrow: eyebrow && eyebrow.textContent.replace(/\s+/g, " ").trim(),
           brandColor: brand && getComputedStyle(brand).color,
@@ -133,7 +149,7 @@ async function browser() {
       });
       check("browser " + vp.name + ": hero promo fallback, Brand eyebrow, slot picker, checked docks, no overflow",
         (vp.w === 390 ? !home.overflow : home.heroFits) && home.mode === "promo" && home.promoShown && home.liveHidden && home.cta && home.leftOfEmblem
-        && home.eyebrow === "Movement · Brand · Breath · 10,000 steps" && home.brandColor === "rgb(212, 160, 23)"
+        && home.eyebrow === "Movement · Brand · Breath · 10,000 steps" && home.brandColor === "rgb(212, 160, 23)" && home.promoFullHidden && home.eyebrowFits
         && home.title === "Brand up, face down. Get seen without being seen."
         && home.slotCount >= 12 && home.signIn && home.docks.every((d) => d.checked && d.go),
         JSON.stringify(home));
@@ -183,7 +199,7 @@ async function browser() {
       title: document.title,
       overflow: document.documentElement.scrollWidth > window.innerWidth + 1
     }));
-    check("browser: /prove shows Brand up, face down positioning and no overflow", prove.sub === "Brand up, face down. Get seen without being seen." && /Brand up, face down/.test(prove.title) && !prove.overflow, JSON.stringify(prove));
+    check("browser: /prove shows Brand up, face down positioning and no overflow", prove.sub === "Brand up, face down. Get seen without being seen." && /Brand Up, Face Down/.test(prove.title) && !prove.overflow, JSON.stringify(prove));
     check("browser: no page errors on prove", errs2.length === 0, errs2.join(" | "));
 
     const c3 = await b.newContext({ viewport: { width: 390, height: 844 } });

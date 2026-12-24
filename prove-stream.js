@@ -432,7 +432,7 @@
 
 
   // ---- Dec 21 (local): Share link, Save clip, Hive live wall helpers (pure; unit-tested) ----
-  var SHARE_TEXT = "Watch my face-covered live stream on Zabbadat";
+  var SHARE_TEXT = "Watch my face-covered live stream on Zabbadat. Brand up, face down.";
   var WALL_COLL = "hiveLive", WALL_HEARTBEAT_MS = 20000, CLIP_FPS = 30, CLIP_VIDEO_BPS = 1800000, CLIP_AUDIO_BPS = 96000, CLIP_MAX_BYTES = 150 * 1024 * 1024; // Dec 21 (owner): social-clip compression (~14 MB/min) and a 150 MB on-device memory cap
   // Share the watch link: native share sheet when the browser has navigator.share, else copy the link.
   function sharePlan(nav) { return nav && typeof nav.share === "function" ? "share" : "copy"; }

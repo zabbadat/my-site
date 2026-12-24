@@ -273,7 +273,7 @@
       if (v.row.pic) row.pic = v.row.pic;
       await F.setDoc(F.doc(F.db, COLL, picked.id), row);
       rows[picked.id] = row;
-      say("Reserved " + localSlotLabel(picked.startAt) + " for " + mv.label + ". Instant Go live still works if the stage is open.");
+      say("Reserved " + localSlotLabel(picked.startAt) + " for " + mv.label + ". Come back then and tap Go live.");
     } catch (e) {
       say("Couldn't reserve that slot. It may have just been booked.");
       await loadRows();

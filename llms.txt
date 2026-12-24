@@ -5,7 +5,7 @@ Zabbadat is a marketing and movement platform: show yourself and promote your br
 
 Zabbadat runs a two-layer model built around breath, movement, and real human proof:
 
-1. **Go Live — Brand up, face down**: Broadcast any real action on camera with your brand profile picture covering your face the whole time. Opt in to the Hive live wall, reserve a 10-minute live slot, share watch links or face-covered clips, or push to YouTube via relay.
+1. **Go Live — Brand up, face down**: Broadcast any real action on camera with your brand profile picture covering your face the whole time. Hive live listing is on by default; uncheck to stay link-only. Reserve a 10-minute live slot, share watch links or face-covered clips, or push to YouTube via relay.
 2. **The Practice — Solo Stats & Self-Documentation**: Train solo on breathing movement, push-ups, plank, time under tension (TUTs), and 10,000 daily steps to stack personal records and earn ZA, with opt-in Go Live right inside the workout cameras.
 
 **Also on Zabbadat — Zashers**: Live-action lawn game (yard game stays washers).
@@ -18,3 +18,8 @@ Zabbadat runs a two-layer model built around breath, movement, and real human pr
 - Push-Up TUTs: https://www.zabbadat.com/tut
 - Plank: https://www.zabbadat.com/plank
 - How It Works: https://www.zabbadat.com/how-it-works
+
+## FAQ
+- **What does "Brand up, face down" mean?** Show yourself and promote your brand live while your brand profile picture covers your face.
+- **How do 10-minute Hive live slots work?** Signed-in members reserve an open 10-minute window on the Hive schedule. Instant Go live still works whenever the stage is open.
+- **Does my camera stay private until I go live?** Yes. Movement stays on your device until you tap Go live. Hive listing is on by default then; uncheck to stay link-only.

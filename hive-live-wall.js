@@ -55,15 +55,11 @@
 
   // Modular hero playlist: drop in MP4 clips, old replays, or advertiser spots. Empty src is skipped.
   var PROMO_PLAYLIST = [
-    { type: "spot", id: "za-honey", title: "Za Honey", line: "Brand up, face down.", href: "#za-honey", pic: "/za-honey-tile.png" },
-    { type: "spot", id: "host-hive", title: "Host a Hive", line: "Grow your hive.", href: "#host-hive", pic: "/zd-square.png" },
-    { type: "spot", id: "breath", title: "Breath Equity", line: "Get seen without being seen.", href: "#cooling-box", pic: "/zd-square.png" },
-    { type: "spot", id: "zashers", title: "Zashers", line: "Brand up, face down.", href: "#battles-hub", pic: "/zd-square.png" },
-    { type: "spot", id: "squats", title: "Gyatt Squats", line: "Get seen without being seen.", href: "#squats", pic: "/zd-square.png" },
-    { type: "spot", id: "limbo", title: "Limbo Battles", line: "Brand up, face down.", href: "#limbobattles", pic: "/zd-square.png" },
-    { type: "spot", id: "mirror21", title: "Mirror-21", line: "Get seen without being seen.", href: "/mirror21-test.html", pic: "/zd-square.png" },
-    { type: "spot", id: "tuts", title: "TUTs", line: "Brand up, face down.", href: "#push", pic: "/zd-square.png" },
-    { type: "spot", id: "steps", title: "Step Equity", line: "Get seen without being seen.", href: "#steps", pic: "/zd-square.png" }
+    { type: "spot", id: "go-live", title: "Go live with your face covered", line: "Brand up, face down.", href: "/prove.html", pic: "/zd-square.png" },
+    { type: "spot", id: "slot", title: "Reserve a 10-minute slot on the Hive schedule", line: "Pick an open window, then tap Go live.", href: "#hiveSlots", pic: "/zd-square.png" },
+    { type: "spot", id: "host-hive", title: "Host a hive of your own", line: "Grow your hive.", href: "#host-hive", pic: "/zd-square.png" },
+    { type: "spot", id: "za-honey", title: "Za Honey — all natural, local", line: "Brand up, face down.", href: "#za-honey", pic: "/za-honey-tile.png" },
+    { type: "spot", id: "advertise", title: "Advertise on the Hive", line: "Get seen without being seen.", href: "mailto:zabbadat@gmail.com", pic: "/zd-square.png" }
   ];
   var PROMO_MS = 6000;
   function playablePromo(list) {
@@ -432,7 +428,7 @@
     if (liveVid) { liveVid.hidden = true; liveVid.srcObject = null; }
     if (pill) { pill.hidden = false; pill.textContent = "Zabbadat"; pill.classList.add("is-promo"); pill.classList.remove("is-live"); }
     if (mute) mute.hidden = true;
-    if (full) full.hidden = false;
+    if (full) full.hidden = true;
     if (cta) cta.hidden = false;
     var items = playablePromo();
     if (!items.length) {
@@ -444,6 +440,7 @@
     var item = items[heroUi.idx];
     if (item.type === "mp4" && promoVid) {
       if (spot) spot.hidden = true;
+      if (full) full.hidden = false;
       promoVid.hidden = false;
       promoVid.muted = true;
       promoVid.loop = items.length === 1;
