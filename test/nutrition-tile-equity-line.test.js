@@ -19,29 +19,43 @@ const approach = html.indexOf('<section id="approach">');
 const practice = html.indexOf('id="practiceLine"');
 const claim = html.indexOf("Pitch Zashers, walk your steps, claim your free starter pack");
 
-check("one logo strip in the top hero (after #playEarn10k, before Powered by), exact home-line, no second copy under tiles",
-  art > 0 && ten > 0 && ten < art && art < line && line < powered && games > dict && art < hero
+check("one logo strip before the giant hero, exact home-line, no second copy under tiles",
+  art > 0 && ten > 0 && ten < art && art < line && line < zh && zh < powered && games > dict && art < hero
   && html.split('class="home-art"').length === 2
   && html.split('class="home-line">Breathe. Activate. Score. Win. Rank. Reward.').length === 2
   && !/class="home-games"[\s\S]*?<\/div>\s*<div class="home-art"/.test(html));
 
-check("page-top 10K sits just after the nav, then logo strip, then Powered by + .zh-hero (no nutrition in between)",
-  ten > 0 && ten > html.indexOf("</nav>") && art > ten && line > art && powered > line && zh > powered
-  && /<\/header>\s*<div class="pe-10k" id="playEarn10k">[\s\S]*?<div class="home-art"/.test(html.slice(html.indexOf("</header>"), art + 80))
-  && /class="home-line">Breathe\. Activate\. Score\. Win\. Rank\. Reward\.<\/p>\s*<p class="zh-powered">[\s\S]*?<\/p>\s*<div class="zh-hero"/.test(html.slice(line, zh + 40))
+check("page-top 10K sits just after the nav, then logo strip and home-line, then giant .zh-hero (no nutrition in between)",
+  ten > 0 && ten > html.indexOf("</nav>") && art > ten && line > art && zh > line
+  && /<\/header>\s*<div class="pe-10k" id="playEarn10k">/.test(html.slice(html.indexOf("</header>"), ten + 80))
+  && /class="home-line">Breathe\. Activate\. Score\. Win\. Rank\. Reward\.<\/p>\s*<div class="zh-hero"/.test(html)
+  && !/<p class="zh-powered"><span>Powered by:<\/span><\/p>\s*<div class="zh-hero"/.test(html)
   && !(ten < nut && nut < zh));
 
-check("Powered by: sits directly above .zh-hero", (() => {
+check("Powered by: sits directly above the small Za Honey tile under the giant screen, not above #zhHeroStage", (() => {
   const tag = (html.match(/<p class="zh-powered">[\s\S]*?<\/p>/) || [""])[0];
-  return /<p class="zh-powered"><span>Powered by:<\/span><\/p>\s*<div class="zh-hero">/.test(html)
+  return /<\/div>\s*<p class="zh-powered"><span>Powered by:<\/span><\/p>\s*<a class="zh-hero-link" href="#za-honey"/.test(html)
     && tag === '<p class="zh-powered"><span>Powered by:</span></p>'
-    && tag.includes("Powered by:") && !tag.includes("zd-v2-mark") && !tag.includes("<img");
+    && tag.includes("Powered by:") && !tag.includes("zd-v2-mark") && !tag.includes("<img")
+    && html.indexOf('id="zhHeroStage"') < html.indexOf('<p class="zh-powered">')
+    && /\.zh-hero-link\{[^}]*width:110px/.test(html);
 })());
+
+check("every standalone Za Honey logo or tile has Powered by: directly above it, except Live from the Hive side stamps",
+  /<div class="zh-logo-credit zh-lockup-credit"><p class="zh-powered"><span>Powered by:<\/span><\/p><a class="zh-logo-link zh-lockup-link"/.test(html)
+  && /<div class="zh-logo-credit zh-mark-credit"><p class="zh-powered"><span>Powered by:<\/span><\/p><a class="zh-logo-link zh-mark-link"/.test(html)
+  && /<section id="za-honey"[\s\S]*?<div class="zh-logo-credit"><p class="zh-powered"><span>Powered by:<\/span><\/p><p class="zh-credit"><a class="zh-logo-link"/.test(html)
+  && /<div class="zh-logo-credit"><p class="zh-powered"><span>Powered by:<\/span><\/p><div class="zh-tile">/.test(html)
+  && /<div class="zh-logo-credit footer-credit-wrap"><p class="zh-powered"><span>Powered by:<\/span><\/p><p class="footer-credit"><a class="zh-logo-link"/.test(html)
+  && !/Powered by Za Honey/.test(html)
+  && !/Powered by:<\/span><\/p>\s*<p class="zh-powered"/.test(html)
+  && !/lfh-mark[\s\S]{0,80}Powered by:/.test(html)
+  && (html.match(/<p class="zh-powered"><span>Powered by:<\/span><\/p>/g) || []).length >= 6);
 
 check("dictionary entry sits directly under .zh-hero; the signed-in BPP band then #promoBanner follow; wording updated, term is strong, (brand noun) is italic",
   zh > 0 && dict > zh && promo > dict && lockup > promo
   && html.indexOf('id="bppSection"') > dict && html.indexOf('id="bppSection"') < promo
-  && /<div class="zh-hero">[\s\S]*?<\/div>\s*<div class="zh-proof-row" id="proofRow">[\s\S]*?<section class="zh-prove-section" id="proveSection" aria-label="Prove it non-robot live stream">\s*<button class="btn zh-prove" id="proveBtn" type="button" aria-label="Press here, go live, grow your hive">Press here, go live, grow your hive<\/button>\s*<p class="zh-hero-bpp-row"><button type="button" class="bpp-room-btn" id="bppSelectHereHero"[^>]*>brand profile picture select here<\/button><\/p>\s*<p class="zh-hero-face-note" id="heroFaceNote">Your brand profile picture covers your face on camera\.<\/p>\s*<p class="zh-hero-dict-row"><span class="zh-hero-dict-text" id="proveDictBtn">Earn <span class="zab"><span class="za-gold">ZA<\/span>[\s\S]*?<svg class="zab-ring"[^>]*>[\s\S]*?<\/svg><\/span>, prove non-AI\.<\/span><\/p>\s*<p class="zh-prove-hint" id="proveHint">[^<]*<\/p>\s*<p class="zh-hive-nod" id="heroHiveNod">[\s\S]*?<\/p>\s*<\/section>\s*<div class="home-dict-block" id="homeDictBlock">[\s\S]*?<div class="zd-dict" id="homeDict">[\s\S]*?Your brand profile picture covers your face\.[\s\S]*?and go live to grow your hive doing any real actions\.[\s\S]*?All actions are time under tension that earns <span class="zab"><span class="za-gold">ZA<\/span>[\s\S]*?[\s\S]*?rewards, which rank and reward\.[\s\S]*?drop your tuts\.[\s\S]*?<\/div>\s*(?:<p class="zd-dict-line zd-dict-grow">Go live, grow your own hive\.<\/p>\s*<p class="zd-dict-line zd-dict-host"><a class="zd-host-btn" href="#host-hive">Inquire about hosting your own honey beehive\.<\/a><\/p>\s*)?<\/div>\s*<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<section id="hiveLiveTop"[\s\S]*?<\/section>\s*<style id="hiveLiveTopCss">[\s\S]*?<\/style>\s*<section id="bppRoom" class="bpp-room" aria-labelledby="bppRoomTitle">[\s\S]*?<section id="bppSection" class="bpp-section" hidden>[\s\S]*?<\/section>\s*<\/section>\s*<p class="hive-transition" id="hiveTransition">[\s\S]*?<\/p>\s*<aside class="promo-banner" id="promoBanner"/.test(html));
+  && /<div class="zh-hero">[\s\S]*?<\/div>\s*<div class="zh-proof-row" id="proofRow">[\s\S]*?<section class="zh-prove-section" id="proveSection" aria-label="Prove it non-robot live stream">\s*<button class="btn zh-prove" id="proveBtn" type="button" aria-label="Press here, go live, grow your hive">Press here, go live, grow your hive<\/button>\s*<p class="zh-hero-bpp-row"><button type="button" class="bpp-room-btn" id="bppSelectHereHero"[^>]*>brand profile picture select here<\/button><\/p>\s*<p class="zh-hero-face-note" id="heroFaceNote">Your brand profile picture covers your face on camera\.<\/p>\s*<p class="zh-hero-dict-row"><span class="zh-hero-dict-text" id="proveDictBtn">Earn <span class="zab"><span class="za-gold">ZA<\/span>[\s\S]*?<svg class="zab-ring"[^>]*>[\s\S]*?<\/svg><\/span>, prove non-AI\.<\/span><\/p>\s*<p class="zh-prove-hint" id="proveHint">[^<]*<\/p>\s*<p class="zh-hive-nod" id="heroHiveNod">[\s\S]*?<\/p>\s*<\/section>\s*<div class="home-dict-block" id="homeDictBlock">[\s\S]*?<div class="zd-dict" id="homeDict">[\s\S]*?Your brand profile picture covers your face so every move markets your brand\.[\s\S]*?Go live to market yourself and grow your hive doing any real actions\.[\s\S]*?All actions are time under tension that earns <span class="zab"><span class="za-gold">ZA<\/span>[\s\S]*?[\s\S]*?rewards, which rank and reward\.[\s\S]*?Market yourself — be seen without being seen\. Brand up, face down\.[\s\S]*?drop your tuts\.[\s\S]*?<\/div>\s*(?:<p class="zd-dict-line zd-dict-grow">Go live, grow your own hive\.<\/p>\s*<p class="zd-dict-line zd-dict-host"><a class="zd-host-btn" href="#host-hive">Inquire about hosting your own honey beehive\.<\/a><\/p>\s*)?<\/div>\s*<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<section id="hiveLiveTop"[\s\S]*?<\/section>\s*<style id="hiveLiveTopCss">[\s\S]*?<\/style>\s*<section id="bppRoom" class="bpp-room" aria-labelledby="bppRoomTitle">[\s\S]*?<section id="bppSection" class="bpp-section" hidden>[\s\S]*?<\/section>\s*<\/section>\s*<p class="hive-transition" id="hiveTransition">[\s\S]*?<\/p>\s*<aside class="promo-banner" id="promoBanner"/.test(html));
 
 check("dict typography is larger reference style (Georgia/Times, not merely bold)",
   /\.home-dict\{[^}]*font-family:Georgia,"Times New Roman",serif/.test(html)

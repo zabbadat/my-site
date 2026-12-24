@@ -62,18 +62,30 @@ check("index: loads hive-slots.js and binds Firestore hiveSlots", /<script src="
 
 check("hero eyebrow is Movement · Brand · Breath · 10,000 steps with honey-gold Brand",
   /<div class="eyebrow">Movement · <span class="zh-brand-word">Brand<\/span> · Breath · 10,000 steps<\/div>/.test(idx)
-  && /\.zh-title \.eyebrow \.zh-brand-word\{color:#D4A017!important;font-weight:800/.test(idx));
+  && /\.zh-title \.eyebrow \.zh-brand-word\{color:#D4A017!important;font-weight:800/.test(idx)
+  && /\.zh-title \.eyebrow\{[^}]*white-space:nowrap/.test(idx)
+  && /\.zh-title \.eyebrow\{[^}]*font-weight:800/.test(idx));
 check("owner-locked hero h1 is unchanged", /<h1><span class="za-gold">Za<\/span>bbadat — health equity, gamified wellness, where real unaffiliated AI movement resides to go live &amp; grow your hive\.<\/h1>/.test(idx));
-check("hero video block sits left of the Za Honey emblem, with mute, fullscreen, LIVE/promo pill, and Go live / Schedule slot CTAs",
-  idx.indexOf('id="zhHeroStage"') < idx.indexOf('class="zh-hero-link"')
-  && /class="zh-hero-feed"/.test(idx) && /class="zh-hero-mute"/.test(idx) && /class="zh-hero-full"/.test(idx) && /class="zh-hero-go">Go live</.test(idx) && /class="zh-hero-slot">Schedule slot</.test(idx));
+check("giant hero stage fills the top .zh-hero block with mute, fullscreen, promo reel, and Go live / Schedule slot CTAs; a small Za Honey tile with Powered by: sits under the screen",
+  /<div class="zh-hero">\s*<div class="zh-hero-stage" id="zhHeroStage"/.test(idx)
+  && /id="zhHeroStage"[\s\S]*?<p class="zh-powered"><span>Powered by:<\/span><\/p>\s*<a class="zh-hero-link" href="#za-honey"/.test(idx)
+  && idx.indexOf('id="zhHeroStage"') < idx.indexOf('class="zh-hero-link"')
+  && idx.indexOf('class="home-art"') < idx.indexOf('class="home-line"')
+  && idx.indexOf('class="home-line"') < idx.indexOf('id="zhHeroStage"')
+  && !/<p class="zh-powered"><span>Powered by:<\/span><\/p>\s*<div class="zh-hero">/.test(idx)
+  && /class="zh-hero-feed"/.test(idx) && /class="zh-hero-mute"/.test(idx) && /class="zh-hero-full"/.test(idx) && /class="zh-hero-go">Go live</.test(idx) && /class="zh-hero-slot">Schedule slot</.test(idx)
+  && /\/promo\/zabbadat-hero-promo\.mp4/.test(idx) && /id="za-honey"/.test(idx));
 check("hero mode is live when anyone is live, otherwise promo", H.heroMode(0) === "promo" && H.heroMode(2) === "live");
 check("promo playlist is five distinct hooks and skips empty MP4 slots",
   H.PROMO_PLAYLIST.length === 5
-  && ["Go live with your face covered", "Reserve a 10-minute slot on the Hive schedule", "Host a hive of your own", "Za Honey — all natural, local", "Advertise on the Hive"].every((t) => H.PROMO_PLAYLIST.some((x) => x.title === t))
-  && H.PROMO_PLAYLIST.some((x) => x.href === "mailto:zabbadat@gmail.com")
+  && ["Live from the Hive", "Move. Breathe. Walk 10,000 Steps.", "Za Honey", "Prove Any Action", "Schedule a 10-Minute Live Slot"].every((t) => H.PROMO_PLAYLIST.some((x) => x.title === t))
+  && H.PROMO_PLAYLIST.some((x) => x.id === "za-honey" && x.pic === "/za-honey-tile.png" && x.logo === "/za-honey-logo.png")
+  && H.PROMO_VIDEO_SRC === "/promo/zabbadat-hero-promo.mp4"
   && H.playablePromo([{ type: "mp4", src: "" }, { type: "spot", title: "Za Honey" }]).length === 1
-  && H.nextPromoIndex(4, 5) === 0);
+  && H.nextPromoIndex(4, 5) === 0
+  && H.nextReelState({ phase: "video", idx: 0 }, true, 5).phase === "slides"
+  && H.nextReelState({ phase: "slides", idx: 4 }, true, 5).phase === "video"
+  && H.promoReel(false).length === 5 && H.promoReel(true).length === 6);
 check("hive-live-wall paints the hero stage and attaches the live feed there", /function paintHero\(/.test(wall) && /zh-hero-feed/.test(wall) && /heroMode\(liveCount\)/.test(wall) && /zhHeroStage/.test(wall));
 
 check("#hltTitle is the Brand up, face down line, not the duplicate Live from the hive subheading",
@@ -103,7 +115,7 @@ async function browser() {
   let pw = null; for (const p of ["playwright", "/workspace/pwtools/node_modules/playwright"]) { try { pw = require(p); break; } catch (e) {} }
   if (!pw || !fs.existsSync("/usr/bin/google-chrome")) { console.log("SKIP  browser pass (playwright or chrome missing)"); return; }
   const http = require("http");
-  const types = { ".html": "text/html", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".css": "text/css", ".webp": "image/webp", ".ico": "image/x-icon", ".json": "application/json" };
+  const types = { ".html": "text/html", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".css": "text/css", ".webp": "image/webp", ".ico": "image/x-icon", ".json": "application/json", ".mp4": "video/mp4" };
   const srv = http.createServer((q, r) => { let f = decodeURIComponent(q.url.split("?")[0]); if (f === "/") f = "/index.html"; const fp = path.join(root, f); fs.readFile(fp, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "content-type": types[path.extname(fp)] || "application/octet-stream" }); r.end(d); }); }).listen(0);
   const port = srv.address().port;
   const b = await pw.chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"], headless: true });
@@ -118,12 +130,14 @@ async function browser() {
       await p.waitForTimeout(2200);
       const home = await p.evaluate(() => {
         const stage = document.getElementById("zhHeroStage");
-        const emblem = document.querySelector(".zh-hero-link");
+        const hero = document.querySelector(".zh-hero");
         const eyebrow = document.querySelector(".zh-title .eyebrow");
         const brand = document.querySelector(".zh-brand-word");
         const slots = document.getElementById("hiveSlots");
         const title = document.getElementById("hltTitle");
-        const sr = stage && stage.getBoundingClientRect(), er = emblem && emblem.getBoundingClientRect();
+        const sr = stage && stage.getBoundingClientRect();
+        const screen = stage && stage.querySelector(".zh-hero-screen");
+        const scr = screen && screen.getBoundingClientRect();
         const docks = ["coolingWrap", "camWrap", "plankWrap", "sqWrap", "zmCamWrap", "zmLiveSlot", "glbCamWrap"].map((id) => {
           const box = document.querySelector('[data-wl="' + id + '"] [data-wl-hive-on]');
           const go = document.querySelector('[data-wl="' + id + '"] [data-wl-go]');
@@ -131,14 +145,17 @@ async function browser() {
         });
         return {
           overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
-          heroFits: !!(sr && er && sr.left >= -1 && er.right <= window.innerWidth + 1 && sr.width > 40 && er.width > 40),
+          heroFits: !!(sr && sr.left >= -1 && sr.right <= window.innerWidth + 1 && sr.width > 40),
+          giant: !!(sr && scr && sr.width >= Math.min(window.innerWidth * 0.94, 1100) && scr.width / Math.max(scr.height, 1) > 1.6 && scr.width / Math.max(scr.height, 1) < 1.9),
+          smallHoneyTile: (() => { const a = hero && hero.querySelector(".zh-hero-link"); const p = hero && hero.querySelector(".zh-powered"); if (!a || !p || !sr) return false; const ar = a.getBoundingClientRect(); return ar.width >= 100 && ar.width <= 120 && p.getBoundingClientRect().top >= sr.bottom - 2 && /Powered by:/.test(p.textContent); })(),
           mode: stage && stage.getAttribute("data-mode"),
-          promoShown: !!(stage && stage.querySelector(".zh-hero-spot") && !stage.querySelector(".zh-hero-spot").hidden),
+          promoVideo: !!(stage && stage.querySelector(".zh-hero-promo") && !stage.querySelector(".zh-hero-promo").hidden),
+          promoShown: !!(stage && ((stage.querySelector(".zh-hero-promo") && !stage.querySelector(".zh-hero-promo").hidden) || (stage.querySelector(".zh-hero-spot") && !stage.querySelector(".zh-hero-spot").hidden))),
           liveHidden: !!(stage && stage.querySelector(".zh-hero-feed") && stage.querySelector(".zh-hero-feed").hidden),
           cta: !!(stage && stage.querySelector(".zh-hero-go") && stage.querySelector(".zh-hero-slot")),
-          promoFullHidden: !!(stage && stage.querySelector(".zh-hero-full") && stage.querySelector(".zh-hero-full").hidden),
+          promoFullShown: !!(stage && stage.querySelector(".zh-hero-full") && !stage.querySelector(".zh-hero-full").hidden),
+          promoMuteShown: !!(stage && stage.querySelector(".zh-hero-mute") && !stage.querySelector(".zh-hero-mute").hidden),
           eyebrowFits: (() => { const el = document.querySelector(".zh-title .eyebrow"); if (!el) return false; const r = el.getBoundingClientRect(); return r.left >= 8 && r.right <= window.innerWidth - 8 && el.scrollWidth <= el.clientWidth + 1; })(),
-          leftOfEmblem: !!(sr && er && (window.innerWidth <= 700 ? sr.bottom <= er.top + 8 : sr.right <= er.left + 8)),
           eyebrow: eyebrow && eyebrow.textContent.replace(/\s+/g, " ").trim(),
           brandColor: brand && getComputedStyle(brand).color,
           title: title && title.textContent,
@@ -147,9 +164,9 @@ async function browser() {
           docks: docks
         };
       });
-      check("browser " + vp.name + ": hero promo fallback, Brand eyebrow, slot picker, checked docks, no overflow",
-        (vp.w === 390 ? !home.overflow : home.heroFits) && home.mode === "promo" && home.promoShown && home.liveHidden && home.cta && home.leftOfEmblem
-        && home.eyebrow === "Movement · Brand · Breath · 10,000 steps" && home.brandColor === "rgb(212, 160, 23)" && home.promoFullHidden && home.eyebrowFits
+      check("browser " + vp.name + ": giant hero promo reel, Brand eyebrow, slot picker, checked docks, no overflow",
+        (vp.w === 390 ? !home.overflow : home.heroFits) && home.giant && home.smallHoneyTile && home.mode === "promo" && home.promoShown && home.liveHidden && home.cta
+        && home.eyebrow === "Movement · Brand · Breath · 10,000 steps" && home.brandColor === "rgb(212, 160, 23)" && home.promoFullShown && home.promoMuteShown && home.eyebrowFits
         && home.title === "Brand up, face down. Get seen without being seen."
         && home.slotCount >= 12 && home.signIn && home.docks.every((d) => d.checked && d.go),
         JSON.stringify(home));
@@ -165,11 +182,12 @@ async function browser() {
           mute: stage && stage.querySelector(".zh-hero-mute") && !stage.querySelector(".zh-hero-mute").hidden,
           full: stage && stage.querySelector(".zh-hero-full") && !stage.querySelector(".zh-hero-full").hidden,
           pill: stage && stage.querySelector(".zh-hero-pill") && stage.querySelector(".zh-hero-pill").textContent,
+          liveFlag: stage && stage.querySelector(".zh-hero-liveflag") && !stage.querySelector(".zh-hero-liveflag").hidden,
           label: game && game.textContent
         };
       });
-      check("browser " + vp.name + ": hero cuts over to the live face-covered stream with mute, fullscreen, LIVE pill, and Proof label",
-        live.mode === "live" && live.liveShown && live.mute && live.full && live.pill === "LIVE" && live.label === "Proof", JSON.stringify(live));
+      check("browser " + vp.name + ": hero cuts over to the live face-covered stream with mute, fullscreen, LIVE FROM THE HIVE, and Proof label",
+        live.mode === "live" && live.liveShown && live.mute && live.full && live.pill === "LIVE FROM THE HIVE" && live.liveFlag && live.label === "Proof", JSON.stringify(live));
 
       const clicks = await p.evaluate(async () => {
         const out = [];
