@@ -19,16 +19,16 @@ const approach = html.indexOf('<section id="approach">');
 const practice = html.indexOf('id="practiceLine"');
 const claim = html.indexOf("Pitch Zashers, walk your steps, claim your free starter pack");
 
-check("one logo strip in the top hero (after #playEarn10k, before Powered by), exact home-line, no second copy under tiles",
-  art > 0 && ten > 0 && ten < art && art < line && line < powered && games > dict && art < hero
+check("one logo strip after the giant hero, exact home-line, no second copy under tiles",
+  art > 0 && ten > 0 && ten < powered && powered < zh && zh < art && art < line && games > dict && art < hero
   && html.split('class="home-art"').length === 2
   && html.split('class="home-line">Breathe. Activate. Score. Win. Rank. Reward.').length === 2
   && !/class="home-games"[\s\S]*?<\/div>\s*<div class="home-art"/.test(html));
 
-check("page-top 10K sits just after the nav, then logo strip, then Powered by + .zh-hero (no nutrition in between)",
-  ten > 0 && ten > html.indexOf("</nav>") && art > ten && line > art && powered > line && zh > powered
-  && /<\/header>\s*<div class="pe-10k" id="playEarn10k">[\s\S]*?<div class="home-art"/.test(html.slice(html.indexOf("</header>"), art + 80))
-  && /class="home-line">Breathe\. Activate\. Score\. Win\. Rank\. Reward\.<\/p>\s*<p class="zh-powered">[\s\S]*?<\/p>\s*<div class="zh-hero"/.test(html.slice(line, zh + 40))
+check("page-top 10K sits just after the nav, then Powered by + giant .zh-hero, then the logo strip (no nutrition in between)",
+  ten > 0 && ten > html.indexOf("</nav>") && powered > ten && zh > powered && art > zh && line > art
+  && /<\/header>\s*<div class="pe-10k" id="playEarn10k">/.test(html.slice(html.indexOf("</header>"), ten + 80))
+  && /<p class="zh-powered"><span>Powered by:<\/span><\/p>\s*<div class="zh-hero"/.test(html)
   && !(ten < nut && nut < zh));
 
 check("Powered by: sits directly above .zh-hero", (() => {

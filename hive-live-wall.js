@@ -53,13 +53,14 @@
     return (i + 1) + " of " + n + " · " + (paused ? "Paused" : "Auto-rotating");
   }
 
-  // Modular hero playlist: drop in MP4 clips, old replays, or advertiser spots. Empty src is skipped.
+  // Giant homepage hero reel: looping Zabbadat promo clip, then five advertising slides, then back.
+  var PROMO_VIDEO_SRC = "/promo/zabbadat-hero-promo.mp4";
   var PROMO_PLAYLIST = [
-    { type: "spot", id: "go-live", title: "Go live with your face covered", line: "Brand up, face down.", href: "/prove.html", pic: "/zd-square.png" },
-    { type: "spot", id: "slot", title: "Reserve a 10-minute slot on the Hive schedule", line: "Pick an open window, then tap Go live.", href: "#hiveSlots", pic: "/zd-square.png" },
-    { type: "spot", id: "host-hive", title: "Host a hive of your own", line: "Grow your hive.", href: "#host-hive", pic: "/zd-square.png" },
-    { type: "spot", id: "za-honey", title: "Za Honey — all natural, local", line: "Brand up, face down.", href: "#za-honey", pic: "/za-honey-tile.png" },
-    { type: "spot", id: "advertise", title: "Advertise on the Hive", line: "Get seen without being seen.", href: "mailto:zabbadat@gmail.com", pic: "/zd-square.png" }
+    { type: "spot", id: "live-hive", kicker: "Live from the Hive", title: "Live from the Hive", line: "Brand up, face down. Go live, get seen without being seen, and grow your hive.", href: "/prove.html", cta: "Go live", pic: "/zd-square.png" },
+    { type: "spot", id: "steps", kicker: "Health equity", title: "Move. Breathe. Walk 10,000 Steps.", line: "Health equity you can train, wellness you can score. Earn ZA and rank up.", href: "#playEarn10k", cta: "Walk 10,000 steps", pic: "/zd-square.png" },
+    { type: "spot", id: "za-honey", kicker: "Za Honey", title: "Za Honey", line: "All natural, local. Gold Za periodic tile with the ZD mark.", href: "#za-honey", cta: "See Za Honey", pic: "/za-honey-tile.png", logo: "/za-honey-logo.png" },
+    { type: "spot", id: "prove", kicker: "Prove Any Action", title: "Prove Any Action", line: "Face-covered camera proof clips & live relays. Track and promote your movement.", href: "/prove", cta: "Prove it", pic: "/zd-square.png" },
+    { type: "spot", id: "slot", kicker: "Hive schedule", title: "Schedule a 10-Minute Live Slot", line: "Claim your live window on the homepage stage and build your brand.", href: "#hiveSlots", cta: "Schedule slot", pic: "/zd-square.png" }
   ];
   var PROMO_MS = 6000;
   function playablePromo(list) {
@@ -69,16 +70,31 @@
       return item.type === "spot" && !!item.title;
     });
   }
+  function promoVideoItem() { return { type: "mp4", id: "promo-video", src: PROMO_VIDEO_SRC, title: "Zabbadat promo clip" }; }
+  function promoReel(videoOk, list) {
+    var slides = playablePromo(list);
+    return videoOk ? [promoVideoItem()].concat(slides) : slides;
+  }
   function heroMode(liveCount) { return (Math.floor(+liveCount || 0) > 0) ? "live" : "promo"; }
   function nextPromoIndex(i, n) {
     n = Math.floor(+n || 0); if (n <= 0) return 0;
     i = Math.floor(+i || 0); if (i < 0 || i >= n) i = 0;
     return (i + 1) % n;
   }
+  function nextReelState(state, videoOk, slideCount) {
+    state = state || {};
+    slideCount = Math.floor(+slideCount || 0); if (slideCount < 0) slideCount = 0;
+    videoOk = !!videoOk;
+    if (state.phase === "video" && videoOk) return { phase: slideCount ? "slides" : "video", idx: 0 };
+    var idx = Math.floor(+state.idx || 0); if (idx < 0) idx = 0;
+    if (slideCount && idx + 1 < slideCount) return { phase: "slides", idx: idx + 1 };
+    if (videoOk) return { phase: "video", idx: 0 };
+    return { phase: "slides", idx: 0 };
+  }
 
   var api = { COLL: COLL, STALE_MS: STALE_MS, HEARTBEAT_MS: HEARTBEAT_MS, MAX_PIC: MAX_PIC, THUMB: THUMB, ROTATE_MS: ROTATE_MS, isValidCode: isValidCode, okPic: okPic, safePic: safePic,
     watchHref: watchHref, toMs: toMs, entryFrom: entryFrom, isFresh: isFresh, activeEntries: activeEntries, fmtClock: fmtClock, viewersText: viewersText, clampViewers: clampViewers,
-    nextRotateIndex: nextRotateIndex, rotateLabel: rotateLabel, PROMO_PLAYLIST: PROMO_PLAYLIST, PROMO_MS: PROMO_MS, playablePromo: playablePromo, heroMode: heroMode, nextPromoIndex: nextPromoIndex };
+    nextRotateIndex: nextRotateIndex, rotateLabel: rotateLabel, PROMO_VIDEO_SRC: PROMO_VIDEO_SRC, PROMO_PLAYLIST: PROMO_PLAYLIST, PROMO_MS: PROMO_MS, playablePromo: playablePromo, promoVideoItem: promoVideoItem, promoReel: promoReel, heroMode: heroMode, nextPromoIndex: nextPromoIndex, nextReelState: nextReelState };
   if (isNode) module.exports = api;
 
   // ===================================== browser side =====================================
@@ -90,7 +106,7 @@
   var rows = [], bound = false, tickT = 0, F = null, feeds = {}, io = null, rotateMs = ROTATE_MS, spotOnScreen = true;
   var rot = { code: "", idx: 0, paused: false, timer: 0, starts: 0, stops: 0 };
   var ui = { muted: true, minimized: false, audioKey: "" };
-  var heroUi = { muted: true, idx: 0, timer: 0, mode: "promo" };
+  var heroUi = { muted: true, idx: 0, timer: 0, mode: "promo", phase: "video", paused: false, videoOk: true, progressT: 0 };
   var seen = { hiveLiveTop: true, hiveLiveWall: true, zhHeroStage: true };
   var DECKS = [
     { key: "top", secId: "hiveLiveTop", plateSel: "#hiveLiveTop .hlw-plate", spotId: "hltSpot", clockId: "hltSpotClock", viewersId: "hltSpotViewers", watchId: "hltSpotWatch", gameId: "hltSpotGame", rotId: "hltRot", rotLabelId: "hltRotLabel", prevId: "hltPrev", nextId: "hltNext", pauseId: "hltPause", emptyId: "hltEmpty", countId: "hltCount", firstId: "hltFirstBtn", listId: "" },
@@ -121,8 +137,9 @@
       if (video) video.muted = !hear;
       if (mute) { mute.textContent = ui.muted ? "Unmute" : "Mute"; mute.setAttribute("aria-pressed", ui.muted ? "false" : "true"); }
     });
-    var hv = heroLiveVideo(), hm = heroRoot() && heroRoot().querySelector(".zh-hero-mute");
+    var hv = heroLiveVideo(), hp = heroRoot() && heroRoot().querySelector(".zh-hero-promo"), hm = heroRoot() && heroRoot().querySelector(".zh-hero-mute");
     if (hv) hv.muted = !!heroUi.muted;
+    if (hp) hp.muted = !!heroUi.muted;
     if (hm) { hm.textContent = heroUi.muted ? "Unmute" : "Mute"; hm.setAttribute("aria-pressed", heroUi.muted ? "false" : "true"); }
   }
   function applyMin() {
@@ -391,15 +408,136 @@
   }
   function stopPromo() {
     if (heroUi.timer) { clearTimeout(heroUi.timer); heroUi.timer = 0; }
+    if (heroUi.progressT) { clearInterval(heroUi.progressT); heroUi.progressT = 0; }
     var h = heroRoot(); if (!h) return;
     var pv = h.querySelector(".zh-hero-promo");
-    if (pv) { try { pv.pause(); } catch (e) {} pv.removeAttribute("src"); pv.hidden = true; }
+    if (pv) { try { pv.pause(); } catch (e) {} pv.hidden = true; }
+  }
+  function reduceMotion() {
+    try { return !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; }
+  }
+  function setHeroProgress(ratio) {
+    var h = heroRoot(); if (!h) return;
+    var fill = h.querySelector(".zh-hero-progress-fill");
+    var n = Math.max(0, Math.min(1, +ratio || 0));
+    if (fill) fill.style.width = (n * 100).toFixed(2) + "%";
+  }
+  function paintHeroChrome(mode) {
+    var h = heroRoot(); if (!h) return;
+    var liveFlag = h.querySelector(".zh-hero-liveflag");
+    var brand = h.querySelector(".zh-hero-brandbar");
+    var reel = h.querySelector(".zh-hero-reel-lbl");
+    var dots = h.querySelector(".zh-hero-dots");
+    var ctrl = h.querySelector(".zh-hero-reel-ctrl");
+    var pill = h.querySelector(".zh-hero-pill");
+    var mute = h.querySelector(".zh-hero-mute");
+    var full = h.querySelector(".zh-hero-full");
+    var cta = h.querySelector(".zh-hero-cta");
+    var live = mode === "live";
+    if (liveFlag) liveFlag.hidden = !live;
+    if (brand) brand.hidden = live;
+    if (reel) reel.hidden = live;
+    if (dots) dots.hidden = live;
+    if (ctrl) ctrl.hidden = live;
+    if (pill) {
+      pill.hidden = false;
+      pill.textContent = live ? "LIVE FROM THE HIVE" : "PROMO REEL";
+      pill.classList.toggle("is-live", live);
+      pill.classList.toggle("is-promo", !live);
+    }
+    if (mute) mute.hidden = !(live || heroUi.phase === "video");
+    if (full) full.hidden = false;
+    if (cta) cta.hidden = false;
+  }
+  function paintHeroDots() {
+    var h = heroRoot(); if (!h) return;
+    var wrap = h.querySelector(".zh-hero-dots"); if (!wrap) return;
+    var slides = playablePromo();
+    if (wrap.childNodes.length !== slides.length) {
+      wrap.innerHTML = "";
+      slides.forEach(function (item, i) {
+        var b = el("button", "zh-hero-dotbtn");
+        b.type = "button";
+        b.setAttribute("role", "tab");
+        b.setAttribute("aria-label", item.title || ("Slide " + (i + 1)));
+        b.addEventListener("click", function () {
+          heroUi.phase = "slides";
+          heroUi.idx = i;
+          heroUi.paused = false;
+          paintHero(0);
+        });
+        wrap.appendChild(b);
+      });
+    }
+    for (var i = 0; i < wrap.children.length; i++) {
+      var on = heroUi.phase === "slides" && heroUi.idx === i;
+      wrap.children[i].setAttribute("aria-selected", on ? "true" : "false");
+    }
+    var pause = h.querySelector(".zh-hero-pause");
+    if (pause) { pause.textContent = heroUi.paused ? "Play" : "Pause"; pause.setAttribute("aria-pressed", heroUi.paused ? "true" : "false"); }
   }
   function armPromo() {
     if (heroUi.timer) { clearTimeout(heroUi.timer); heroUi.timer = 0; }
-    var items = playablePromo();
-    if (heroUi.mode !== "promo" || items.length < 2) return;
-    heroUi.timer = setTimeout(function () { heroUi.timer = 0; heroUi.idx = nextPromoIndex(heroUi.idx, items.length); paintHero(0); }, PROMO_MS);
+    if (heroUi.mode !== "promo" || heroUi.paused || reduceMotion()) return;
+    if (heroUi.phase === "video" && heroUi.videoOk) return;
+    var slides = playablePromo();
+    if (!slides.length) return;
+    heroUi.timer = setTimeout(function () {
+      heroUi.timer = 0;
+      var next = nextReelState({ phase: "slides", idx: heroUi.idx }, heroUi.videoOk, slides.length);
+      heroUi.phase = next.phase; heroUi.idx = next.idx;
+      paintHero(0);
+    }, PROMO_MS);
+  }
+  function armVideoProgress() {
+    if (heroUi.progressT) { clearInterval(heroUi.progressT); heroUi.progressT = 0; }
+    var h = heroRoot(); if (!h) return;
+    var pv = h.querySelector(".zh-hero-promo");
+    heroUi.progressT = setInterval(function () {
+      if (!pv || heroUi.phase !== "video" || !pv.duration) { setHeroProgress(0); return; }
+      setHeroProgress(pv.currentTime / pv.duration);
+    }, 200);
+  }
+  function failPromoVideo() {
+    if (!heroUi.videoOk && heroUi.phase === "slides") return;
+    heroUi.videoOk = false;
+    heroUi.phase = "slides";
+    heroUi.idx = 0;
+    if (heroUi.mode === "promo") paintHero(0);
+  }
+  function paintHeroSlide(item) {
+    var h = heroRoot(); if (!h || !item) return;
+    var spot = h.querySelector(".zh-hero-spot");
+    if (!spot) return;
+    spot.hidden = false;
+    var img = spot.querySelector(".zh-hero-spot-pic") || spot.querySelector("img");
+    var logo = spot.querySelector(".zh-hero-spot-logo");
+    var kicker = spot.querySelector(".zh-hero-spot-kicker");
+    var title = spot.querySelector(".zh-hero-spot-title");
+    var line = spot.querySelector(".zh-hero-spot-line");
+    var cta = spot.querySelector(".zh-hero-spot-cta");
+    if (img) { img.src = item.pic || FALLBACK_PIC; img.alt = item.title || "Zabbadat"; img.hidden = false; }
+    if (logo) {
+      if (item.logo) { logo.src = item.logo; logo.alt = "Za Honey logo"; logo.hidden = false; }
+      else { logo.hidden = true; }
+    }
+    if (kicker) kicker.textContent = item.kicker || "Zabbadat";
+    if (title) title.textContent = item.title || "Zabbadat";
+    if (line) line.textContent = item.line || "Get seen without being seen.";
+    if (cta) {
+      cta.textContent = item.cta || "See more";
+      if (item.href) cta.setAttribute("href", item.href); else cta.removeAttribute("href");
+    }
+    if (item.href) spot.setAttribute("data-href", item.href); else spot.removeAttribute("data-href");
+    var slides = playablePromo();
+    setHeroProgress(slides.length ? (heroUi.idx + 1) / slides.length : 0);
+  }
+  function ensurePromoSrc(promoVid) {
+    if (!promoVid) return;
+    var src = promoVid.getAttribute("src") || "";
+    var source = promoVid.querySelector("source");
+    if (source && source.getAttribute("src") !== PROMO_VIDEO_SRC) source.setAttribute("src", PROMO_VIDEO_SRC);
+    if (!source && src !== PROMO_VIDEO_SRC) promoVid.setAttribute("src", PROMO_VIDEO_SRC);
   }
   function paintHero(liveCount, featured) {
     var h = heroRoot(); if (!h) return;
@@ -409,71 +547,88 @@
     var liveVid = h.querySelector(".zh-hero-feed");
     var promoVid = h.querySelector(".zh-hero-promo");
     var spot = h.querySelector(".zh-hero-spot");
-    var pill = h.querySelector(".zh-hero-pill");
-    var mute = h.querySelector(".zh-hero-mute");
-    var full = h.querySelector(".zh-hero-full");
-    var cta = h.querySelector(".zh-hero-cta");
     if (mode === "live") {
       stopPromo();
+      h.setAttribute("data-reel", "live");
       if (spot) spot.hidden = true;
       if (promoVid) promoVid.hidden = true;
       if (liveVid) { liveVid.hidden = false; liveVid.muted = !!heroUi.muted; }
-      if (pill) { pill.hidden = false; pill.textContent = "LIVE"; pill.classList.add("is-live"); pill.classList.remove("is-promo"); }
-      if (mute) mute.hidden = false;
-      if (full) full.hidden = false;
-      if (cta) cta.hidden = true;
+      paintHeroChrome("live");
       if (featured && liveVid && liveVid.srcObject) { var p = liveVid.play(); if (p && p.catch) p.catch(function () {}); }
       return;
     }
     if (liveVid) { liveVid.hidden = true; liveVid.srcObject = null; }
-    if (pill) { pill.hidden = false; pill.textContent = "Zabbadat"; pill.classList.add("is-promo"); pill.classList.remove("is-live"); }
-    if (mute) mute.hidden = true;
-    if (full) full.hidden = true;
-    if (cta) cta.hidden = false;
-    var items = playablePromo();
-    if (!items.length) {
-      if (spot) { spot.hidden = false; spot.textContent = "Brand up, face down."; }
-      if (promoVid) promoVid.hidden = true;
+    var slides = playablePromo();
+    if (heroUi.videoOk && heroUi.phase !== "slides") heroUi.phase = "video";
+    if (!heroUi.videoOk) heroUi.phase = "slides";
+    if (heroUi.idx >= slides.length) heroUi.idx = 0;
+    h.setAttribute("data-reel", heroUi.phase);
+    paintHeroChrome("promo");
+    paintHeroDots();
+    if (heroUi.phase === "video" && promoVid && heroUi.videoOk) {
+      if (spot) spot.hidden = true;
+      promoVid.hidden = false;
+      promoVid.muted = !!heroUi.muted;
+      promoVid.loop = false;
+      promoVid.playsInline = true;
+      promoVid.setAttribute("playsinline", "");
+      ensurePromoSrc(promoVid);
+      promoVid.onended = function () {
+        if (heroUi.mode !== "promo" || heroUi.paused) return;
+        var next = nextReelState({ phase: "video", idx: 0 }, true, slides.length);
+        heroUi.phase = next.phase; heroUi.idx = next.idx;
+        paintHero(0);
+      };
+      promoVid.onerror = function () { failPromoVideo(); };
+      if (!heroUi.paused) { var pp = promoVid.play(); if (pp && pp.catch) pp.catch(function () {}); }
+      else { try { promoVid.pause(); } catch (e) {} }
+      armVideoProgress();
+      if (heroUi.timer) { clearTimeout(heroUi.timer); heroUi.timer = 0; }
       return;
     }
-    if (heroUi.idx >= items.length) heroUi.idx = 0;
-    var item = items[heroUi.idx];
-    if (item.type === "mp4" && promoVid) {
-      if (spot) spot.hidden = true;
-      if (full) full.hidden = false;
-      promoVid.hidden = false;
-      promoVid.muted = true;
-      promoVid.loop = items.length === 1;
-      promoVid.playsInline = true;
-      if (promoVid.getAttribute("src") !== item.src) promoVid.setAttribute("src", item.src);
-      var pp = promoVid.play(); if (pp && pp.catch) pp.catch(function () {});
-      promoVid.onended = function () { if (heroUi.mode === "promo") { heroUi.idx = nextPromoIndex(heroUi.idx, items.length); paintHero(0); } };
-    } else {
-      if (promoVid) { try { promoVid.pause(); } catch (e) {} promoVid.hidden = true; }
-      if (spot) {
-        spot.hidden = false;
-        var img = spot.querySelector("img"), title = spot.querySelector(".zh-hero-spot-title"), line = spot.querySelector(".zh-hero-spot-line");
-        if (img) { img.src = item.pic || FALLBACK_PIC; img.alt = item.title || "Zabbadat"; }
-        if (title) title.textContent = item.title || "Zabbadat";
-        if (line) line.textContent = item.line || "Get seen without being seen.";
-        if (item.href) spot.setAttribute("data-href", item.href); else spot.removeAttribute("data-href");
-      }
+    if (promoVid) { try { promoVid.pause(); } catch (e) {} promoVid.hidden = true; }
+    if (!slides.length) {
+      if (spot) { spot.hidden = false; }
+      paintHeroChrome("promo");
+      return;
     }
+    paintHeroSlide(slides[heroUi.idx]);
     armPromo();
+  }
+  function goHeroHref(href) {
+    if (!href) return;
+    try {
+      if (href.charAt(0) === "#") {
+        var eln = doc.querySelector(href);
+        if (eln && eln.scrollIntoView) eln.scrollIntoView({ behavior: "smooth" });
+        else root.location.hash = href;
+      } else root.location.href = href;
+    } catch (e) {}
   }
   function wireHero() {
     var h = heroRoot(); if (!h || h.__zhHero) return; h.__zhHero = 1;
     var mute = h.querySelector(".zh-hero-mute"), full = h.querySelector(".zh-hero-full");
     var go = h.querySelector(".zh-hero-go"), slot = h.querySelector(".zh-hero-slot");
+    var pause = h.querySelector(".zh-hero-pause"), next = h.querySelector(".zh-hero-next");
+    var promoVid = h.querySelector(".zh-hero-promo");
+    if (promoVid) {
+      promoVid.addEventListener("error", function () { failPromoVideo(); });
+      var source = promoVid.querySelector("source");
+      if (source) source.addEventListener("error", function () { failPromoVideo(); });
+    }
     if (mute) mute.addEventListener("click", function () {
       heroUi.muted = !heroUi.muted;
       applyMute();
-      var v = heroLiveVideo(); if (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      var v = heroUi.mode === "live" ? heroLiveVideo() : promoVid;
+      if (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
     });
     if (full) full.addEventListener("click", function () {
-      var stage = h.querySelector(".zh-hero-screen") || h;
+      var stage = h;
       var node = stage.requestFullscreen || stage.webkitRequestFullscreen;
       if (node) { try { node.call(stage); return; } catch (x) {} }
+      var screen = h.querySelector(".zh-hero-screen") || h;
+      var node2 = screen.requestFullscreen || screen.webkitRequestFullscreen;
+      if (node2) { try { node2.call(screen); } catch (x2) {} }
     });
     if (go) go.addEventListener("click", function () {
       var p = doc.getElementById("proveBtn");
@@ -485,11 +640,22 @@
       if (t && t.scrollIntoView) try { t.scrollIntoView({ behavior: "smooth", block: "start" }); return; } catch (e) {}
       try { root.location.hash = "#hiveSlots"; } catch (e2) {}
     });
-    var spot = h.querySelector(".zh-hero-spot");
-    if (spot) spot.addEventListener("click", function () {
-      var href = spot.getAttribute("data-href"); if (!href) return;
-      try { if (href.charAt(0) === "#") { var eln = doc.querySelector(href); if (eln && eln.scrollIntoView) eln.scrollIntoView({ behavior: "smooth" }); else root.location.hash = href; } else root.location.href = href; } catch (e) {}
+    if (pause) pause.addEventListener("click", function () {
+      heroUi.paused = !heroUi.paused;
+      paintHero(heroUi.mode === "live" ? 1 : 0);
     });
+    if (next) next.addEventListener("click", function () {
+      var slides = playablePromo();
+      var nextState = nextReelState({ phase: heroUi.phase, idx: heroUi.idx }, heroUi.videoOk, slides.length);
+      heroUi.phase = nextState.phase; heroUi.idx = nextState.idx; heroUi.paused = false;
+      paintHero(0);
+    });
+    var spot = h.querySelector(".zh-hero-spot");
+    if (spot) spot.addEventListener("click", function (ev) {
+      if (ev && ev.target && ev.target.closest && ev.target.closest("a")) return;
+      goHeroHref(spot.getAttribute("data-href"));
+    });
+    paintHeroDots();
   }
   function paint() {
     if (!doc.getElementById("hiveLiveWall") && !doc.getElementById("hiveLiveTop") && !heroRoot()) return;

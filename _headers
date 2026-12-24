@@ -7,6 +7,8 @@
   Cache-Control: public, max-age=86400
 /*.mp4
   Cache-Control: public, max-age=86400
+/promo/*
+  Cache-Control: public, max-age=86400
 # Self-hosted MoveNet Lightning v4 pose weights (face logo + rep counting). The folder name carries the model version,
 # so these never change in place: cache for a year, no revalidation (repeat visits skip the ~4.8 MB download).
 /models/*
