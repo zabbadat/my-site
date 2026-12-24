@@ -1047,6 +1047,7 @@ body:has(#zmGame.cam-fs) #sessionStrip,body:has(#zmLiveSlot.cam-fs) #sessionStri
 
     /* Washers live controls (modular: #zabbaMatch player chrome; can move to a Live section later) */
     #zlLiveControls{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
+    #zlCamPick.is-external,#zlCamPick.has-external,[data-wl-cam-pick].is-external,[data-wl-cam-pick].has-external{outline:2px solid #c6ff00;box-shadow:0 0 0 2px rgba(198,255,0,.35)}
     #zmElapsed,.zm-clock,.zl-clock{font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.04em;color:var(--pink-2);margin-left:.45rem}
     .zm-seat{position:relative}
     .zm-seat .zm-clock{display:block;font-size:.85rem;margin-top:.15rem}
@@ -3842,7 +3843,9 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
         <div class="row"><button class="btn danger" id="zmForfeit" type="button" hidden>Forfeit</button><button class="btn ghost" id="zmCancel" type="button" hidden>Cancel match</button><button class="btn ghost" id="zmLeave" type="button" hidden>Close</button></div>
         <div id="zmLiveSlot" class="zl-cast" hidden style="position:relative"><!-- Live tab: this player's camera to viewers (zabba-live.js) -->
           <p class="note" id="zlCastHelp">Go live so your opponent and anyone with the code can watch your throws. Prop the phone behind you, tilted at the board. Your face stays covered when Profile is on. Record saves a clip on this phone only until you share it. Video is not uploaded to us.</p>
-          <div class="row" id="zlLiveControls"><button class="btn" id="zlGoLive" type="button" hidden>Go live</button><button class="btn ghost rec-btn" id="zmRecBtn" type="button" data-rec="zmLiveSlot" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button><button class="btn ghost" id="zlMute" type="button" hidden aria-pressed="false">Mute</button><button class="btn ghost" id="zlFlip" type="button" hidden>Switch camera</button><button class="btn ghost" id="zlStop" type="button" hidden>Stop live</button><button class="btn ghost" id="zlWatchBoth" type="button">Watch both cameras</button><button class="btn ghost" id="zlYtBtn" type="button" hidden>YouTube</button><button class="btn ghost" id="zlFsBtn" type="button">Full screen</button><button class="btn" id="zlEndBtn" type="button" hidden>End</button><button class="btn ghost" id="zlMoreBtn" type="button" hidden aria-expanded="false" aria-controls="zlLiveControls">More</button></div>
+          <div class="row" id="zlLiveControls"><button class="btn" id="zlGoLive" type="button" hidden>Go live</button><button class="btn ghost rec-btn" id="zmRecBtn" type="button" data-rec="zmLiveSlot" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button><button class="btn ghost" id="zlMute" type="button" hidden aria-pressed="false">Mute</button><button class="btn ghost" id="zlFlip" type="button" hidden>Switch camera</button><select id="zlCamPick" aria-label="Camera" hidden></select><select id="zlQuality" aria-label="Stream quality" hidden><option value="standard">Standard 720p</option><option value="pro">Pro 1080p</option></select><button class="btn ghost" id="zlStop" type="button" hidden>Stop live</button><button class="btn ghost" id="zlWatchBoth" type="button">Watch both cameras</button><button class="btn ghost" id="zlYtBtn" type="button" hidden>YouTube</button><button class="btn ghost" id="zlFsBtn" type="button">Full screen</button><button class="btn" id="zlEndBtn" type="button" hidden>End</button><button class="btn ghost" id="zlMoreBtn" type="button" hidden aria-expanded="false" aria-controls="zlLiveControls">More</button></div>
+          <p class="small" id="zlCamHint" style="max-width:100%;overflow-wrap:anywhere">DJI Osmo Pocket / USB webcam supported — 1080p Pro keeps Profile Protection active on every frame</p>
+          <p class="small" id="zlCamInd" hidden></p>
           <div class="zl-self-wrap" style="position:relative"><video class="zl-self" id="zlSelf" playsinline muted autoplay hidden></video></div>
           <div class="wl-dock" data-wl="zmLiveSlot">
             <button type="button" class="wl-btn" data-wl-go>Go live</button>
@@ -4214,6 +4217,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
   <script src="/zabba-match.js"></script>
   <script src="/match-pfp-cam.js"></script>
   <script src="/zabba-live.js"></script>
+  <script src="/stream-cam.js"></script>
   <script src="/prove-stream.js"></script>
   <script src="/workout-live.js"></script>
   <script src="/washers-clock.js"></script>
@@ -6224,6 +6228,25 @@ async function poseTick(id = poseLoopId) {
 }
 
 const CAM_CONSTRAINTS = { video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false };
+function workoutCamConstraints() {
+  try {
+    const C = window.ZabStreamCam; if (!C) return CAM_CONSTRAINTS;
+    const q = C.storedQuality(), id = C.storedDevice();
+    if (q !== "pro" && !id) return CAM_CONSTRAINTS;
+    return { video: C.videoConstraints({ quality: q, deviceId: id, facing: "user", portrait: false }), audio: false };
+  } catch (e) { return CAM_CONSTRAINTS; }
+}
+window.zabRestartWorkoutCam = async function (wrapId) {
+  const map = { camWrap: ["camVid", "camStream"], plankWrap: ["plankVid", "plankStream"], coolingWrap: ["coolingVid", "coolingStream"], sqWrap: ["sqVid", "sqStream"], zmCamWrap: ["zmCamVid", "zmCamStream"], glbCamWrap: ["glbVid", "glbStream"], zmLiveSlot: ["zlSelf", "zlStream"] };
+  const pair = map[wrapId]; if (!pair) return;
+  const vid = $(pair[0]); if (!vid || !vid.srcObject) return;
+  try {
+    const next = await navigator.mediaDevices.getUserMedia(workoutCamConstraints());
+    const old = vid.srcObject; vid.srcObject = next; try { await vid.play(); } catch (e) {}
+    try { if (window.ZabPfp && window.ZabPfp.opened) window.ZabPfp.opened(vid); } catch (e2) {}
+    if (old && old.getTracks) old.getTracks().forEach((t) => { try { t.stop(); } catch (e3) {} });
+  } catch (e4) {}
+};
 function camErrorText(e) {
   if (e && e.zabPose && e.message) return String(e.message); // pose engine could not start (no backend / no model): say so, not "camera"
   const name = e && e.name ? String(e.name) : "", msg = e && e.message ? String(e.message) : "";
@@ -9293,7 +9316,7 @@ const zlSig = {
   updatePeer: (code, pid, p) => updateDoc(doc(db, "matches", code, "peers", pid), p),
   // no deletePeer from the page (site rule: no client-side deletes); old peers docs expire via the peers.expireAt TTL policy
 };
-let zlStream = null, zlFacing = "environment", zlCastCode = null, zlBusy = false, zlViewers = 0;
+let zlStream = null, zlFacing = "environment", zlCastCode = null, zlBusy = false, zlViewers = 0, zlCamList = [];
 const zlWake = typeof makeWake === "function" ? makeWake("zlCastNote") : null;
 const zlCaster = ZL && window.RTCPeerConnection ? ZL.caster(zlSig, { onViewers: (n) => { zlViewers = n; zlCastPaint(); } }) : null;
 const zlCastNote = (t) => { const el = $("zlCastNote"); if (el) el.textContent = t || ""; };
@@ -9325,7 +9348,12 @@ async function zlCastStop(note) {
   if (zlCaster) await zlCaster.stop().catch(() => {});
   zlStopTracks(); if (zlWake) zlWake.stop(); if (was && zlv) zlv.refresh(); if (note) zlCastNote(note); if (window.WashersFs) window.WashersFs.exitCast(); zlCastPaint();
 }
-const zlCam = (facing, deviceId) => window.WashersLive ? window.WashersLive.getCamera(facing, deviceId) : navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: deviceId ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } } : { facingMode: { ideal: facing }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } } });
+const zlCam = (facing, deviceId) => {
+  const C = window.ZabStreamCam, q = C && C.storedQuality ? C.storedQuality() : "standard";
+  const id = deviceId || (C && C.storedDevice ? C.storedDevice() : "");
+  const video = C && C.videoConstraints ? C.videoConstraints({ quality: q, deviceId: id, facing: facing, portrait: false }) : (id ? { deviceId: { exact: id }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } } : { facingMode: { ideal: facing }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } });
+  return window.WashersLive ? window.WashersLive.getCamera(facing, id) : navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: video });
+};
 // YouTube only (owner Nov 20): burn the "Zabbadat" lower-third card into the WHIP stream on the device, drawn over the
 // already-covered PFP shield (the cover is painted first and never skipped); the relay stays -c copy, no ffmpeg overlay.
 // The local preview, match viewers and Record keep the plain covered stream. PFP on + no shield = no new frame, never raw.
@@ -9390,6 +9418,8 @@ async function zlGoLive() {
     const outbound = zlOutbound();
     if (window.ZabPfp && window.ZabPfp.isOn && window.ZabPfp.isOn() && (!ready || !outbound || !outbound.getVideoTracks().length)) throw new Error("Profile cover isn't ready. Keep your face in frame and tap Go live again.");
     await zlCaster.start({ code: zmCode, seat, uid: currentUser.uid, stream: outbound || zlStream, facing: zlFacing, muted: zlMuted });
+    if (zlCaster.setMaxBitrate && window.ZabStreamCam) zlCaster.setMaxBitrate(window.ZabStreamCam.liveBitrate(window.ZabStreamCam.storedQuality()));
+    zlRefreshCams(true);
     zlCastCode = zmCode; if (zlv) zlv.refresh(); zlPaintSelf(); if (window.WashersFs) window.WashersFs.enterCast();
   } catch (e) { if (!zlCastCode) { zlStopTracks(); if (zlWake) zlWake.stop(); if (window.WashersFs) window.WashersFs.exitCast(); } zlCastNote(e && e.name === "NotAllowedError" ? "Camera or mic blocked. Allow camera and microphone for this app and try again." : (e && e.code === "permission-denied" ? "Couldn't go live on this match." : (e && e.message) || "Couldn't start the camera.")); }
   finally { zlBusy = false; zlCastPaint(); }
@@ -9410,6 +9440,9 @@ function zlCastPaint() {
   const rec = $("zmRecBtn"), mute = $("zlMute"), yt = $("zlYtBtn");
   $("zlGoLive").hidden = true; $("zlGoLive").disabled = zlBusy || !zlCaster;
   $("zlStop").hidden = !on; $("zlFlip").hidden = !on;
+  if ($("zlCamPick")) $("zlCamPick").hidden = !on;
+  if ($("zlQuality")) { $("zlQuality").hidden = !on; if (window.ZabStreamCam) $("zlQuality").value = window.ZabStreamCam.storedQuality(); }
+  if ($("zlCamInd")) { $("zlCamInd").hidden = !on; if (on && window.ZabStreamCam) { const v = $("zlSelf"); $("zlCamInd").textContent = window.ZabStreamCam.indicatorText({ quality: window.ZabStreamCam.storedQuality(), width: v && v.videoWidth, height: v && v.videoHeight, coverOn: !(window.ZabPfp && window.ZabPfp.isOn) || window.ZabPfp.isOn() }); } }
   if (rec) rec.hidden = !on; if (mute) { mute.hidden = !on; mute.textContent = zlMuted ? "Unmute" : "Mute"; mute.setAttribute("aria-pressed", zlMuted ? "true" : "false"); }
   if (yt) {
     if (!on) { yt.hidden = true; zlYtReady = false; zlYtProbed = false; }
@@ -9434,6 +9467,42 @@ function zlCastPaint() {
 if (ZL) {
   $("zlGoLive").onclick = () => zlGoLive();
   $("zlStop").onclick = () => zlCastStop("You're off the air.");
+  async function zlRefreshCams(preferNew) {
+    const C = window.ZabStreamCam, pick = $("zlCamPick"); if (!C || !pick) return;
+    const prev = zlCamList || [];
+    const list = await C.enumerate(navigator);
+    zlCamList = list;
+    const added = C.newlyAdded(prev, list), ext = C.pickExternal(added);
+    if (preferNew && ext) C.saveDevice(ext.deviceId);
+    const pref = C.pickPreferred(list, C.storedDevice(), true, C.storedExplicit());
+    if (C.fillPicker) C.fillPicker(pick, list, pref && pref.deviceId, document);
+    else {
+      pick.innerHTML = "";
+      list.forEach((d) => { const o = document.createElement("option"); o.value = d.deviceId; o.textContent = d.label; pick.appendChild(o); });
+      if (pref) pick.value = pref.deviceId;
+    }
+    pick.hidden = !zlCastCode || !(list.length > 1 || (pref && pref.external) || list.some((d) => d.external));
+  }
+  async function zlSwitchCam(deviceId) {
+    if (!zlCastCode || zlBusy) return; zlBusy = true;
+    try {
+      if (window.ZabStreamCam) window.ZabStreamCam.saveDevice(deviceId || "", null, true);
+      const s = await zlCam(zlFacing, deviceId || "");
+      const old = zlStream; zlStream = s; $("zlSelf").srcObject = s; zlPfpStart();
+      await zlWaitShield(2000);
+      const out = zlOutbound();
+      await zlCaster.setTrack((out && out.getVideoTracks()[0]) || ZL.hooks.sourceTrack(s), zlFacing);
+      if (zlCaster.setAudioTrack) await zlCaster.setAudioTrack(s.getAudioTracks()[0] || null);
+      if (zlCaster.setMaxBitrate && window.ZabStreamCam) zlCaster.setMaxBitrate(window.ZabStreamCam.liveBitrate(window.ZabStreamCam.storedQuality()));
+      if (old) old.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} });
+      zlPaintSelf(); zlCastPaint();
+    } catch (e) { zlCastNote("Couldn't switch camera."); }
+    finally { zlBusy = false; zlCastPaint(); }
+  }
+  if ($("zlCamPick")) $("zlCamPick").onchange = () => zlSwitchCam($("zlCamPick").value);
+  if ($("zlQuality")) $("zlQuality").onchange = () => { if (window.ZabStreamCam) window.ZabStreamCam.saveQuality($("zlQuality").value); zlSwitchCam(window.ZabStreamCam && window.ZabStreamCam.storedDevice()); };
+  try { if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener("devicechange", () => zlRefreshCams(true)); } catch (eCam) {}
+  zlRefreshCams(false);
   $("zlFlip").onclick = async () => { if (!zlCastCode || zlBusy) return; zlBusy = true;
     const next = zlFacing === "environment" ? "user" : "environment";
     try { const s = await zlCam(next); const old = zlStream; zlStream = s; zlFacing = next; $("zlSelf").srcObject = s; zlPfpStart();

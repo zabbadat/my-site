@@ -239,6 +239,7 @@
       S.stream = st;
       S.caster = ZLcaster;
       await ZLcaster.start({ code: S.code, seat: 0, uid: uid, stream: st, facing: "user", muted: true });
+      try { if (ZLcaster.setMaxBitrate && g.ZabStreamCam) ZLcaster.setMaxBitrate(g.ZabStreamCam.liveBitrate(g.ZabStreamCam.storedQuality())); } catch (eBr) {}
       if (gen !== S.gen) { try { await ZLcaster.stop(); } catch (e) {} return; }
       S.live = true; S.reconnecting = false; S.retries = 0;
       await publishHive(true);
@@ -477,6 +478,36 @@
   }
 
   function dockOf(wrapId) { return docks[wrapId] || (docks[wrapId] = doc.querySelector('[data-wl="' + wrapId + '"]')); }
+  function paintCamDock(dock) {
+    if (!dock || !root.ZabStreamCam) return;
+    var C = root.ZabStreamCam;
+    var bar = dock.querySelector("[data-wl-cam]");
+    if (!bar) {
+      bar = doc.createElement("div");
+      bar.setAttribute("data-wl-cam", "1");
+      bar.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:.35rem 0;max-width:100%";
+      bar.innerHTML = '<select data-wl-cam-pick aria-label="Camera" style="min-height:44px;max-width:100%;flex:1 1 10rem"></select><select data-wl-quality aria-label="Stream quality" style="min-height:44px"><option value="standard">Standard 720p</option><option value="pro">Pro 1080p</option></select><span data-wl-cam-ind class="small"></span><p class="small" data-wl-cam-hint style="flex:1 1 100%;margin:0"></p>';
+      dock.insertBefore(bar, dock.firstChild);
+      var pick = bar.querySelector("[data-wl-cam-pick]"), qual = bar.querySelector("[data-wl-quality]");
+      if (pick) pick.addEventListener("change", function () { C.saveDevice(pick.value, null, true); if (typeof root.zabRestartWorkoutCam === "function") root.zabRestartWorkoutCam(dock.getAttribute("data-wl")); });
+      if (qual) qual.addEventListener("change", function () { C.saveQuality(qual.value); if (typeof root.zabRestartWorkoutCam === "function") root.zabRestartWorkoutCam(dock.getAttribute("data-wl")); });
+    }
+    var pickEl = bar.querySelector("[data-wl-cam-pick]"), qualEl = bar.querySelector("[data-wl-quality]"), ind = bar.querySelector("[data-wl-cam-ind]"), hint = bar.querySelector("[data-wl-cam-hint]");
+    if (qualEl) qualEl.value = C.storedQuality();
+    if (hint) hint.textContent = C.HINT;
+    C.enumerate(root.navigator).then(function (list) {
+      if (!pickEl) return;
+      var pref = C.pickPreferred(list, C.storedDevice(), true, C.storedExplicit());
+      if (C.fillPicker) C.fillPicker(pickEl, list, pref && pref.deviceId, doc);
+      else {
+        pickEl.innerHTML = "";
+        list.forEach(function (d) { var o = doc.createElement("option"); o.value = d.deviceId; o.textContent = d.label; pickEl.appendChild(o); });
+        if (pref) pickEl.value = pref.deviceId;
+        pickEl.hidden = list.length < 2;
+      }
+      if (ind) ind.textContent = C.indicatorText({ quality: C.storedQuality(), coverOn: !(root.ZabPfp && root.ZabPfp.isOn) || root.ZabPfp.isOn() });
+    }).catch(function () {});
+  }
   function paintDock(wrapId) {
     var dock = dockOf(wrapId); if (!dock) return;
     var sess = sessions[wrapId], snap = sess ? sess.snapshot() : { live: false, want: false, reconnecting: false, code: "", viewers: 0, status: "" };
@@ -494,6 +525,7 @@
       linkEl.textContent = link; linkEl.setAttribute("data-href", link);
     }
     if (status) status.textContent = snap.status || "";
+    paintCamDock(dock);
     if (hive) hive.hidden = !hiveDirectoryAvailable(root);
     dock.classList.toggle("is-live", !!snap.live);
     dock.classList.toggle("is-reconnect", !!snap.reconnecting);

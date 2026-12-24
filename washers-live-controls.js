@@ -19,9 +19,12 @@
     return Promise.resolve();
   }
   function gumConstraints(facing, withAudio, deviceId) {
-    var video = deviceId
-      ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } }
-      : { facingMode: { ideal: facing || "environment" }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } };
+    var C = root && root.ZabStreamCam, q = C && C.storedQuality ? C.storedQuality() : "standard";
+    var video = C && C.videoConstraints
+      ? C.videoConstraints({ quality: q, deviceId: deviceId || "", facing: facing || "environment", portrait: false })
+      : (deviceId
+        ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } }
+        : { facingMode: { ideal: facing || "environment" }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } });
     if (!withAudio) return { audio: false, video: video };
     return { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: video };
   }

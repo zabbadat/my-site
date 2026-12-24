@@ -112,7 +112,7 @@ check("post-stream: ending a live stream finishes the auto recording and opens t
   /async function goOffline\(\) \{ finishLiveClip\(\); wallRemove\(\);/.test(js) && /showTrimForBlob\(blob\)/.test(js) && /id="clipTrim"/.test(page)
   && /rec\.auto \? "Stream recording ready\. Trim start and end\."/.test(js) && /if \(!\(S\.caster \|\| S\.whip\)\) return; if \(r && r\.blob\) presentClipBlob\(r\.blob, "last30"\)/.test(js));
 check("export path uses 1.8 Mbps / 96 kbps (Save clip and clip tools)",
-  /CLIP_VIDEO_BPS = 1800000/.test(js) && /CLIP_AUDIO_BPS = 96000/.test(js) && /videoBitsPerSecond: CLIP_VIDEO_BPS, audioBitsPerSecond: CLIP_AUDIO_BPS/.test(js)
+  /CLIP_VIDEO_BPS = 1800000/.test(js) && /CLIP_AUDIO_BPS = 96000/.test(js) && /videoBitsPerSecond: clipBps, audioBitsPerSecond: CLIP_AUDIO_BPS/.test(js)
   && /CLIP_VIDEO_BPS = 1800000/.test(clipJs) && /CLIP_AUDIO_BPS = 96000/.test(clipJs));
 check("cam-fs hides the Netlify badge/drawer so bottom clip buttons stay clickable, without restoring the 72px spacer",
   /html\.prove-fs \[data-netlify-deploy-id\]/.test(page) && /hideNetlifyBadge\(S\.fs\)/.test(js) && !/padding-bottom:calc\(72px/.test(page));
