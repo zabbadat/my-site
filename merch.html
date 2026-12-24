@@ -153,7 +153,8 @@
         <div class="chips" id="colorRow"></div>
         <p><strong>Size</strong></p>
         <div class="chips" id="sizeRow"></div>
-        <label>Quantity <input id="qty" type="number" min="1" max="20" value="1"></label>
+        <label>Quantity <input id="qty" type="number" min="1" max="25" value="1"></label>
+        <p class="price" id="retailPrice">Retail price: $29.99 per shirt. US shipping $4.99 for the first shirt, $0.99 each extra shirt.</p>
         <p class="price" id="priceEst"></p>
 
         <p><strong>Quick-start presets</strong></p>
@@ -246,11 +247,14 @@
 
         <h2 id="exportPanel">Print-ready export</h2>
         <p class="note">Download 300 DPI sRGB transparent PNGs for each active spot. Front and back export at 4725 × 5906 px. Sleeves export at 1170 × 1050 px. Black ink on a black shirt stays transparent per Gelato DTG practice.</p>
+        <p class="price" id="checkoutTotal"></p>
         <div class="row">
           <button type="button" class="btn gold" id="downloadBtn">Download Print-Ready PNGs</button>
           <button type="button" class="btn" id="payloadBtn">Preview Gelato API Payload</button>
+          <button type="button" class="btn gold" id="checkoutBtn">Checkout with Stripe</button>
         </div>
         <p class="note" id="exportNote" role="status"></p>
+        <p class="warn" id="checkoutBanner" hidden role="status"></p>
         <div class="drawer" id="payloadDrawer" hidden>
           <div class="row">
             <button type="button" class="btn" id="copyJsonBtn">Copy JSON</button>
@@ -266,6 +270,7 @@
   </div>
   <script src="/merch-studio.js"></script>
   <script src="/gelato-order.js"></script>
+  <script src="/merch-checkout.js"></script>
   <script src="/merch-app.js"></script>
 </body>
 </html>

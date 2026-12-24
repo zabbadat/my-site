@@ -112,6 +112,11 @@
     var est = S.estimateTotal(state, false);
     var estPlus = S.estimateTotal(state, true);
     $("priceEst").textContent = S.PRICE.label + " For " + est.qty + " shirt" + (est.qty > 1 ? "s" : "") + ": about $" + est.total.toFixed(2) + " Gelato free, or $" + estPlus.total.toFixed(2) + " Gelato+.";
+    var C = window.ZabMerchCheckout;
+    if (C && $("checkoutTotal")) {
+      var quote = C.priceQuote(state.quantity);
+      $("checkoutTotal").textContent = "Checkout total: $" + quote.totalUsd + " ($" + quote.retailUsd + " × " + quote.quantity + " + $" + quote.shippingUsd + " US shipping).";
+    }
     S.SPOTS.forEach(function (sp) { renderSpotCard(sp.id); });
     var warns = S.contrastWarning(state);
     $("inkWarn").hidden = !warns.length;
@@ -379,7 +384,7 @@
       state.size = b.getAttribute("data-size"); renderAll();
     });
     $("qty").addEventListener("change", function () {
-      state.quantity = Math.max(1, Math.min(20, parseInt($("qty").value, 10) || 1));
+      state.quantity = Math.max(1, Math.min(25, parseInt($("qty").value, 10) || 1));
       renderAll();
     });
     $("presetRow").addEventListener("click", function (e) {
@@ -412,10 +417,48 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text);
       $("fnNote").textContent = "Gelato v4 JSON copied.";
     });
+    $("checkoutBtn").addEventListener("click", function () { startCheckout(); });
+  }
+
+  function showCheckoutBanner(text) {
+    var el = $("checkoutBanner");
+    el.hidden = !text;
+    el.textContent = text || "";
+  }
+
+  function handleCheckoutQuery() {
+    var q = new URLSearchParams(location.search || "");
+    var status = q.get("checkout");
+    if (status === "success") showCheckoutBanner("Payment received. Gelato fulfillment starts from the Stripe webhook once the print files and Gelato key are in place.");
+    if (status === "canceled") showCheckoutBanner("Checkout canceled. Your shirt design is still here.");
+  }
+
+  async function startCheckout() {
+    showCheckoutBanner("Starting checkout…");
+    try {
+      var res = await fetch("/.netlify/functions/create-merch-checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ design: state, quantity: state.quantity, fileUrls: {} })
+      });
+      var data = await res.json();
+      if (data.mode === "preview-only") {
+        showCheckoutBanner(data.message || "Checkout and Gelato fulfillment are wired and ready once STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, and GELATO_API_KEY are added in Netlify.");
+        return;
+      }
+      if (data.mode === "stripe-checkout" && data.url) {
+        location.href = data.url;
+        return;
+      }
+      showCheckoutBanner(data.error || "Checkout could not start.");
+    } catch (e) {
+      showCheckoutBanner("Checkout and Gelato fulfillment are wired and ready once STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, and GELATO_API_KEY are added in Netlify.");
+    }
   }
 
   initPickers();
   bindChrome();
   renderAll();
+  handleCheckoutQuery();
   window.ZabMerchApp = { getState: function () { return state; }, exportSpotPng: exportSpotPng, renderAll: renderAll };
 })();

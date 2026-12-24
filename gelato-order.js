@@ -81,9 +81,10 @@
       var url = fileUrls[id] || fileUrls[type] || "";
       files.push({ type: type, url: url, fitMethod: "meet" });
     });
-    var qty = Math.max(1, parseInt(design.quantity, 10) || 1);
+    var qty = Math.max(1, Math.min(25, parseInt(design.quantity, 10) || 1));
+    var orderType = opts.orderType === "order" ? "order" : "draft";
     return {
-      orderType: "draft",
+      orderType: orderType,
       orderReferenceId: String(opts.orderReferenceId || design.orderReferenceId || "zabbadat-merch-draft"),
       customerReferenceId: String(opts.customerReferenceId || design.customerReferenceId || "zabbadat-studio"),
       currency: "USD",
@@ -123,6 +124,8 @@
       if (spots.front.embroidery && spots.front.placement !== "left-chest") errors.push("Embroidery is only available with Left Chest.");
     }
     if (spots.back && ["upper-back", "center-back"].indexOf(spots.back.placement) < 0) errors.push("Back placement must be Upper Back or Center Back.");
+    var qty = parseInt(design.quantity, 10);
+    if (!(qty >= 1 && qty <= 25)) errors.push("Quantity must be between 1 and 25.");
     if (!activeSpotIds(design).length) errors.push("Choose at least one print spot.");
     var uid = productUid(design.size, design.colorId);
     if (!uid) errors.push("Could not map size and color to a Gelato productUid.");
@@ -131,7 +134,7 @@
 
   function validatePayload(payload) {
     var errors = [];
-    if (!payload || payload.orderType !== "draft") errors.push("orderType must be draft.");
+    if (!payload || (payload.orderType !== "draft" && payload.orderType !== "order")) errors.push("orderType must be draft or order.");
     if (!payload || !payload.orderReferenceId) errors.push("orderReferenceId is required.");
     if (!payload || !payload.customerReferenceId) errors.push("customerReferenceId is required.");
     if (!payload || payload.currency !== "USD") errors.push("currency must be USD.");
@@ -150,6 +153,26 @@
     return { ok: errors.length === 0, errors: errors };
   }
 
+  function mapStripeShipping(session) {
+    var ship = (session && (session.shipping_details || session.collected_information && session.collected_information.shipping_details)) || {};
+    var addr = ship.address || {};
+    var cust = (session && session.customer_details) || {};
+    var name = String(ship.name || cust.name || "Zabbadat Customer").trim();
+    var parts = name.split(/\s+/);
+    return {
+      firstName: parts[0] || "Zabbadat",
+      lastName: parts.slice(1).join(" ") || "Customer",
+      addressLine1: String(addr.line1 || "").slice(0, 120),
+      addressLine2: String(addr.line2 || "").slice(0, 120),
+      city: String(addr.city || "").slice(0, 80),
+      state: String(addr.state || "").slice(0, 40),
+      postCode: String(addr.postal_code || "").slice(0, 20),
+      country: String(addr.country || "US").slice(0, 2).toUpperCase() || "US",
+      email: String(cust.email || session.customer_email || "").slice(0, 120),
+      phone: String(cust.phone || ship.phone || "").slice(0, 40)
+    };
+  }
+
   function publicFileUrlsReady(fileUrls, design) {
     var ids = activeSpotIds(design);
     if (!ids.length) return false;
@@ -166,6 +189,7 @@
     fileTypeForSpot: fileTypeForSpot,
     activeSpotIds: activeSpotIds,
     defaultAddress: defaultAddress,
+    mapStripeShipping: mapStripeShipping,
     buildDraftPayload: buildDraftPayload,
     validateDesign: validateDesign,
     validatePayload: validatePayload,

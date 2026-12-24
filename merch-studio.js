@@ -182,7 +182,7 @@
   }
 
   function estimateTotal(state, gelatoPlus) {
-    var qty = Math.max(1, parseInt(state.quantity, 10) || 1);
+    var qty = Math.max(1, Math.min(25, parseInt(state.quantity, 10) || 1));
     var base = gelatoPlus ? PRICE.basePlus : PRICE.baseFree;
     var ship = PRICE.shipFirst + Math.max(0, qty - 1) * PRICE.shipExtra;
     return { qty: qty, base: base, ship: ship, total: +(base * qty + ship).toFixed(2), label: PRICE.label };
@@ -255,7 +255,7 @@
     if (!raw || typeof raw !== "object") return base;
     if (colorById(raw.colorId) && COLORS.some(function (c) { return c.id === raw.colorId; })) base.colorId = raw.colorId;
     if (SIZES.indexOf(raw.size) >= 0) base.size = raw.size;
-    base.quantity = Math.max(1, Math.min(20, parseInt(raw.quantity, 10) || 1));
+    base.quantity = Math.max(1, Math.min(25, parseInt(raw.quantity, 10) || 1));
     if (["front", "back", "sleeves"].indexOf(raw.view) >= 0) base.view = raw.view;
     SPOTS.forEach(function (sp) {
       var src = raw.spots && raw.spots[sp.id];
