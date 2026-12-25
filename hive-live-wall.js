@@ -55,6 +55,16 @@
 
   // Giant homepage hero reel: looping Zabbadat promo clip, then five advertising slides, then back.
   var PROMO_VIDEO_SRC = "/promo/zabbadat-hero-promo.mp4";
+  var PROMO_VIDEO_SRC_PORTRAIT = "/promo/zabbadat-hero-promo-portrait.mp4";
+  function wantsPortraitPromo(win) {
+    win = win || root;
+    try {
+      if (win.matchMedia && win.matchMedia("(max-width: 767px) and (orientation: portrait)").matches) return true;
+    } catch (e) {}
+    var w = Math.floor(+(win.innerWidth || 0)), h = Math.floor(+(win.innerHeight || 0));
+    return w > 0 && w <= 767 && h >= w;
+  }
+  function promoVideoSrc(win) { return wantsPortraitPromo(win) ? PROMO_VIDEO_SRC_PORTRAIT : PROMO_VIDEO_SRC; }
   var PROMO_PLAYLIST = [
     { type: "spot", id: "live-hive", kicker: "Live from the Hive", title: "Live from the Hive", line: "Brand up, face down. Go live, get seen without being seen, and grow your hive.", href: "/prove.html", cta: "Go live", pic: "/zd-square.png" },
     { type: "spot", id: "steps", kicker: "Health equity", title: "Move. Breathe. Walk 10,000 Steps.", line: "Health equity you can train, wellness you can score. Earn ZA and rank up.", href: "#playEarn10k", cta: "Walk 10,000 steps", pic: "/zd-square.png" },
@@ -70,7 +80,7 @@
       return item.type === "spot" && !!item.title;
     });
   }
-  function promoVideoItem() { return { type: "mp4", id: "promo-video", src: PROMO_VIDEO_SRC, title: "Zabbadat promo clip" }; }
+  function promoVideoItem() { return { type: "mp4", id: "promo-video", src: isNode ? PROMO_VIDEO_SRC : promoVideoSrc(), title: "Zabbadat promo clip" }; }
   function promoReel(videoOk, list) {
     var slides = playablePromo(list);
     return videoOk ? [promoVideoItem()].concat(slides) : slides;
@@ -94,7 +104,7 @@
 
   var api = { COLL: COLL, STALE_MS: STALE_MS, HEARTBEAT_MS: HEARTBEAT_MS, MAX_PIC: MAX_PIC, THUMB: THUMB, ROTATE_MS: ROTATE_MS, isValidCode: isValidCode, okPic: okPic, safePic: safePic,
     watchHref: watchHref, toMs: toMs, entryFrom: entryFrom, isFresh: isFresh, activeEntries: activeEntries, fmtClock: fmtClock, viewersText: viewersText, clampViewers: clampViewers,
-    nextRotateIndex: nextRotateIndex, rotateLabel: rotateLabel, PROMO_VIDEO_SRC: PROMO_VIDEO_SRC, PROMO_PLAYLIST: PROMO_PLAYLIST, PROMO_MS: PROMO_MS, playablePromo: playablePromo, promoVideoItem: promoVideoItem, promoReel: promoReel, heroMode: heroMode, nextPromoIndex: nextPromoIndex, nextReelState: nextReelState };
+    nextRotateIndex: nextRotateIndex, rotateLabel: rotateLabel, PROMO_VIDEO_SRC: PROMO_VIDEO_SRC, PROMO_VIDEO_SRC_PORTRAIT: PROMO_VIDEO_SRC_PORTRAIT, wantsPortraitPromo: wantsPortraitPromo, promoVideoSrc: promoVideoSrc, PROMO_PLAYLIST: PROMO_PLAYLIST, PROMO_MS: PROMO_MS, playablePromo: playablePromo, promoVideoItem: promoVideoItem, promoReel: promoReel, heroMode: heroMode, nextPromoIndex: nextPromoIndex, nextReelState: nextReelState };
   if (isNode) module.exports = api;
 
   // ===================================== browser side =====================================
@@ -499,6 +509,14 @@
     }, 200);
   }
   function failPromoVideo() {
+    var h = heroRoot();
+    var promoVid = h && h.querySelector(".zh-hero-promo");
+    var cur = currentPromoSrc(promoVid);
+    if (promoVid && cur.indexOf("zabbadat-hero-promo-portrait.mp4") >= 0) {
+      applyPromoSrc(promoVid, PROMO_VIDEO_SRC, true);
+      if (!heroUi.paused) { var p = promoVid.play(); if (p && p.catch) p.catch(function () {}); }
+      return;
+    }
     if (!heroUi.videoOk && heroUi.phase === "slides") return;
     heroUi.videoOk = false;
     heroUi.phase = "slides";
@@ -532,12 +550,44 @@
     var slides = playablePromo();
     setHeroProgress(slides.length ? (heroUi.idx + 1) / slides.length : 0);
   }
+  function currentPromoSrc(promoVid) {
+    if (!promoVid) return "";
+    var source = promoVid.querySelector("source");
+    return (source && source.getAttribute("src")) || promoVid.getAttribute("src") || promoVid.currentSrc || "";
+  }
+  function applyPromoSrc(promoVid, nextSrc, keepTime) {
+    if (!promoVid || !nextSrc) return false;
+    var source = promoVid.querySelector("source");
+    var cur = currentPromoSrc(promoVid);
+    if (cur === nextSrc || (cur && cur.indexOf(nextSrc) >= 0)) return false;
+    var t = keepTime ? (promoVid.currentTime || 0) : 0;
+    var paused = !!promoVid.paused;
+    var muted = !!promoVid.muted;
+    if (source) source.setAttribute("src", nextSrc);
+    else promoVid.setAttribute("src", nextSrc);
+    try { promoVid.load(); } catch (e) {}
+    promoVid.muted = muted;
+    var restore = function () {
+      try { if (t && promoVid.duration) promoVid.currentTime = Math.min(t, Math.max(0, promoVid.duration - 0.05)); } catch (e2) {}
+      promoVid.muted = muted;
+      if (!paused && !heroUi.paused && heroUi.phase === "video" && heroUi.mode === "promo") {
+        var p = promoVid.play(); if (p && p.catch) p.catch(function () {});
+      }
+    };
+    promoVid.addEventListener("loadedmetadata", restore, { once: true });
+    return true;
+  }
   function ensurePromoSrc(promoVid) {
     if (!promoVid) return;
-    var src = promoVid.getAttribute("src") || "";
-    var source = promoVid.querySelector("source");
-    if (source && source.getAttribute("src") !== PROMO_VIDEO_SRC) source.setAttribute("src", PROMO_VIDEO_SRC);
-    if (!source && src !== PROMO_VIDEO_SRC) promoVid.setAttribute("src", PROMO_VIDEO_SRC);
+    applyPromoSrc(promoVid, promoVideoSrc(), true);
+  }
+  function syncPromoOrientation() {
+    var h = heroRoot(); if (!h) return;
+    var promoVid = h.querySelector(".zh-hero-promo");
+    if (!promoVid || heroUi.mode !== "promo" || heroUi.phase !== "video" || !heroUi.videoOk) return;
+    if (applyPromoSrc(promoVid, promoVideoSrc(), true) && !heroUi.paused) {
+      var p = promoVid.play(); if (p && p.catch) p.catch(function () {});
+    }
   }
   function paintHero(liveCount, featured) {
     var h = heroRoot(); if (!h) return;
@@ -615,6 +665,19 @@
       promoVid.addEventListener("error", function () { failPromoVideo(); });
       var source = promoVid.querySelector("source");
       if (source) source.addEventListener("error", function () { failPromoVideo(); });
+    }
+    if (!root.__zhPromoOrient) {
+      root.__zhPromoOrient = 1;
+      var onOrient = function () { syncPromoOrientation(); };
+      root.addEventListener("resize", onOrient);
+      root.addEventListener("orientationchange", onOrient);
+      try {
+        var mq = root.matchMedia && root.matchMedia("(max-width: 767px) and (orientation: portrait)");
+        if (mq) {
+          if (mq.addEventListener) mq.addEventListener("change", onOrient);
+          else if (mq.addListener) mq.addListener(onOrient);
+        }
+      } catch (eMq) {}
     }
     if (mute) mute.addEventListener("click", function () {
       heroUi.muted = !heroUi.muted;
