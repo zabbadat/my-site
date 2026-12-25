@@ -146,7 +146,7 @@ async function browser() {
         return {
           overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
           heroFits: !!(sr && sr.left >= -1 && sr.right <= window.innerWidth + 1 && sr.width > 40),
-          giant: !!(sr && scr && sr.width >= Math.min(window.innerWidth * 0.94, 1100) && scr.width / Math.max(scr.height, 1) > 1.6 && scr.width / Math.max(scr.height, 1) < 1.9),
+          giant: !!(sr && scr && sr.width >= Math.min(window.innerWidth * 0.94, 1100) && (window.innerWidth <= 767 && window.innerHeight > window.innerWidth ? (scr.width / Math.max(scr.height, 1) > 0.7 && scr.width / Math.max(scr.height, 1) < 0.8) : (scr.width / Math.max(scr.height, 1) > 1.6 && scr.width / Math.max(scr.height, 1) < 1.9))),
           smallHoneyTile: (() => { const a = hero && hero.querySelector(".zh-hero-link"); const p = hero && hero.querySelector(".zh-powered"); if (!a || !p || !sr) return false; const ar = a.getBoundingClientRect(); return ar.width >= 100 && ar.width <= 120 && p.getBoundingClientRect().top >= sr.bottom - 2 && /Powered by:/.test(p.textContent); })(),
           mode: stage && stage.getAttribute("data-mode"),
           promoVideo: !!(stage && stage.querySelector(".zh-hero-promo") && !stage.querySelector(".zh-hero-promo").hidden),
