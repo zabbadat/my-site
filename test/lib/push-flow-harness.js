@@ -1,7 +1,7 @@
 // Harness: real push flow functions sliced from an index.html version + real modules, synthetic MoveNet frames.
 const fs = require("fs"), vm = require("vm"), path = require("path");
 const ROOT = path.join(__dirname, "..", "..");
-module.exports = function run(htmlPath, { mode = "sets", script, ms = 30000, camAlreadyOn = false, opts = {}, spoken = null, frames = null, native = false, coach = null, setup = null, pace = "standard", slowLevel = "beginner", slowHalfway = false }) {
+module.exports = function run(htmlPath, { mode = "sets", script, ms = 30000, camAlreadyOn = false, opts = {}, spoken = null, frames = null, native = false, coach = null, setup = null, pace = "standard", slowLevel = "beginner", slowHalfway = false, drive = null }) {
   const html = fs.readFileSync(htmlPath, "utf8");
   const between = (a, b) => { const i = html.indexOf(a); if (i < 0) throw new Error("missing " + a); return html.slice(i, html.indexOf(b, i + a.length) + b.length); };
   const fnSrc = (n) => { const a = "function " + n + "("; const i = html.indexOf(a); if (i < 0) throw new Error("missing " + n); const eol = html.indexOf("\n", i); const l = html.slice(i, eol);
@@ -22,7 +22,7 @@ module.exports = function run(htmlPath, { mode = "sets", script, ms = 30000, cam
   // script(t) -> { d: depth 0 (top) .. 1 (bottom), sw?: shoulder width / frame width, y?: shoulder height at the top (px) };
   // or pass frames(t) -> keypoints directly.
   const SY = require("./push-synth.js");
-  const frame = frames ? frames : (t) => { const w = script(t); return SY.frameFor(w.d, Object.assign({}, SY.BASE, w.sw != null ? { sw: w.sw } : {}, w.y != null ? { topY: w.y } : {}), t); };
+  const frame = frames ? frames : (t) => { const w = drive ? { d: drive(t, ctx.api && ctx.api.slow) } : script(t); return SY.frameFor(w.d, Object.assign({}, SY.BASE, w.sw != null ? { sw: w.sw } : {}, w.y != null ? { topY: w.y } : {}), t); };
   const pre = `
 const log = [];
 function requireSignIn() { return true; }

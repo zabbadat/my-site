@@ -74,7 +74,9 @@
     return hpy - shy > sw * 1.15;
   }
   function atTop(rom) { return rom != null && rom <= POS.top; }
-  function lockedOut(rom) { return rom != null && rom <= 0.20; }
+  // True lockout, near the end of a paced press. rom <= 0.20 is still mid-press on a steady tempo.
+  function pressFinished(rom) { return rom != null && rom <= 0.10; }
+  var PRESS_GRACE_MS = 900;
   function atBottom(rom) { return rom != null && rom >= POS.bottom; }
   function holdingBottom(rom) { return rom != null && rom >= POS.hold; }
   function atHalfway(rom, kps) {
@@ -99,7 +101,7 @@
         reps: 0, guide: 0, cue: "Place the phone to the side so the camera sees your whole body.",
         paceNote: "", formHits: { hip: 0, rush: 0, shallow: 0 },
         done: false, started: false, repJustCounted: false,
-        topS: null, botS: null, holdPeak: null, lastRom: null, needTop: false
+        topS: null, botS: null, holdPeak: null, lastRom: null, needTop: false, downPeak: 0
       };
     }
     reset(null);
@@ -132,7 +134,7 @@
 
     function enter(phase) {
       s.phase = phase; s.cue = cueFor(phase); s.paceNote = ""; s.guide = guideAt(phase);
-      if (phase === "down") s.downMs = 0;
+      if (phase === "down") { s.downMs = 0; s.downPeak = 0; }
       if (phase === "hold") { s.holdMs = 0; s.holdPeak = null; }
       if (phase === "up") s.upMs = 0;
       if (phase === "top" || phase === "down") s.holdPeak = null;
@@ -154,7 +156,7 @@
     }
 
     function abortToTop() {
-      s.downMs = 0; s.holdMs = 0; s.upMs = 0; s.holdPeak = null; s.needTop = true;
+      s.downMs = 0; s.holdMs = 0; s.upMs = 0; s.holdPeak = null; s.downPeak = 0; s.needTop = true;
       enter("top");
     }
 
@@ -194,20 +196,23 @@
       if (s.phase === "top") {
         s.guide = 0; s.cue = cueFor("top"); s.paceNote = "";
         // Resting at the top never starts a lower, even right after calibration locks.
-        if (s.needTop) { if (lockedOut(rom) || (rom != null && rom <= 0.12)) s.needTop = false; }
-        else if (rom != null && rom > POS.leaveTop) enter("down");
+        if (s.needTop) { if (pressFinished(rom) || (rom != null && rom <= 0.12)) s.needTop = false; }
+        else if (rom != null && rom > 0.10) enter("down");
         return snapshot();
       }
 
       if (s.phase === "down") {
-        if (lockedOut(rom) && s.downMs > 400) { abortToTop(); return snapshot(); }
-        if (!lockedOut(rom)) { s.downMs += dt; s.tutMs += dt; }
+        // Count the whole descent. The top band overlaps the start of a paced lower.
+        if (rom != null && rom > s.downPeak) s.downPeak = rom;
+        // A paced lower can still read inside the top band. Abort only after a real descent returns to the top.
+        if (rom != null && rom <= 0.12 && s.downPeak > POS.leaveTop && s.downMs > 400) { abortToTop(); return snapshot(); }
+        s.downMs += dt; s.tutMs += dt;
         s.guide = guideAt("down"); s.cue = cueFor("down");
         if (rom != null && rom < 0.15 && s.downMs > 1200) s.paceNote = "Ease down with the honey-gold bar.";
         else if (rom != null && rom > s.guide + 0.35) { s.paceNote = "Slow the lowering to match the bar."; s.formHits.rush += 1; }
         else if (s.downMs >= level.downMs && !atBottom(rom)) s.paceNote = "Reach the bottom.";
         else s.paceNote = "";
-        if (s.downMs >= level.downMs && atBottom(rom)) enter("hold");
+        if (s.downMs + 300 >= level.downMs && atBottom(rom)) enter("hold");
         s.lastRom = rom;
         return snapshot();
       }
@@ -227,15 +232,16 @@
       }
 
       if (s.phase === "up") {
-        // Resting at the top is not part of the press. A rushed press that arrives early does not count.
-        if (lockedOut(rom) && s.upMs + 800 < level.upMs) { abortToTop(); return snapshot(); }
-        if (!lockedOut(rom)) { s.upMs += dt; s.tutMs += dt; }
+        // A paced press passes rom 0.20 before the tempo ends. Only a true lockout can finish or rush the press.
+        // Resting at the top does not add press time or time under tension.
+        if (pressFinished(rom) && s.upMs + PRESS_GRACE_MS < level.upMs) { abortToTop(); return snapshot(); }
+        if (!pressFinished(rom)) { s.upMs += dt; s.tutMs += dt; }
         s.guide = guideAt("up"); s.cue = cueFor("up");
         if (rom != null && rom > 0.75 && s.upMs > 1200) s.paceNote = "Press up with the bar.";
         else if (rom != null && rom + 0.35 < s.guide) { s.paceNote = "Slow the press to match the bar."; s.formHits.rush += 1; }
-        else if (s.upMs >= level.upMs && !lockedOut(rom)) s.paceNote = "Press all the way up.";
+        else if (s.upMs >= level.upMs && !atTop(rom)) s.paceNote = "Press all the way up.";
         else s.paceNote = "";
-        if (s.upMs + 800 >= level.upMs && lockedOut(rom) && s.upMs > 0) {
+        if (s.upMs + PRESS_GRACE_MS >= level.upMs && atTop(rom) && s.upMs > 0) {
           s.reps += 1; s.repJustCounted = true;
           if (s.reps >= target) {
             if (halfway) enter("halfway");

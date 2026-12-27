@@ -202,12 +202,12 @@ function slowScript(kind) {
     if (t < 10000) return { d: 0 };
     const u = t - 10000;
     if (u < 4500) return { d: 0 };
-    const cycle = 9500, rest = 1500;
+    const cycle = 9000, rest = 1500;
     const local = (u - 4500) % (cycle + rest);
     if (kind === "good") {
       if (local < 3000) return { d: local / 3000 };
-      if (local < 4500) return { d: 1 };
-      if (local < 7500) return { d: 1 - (local - 4500) / 3000 };
+      if (local < 4000) return { d: 1 };
+      if (local < 7000) return { d: 1 - (local - 4000) / 3000 };
       return { d: 0 };
     }
     if (kind === "rush") {
@@ -220,8 +220,8 @@ function slowScript(kind) {
     if (kind === "lost") {
       if (u > 8000 && u < 12000) return { d: 0, gone: true };
       if (local < 3000) return { d: local / 3000 };
-      if (local < 4500) return { d: 1 };
-      if (local < 7500) return { d: 1 - (local - 4500) / 3000 };
+      if (local < 4000) return { d: 1 };
+      if (local < 7000) return { d: 1 - (local - 4000) / 3000 };
       return { d: 0 };
     }
     return { d: 0 };
@@ -229,7 +229,7 @@ function slowScript(kind) {
 }
 
 (async () => {
-  const good = await run(HTML, { mode: "sets", pace: "slow", slowLevel: "beginner", script: slowScript("good"), ms: 10000 + 4500 + 3 * 11000 + 2000 });
+  const good = await run(HTML, { mode: "sets", pace: "slow", slowLevel: "beginner", script: slowScript("good"), ms: 10000 + 4500 + 3 * 10500 + 2000 });
   check("harness: a full beginner slow set counts exactly 3 verified reps, including the first", good.reps === 3 && good.finished && good.tut > 15000, JSON.stringify({ reps: good.reps, tut: good.tut, finished: good.finished, slow: good.slow }));
 
   const shallow = await run(HTML, { mode: "sets", pace: "slow", slowLevel: "beginner", ms: 28000, script: (t) => {
@@ -255,13 +255,13 @@ function slowScript(kind) {
     if (t < 14500) return { d: 0 };
     const u = t - 14500;
     if (u < 3000) return { d: u / 3000 };
-    if (u < 4500) return { d: 1 };
-    if (u < 7500) return { d: 1 - (u - 4500) / 3000 };
-    if (u < 9000) return { d: 0 };
-    const v = u - 9000;
+    if (u < 4000) return { d: 1 };
+    if (u < 7000) return { d: 1 - (u - 4000) / 3000 };
+    if (u < 8500) return { d: 0 };
+    const v = u - 8500;
     if (v < 3000) return { d: v / 3000 };
-    if (v < 4500) return { d: 1 };
-    if (v < 4800) return { d: 1 - (v - 4500) / 300 };
+    if (v < 4000) return { d: 1 };
+    if (v < 4300) return { d: 1 - (v - 4000) / 300 };
     return { d: 0 };
   }});
   check("harness: a rushed press-up after a valid first rep does not count as rep 2", rushUp.reps === 1, JSON.stringify({ reps: rushUp.reps, slow: rushUp.slow, tut: rushUp.tut }));
@@ -270,30 +270,30 @@ function slowScript(kind) {
     if (t < 14500) return { d: 0 };
     const u = t - 14500;
     if (u < 3000) return { d: u / 3000 };
-    if (u < 4500) return { d: 1 };
-    if (u < 7500) return { d: 1 - (u - 4500) / 3000 };
-    if (u < 9000) return { d: 0 };
-    const v = u - 9000;
+    if (u < 4000) return { d: 1 };
+    if (u < 7000) return { d: 1 - (u - 4000) / 3000 };
+    if (u < 8500) return { d: 0 };
+    const v = u - 8500;
     if (v < 1500) return { d: 0.5 * v / 1500 };
     if (v < 2500) return { d: 0.5 * (1 - (v - 1500) / 1000) };
     return { d: 0 };
   }});
   check("harness: returning to the top mid-descent resets the lower and does not keep adding TUT", abortDown.reps === 1 && abortDown.slow && abortDown.slow.phase === "top" && abortDown.tut < 12000, JSON.stringify({ reps: abortDown.reps, tut: abortDown.tut, slow: abortDown.slow }));
 
-  const rest40 = await run(HTML, { mode: "sets", pace: "slow", slowLevel: "beginner", ms: 22000 + 40000, script: (t) => {
+  const rest40 = await run(HTML, { mode: "sets", pace: "slow", slowLevel: "beginner", ms: 21500 + 40000, script: (t) => {
     if (t < 14500) return { d: 0 };
     const u = t - 14500;
     if (u < 3000) return { d: u / 3000 };
-    if (u < 4500) return { d: 1 };
-    if (u < 7500) return { d: 1 - (u - 4500) / 3000 };
+    if (u < 4000) return { d: 1 };
+    if (u < 7000) return { d: 1 - (u - 4000) / 3000 };
     return { d: 0 };
   }});
   check("harness: a 35-40 s top rest does not end a Slow OG set", rest40.finished !== true && rest40.reps === 1, JSON.stringify({ reps: rest40.reps, finished: rest40.finished, log: rest40.log }));
 
-  const two = await run(HTML, { mode: "sets", pace: "slow", slowLevel: "beginner", script: slowScript("good"), ms: 10000 + 4500 + 2 * 11000 + 800 });
+  const two = await run(HTML, { mode: "sets", pace: "slow", slowLevel: "beginner", script: slowScript("good"), ms: 10000 + 4500 + 2 * 10500 + 800 });
   check("harness: two valid beginner reps count exactly 2, not 1", two.reps === 2 && !two.finished, JSON.stringify({ reps: two.reps, finished: two.finished, slow: two.slow }));
 
-  const longGood = await run(HTML, { mode: "long", pace: "slow", slowLevel: "beginner", script: slowScript("good"), ms: 10000 + 4500 + 3 * 11000 + 2000 });
+  const longGood = await run(HTML, { mode: "long", pace: "slow", slowLevel: "beginner", script: slowScript("good"), ms: 10000 + 4500 + 3 * 10500 + 2000 });
   check("harness: Slow TUT also runs in the default Plank Push Press mode and counts exactly 3", longGood.reps === 3 && longGood.tut > 8000, JSON.stringify({ reps: longGood.reps, tut: longGood.tut, slow: longGood.slow }));
 
   const rush = await run(HTML, { mode: "sets", pace: "slow", slowLevel: "beginner", script: slowScript("rush"), ms: 28000 });
@@ -323,20 +323,20 @@ function slowScript(kind) {
   check("harness: 12 s out of view ends a Slow TUT Sets set under the 10 s rule", lostLong.finished === true && /frame|Out of frame|discard|finish/.test(JSON.stringify(lostLong.log) + lostLong.status), JSON.stringify({ reps: lostLong.reps, finished: lostLong.finished, log: lostLong.log, status: lostLong.status }));
 
   const stuck = await run(HTML, {
-    mode: "sets", pace: "slow", slowLevel: "beginner", ms: 10000 + 4500 + 11000 + 9000,
+    mode: "sets", pace: "slow", slowLevel: "beginner", ms: 10000 + 4500 + 10500 + 9000,
     script: (t) => {
       if (t < 14500) return { d: 0 };
       const u = t - 14500;
-      if (u < 11000) return slowScript("good")(t);
+      if (u < 10500) return slowScript("good")(t);
       return { d: 1 };
     }
   });
   check("harness: staying stuck at the bottom after a slow rep ends the set instead of running forever", stuck.finished === true && stuck.reps >= 1, JSON.stringify({ reps: stuck.reps, finished: stuck.finished, log: stuck.log, slow: stuck.slow }));
 
   const half = await run(HTML, {
-    mode: "sets", pace: "slow", slowLevel: "beginner", slowHalfway: true, ms: 10000 + 4500 + 3 * 11000 + 20000,
+    mode: "sets", pace: "slow", slowLevel: "beginner", slowHalfway: true, ms: 10000 + 4500 + 3 * 10500 + 20000,
     script: (t) => {
-      const endReps = 10000 + 4500 + 3 * 11000;
+      const endReps = 10000 + 4500 + 3 * 10500;
       if (t < endReps) return slowScript("good")(t);
       return { d: 0.5 };
     }
@@ -345,6 +345,47 @@ function slowScript(kind) {
 
   const standard = await run(HTML, { mode: "sets", script: (t) => ({ d: t < 10000 ? 0 : ((t - 10000) % 2000) < 800 ? ((t - 10000) % 2000) / 800 : ((t - 10000) % 2000) < 1100 ? 1 : ((t - 10000) % 2000) < 1900 ? 1 - (((t - 10000) % 2000) - 1100) / 800 : 0 }), ms: 22000 });
   check("harness: standard pace still counts ordinary reps", standard.reps >= 4, JSON.stringify({ reps: standard.reps }));
+
+  function linearTempo(levelId) {
+    const L = Slow.levelOf(levelId);
+    return (t) => {
+      if (t < 14500) return { d: 0 };
+      const u = t - 14500;
+      const cycle = L.downMs + L.holdMs + L.upMs, rest = 1500;
+      const local = u % (cycle + rest);
+      if (local < L.downMs) return { d: local / L.downMs };
+      if (local < L.downMs + L.holdMs) return { d: 1 };
+      if (local < cycle) return { d: 1 - (local - L.downMs - L.holdMs) / L.upMs };
+      return { d: 0 };
+    };
+  }
+  function cueDriver() {
+    let depth = 0, topSince = null;
+    return (t, st) => {
+      if (!st || st.paused || st.phase === "wait" || st.phase === "breath" || st.phase === "done") { depth = 0; topSince = null; return depth; }
+      if (st.phase === "top") {
+        depth = 0;
+        if (topSince == null) topSince = t;
+        if (t - topSince > 1200) depth = Math.min(0.35, (t - topSince - 1200) / 800);
+        return depth;
+      }
+      topSince = null;
+      if (st.phase === "hold") { depth = 1; return depth; }
+      if (st.phase === "down" || st.phase === "up") { depth = Math.max(0, Math.min(1, Number(st.guide) || 0)); return depth; }
+      return depth;
+    };
+  }
+  for (const level of ["beginner", "standard", "advanced"]) {
+    const L = Slow.levelOf(level);
+    const repsWanted = 3;
+    const span = repsWanted * (L.downMs + L.holdMs + L.upMs + 1500) + 2500;
+    for (const mode of ["sets", "long"]) {
+      const linear = await run(HTML, { mode, pace: "slow", slowLevel: level, script: linearTempo(level), ms: 14500 + span });
+      check("harness: " + mode + " " + level + " linear original tempo counts 3 full reps to the top", linear.reps === 3, JSON.stringify({ reps: linear.reps, slow: linear.slow }));
+      const cued = await run(HTML, { mode, pace: "slow", slowLevel: level, drive: cueDriver(), ms: 14500 + span + 4000 });
+      check("harness: " + mode + " " + level + " following the live cues counts 3 full reps to the top", cued.reps === 3, JSON.stringify({ reps: cued.reps, slow: cued.slow }));
+    }
+  }
 
   console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
