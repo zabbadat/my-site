@@ -46,7 +46,7 @@ check("Gyatt spoken theme has no number words and is said after criteria, before
 check("plank spoken TUT line is before the go-cue", G.COACH.plank.theme === "You're under tension the whole hold, so breathe through it." && G.COACH.plank.next === "Go on, hold on three.");
 check("existing spoken start lines are unchanged", G.COACH.plank.place === "Phone on the floor, on its side, off to your side." && G.COACH.plank.rules === "A clear give-up ends the plank." && G.COACH.plank.next === "Go on, hold on three." && G.COACH.plank.clock === "Clock starts on a proper plank." && G.COACH.squats.place === "Phone up in front of you, camera facing you.");
 check("squat save still uses only the allowed fields (no tutMs written to Firestore)", /H\.save\(\{ name: H\.playerName\(\), reps: r\.reps, ms: r\.ms, sessionStartedAt: st\.startedAt \}\)/.test(pg));
-check("push finish still posts tutMs only for long / TUT sets (pay path unchanged)", /record\.tutMs = pushMode === "long" && window\.ZabbadatSession \? Math\.round\(window\.ZabbadatSession\.tutToAdd\(pushMode, ms, doneTut\)\) : 0;/.test(html));
+check("push finish still posts tutMs for long / TUT sets, and for the optional slow TUT pace through the same tut award path", /record\.tutMs = \(pushMode === "long" \|\| \(typeof pushPaceIsSlow === "function" && pushPaceIsSlow\(\)\)\) && window\.ZabbadatSession \? Math\.round\(window\.ZabbadatSession\.tutToAdd\(typeof pushPaceIsSlow === "function" && pushPaceIsSlow\(\) \? "sets" : pushMode, ms, doneTut\)\) : 0;/.test(html) && /awardZab\("tut", id\)/.test(html));
 check("Magic Eye stays fully removed in the combined bundle", !/id="magicEye"/.test(html) && !/magic-eye\.js/.test(html) && !/id="magicEyeCanvas"/.test(html));
 
 { const c = SS.createTutClock();

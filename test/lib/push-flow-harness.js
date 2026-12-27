@@ -17,7 +17,7 @@ module.exports = function run(htmlPath, { mode = "sets", script, ms = 30000, cam
   if (native) ctx.Capacitor = { isNativePlatform: () => true }; // app-path runs (native: true); browsers get no Capacitor
   ctx.window = ctx; vm.createContext(ctx);
   if (setup) setup(ctx, () => now); // optional extra page modules (e.g. pfp.js) loaded into the same vm
-  for (const f of ["push-counter.js", "push-session.js", "push-challenge.js", "get-set.js", ...(native ? ["push-coach.js"] : [])]) vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx);
+  for (const f of ["push-counter.js", "push-session.js", "push-slow.js", "push-challenge.js", "get-set.js", ...(native ? ["push-coach.js"] : [])]) vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx);
   // script(t) -> { d: depth 0 (top) .. 1 (bottom), sw?: shoulder width / frame width, y?: shoulder height at the top (px) };
   // or pass frames(t) -> keypoints directly.
   const SY = require("./push-synth.js");
@@ -28,6 +28,8 @@ function requireSignIn() { return true; }
 const pushWake = null, camWake = null; let plankLoop = false; function stopPlankCam() {}
 const pushState = { reps: 0, running: false, startedAt: 0, elapsed: 0, tick: null, finished: false, tut: 0 };
 let pushMode = ${JSON.stringify(mode)}; let challengeFlags = { standing: 0, knees: 0 };
+let pushPace = "standard", slowLevel = "standard", slowStance = "standard", slowHalfwayOn = false, pushSlow = null;
+function pushPaceIsSlow() { return false; }
 const TWO_MIN_MS = 120000; const pushChallenge = window.ZabbadatChallenge.createHoldChallenge ? window.ZabbadatChallenge.createHoldChallenge({ durationMs: TWO_MIN_MS }) : window.ZabbadatChallenge.createChallenge({ durationMs: 180000, topCapMs: 10000 });
 const postureGuard = window.ZabbadatSession.createPostureGuard();
 let camStream = null, camOn = false, poseDetector = null, poseLoopOn = false, poseLoopId = 0, pushCounter = null; function syncPushStartBtn() {}
