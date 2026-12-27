@@ -18,6 +18,7 @@ module.exports = function run(htmlPath, { mode = "sets", script, ms = 30000, cam
   ctx.window = ctx; vm.createContext(ctx);
   if (setup) setup(ctx, () => now); // optional extra page modules (e.g. pfp.js) loaded into the same vm
   for (const f of ["push-counter.js", "push-session.js", "push-slow.js", "push-challenge.js", "get-set.js", ...(native ? ["push-coach.js"] : [])]) vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx);
+  const has = (name) => { try { return vm.runInContext("typeof " + name + " !== 'undefined'", ctx); } catch { return false; } };
   // script(t) -> { d: depth 0 (top) .. 1 (bottom), sw?: shoulder width / frame width, y?: shoulder height at the top (px) };
   // or pass frames(t) -> keypoints directly.
   const SY = require("./push-synth.js");
@@ -46,7 +47,22 @@ function tickSlowPace(pose, tFrame) {
 }
 const TWO_MIN_MS = 120000; const pushChallenge = window.ZabbadatChallenge.createHoldChallenge ? window.ZabbadatChallenge.createHoldChallenge({ durationMs: TWO_MIN_MS }) : window.ZabbadatChallenge.createChallenge({ durationMs: 180000, topCapMs: 10000 });
 const postureGuard = window.ZabbadatSession.createPostureGuard();
+${has("failWatch") ? "" : "const failWatch = window.ZabbadatSession.createFailureWatch ? window.ZabbadatSession.createFailureWatch({ startGraceMs: window.ZabbadatSession.START_GRACE_MS }) : null;"}
+${has("modeWatch") ? "" : "function modeWatch() { return failWatch; }"}
 const pushSetEnd = window.ZabbadatSession.createSetEnd ? window.ZabbadatSession.createSetEnd() : null;
+let slowLostSince = null;
+function slowHoldLeave(kps, now) {
+  if (!pushPaceIsSlow() || !window.ZabbadatSlow) { slowLostSince = null; return false; }
+  if (window.ZabbadatSlow.bodySeen(kps)) { slowLostSince = null; return false; }
+  if (slowLostSince == null) slowLostSince = now;
+  return now - slowLostSince < 10000;
+}
+${has("failExtra") ? "" : "function failExtra(st, w, pose, more) { return Object.assign({ frameW: w, atTop: false, reps: st && st.reps }, more || {}); }"}
+${has("freezePushClock") ? "" : "function freezePushClock() {}"}
+${has("discardZeroRepSet") ? "" : "function discardZeroRepSet(why) { pushState.running = false; pushState.finished = true; log.push(\"discard:\" + why); $(\"pushStatus\").textContent = \"Set ended: 0 reps (\" + why + \"). Nothing saved.\"; }"}
+${has("finishPushSet") ? "" : "function finishPushSet(why) { pushState.running = false; pushState.finished = true; log.push(\"finish:\" + (why || \"\") + \":\" + pushState.reps); }"}
+${has("endPushSetAuto") ? "" : "function endPushSetAuto(kind) { finishPushSet(kind); }"}
+${has("voidTutSet") ? "" : "function voidTutSet(reason) { finishPushSet(reason); }"}
 let camStream = null, camOn = false, poseDetector = null, poseLoopOn = false, poseLoopId = 0, pushCounter = null; function syncPushStartBtn() {}
 async function loadCamLibs() { if (!pushCounter) pushCounter = window.ZabbadatPush.createCounter(pushPace === "slow" && window.ZabbadatSlow ? window.ZabbadatSlow.counterOpts(${JSON.stringify(opts)}) : ${JSON.stringify(opts)}); }
 async function ensurePose() { return poseDetector || (poseDetector = { estimatePoses: async () => [{ keypoints: frame(performance.now()) }] }); }

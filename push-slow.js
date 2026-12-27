@@ -8,18 +8,20 @@
   "use strict";
   var LEVELS = {
     beginner: { id: "beginner", label: "Beginner", reps: 3, downMs: 3000, holdMs: 1000, upMs: 3000 },
-    standard: { id: "standard", label: "Standard", reps: 5, downMs: 5000, holdMs: 3000, upMs: 5000 },
+    standard: { id: "standard", label: "Regular", reps: 5, downMs: 5000, holdMs: 3000, upMs: 5000 },
     advanced: { id: "advanced", label: "Advanced", reps: 8, downMs: 5000, holdMs: 3000, upMs: 5000 }
   };
-  var STANCES = { standard: "Standard", knees: "Knees", raised: "Hands on a raised surface" };
+  var STANCES = { standard: "Standard", raised: "Hands on a raised surface" };
   var BREATH_MS = 4000;
   var HALF_HOLD_MAX_MS = 60000;
   var COUNTER = { maxRepMs: 22000, topWinMs: 24000 };
-  var SET_END = { stallMs: 28000, setsIdleMs: 90000, stuckMs: 9000 };
+  var SET_END = { stallMs: 28000, setsIdleMs: 45000, stuckMs: 5000, halfStuckMs: 65000, halfStallMs: 65000, frameMs: 10000 };
   var FORM_TIP = "Keep the hips from dropping.";
   var GOLD = "#D4A017";
   // Tolerances wide enough for camera jitter, tight enough that a half rep does not pass.
   var POS = { top: 0.32, leaveTop: 0.22, bottom: 0.68, hold: 0.60, halfLo: 0.38, halfHi: 0.68 };
+  // First-rep range before the counter locks top/bottom: minDepth is 0.2 shoulder widths.
+  var PROVISIONAL_RANGE = 0.22;
 
   function levelOf(id) { return LEVELS[id] || LEVELS.standard; }
   function stanceOf(id) { return STANCES[id] ? id : "standard"; }
@@ -138,10 +140,12 @@
       if (fromC != null) return fromC;
       var y = c && c.smooth != null ? Number(c.smooth) : null;
       if (y == null || !isFinite(y)) return null;
+      // Track a provisional top/bottom from the first frames so rep 1 is visible before calibration locks.
       if (s.topS == null || ((s.phase === "top" || s.phase === "breath" || s.phase === "wait") && y < s.topS)) s.topS = y;
-      if ((s.phase === "down" || s.phase === "hold") && (s.botS == null || y > s.botS)) s.botS = y;
-      if (s.topS != null && s.botS != null && s.botS - s.topS > 0.05) return (y - s.topS) / (s.botS - s.topS);
-      return null;
+      if (s.topS != null && y > s.topS && (s.botS == null || y > s.botS)) s.botS = y;
+      if (s.topS == null) return null;
+      var range = Math.max(s.botS != null ? s.botS - s.topS : 0, PROVISIONAL_RANGE);
+      return Math.max(0, Math.min(1.2, (y - s.topS) / range));
     }
 
     function tick(input) {
@@ -179,6 +183,7 @@
 
       if (s.phase === "top") {
         s.guide = 0; s.cue = cueFor("top"); s.paceNote = "";
+        // Resting at the top never starts a lower, even right after calibration locks.
         if (rom != null && rom > POS.leaveTop) enter("down");
         return snapshot();
       }
@@ -246,10 +251,11 @@
       return FORM_TIP;
     }
     function snapshot() {
+      var lostMs = s.paused && s.lostAt != null && s.lastT != null ? Math.max(0, s.lastT - s.lostAt) : 0;
       return {
         phase: s.paused ? "paused" : s.phase, cue: s.cue, paceNote: s.paceNote, guide: s.guide,
         tutMs: Math.round(s.tutMs), reps: s.reps, target: target, paused: s.paused, seen: s.seen,
-        done: s.done, started: s.started, breathMs: s.breathMs, halfMs: s.halfMs, halfway: halfway,
+        lostMs: lostMs, done: s.done, started: s.started, breathMs: s.breathMs, halfMs: s.halfMs, halfway: halfway,
         downMs: s.downMs, holdMs: s.holdMs, upMs: s.upMs, repJustCounted: !!s.repJustCounted,
         level: level.id, stance: stance, formTip: formTip(), gold: GOLD
       };
@@ -271,7 +277,16 @@
     return o;
   }
   function setEndOpts() { return { stallMs: SET_END.stallMs, setsIdleMs: SET_END.setsIdleMs, stuckMs: SET_END.stuckMs }; }
-  function allowKnees(stance) { return stanceOf(stance) === "knees"; }
+  function slowWork(phase) {
+    return phase === "down" || phase === "hold" || phase === "up" || phase === "halfway" || phase === "breath" || phase === "wait";
+  }
+  // Timeouts that allow the intended slow lower, 3 s bottom hold, and optional 60 s halfway hold.
+  function setEndFor(st) {
+    var phase = st && st.paused ? "paused" : (st && st.phase);
+    if (phase === "halfway") return { stallMs: SET_END.halfStallMs, setsIdleMs: SET_END.setsIdleMs, stuckMs: SET_END.halfStuckMs };
+    if (slowWork(phase)) return { stallMs: SET_END.stallMs, setsIdleMs: SET_END.setsIdleMs, stuckMs: SET_END.stuckMs };
+    return { stallMs: SET_END.stallMs, setsIdleMs: SET_END.setsIdleMs, stuckMs: SET_END.stuckMs };
+  }
 
   // Same ZA as every other push-up set: existing rep rate plus existing TUT rate. No new source.
   function zaPreview(reps, tutMs, rates) {
@@ -286,8 +301,8 @@
     LEVELS: LEVELS, STANCES: STANCES, BREATH_MS: BREATH_MS, HALF_HOLD_MAX_MS: HALF_HOLD_MAX_MS,
     COUNTER: COUNTER, SET_END: SET_END, FORM_TIP: FORM_TIP, GOLD: GOLD, POS: POS,
     createSlowPace: createSlowPace, levelOf: levelOf, stanceOf: stanceOf, clampReps: clampReps,
-    bodySeen: bodySeen, romOf: romOf, counterOpts: counterOpts, setEndOpts: setEndOpts,
-    allowKnees: allowKnees, zaPreview: zaPreview
+    bodySeen: bodySeen, romOf: romOf, counterOpts: counterOpts, setEndOpts: setEndOpts, setEndFor: setEndFor,
+    zaPreview: zaPreview
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.ZabbadatSlow = api;
