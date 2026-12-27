@@ -15,13 +15,15 @@
   var BREATH_MS = 4000;
   var HALF_HOLD_MAX_MS = 60000;
   var COUNTER = { maxRepMs: 22000, topWinMs: 24000 };
-  var SET_END = { stallMs: 28000, setsIdleMs: 45000, stuckMs: 5000, halfStuckMs: 65000, halfStallMs: 65000, frameMs: 10000 };
+  var SET_END = { stallMs: 28000, setsIdleMs: 45000, stuckMs: 5000, halfStuckMs: 65000, halfStallMs: 65000, frameMs: 10000, topIdleMs: 45000 };
   var FORM_TIP = "Keep the hips from dropping.";
   var GOLD = "#D4A017";
   // Tolerances wide enough for camera jitter, tight enough that a half rep does not pass.
   var POS = { top: 0.32, leaveTop: 0.22, bottom: 0.68, hold: 0.60, halfLo: 0.38, halfHi: 0.68 };
-  // First-rep range before the counter locks top/bottom: minDepth is 0.2 shoulder widths.
-  var PROVISIONAL_RANGE = 0.22;
+  // First-rep range before the counter locks top/bottom. A partial dip must not read as full depth:
+  // the running max is never treated as 100% until it reaches a full push-up drop.
+  var PROVISIONAL_RANGE = 0.50;
+  var HOLD_STABLE = 0.08;
 
   function levelOf(id) { return LEVELS[id] || LEVELS.standard; }
   function stanceOf(id) { return STANCES[id] ? id : "standard"; }
@@ -72,6 +74,7 @@
     return hpy - shy > sw * 1.15;
   }
   function atTop(rom) { return rom != null && rom <= POS.top; }
+  function lockedOut(rom) { return rom != null && rom <= 0.20; }
   function atBottom(rom) { return rom != null && rom >= POS.bottom; }
   function holdingBottom(rom) { return rom != null && rom >= POS.hold; }
   function atHalfway(rom, kps) {
@@ -96,7 +99,7 @@
         reps: 0, guide: 0, cue: "Place the phone to the side so the camera sees your whole body.",
         paceNote: "", formHits: { hip: 0, rush: 0, shallow: 0 },
         done: false, started: false, repJustCounted: false,
-        topS: null, botS: null
+        topS: null, botS: null, holdPeak: null, lastRom: null, needTop: false
       };
     }
     reset(null);
@@ -130,8 +133,9 @@
     function enter(phase) {
       s.phase = phase; s.cue = cueFor(phase); s.paceNote = ""; s.guide = guideAt(phase);
       if (phase === "down") s.downMs = 0;
-      if (phase === "hold") s.holdMs = 0;
+      if (phase === "hold") { s.holdMs = 0; s.holdPeak = null; }
       if (phase === "up") s.upMs = 0;
+      if (phase === "top" || phase === "down") s.holdPeak = null;
     }
 
     function readRom(input) {
@@ -144,8 +148,14 @@
       if (s.topS == null || ((s.phase === "top" || s.phase === "breath" || s.phase === "wait") && y < s.topS)) s.topS = y;
       if (s.topS != null && y > s.topS && (s.botS == null || y > s.botS)) s.botS = y;
       if (s.topS == null) return null;
+      // Keep a full-rep floor so a 45% dip cannot normalize itself to the bottom.
       var range = Math.max(s.botS != null ? s.botS - s.topS : 0, PROVISIONAL_RANGE);
       return Math.max(0, Math.min(1.2, (y - s.topS) / range));
+    }
+
+    function abortToTop() {
+      s.downMs = 0; s.holdMs = 0; s.upMs = 0; s.holdPeak = null; s.needTop = true;
+      enter("top");
     }
 
     function tick(input) {
@@ -184,47 +194,55 @@
       if (s.phase === "top") {
         s.guide = 0; s.cue = cueFor("top"); s.paceNote = "";
         // Resting at the top never starts a lower, even right after calibration locks.
-        if (rom != null && rom > POS.leaveTop) enter("down");
+        if (s.needTop) { if (lockedOut(rom) || (rom != null && rom <= 0.12)) s.needTop = false; }
+        else if (rom != null && rom > POS.leaveTop) enter("down");
         return snapshot();
       }
 
       if (s.phase === "down") {
-        s.downMs += dt;
-        s.tutMs += dt;
+        if (lockedOut(rom) && s.downMs > 400) { abortToTop(); return snapshot(); }
+        if (!lockedOut(rom)) { s.downMs += dt; s.tutMs += dt; }
         s.guide = guideAt("down"); s.cue = cueFor("down");
         if (rom != null && rom < 0.15 && s.downMs > 1200) s.paceNote = "Ease down with the honey-gold bar.";
         else if (rom != null && rom > s.guide + 0.35) { s.paceNote = "Slow the lowering to match the bar."; s.formHits.rush += 1; }
         else if (s.downMs >= level.downMs && !atBottom(rom)) s.paceNote = "Reach the bottom.";
         else s.paceNote = "";
         if (s.downMs >= level.downMs && atBottom(rom)) enter("hold");
+        s.lastRom = rom;
         return snapshot();
       }
 
       if (s.phase === "hold") {
-        s.tutMs += dt;
-        if (holdingBottom(rom)) s.holdMs += dt;
+        if (atTop(rom)) { abortToTop(); return snapshot(); }
+        var stable = holdingBottom(rom) && (s.holdPeak == null || rom >= s.holdPeak - HOLD_STABLE);
+        if (rom != null && (s.holdPeak == null || rom > s.holdPeak)) s.holdPeak = rom;
+        if (!atTop(rom)) s.tutMs += dt;
+        if (stable) s.holdMs += dt;
         s.guide = 1; s.cue = cueFor("hold");
-        if (!holdingBottom(rom)) { s.paceNote = "Stay low for the hold."; s.formHits.shallow += 1; }
+        if (!stable) { s.paceNote = "Stay low for the hold."; s.formHits.shallow += 1; }
         else s.paceNote = "";
-        if (s.holdMs >= level.holdMs && holdingBottom(rom)) enter("up");
+        if (s.holdMs >= level.holdMs && stable) enter("up");
+        s.lastRom = rom;
         return snapshot();
       }
 
       if (s.phase === "up") {
-        s.upMs += dt;
-        s.tutMs += dt;
+        // Resting at the top is not part of the press. A rushed press that arrives early does not count.
+        if (lockedOut(rom) && s.upMs + 800 < level.upMs) { abortToTop(); return snapshot(); }
+        if (!lockedOut(rom)) { s.upMs += dt; s.tutMs += dt; }
         s.guide = guideAt("up"); s.cue = cueFor("up");
         if (rom != null && rom > 0.75 && s.upMs > 1200) s.paceNote = "Press up with the bar.";
         else if (rom != null && rom + 0.35 < s.guide) { s.paceNote = "Slow the press to match the bar."; s.formHits.rush += 1; }
-        else if (s.upMs >= level.upMs && !atTop(rom)) s.paceNote = "Press all the way up.";
+        else if (s.upMs >= level.upMs && !lockedOut(rom)) s.paceNote = "Press all the way up.";
         else s.paceNote = "";
-        if (s.upMs >= level.upMs && atTop(rom)) {
+        if (s.upMs + 800 >= level.upMs && lockedOut(rom) && s.upMs > 0) {
           s.reps += 1; s.repJustCounted = true;
           if (s.reps >= target) {
             if (halfway) enter("halfway");
             else { s.done = true; enter("done"); }
-          } else enter("top");
+          } else { s.needTop = true; enter("top"); }
         }
+        s.lastRom = rom;
         return snapshot();
       }
 
@@ -281,11 +299,15 @@
     return phase === "down" || phase === "hold" || phase === "up" || phase === "halfway" || phase === "breath" || phase === "wait";
   }
   // Timeouts that allow the intended slow lower, 3 s bottom hold, and optional 60 s halfway hold.
+  // Top rests use the same Sets idle as standard OG push-ups, not the shorter off-top stall.
   function setEndFor(st) {
     var phase = st && st.paused ? "paused" : (st && st.phase);
-    if (phase === "halfway") return { stallMs: SET_END.halfStallMs, setsIdleMs: SET_END.setsIdleMs, stuckMs: SET_END.halfStuckMs };
-    if (slowWork(phase)) return { stallMs: SET_END.stallMs, setsIdleMs: SET_END.setsIdleMs, stuckMs: SET_END.stuckMs };
-    return { stallMs: SET_END.stallMs, setsIdleMs: SET_END.setsIdleMs, stuckMs: SET_END.stuckMs };
+    if (phase === "halfway") return { stallMs: SET_END.halfStallMs, setsIdleMs: SET_END.topIdleMs, stuckMs: SET_END.halfStuckMs, atTop: false };
+    if (phase === "top" || phase === "breath" || phase === "wait" || phase === "paused" || phase === "done") {
+      return { stallMs: SET_END.topIdleMs, setsIdleMs: SET_END.topIdleMs, stuckMs: SET_END.stuckMs, atTop: phase === "top" || phase === "breath" };
+    }
+    if (slowWork(phase)) return { stallMs: SET_END.stallMs, setsIdleMs: SET_END.topIdleMs, stuckMs: SET_END.stuckMs, atTop: false };
+    return { stallMs: SET_END.stallMs, setsIdleMs: SET_END.topIdleMs, stuckMs: SET_END.stuckMs, atTop: false };
   }
 
   // Same ZA as every other push-up set: existing rep rate plus existing TUT rate. No new source.

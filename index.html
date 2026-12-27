@@ -5439,7 +5439,11 @@ function paintSlowGuide(st) {
   $("slowPaceGuide").hidden = !(typeof pushPaceIsSlow === "function" && pushPaceIsSlow() && camOn);
   if ($("slowPaceCue")) $("slowPaceCue").textContent = (st && (st.paceNote || st.cue)) || "";
   if ($("slowPaceNoteLine")) $("slowPaceNoteLine").textContent = st && st.paused ? "Paused. Untracked time is not counted. Stay out of view and the set ends." : "";
-  if ($("slowPaceBar") && st) $("slowPaceBar").style.top = Math.round((Number(st.guide) || 0) * 8.35) + "rem";
+  if ($("slowPaceBar") && st) {
+    const track = $("slowPaceTrack"), bar = $("slowPaceBar");
+    const travel = Math.max(0, (track && track.clientHeight ? track.clientHeight : 0) - (bar.clientHeight || 0));
+    bar.style.top = Math.round((Number(st.guide) || 0) * travel) + "px";
+  }
 }
 function tickSlowPace(pose, tFrame, counted) {
   if (!(typeof pushPaceIsSlow === "function" && pushPaceIsSlow()) || !pushSlow) return null;
@@ -5916,7 +5920,7 @@ function finishPushSet(endedBy) {
         else if (Number(tk.tut) > 0) z += zabNote({ credited: tk.tut });
       }
       $("pushStatus").textContent = posted + z + tutBit;
-      if (slowDone && $("slowPaceResult") && !$("slowPaceResult").hidden && tk) $("slowPaceResult").textContent = $("slowPaceResult").textContent.replace(/Estimated ZA [0-9.]+/, "ZA " + zabRound(tk.credited));
+      if (slowDone && $("slowPaceResult") && !$("slowPaceResult").hidden && tk) $("slowPaceResult").textContent = $("slowPaceResult").textContent.replace(/Estimated ZA [0-9.]+/, "ZA " + zabRound(tk.credited) + ".");
       if (typeof zabRing === "function") zabRing($("pushStatus"));
     })
     .catch((err) => { $("pushStatus").textContent = "Saved locally. Live post failed: " + (err.message || err) + tutBit; });
