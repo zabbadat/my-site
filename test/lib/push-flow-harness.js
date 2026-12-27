@@ -1,7 +1,7 @@
 // Harness: real push flow functions sliced from an index.html version + real modules, synthetic MoveNet frames.
 const fs = require("fs"), vm = require("vm"), path = require("path");
 const ROOT = path.join(__dirname, "..", "..");
-module.exports = function run(htmlPath, { mode = "sets", script, ms = 30000, camAlreadyOn = false, opts = {}, spoken = null, frames = null, native = false, coach = null, setup = null }) {
+module.exports = function run(htmlPath, { mode = "sets", script, ms = 30000, camAlreadyOn = false, opts = {}, spoken = null, frames = null, native = false, coach = null, setup = null, pace = "standard", slowLevel = "beginner", slowHalfway = false }) {
   const html = fs.readFileSync(htmlPath, "utf8");
   const between = (a, b) => { const i = html.indexOf(a); if (i < 0) throw new Error("missing " + a); return html.slice(i, html.indexOf(b, i + a.length) + b.length); };
   const fnSrc = (n) => { const a = "function " + n + "("; const i = html.indexOf(a); if (i < 0) throw new Error("missing " + n); const eol = html.indexOf("\n", i); const l = html.slice(i, eol);
@@ -28,12 +28,27 @@ function requireSignIn() { return true; }
 const pushWake = null, camWake = null; let plankLoop = false; function stopPlankCam() {}
 const pushState = { reps: 0, running: false, startedAt: 0, elapsed: 0, tick: null, finished: false, tut: 0 };
 let pushMode = ${JSON.stringify(mode)}; let challengeFlags = { standing: 0, knees: 0 };
-let pushPace = "standard", slowLevel = "standard", slowStance = "standard", slowHalfwayOn = false, pushSlow = null;
-function pushPaceIsSlow() { return false; }
+let pushPace = ${JSON.stringify(pace === "slow" ? "slow" : "standard")}, slowLevel = ${JSON.stringify(slowLevel)}, slowStance = "standard", slowHalfwayOn = ${slowHalfway ? "true" : "false"};
+let pushSlow = pushPace === "slow" && window.ZabbadatSlow ? window.ZabbadatSlow.createSlowPace({ level: slowLevel, stance: slowStance, halfway: slowHalfwayOn, reps: window.ZabbadatSlow.levelOf(slowLevel).reps }) : null;
+function pushPaceIsSlow() { return pushPace === "slow" && pushMode !== "challenge" && !!pushSlow; }
+function paintSlowGuide() {}
+function tickSlowPace(pose, tFrame) {
+  if (!pushPaceIsSlow() || !pushSlow) return null;
+  const kps = pose ? pose.keypoints : [];
+  const stC = pushCounter && pushCounter.state ? pushCounter.state() : null;
+  const st = pushSlow.tick({ t: tFrame, kps: kps, seen: window.ZabbadatSlow.bodySeen(kps), counter: stC });
+  if (pushState.running && !pushState.finished) {
+    pushState.tut = st.tutMs;
+    if (st.repJustCounted) pushState.reps = st.reps;
+    if (st.done) { pushState.running = false; pushState.finished = true; log.push("slowDone:" + pushState.reps + ":" + pushState.tut); }
+  }
+  return st;
+}
 const TWO_MIN_MS = 120000; const pushChallenge = window.ZabbadatChallenge.createHoldChallenge ? window.ZabbadatChallenge.createHoldChallenge({ durationMs: TWO_MIN_MS }) : window.ZabbadatChallenge.createChallenge({ durationMs: 180000, topCapMs: 10000 });
 const postureGuard = window.ZabbadatSession.createPostureGuard();
+const pushSetEnd = window.ZabbadatSession.createSetEnd ? window.ZabbadatSession.createSetEnd() : null;
 let camStream = null, camOn = false, poseDetector = null, poseLoopOn = false, poseLoopId = 0, pushCounter = null; function syncPushStartBtn() {}
-async function loadCamLibs() { if (!pushCounter) pushCounter = window.ZabbadatPush.createCounter(${JSON.stringify(opts)}); }
+async function loadCamLibs() { if (!pushCounter) pushCounter = window.ZabbadatPush.createCounter(pushPace === "slow" && window.ZabbadatSlow ? window.ZabbadatSlow.counterOpts(${JSON.stringify(opts)}) : ${JSON.stringify(opts)}); }
 async function ensurePose() { return poseDetector || (poseDetector = { estimatePoses: async () => [{ keypoints: frame(performance.now()) }] }); }
 function camNextFrame(vid, fn) { requestAnimationFrame(fn); }
 ${native && html.includes("function sayPushHint(") ? "let pushCoach = " + (coach ? "window.ZabbadatPushCoach.createCoach(" + coach + ")" : "null") + ", pushHintSaid = { line: '', at: -1e9 };" : ""}
@@ -43,7 +58,7 @@ function renderPush() {} function finishChallenge() { log.push("finishChallenge"
     ...(html.includes("function isNativeApp(") ? [fnSrc("isNativeApp")] : []), ...(native && html.includes("function sayPushHint(") ? [fnSrc("sayPushHint")] : []),
     "let pushStarting = false, pushStartSeq = 0;", ...(html.includes("function showTwoMinIntro(") ? [fnSrc("showTwoMinIntro"), fnSrc("hideTwoMinIntro")] : []), fnSrc("cancelPushStart"), ...(html.includes("function waitCalibrated(") ? [fnSrc("waitCalibrated")] : []), "async " + fnSrc("startPush"), fnSrc("beginPushClock"),
     fnSrc("setCamStatus"), fnSrc("resetPoseBaseline"), "async " + fnSrc("poseTick"), between("const CAM_CONSTRAINTS = ", ";\n"), fnSrc("camErrorText"), fnSrc("stopCamTracks"), fnSrc("attachCam"), "async " + fnSrc("openCam")].join("\n") +
-    "\nthis.api = { startPush, openCam, pushState, pushChallenge, get counter() { return pushCounter; }, log };";
+    "\nthis.api = { startPush, openCam, pushState, pushChallenge, get counter() { return pushCounter; }, get slow() { return pushSlow && pushSlow.state ? pushSlow.state() : null; }, log };";
   ctx.frame = frame;
   vm.runInContext(src, ctx);
   return (async () => {
@@ -57,6 +72,6 @@ function renderPush() {} function finishChallenge() { log.push("finishChallenge"
       const s = ctx.api.counter && ctx.api.counter.state();
       if (s && (!trace.length || trace[trace.length - 1].st !== s.status || trace[trace.length - 1].run !== ctx.api.pushState.running)) trace.push({ t: now, st: s.status, ph: s.phase, run: ctx.api.pushState.running, reps: ctx.api.pushState.reps });
     }
-    return { startedAt: ctx.api.pushState.startedAt, reps: ctx.api.pushState.reps, running: ctx.api.pushState.running, counterReps: ctx.api.counter && ctx.api.counter.state().reps, trace, status: $("pushStatus").textContent, camNote: $("camNote").textContent };
+    return { startedAt: ctx.api.pushState.startedAt, reps: ctx.api.pushState.reps, tut: ctx.api.pushState.tut, finished: !!ctx.api.pushState.finished, running: ctx.api.pushState.running, counterReps: ctx.api.counter && ctx.api.counter.state().reps, slow: ctx.api.slow, trace, status: $("pushStatus").textContent, camNote: $("camNote").textContent, log: ctx.api.log };
   })();
 };

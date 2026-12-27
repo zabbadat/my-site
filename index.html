@@ -3515,7 +3515,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
       <button type="button" id="paceSlowBtn" aria-pressed="false">Slow TUT</button>
     </div>
     <div id="slowPacePanel" hidden>
-      <p class="note" id="slowPaceLead">Slow TUT push-ups: control and form. Place the phone to the side so the camera sees your whole body. Choose a stance, then start once the camera recognizes you and you take one calm breath.</p>
+      <p class="note" id="slowPaceLead">Slow TUT is another time-under-tension push-up pace. It works with OG push-ups and the Plank Push Press TUT Set. Standard pace stays the default. Place the phone to the side so the camera sees your whole body. Choose a stance, then start once the camera recognizes you and you take one calm breath. The camera checks each phase before a rep counts.</p>
       <div class="mode-toggle" id="slowLevelToggle" role="group" aria-label="Slow TUT level">
         <button type="button" id="slowBeginnerBtn" aria-pressed="false">Beginner · 3 reps</button>
         <button type="button" id="slowStandardBtn" aria-pressed="true">Standard · 5 reps</button>
@@ -5281,7 +5281,8 @@ function renderPush() {
   const shown = pushMode === "challenge" ? Math.max(0, TWO_MIN_MS - now) : now; // challenge: count down from 2:00
   if ($("pushClock")) $("pushClock").textContent = formatTime(shown);
   if ($("pushLiveTut")) {
-    const loadMs = (typeof pushLoadClock !== "undefined" && pushLoadClock) ? pushLoadClock.ms() : (pushMode === "long" || pushMode === "challenge" ? now : pushState.tut);
+    const slowLive = typeof pushPaceIsSlow === "function" && pushPaceIsSlow();
+    const loadMs = slowLive ? pushState.tut : ((typeof pushLoadClock !== "undefined" && pushLoadClock) ? pushLoadClock.ms() : (pushMode === "long" || pushMode === "challenge" ? now : pushState.tut));
     $("pushLiveTut").textContent = formatTut(loadMs);
   }
   if ($("camHudReps")) $("camHudReps").textContent = pushState.reps;
@@ -5382,13 +5383,13 @@ function paintSlowPaceUi(lockMode) {
   if ($("slowStanceRaisedBtn")) $("slowStanceRaisedBtn").setAttribute("aria-pressed", String(slowStance === "raised"));
   if ($("slowHalfway")) $("slowHalfway").checked = !!slowHalfwayOn;
   if ($("slowPaceGuide")) $("slowPaceGuide").hidden = !(slow && camOn);
-  if (slow && $("pushTarget") && !pushState.running) $("pushTarget").value = String((window.ZabbadatSlow.levelOf(slowLevel) || {}).reps || 5);
   if ($("camNote") && slow && !pushState.running) $("camNote").textContent = "Place the phone to the side so the camera sees your whole body. Video stays on this phone.";
 }
 function setPushPace(p) {
   if (!window.ZabbadatSession.canSwitchMode(pushState)) { $("pushStatus").textContent = "End or reset first to switch pace."; return; }
   pushPace = p === "slow" ? "slow" : "standard";
   localStorage.setItem("zabbadat-push-pace", pushPace);
+  if (pushPace === "slow" && $("pushTarget")) $("pushTarget").value = String((window.ZabbadatSlow.levelOf(slowLevel) || {}).reps || 5);
   if (typeof applyPushCounter === "function") applyPushCounter();
   renderPush();
 }
@@ -5397,6 +5398,7 @@ function setSlowLevel(id) {
   slowLevel = id === "beginner" || id === "advanced" ? id : "standard";
   localStorage.setItem("zabbadat-slow-level", slowLevel);
   if (pushSlow) { pushSlow.setLevel(slowLevel); pushSlow.setTarget(window.ZabbadatSlow.levelOf(slowLevel).reps); }
+  if ($("pushTarget")) $("pushTarget").value = String(window.ZabbadatSlow.levelOf(slowLevel).reps);
   renderPush();
 }
 function setSlowStance(id) {
@@ -5433,13 +5435,18 @@ function tickSlowPace(pose, tFrame, counted) {
   const kps = pose ? pose.keypoints : [];
   const stC = pushCounter && pushCounter.state ? pushCounter.state() : null;
   const rom = window.ZabbadatPush && stC && stC.top != null && stC.bottom != null && stC.smooth != null && stC.bottom !== stC.top ? (stC.smooth - stC.top) / (stC.bottom - stC.top) : null;
-  const st = pushSlow.tick({ t: tFrame, kps: kps, seen: window.ZabbadatSlow.bodySeen(kps), rom: rom, counted: !!counted, counter: stC });
+  const st = pushSlow.tick({ t: tFrame, kps: kps, seen: window.ZabbadatSlow.bodySeen(kps), rom: rom, counter: stC });
   paintSlowGuide(st);
   if (pushState.running && !pushState.finished) {
     pushState.tut = st.tutMs;
-    if ($("pushLiveTut")) $("pushLiveTut").textContent = formatTut(st.tutMs);
-    if (st.cue && $("pushStatus") && !st.paused) $("camNote").textContent = st.paceNote || st.cue;
-    if (st.paused && $("camNote")) $("camNote").textContent = st.cue;
+    if (st.repJustCounted) {
+      pushState.reps = st.reps;
+      renderPush();
+      $("camNote").textContent = "Counted " + pushState.reps + ".";
+      if (typeof sayRep === "function") sayRep(pushState.reps);
+      typeof prHitCheck === "function" && prHitCheck("pushups", pushState.reps);
+    }
+    if (st.paused && $("camNote") && !/^Counted /.test($("camNote").textContent || "")) $("camNote").textContent = st.cue;
     if (st.done && typeof finishPushSet === "function") finishPushSet();
   }
   return st;
@@ -6311,7 +6318,7 @@ async function poseTick(id = poseLoopId) {
       const cls = hasBody && window.ZabbadatSession && window.ZabbadatSession.classify ? window.ZabbadatSession.classify(kps, topW) : null;
       const broken = stPg === "knees" || stPg === "standing" || cls === "knees" || cls === "standing";
       pushLoadClock.tick(tFrame, hasBody && !broken);
-      if ($("pushLiveTut")) $("pushLiveTut").textContent = formatTut(pushLoadClock.ms());
+      if ($("pushLiveTut") && !(typeof pushPaceIsSlow === "function" && pushPaceIsSlow())) $("pushLiveTut").textContent = formatTut(pushLoadClock.ms());
     }
     if (typeof holdReward !== "undefined" && holdReward && pushState.running && !pushState.finished && pushCounter) {
       const hg = postureGuard && postureGuard.state ? postureGuard.state().active === "knees" : false;
@@ -6336,9 +6343,9 @@ async function poseTick(id = poseLoopId) {
     if (pushMode === "challenge" && pushChallenge && pushState.running && !pushState.finished) {
       const c = pushChallenge.update(performance.now()); // a hold: reps are not counted
       if (c.ended) finishChallenge();
-    } else if (r.counted && pushState.running && !pushState.finished) {
+    } else if (r.counted && pushState.running && !pushState.finished && !(typeof pushPaceIsSlow === "function" && pushPaceIsSlow())) {
       pushState.reps += 1;
-      if (!(typeof pushPaceIsSlow === "function" && pushPaceIsSlow())) pushState.tut += window.ZabbadatPush.tutForRep(r.repMs, 10000);
+      pushState.tut += window.ZabbadatPush.tutForRep(r.repMs, 10000);
       renderPush();
       $("camNote").textContent = "Counted " + pushState.reps + "."; sayRep(pushState.reps);
       typeof prHitCheck === "function" && prHitCheck("pushups", pushState.reps); // "New PR hit." on the rep that passes the most-push-ups record (queued after the rep count)
@@ -6350,13 +6357,14 @@ async function poseTick(id = poseLoopId) {
       const kneesOk = failed === "knees" && typeof pushPaceIsSlow === "function" && pushPaceIsSlow() && window.ZabbadatSlow && window.ZabbadatSlow.allowKnees(slowStance);
       if (failed && !kneesOk) { const why = (window.ZabbadatSession.FAIL_TEXT || {})[failed] || "Set ended"; if (pushState.reps >= 1) { freezePushClock(failWatch.failedAt && failWatch.failedAt()); finishPushSet(why); } else { discardZeroRepSet(why, failWatch.failedAt && failWatch.failedAt()); } }
     }
+    // Slow TUT: camera-check each phase on every running frame, even when the set-end watch is idle.
+    const slowNow = typeof pushPaceIsSlow === "function" && pushPaceIsSlow();
+    const slowSt = slowNow && pushState.running && !pushState.finished && typeof tickSlowPace === "function" ? tickSlowPace(pose, tFrame) : null;
     // End of set (every push-up mode): a stall after the last rep ends the set through the normal save path, and the set end
     // leaves camera mode (exitPushCam). The rep target never ends a set. Rep counting above is unchanged.
     if (typeof pushSetEnd !== "undefined" && pushSetEnd && pushState.running && !pushState.finished && pushMode !== "challenge") {
       const C = window.ZabbadatChallenge, stE = pushCounter.state();
       const liftedAt = typeof failWatch !== "undefined" && failWatch && failWatch.liftedAt ? failWatch.liftedAt() : null; // phone pickup never ends a set
-      const slowNow = typeof pushPaceIsSlow === "function" && pushPaceIsSlow();
-      const slowSt = slowNow && typeof tickSlowPace === "function" ? tickSlowPace(pose, tFrame, r.counted) : null;
       const slowHold = slowSt && (slowSt.phase === "halfway" || slowSt.phase === "hold" || slowSt.phase === "down" || slowSt.phase === "up" || slowSt.phase === "breath" || slowSt.phase === "wait" || slowSt.paused);
       const ended = slowHold ? null : pushSetEnd.update({ mode: pushMode, reps: pushState.reps, t: performance.now(), atTop: !!(C && C.atTopFrom && C.atTopFrom(stE)), counter: stE, kps: pose ? pose.keypoints : [], liftedAt, stallMs: slowNow && window.ZabbadatSlow ? window.ZabbadatSlow.SET_END.stallMs : undefined, setsIdleMs: slowNow && window.ZabbadatSlow ? window.ZabbadatSlow.SET_END.setsIdleMs : undefined, stuckMs: slowNow && window.ZabbadatSlow ? window.ZabbadatSlow.SET_END.stuckMs : undefined });
       if (ended && typeof endPushSetAuto === "function") endPushSetAuto(ended, pushSetEnd.endedAt ? pushSetEnd.endedAt() : null);

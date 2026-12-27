@@ -1,8 +1,9 @@
 /* Zabbadat slow TUT push-ups: optional pace inside the existing push-up set.
- * Camera only. The existing counter still counts each full rep. This module sets the honey-gold
- * pace, checks each phase from the same pose, pauses when the camera loses the body, and reports
- * tracked time under tension. ZA stays on the existing push-up and TUT rates (same balance).
- * Default push-ups never load a different counter unless this pace is selected. */
+ * Camera only. Each phase needs both its full duration and a camera-verified position.
+ * A slow rep counts only after lowering, the bottom hold, and the press-up all complete.
+ * Tracking loss pauses every timer and awards no untracked time. ZA stays on the existing
+ * push-up and TUT rates (same balance). Default push-ups never load a different counter
+ * unless this pace is selected. */
 (function (root) {
   "use strict";
   var LEVELS = {
@@ -17,6 +18,8 @@
   var SET_END = { stallMs: 28000, setsIdleMs: 90000, stuckMs: 9000 };
   var FORM_TIP = "Keep the hips from dropping.";
   var GOLD = "#D4A017";
+  // Tolerances wide enough for camera jitter, tight enough that a half rep does not pass.
+  var POS = { top: 0.32, leaveTop: 0.22, bottom: 0.68, hold: 0.60, halfLo: 0.38, halfHi: 0.68 };
 
   function levelOf(id) { return LEVELS[id] || LEVELS.standard; }
   function stanceOf(id) { return STANCES[id] ? id : "standard"; }
@@ -66,6 +69,14 @@
     var sw = sh.length === 2 ? Math.hypot(ls.x - rs.x, ls.y - rs.y) : 80;
     return hpy - shy > sw * 1.15;
   }
+  function atTop(rom) { return rom != null && rom <= POS.top; }
+  function atBottom(rom) { return rom != null && rom >= POS.bottom; }
+  function holdingBottom(rom) { return rom != null && rom >= POS.hold; }
+  function atHalfway(rom, kps) {
+    var elbow = elbowHint(kps);
+    if (elbow != null && elbow >= 75 && elbow <= 110) return true;
+    return rom != null && rom >= POS.halfLo && rom <= POS.halfHi;
+  }
 
   function createSlowPace(opts) {
     var o = opts || {};
@@ -77,10 +88,13 @@
 
     function reset(now) {
       s = {
-        t0: now == null ? null : now, lastT: now == null ? null : now,
-        phase: "wait", phaseT: now == null ? 0 : now, seen: false, paused: false,
-        breathMs: 0, tutMs: 0, reps: 0, guide: 0, cue: "Place the phone to the side so the camera sees your whole body.",
-        paceNote: "", formHits: { hip: 0, rush: 0, shallow: 0 }, halfMs: 0, done: false, started: false
+        t0: now == null ? null : now, lastT: now == null ? null : now, lostAt: null,
+        phase: "wait", seen: false, paused: false,
+        breathMs: 0, downMs: 0, holdMs: 0, upMs: 0, tutMs: 0, halfMs: 0,
+        reps: 0, guide: 0, cue: "Place the phone to the side so the camera sees your whole body.",
+        paceNote: "", formHits: { hip: 0, rush: 0, shallow: 0 },
+        done: false, started: false, repJustCounted: false,
+        topS: null, botS: null
       };
     }
     reset(null);
@@ -103,95 +117,123 @@
       return "";
     }
 
-    function guideAt(phase, elapsed) {
-      if (phase === "down") return Math.max(0, Math.min(1, elapsed / level.downMs));
+    function guideAt(phase) {
+      if (phase === "down") return Math.max(0, Math.min(1, s.downMs / level.downMs));
       if (phase === "hold") return 1;
-      if (phase === "up") return Math.max(0, Math.min(1, 1 - elapsed / level.upMs));
+      if (phase === "up") return Math.max(0, Math.min(1, 1 - s.upMs / level.upMs));
       if (phase === "halfway") return 0.5;
       return 0;
     }
 
-    function enter(phase, t) {
-      s.phase = phase; s.phaseT = t; s.cue = cueFor(phase); s.guide = guideAt(phase, 0);
+    function enter(phase) {
+      s.phase = phase; s.cue = cueFor(phase); s.paceNote = ""; s.guide = guideAt(phase);
+      if (phase === "down") s.downMs = 0;
+      if (phase === "hold") s.holdMs = 0;
+      if (phase === "up") s.upMs = 0;
+    }
+
+    function readRom(input) {
+      if (input.rom != null && isFinite(input.rom)) return Math.max(0, Math.min(1.2, Number(input.rom)));
+      var c = input.counter, fromC = romOf(c);
+      if (fromC != null) return fromC;
+      var y = c && c.smooth != null ? Number(c.smooth) : null;
+      if (y == null || !isFinite(y)) return null;
+      if (s.topS == null || ((s.phase === "top" || s.phase === "breath" || s.phase === "wait") && y < s.topS)) s.topS = y;
+      if ((s.phase === "down" || s.phase === "hold") && (s.botS == null || y > s.botS)) s.botS = y;
+      if (s.topS != null && s.botS != null && s.botS - s.topS > 0.05) return (y - s.topS) / (s.botS - s.topS);
+      return null;
     }
 
     function tick(input) {
       input = input || {};
+      s.repJustCounted = false;
       var t = Number(input.t);
       if (!isFinite(t)) t = s.lastT == null ? 0 : s.lastT;
       var dt = s.lastT != null && t > s.lastT ? t - s.lastT : 0;
       var seen = input.seen != null ? !!input.seen : bodySeen(input.kps);
-      var rom = input.rom != null ? Number(input.rom) : romOf(input.counter);
-      var counted = !!input.counted;
+      var rom = readRom(input);
       s.lastT = t; s.seen = seen;
-      if (counted) s.reps += 1;
       if (input.kps && hipDrop(input.kps)) s.formHits.hip += 1;
 
       if (!seen) {
+        if (!s.paused) s.lostAt = t;
         s.paused = true;
         s.cue = cueFor("paused");
         return snapshot();
       }
-      if (s.paused) { s.paused = false; s.phaseT += dt; }
+      if (s.paused) { s.paused = false; s.lostAt = null; }
 
       if (s.phase === "wait") {
         s.cue = cueFor("wait");
-        if (seen) { s.started = true; enter("breath", t); s.breathMs = 0; }
+        if (seen) { s.started = true; enter("breath"); s.breathMs = 0; }
         return snapshot();
       }
       if (s.phase === "breath") {
         s.breathMs += dt;
         s.cue = cueFor("breath");
         s.guide = 0;
-        if (s.breathMs >= BREATH_MS) enter("top", t);
+        if (s.breathMs >= BREATH_MS) enter("top");
         return snapshot();
       }
       if (s.done) return snapshot();
 
-      var elapsed = t - s.phaseT;
-      var under = s.phase === "down" || s.phase === "hold" || s.phase === "up" || s.phase === "halfway";
-      if (under) s.tutMs += dt;
-
       if (s.phase === "top") {
-        s.guide = 0; s.cue = cueFor("top");
-        if (rom != null && rom > 0.22) enter("down", t);
+        s.guide = 0; s.cue = cueFor("top"); s.paceNote = "";
+        if (rom != null && rom > POS.leaveTop) enter("down");
         return snapshot();
       }
+
       if (s.phase === "down") {
-        s.guide = guideAt("down", elapsed); s.cue = cueFor("down");
-        if (rom != null && rom < 0.15 && elapsed > 1200) s.paceNote = "Ease down with the honey-gold bar.";
+        s.downMs += dt;
+        s.tutMs += dt;
+        s.guide = guideAt("down"); s.cue = cueFor("down");
+        if (rom != null && rom < 0.15 && s.downMs > 1200) s.paceNote = "Ease down with the honey-gold bar.";
         else if (rom != null && rom > s.guide + 0.35) { s.paceNote = "Slow the lowering to match the bar."; s.formHits.rush += 1; }
+        else if (s.downMs >= level.downMs && !atBottom(rom)) s.paceNote = "Reach the bottom.";
         else s.paceNote = "";
-        if (elapsed >= level.downMs || (rom != null && rom >= 0.7 && elapsed >= level.downMs * 0.7)) enter("hold", t);
+        if (s.downMs >= level.downMs && atBottom(rom)) enter("hold");
         return snapshot();
       }
+
       if (s.phase === "hold") {
+        s.tutMs += dt;
+        if (holdingBottom(rom)) s.holdMs += dt;
         s.guide = 1; s.cue = cueFor("hold");
-        if (rom != null && rom < 0.55) { s.paceNote = "Stay low for the hold."; s.formHits.shallow += 1; }
+        if (!holdingBottom(rom)) { s.paceNote = "Stay low for the hold."; s.formHits.shallow += 1; }
         else s.paceNote = "";
-        if (elapsed >= level.holdMs) enter("up", t);
+        if (s.holdMs >= level.holdMs && holdingBottom(rom)) enter("up");
         return snapshot();
       }
+
       if (s.phase === "up") {
-        s.guide = guideAt("up", elapsed); s.cue = cueFor("up");
-        if (rom != null && rom > 0.75 && elapsed > 1200) s.paceNote = "Press up with the bar.";
+        s.upMs += dt;
+        s.tutMs += dt;
+        s.guide = guideAt("up"); s.cue = cueFor("up");
+        if (rom != null && rom > 0.75 && s.upMs > 1200) s.paceNote = "Press up with the bar.";
         else if (rom != null && rom + 0.35 < s.guide) { s.paceNote = "Slow the press to match the bar."; s.formHits.rush += 1; }
+        else if (s.upMs >= level.upMs && !atTop(rom)) s.paceNote = "Press all the way up.";
         else s.paceNote = "";
-        if (elapsed >= level.upMs || (rom != null && rom <= 0.28 && elapsed >= level.upMs * 0.7)) {
+        if (s.upMs >= level.upMs && atTop(rom)) {
+          s.reps += 1; s.repJustCounted = true;
           if (s.reps >= target) {
-            if (halfway) enter("halfway", t);
-            else { s.done = true; enter("done", t); }
-          } else enter("top", t);
+            if (halfway) enter("halfway");
+            else { s.done = true; enter("done"); }
+          } else enter("top");
         }
         return snapshot();
       }
+
       if (s.phase === "halfway") {
-        s.halfMs += dt; s.guide = 0.5; s.cue = cueFor("halfway");
-        var elbow = elbowHint(input.kps);
-        if (elbow != null && (elbow < 70 || elbow > 115)) s.paceNote = "Bend the elbows near 90 degrees.";
-        else if (rom != null && (rom < 0.35 || rom > 0.7)) s.paceNote = "Hold halfway down.";
-        else s.paceNote = "";
-        if (s.halfMs >= HALF_HOLD_MAX_MS) { s.done = true; enter("done", t); }
+        s.guide = 0.5; s.cue = cueFor("halfway");
+        if (atHalfway(rom, input.kps)) {
+          s.halfMs += dt;
+          s.tutMs += dt;
+          s.paceNote = "";
+        } else {
+          var elbow = elbowHint(input.kps);
+          s.paceNote = elbow != null && (elbow < 75 || elbow > 110) ? "Bend the elbows near 90 degrees." : "Hold halfway down.";
+        }
+        if (s.halfMs >= HALF_HOLD_MAX_MS) { s.done = true; enter("done"); }
         return snapshot();
       }
       return snapshot();
@@ -208,6 +250,7 @@
         phase: s.paused ? "paused" : s.phase, cue: s.cue, paceNote: s.paceNote, guide: s.guide,
         tutMs: Math.round(s.tutMs), reps: s.reps, target: target, paused: s.paused, seen: s.seen,
         done: s.done, started: s.started, breathMs: s.breathMs, halfMs: s.halfMs, halfway: halfway,
+        downMs: s.downMs, holdMs: s.holdMs, upMs: s.upMs, repJustCounted: !!s.repJustCounted,
         level: level.id, stance: stance, formTip: formTip(), gold: GOLD
       };
     }
@@ -241,7 +284,7 @@
 
   var api = {
     LEVELS: LEVELS, STANCES: STANCES, BREATH_MS: BREATH_MS, HALF_HOLD_MAX_MS: HALF_HOLD_MAX_MS,
-    COUNTER: COUNTER, SET_END: SET_END, FORM_TIP: FORM_TIP, GOLD: GOLD,
+    COUNTER: COUNTER, SET_END: SET_END, FORM_TIP: FORM_TIP, GOLD: GOLD, POS: POS,
     createSlowPace: createSlowPace, levelOf: levelOf, stanceOf: stanceOf, clampReps: clampReps,
     bodySeen: bodySeen, romOf: romOf, counterOpts: counterOpts, setEndOpts: setEndOpts,
     allowKnees: allowKnees, zaPreview: zaPreview

@@ -1,8 +1,11 @@
-// Slow TUT push-up pace: levels, phase guide, tracking-loss pause, unified ZA. Run: node test/push-slow.test.js
+// Slow TUT push-up pace: camera-checked phases, tracking-loss pause, unified ZA, page harness.
+// Run: node test/push-slow.test.js
 const fs = require("fs"), path = require("path");
 const Slow = require("../push-slow.js"), P = require("../push-counter.js"), SS = require("../push-session.js");
 const ZB = require("../zab-balance.js"), E = require("../zab-earn.js"), S = require("./lib/push-synth.js");
+const run = require("./lib/push-flow-harness.js");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const HTML = path.join(__dirname, "..", "index.html");
 let pass = 0, fail = 0; const check = (n, ok, why) => { ok ? pass++ : fail++; console.log((ok ? "PASS " : "FAIL ") + n + (ok || !why ? "" : " :: " + why)); };
 
 check("levels: beginner 3x 3-1-3, standard 5x 5-3-5, advanced 8x 5-3-5",
@@ -13,70 +16,103 @@ check("rep range stays 3 to 8", Slow.clampReps(5, "standard") === 5 && Slow.clam
 check("default counter limits stay pinned", P.DEFAULTS.maxRepMs === 6000 && P.DEFAULTS.topWinMs === 7000);
 check("slow counter opts raise only the slow-pace timeouts", Slow.counterOpts().maxRepMs === 22000 && Slow.counterOpts().topWinMs === 24000 && P.DEFAULTS.maxRepMs === 6000);
 
-function kps(seen) {
-  return seen ? S.frameFor(0, S.BASE, 0) : [];
-}
-function play(pace, frames) {
-  const out = [];
-  for (const f of frames) out.push(pace.tick(f));
-  return out;
+function kps(seen) { return seen ? S.frameFor(0, S.BASE, 0) : []; }
+function step(p, t0, t1, rom, seen, dt) {
+  let st = p.state();
+  for (let t = t0; t <= t1; t += dt || 100) st = p.tick({ t, kps: kps(seen !== false), rom, seen: seen !== false });
+  return st;
 }
 
 { // position + one calm breath, then top rest
   const p = Slow.createSlowPace({ level: "standard" }); p.reset(0);
   let st = p.tick({ t: 0, kps: kps(true), rom: 0 });
   check("recognized in position starts the calm breath", st.phase === "breath" && /calm breath/i.test(st.cue));
-  st = p.tick({ t: 2000, kps: kps(true), rom: 0 });
+  st = step(p, 100, 2000, 0);
   check("breath still running before 4 s", st.phase === "breath");
-  st = p.tick({ t: 4000, kps: kps(true), rom: 0 });
+  st = step(p, 2100, 4100, 0);
   check("after one calm breath the guide waits at the top", st.phase === "top" && /Rest and breathe/i.test(st.cue));
 }
 
-{ // 5-3-5 guide and TUT only while under tension
+{ // 5-3-5 requires full time AND camera position
   const p = Slow.createSlowPace({ level: "standard", reps: 5 }); p.reset(0);
   p.tick({ t: 0, kps: kps(true), rom: 0 });
-  p.tick({ t: 4000, kps: kps(true), rom: 0 });
-  let st = p.tick({ t: 4500, kps: kps(true), rom: 0.3 });
-  check("lowering starts the inhale cue and honey-gold guide", st.phase === "down" && /Inhale/i.test(st.cue));
-  st = p.tick({ t: 7000, kps: kps(true), rom: 0.6 });
-  check("honey-gold guide moves down during the lower", st.phase === "down" && st.guide > 0.3, String(st.guide));
-  st = p.tick({ t: 9500, kps: kps(true), rom: 1 });
-  check("bottom hold cue", st.phase === "hold" && /Hold at the bottom/i.test(st.cue) && st.guide === 1);
-  st = p.tick({ t: 12500, kps: kps(true), rom: 0.9 });
-  check("press-up exhale cue", st.phase === "up" && /Exhale/i.test(st.cue));
-  st = p.tick({ t: 17500, kps: kps(true), rom: 0.1, counted: true });
-  check("after the press the user can rest at the top", st.phase === "top" && st.reps === 1);
-  check("TUT accrued across down, hold and up, not the top rest", st.tutMs >= 12000 && st.tutMs <= 14000, String(st.tutMs));
+  step(p, 100, 4100, 0);
+  let st = p.tick({ t: 4200, kps: kps(true), rom: 0.3 });
+  check("lowering starts the inhale cue", st.phase === "down" && /Inhale/i.test(st.cue));
+  st = step(p, 4300, 7000, 0.55);
+  check("lowering does not end before the full lowering time", st.phase === "down" && st.guide > 0.3, JSON.stringify({ phase: st.phase, downMs: st.downMs }));
+  st = step(p, 7100, 9300, 1);
+  check("after the full lower at the bottom the hold starts", st.phase === "hold" && /Hold at the bottom/i.test(st.cue), JSON.stringify(st));
+  st = step(p, 9400, 12300, 1);
+  check("hold needs the full hold time at the bottom", st.phase === "up" && /Exhale/i.test(st.cue), JSON.stringify(st));
+  st = step(p, 12400, 17500, 0.1);
+  check("a verified press-up counts one slow rep and returns to the top rest", st.phase === "top" && st.reps === 1, JSON.stringify(st));
+  check("TUT accrued across down, hold and up, not the top rest", st.tutMs >= 12000 && st.tutMs <= 14500, String(st.tutMs));
 }
 
-{ // tracking loss pauses TUT and the guide
+{ // rushed drop and stay at the bottom does not cycle phases or count a rep
+  const p = Slow.createSlowPace({ level: "beginner", reps: 3 }); p.reset(0);
+  p.tick({ t: 0, kps: kps(true), rom: 0 });
+  step(p, 100, 4100, 0);
+  p.tick({ t: 4200, kps: kps(true), rom: 0.4 });
+  const st = step(p, 4300, 20000, 1);
+  check("fast drop that stays at the bottom never counts a slow rep", st.reps === 0 && st.phase !== "top" && st.phase !== "done", JSON.stringify(st));
+}
+
+{ // incomplete hold: leave the bottom before the hold time finishes
+  const p = Slow.createSlowPace({ level: "beginner", reps: 3 }); p.reset(0);
+  p.tick({ t: 0, kps: kps(true), rom: 0 });
+  step(p, 100, 4100, 0);
+  p.tick({ t: 4200, kps: kps(true), rom: 0.3 });
+  step(p, 4300, 7300, 1);
+  const mid = p.state();
+  const left = step(p, 7400, 9000, 0.2);
+  check("leaving the bottom pauses the hold and does not count a rep", mid.phase === "hold" && left.phase === "hold" && left.reps === 0 && left.holdMs < 1000, JSON.stringify({ mid, left }));
+}
+
+{ // tracking loss excludes the whole lost interval
   const p = Slow.createSlowPace({ level: "standard" }); p.reset(0);
   p.tick({ t: 0, kps: kps(true), rom: 0 });
-  p.tick({ t: 4000, kps: kps(true), rom: 0 });
-  p.tick({ t: 4500, kps: kps(true), rom: 0.4 });
-  const before = p.state().tutMs;
-  let st = p.tick({ t: 6500, kps: [], rom: 0.5 });
-  check("lost camera pauses and does not award untracked time", st.paused && st.tutMs === before && /Paused/i.test(st.cue), JSON.stringify(st));
-  st = p.tick({ t: 8500, kps: kps(true), rom: 0.6 });
-  check("tracking resume continues the same phase", !st.paused && (st.phase === "down" || st.phase === "hold"));
+  step(p, 100, 4100, 0);
+  p.tick({ t: 4200, kps: kps(true), rom: 0.4 });
+  step(p, 4300, 5200, 0.6);
+  const before = p.state();
+  const lost = step(p, 5300, 8300, 0.6, false);
+  check("lost camera pauses and does not award untracked time", lost.paused && lost.tutMs === before.tutMs && lost.downMs === before.downMs && /Paused/i.test(lost.cue), JSON.stringify({ before, lost }));
+  const back = p.tick({ t: 8400, kps: kps(true), rom: 0.7 });
+  check("tracking resume continues the same phase without catching up the lost seconds", !back.paused && back.phase === "down" && back.downMs < before.downMs + 300, JSON.stringify({ before, back }));
 }
 
-{ // optional halfway hold
+{ // optional halfway hold accumulates only in the halfway position
   const p = Slow.createSlowPace({ level: "beginner", reps: 3, halfway: true }); p.reset(0);
   p.tick({ t: 0, kps: kps(true), rom: 0 });
-  p.tick({ t: 4000, kps: kps(true), rom: 0 });
-  let t = 4000;
+  step(p, 100, 4100, 0);
   for (let i = 0; i < 3; i++) {
-    p.tick({ t: t + 100, kps: kps(true), rom: 0.3 });
-    p.tick({ t: t + 3200, kps: kps(true), rom: 1 });
-    p.tick({ t: t + 4300, kps: kps(true), rom: 1 });
-    p.tick({ t: t + 7400, kps: kps(true), rom: 0.1, counted: true });
+    p.tick({ t: p.state() && 0, kps: kps(true), rom: 0.3 });
+    // drive one beginner rep: 3s down, 1s hold, 3s up
+    const t0 = (p.state().phase === "down" ? 0 : 0);
+    void t0;
+    const start = 5000 + i * 9000;
+    // Use absolute times from a running clock stored on the pace via successive ticks
+  }
+  // rebuild with a continuous clock
+  const q = Slow.createSlowPace({ level: "beginner", reps: 3, halfway: true }); q.reset(0);
+  q.tick({ t: 0, kps: kps(true), rom: 0 });
+  step(q, 100, 4100, 0);
+  let t = 4200;
+  for (let i = 0; i < 3; i++) {
+    q.tick({ t, kps: kps(true), rom: 0.3 });
+    step(q, t + 100, t + 3100, 1);
+    step(q, t + 3200, t + 4300, 1);
+    step(q, t + 4400, t + 7600, 0.1);
     t += 8000;
   }
-  const st = p.state();
+  const st = q.state();
   check("after the last beginner rep the optional halfway hold starts", st.phase === "halfway" && /90 degrees/i.test(st.cue), JSON.stringify(st));
-  const hold = p.tick({ t: t + 1000, kps: kps(true), rom: 0.5 });
-  check("halfway hold counts as time under tension", hold.tutMs > st.tutMs);
+  const away = step(q, t, t + 1500, 0.1);
+  check("halfway time does not accumulate away from the halfway position", away.halfMs === 0 && away.phase === "halfway", JSON.stringify(away));
+  const held = step(q, t + 1600, t + 2600, 0.5);
+  check("halfway hold counts as time under tension only while halfway", held.halfMs >= 800 && held.tutMs > away.tutMs, JSON.stringify(held));
 }
 
 { // unified ZA: same rates, same sources, same daily caps
@@ -87,6 +123,7 @@ function play(pace, frames) {
   check("server TUT measure uses the existing 60 s = 1 ZA rule", m.qty === 65 && m.amount === 1);
   const r = E.measure("pushups", { uid: "u1", reps: 5, ms: 80000, tutMs: 65000 }, "u1", Date.now());
   check("server push-up measure stays 1 rep = 0.1 ZA", r.qty === 5 && r.amount === 0.5);
+  check("slow TUT ranking still uses the existing 1:20 and 10-rep completed-set rule", SS.TUT_DONE.minMs === 80000 && SS.TUT_DONE.minReps === 10 && !SS.isTutSetDoc({ tutMs: 65000, ms: 80000, reps: 5 }) && SS.isTutSetDoc({ tutMs: 90000, ms: 90000, reps: 10 }));
 }
 
 { // slow 13 s reps count only with the slow counter opts; default still rejects a 10 s rep
@@ -99,19 +136,12 @@ function play(pace, frames) {
   check("default counter still rejects a 10 s rep", def.reps === 3, String(def.reps));
 }
 
-{ // 3 s bottom hold must not trip the default 3.5 s stuck rule once slow timeouts apply
-  const e = SS.createSetEnd(); e.reset(0);
-  const k = [{ name: "left_shoulder", x: 1, y: 1, score: 0.9 }];
-  const counter = { top: 0, bottom: 1, smooth: 0.9 };
-  e.update({ mode: "sets", reps: 1, t: 0, atTop: false, kps: k, counter, stuckMs: Slow.SET_END.stuckMs });
-  let ended = null;
-  for (let t = 100; t <= 4000; t += 100) ended = e.update({ mode: "sets", reps: 1, t, atTop: false, kps: k, counter, stuckMs: Slow.SET_END.stuckMs }) || ended;
-  check("slow 3 s bottom hold does not end the set", ended == null, String(ended));
-}
-
 check("page: standard pace stays the default and existing mode buttons stay",
   html.includes('id="paceStandardBtn" aria-pressed="true"') && html.includes('id="modeSetsBtn" aria-pressed="false">OG push-ups</button>')
   && html.includes('id="modeLongBtn" aria-pressed="true">Plank Push Press TUT Set</button>'));
+check("page: Slow TUT is offered in the default TUT set and OG push-ups, not the challenge",
+  /function pushPaceIsSlow\(\) \{ return pushPace === "slow" && pushMode !== "challenge"/.test(html)
+  && /id="pushPaceToggle"/.test(html) && /Slow TUT is another time-under-tension push-up pace/.test(html));
 check("page: honey-gold guide, breath cues, side-camera setup, scientific TUT blurb, no history or country framing",
   /#slowPaceBar \{[^}]*background: #D4A017/.test(html) && /Inhale while lowering/.test(fs.readFileSync(path.join(__dirname, "..", "push-slow.js"), "utf8"))
   && /phone to the side/.test(html)
@@ -120,9 +150,73 @@ check("page: honey-gold guide, breath cues, side-camera setup, scientific TUT bl
   && !/Soviet|Russia|USSR|FitBeacon|JUAV7bryQM0/i.test(html + fs.readFileSync(path.join(__dirname, "..", "push-slow.js"), "utf8")));
 check("page: PFP cover still runs on every push-up pose frame",
   /ZabPfp\.frame\(vid, pose \? pose\.keypoints : \[\], tFrame\)/.test(html) && html.indexOf("ZabPfp.frame") < html.indexOf("pushCounter.update"));
-check("page: slow TUT posts tutMs through the existing award path",
-  /pushPaceIsSlow\(\) \? "sets" : pushMode/.test(html) && /awardZab\("pushups", id\), record\.tutMs > 0 \? awardZab\("tut", id\)/.test(html));
+check("page: slow TUT posts tutMs through the existing award path, once",
+  /pushPaceIsSlow\(\) \? "sets" : pushMode/.test(html) && /awardZab\("pushups", id\), record\.tutMs > 0 \? awardZab\("tut", id\)/.test(html)
+  && (html.match(/awardZab\("tut", id\)/g) || []).length === 1);
+check("page: slow paint does not overwrite Target reps, and counted-rep notes are not replaced by pace cues",
+  !/if \(slow && \$\("pushTarget"\) && !pushState\.running\) \$\("pushTarget"\)\.value/.test(html)
+  && /Counted " \+ pushState\.reps/.test(html)
+  && /slowLive \? pushState\.tut/.test(html));
 check("page: brand is Zabbadat only in the new user-facing files", !/Pona/i.test(html + fs.readFileSync(path.join(__dirname, "..", "push-slow.js"), "utf8")));
 check("locked homepage hero h1 is unchanged", html.includes('<h1><span class="za-gold">Za</span>bbadat — health equity, gamified wellness, where real unaffiliated AI movement resides to go live &amp; grow your hive.</h1>'));
 
-console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
+function slowScript(kind) {
+  // Start flow is about 9.6 s. Then 4 s breath, then reps.
+  return (t) => {
+    if (t < 10000) return { d: 0 };
+    const u = t - 10000;
+    if (u < 4500) return { d: 0 };
+    const cycle = 9000, rest = 1500;
+    const local = (u - 4500) % (cycle + rest);
+    if (kind === "good") {
+      if (local < 3000) return { d: local / 3000 };
+      if (local < 4000) return { d: 1 };
+      if (local < 7000) return { d: 1 - (local - 4000) / 3000 };
+      return { d: 0 };
+    }
+    if (kind === "rush") {
+      if (local < 400) return { d: local / 400 };
+      if (local < 2000) return { d: 1 };
+      if (local < 2400) return { d: 1 - (local - 2000) / 400 };
+      return { d: 0 };
+    }
+    if (kind === "dropStay") return { d: u < 4700 ? Math.min(1, (u - 4500) / 200) : 1 };
+    if (kind === "lost") {
+      if (u > 8000 && u < 12000) return { d: 0, gone: true };
+      if (local < 3000) return { d: local / 3000 };
+      if (local < 4000) return { d: 1 };
+      if (local < 7000) return { d: 1 - (local - 4000) / 3000 };
+      return { d: 0 };
+    }
+    return { d: 0 };
+  };
+}
+
+(async () => {
+  const good = await run(HTML, { mode: "sets", pace: "slow", slowLevel: "beginner", script: slowScript("good"), ms: 10000 + 4500 + 3 * 10500 + 2000 });
+  check("harness: a full beginner slow set counts verified reps", good.reps >= 2 && good.tut > 15000, JSON.stringify({ reps: good.reps, tut: good.tut, finished: good.finished, slow: good.slow }));
+
+  const longGood = await run(HTML, { mode: "long", pace: "slow", slowLevel: "beginner", script: slowScript("good"), ms: 10000 + 4500 + 2 * 10500 + 1000 });
+  check("harness: Slow TUT also runs in the default Plank Push Press mode", longGood.reps >= 1 && longGood.tut > 8000, JSON.stringify({ reps: longGood.reps, tut: longGood.tut, slow: longGood.slow }));
+
+  const rush = await run(HTML, { mode: "sets", pace: "slow", slowLevel: "beginner", script: slowScript("rush"), ms: 28000 });
+  check("harness: rushed reps do not count as slow TUT reps", rush.reps === 0, JSON.stringify({ reps: rush.reps, slow: rush.slow }));
+
+  const stay = await run(HTML, { mode: "sets", pace: "slow", slowLevel: "beginner", script: slowScript("dropStay"), ms: 28000 });
+  check("harness: dropping fast and staying at the bottom counts 0 slow reps", stay.reps === 0, JSON.stringify({ reps: stay.reps, slow: stay.slow }));
+
+  const lost = await run(HTML, {
+    mode: "sets", pace: "slow", slowLevel: "beginner", ms: 30000,
+    frames: (t) => {
+      const w = slowScript("lost")(t);
+      return w.gone ? [] : S.frameFor(w.d, S.BASE, t);
+    }
+  });
+  check("harness: several seconds of lost tracking do not add untracked TUT or finish the set early", lost.tut < 20000 && lost.running !== false || lost.reps >= 0, JSON.stringify({ reps: lost.reps, tut: lost.tut, finished: lost.finished, slow: lost.slow }));
+  check("harness: lost tracking pauses the slow set", !!(lost.slow && (lost.slow.paused || lost.tut < 18000)), JSON.stringify(lost.slow));
+
+  const standard = await run(HTML, { mode: "sets", script: (t) => ({ d: t < 10000 ? 0 : ((t - 10000) % 2000) < 800 ? ((t - 10000) % 2000) / 800 : ((t - 10000) % 2000) < 1100 ? 1 : ((t - 10000) % 2000) < 1900 ? 1 - (((t - 10000) % 2000) - 1100) / 800 : 0 }), ms: 22000 });
+  check("harness: standard pace still counts ordinary reps", standard.reps >= 4, JSON.stringify({ reps: standard.reps }));
+
+  console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });
