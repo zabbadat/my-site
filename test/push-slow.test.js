@@ -39,9 +39,9 @@ function step(p, t0, t1, rom, seen, dt) {
   step(p, 100, 4100, 0);
   let st = p.tick({ t: 4200, kps: kps(true), rom: 0.3 });
   check("lowering starts the inhale cue", st.phase === "down" && /Inhale/i.test(st.cue));
-  st = step(p, 4300, 7000, 0.55);
+  st = step(p, 4300, 9000, 0.55);
   check("lowering does not end before the full lowering time", st.phase === "down" && st.guide > 0.3, JSON.stringify({ phase: st.phase, downMs: st.downMs }));
-  st = step(p, 7100, 9300, 1);
+  st = step(p, 9100, 9300, 1);
   check("after the full lower at the bottom the hold starts", st.phase === "hold" && /Hold at the bottom/i.test(st.cue), JSON.stringify(st));
   st = step(p, 9400, 12300, 1);
   check("hold needs the full hold time at the bottom", st.phase === "up" && /Exhale/i.test(st.cue), JSON.stringify(st));
@@ -66,7 +66,7 @@ function step(p, t0, t1, rom, seen, dt) {
   check("provisional ROM stays at the top during the calm breath", p.state().phase === "top" || p.state().phase === "breath");
   let st = p.tick({ t: 4200, kps: kps(true), seen: true, counter: { smooth: topY + 0.14 } });
   check("first lower is seen before calibration locks", st.phase === "down", JSON.stringify(st));
-  drive(4300, 7300, botY);
+  for (let t = 4300; t <= 7300; t += 100) p.tick({ t, kps: kps(true), seen: true, counter: { smooth: topY + (botY - topY) * ((t - 4200) / 3000) } });
   drive(7400, 8500, botY);
   for (let t = 8600; t <= 11500; t += 100) p.tick({ t, kps: kps(true), seen: true, counter: { smooth: botY - (botY - topY) * ((t - 8600) / 2900) } });
   st = drive(11600, 11800, topY);
@@ -89,7 +89,8 @@ function step(p, t0, t1, rom, seen, dt) {
   p.tick({ t: 0, kps: kps(true), rom: 0 });
   step(p, 100, 4100, 0);
   p.tick({ t: 4200, kps: kps(true), rom: 0.3 });
-  step(p, 4300, 7300, 1);
+  step(p, 4300, 7000, 0.55);
+  step(p, 7100, 7300, 1);
   const mid = p.state();
   const left = step(p, 7400, 9000, 0.45);
   check("leaving the bottom pauses the hold and does not count a rep", mid.phase === "hold" && left.phase === "hold" && left.reps === 0 && left.holdMs < 1000, JSON.stringify({ mid, left }));
@@ -127,7 +128,8 @@ function step(p, t0, t1, rom, seen, dt) {
   let t = 4200;
   for (let i = 0; i < 3; i++) {
     q.tick({ t, kps: kps(true), rom: 0.3 });
-    step(q, t + 100, t + 3100, 1);
+    step(q, t + 100, t + 2800, 0.55);
+    step(q, t + 2900, t + 3100, 1);
     step(q, t + 3200, t + 4300, 1);
     step(q, t + 4400, t + 7400, 0.55);
     step(q, t + 7500, t + 7700, 0.1);
@@ -360,31 +362,194 @@ function slowScript(kind) {
     };
   }
   function cueDriver() {
-    let depth = 0, topSince = null;
+    let depth = 0, topSince = null, lowering = false;
     return (t, st) => {
-      if (!st || st.paused || st.phase === "wait" || st.phase === "breath" || st.phase === "done") { depth = 0; topSince = null; return depth; }
-      if (st.phase === "top") {
+      const shown = st && (st.paceNote || st.cue) || "";
+      if (!st || st.paused || st.phase === "wait" || st.phase === "breath" || st.phase === "done") { depth = 0; topSince = null; lowering = false; return depth; }
+      if (!lowering && /Rest and breathe/i.test(shown)) {
         depth = 0;
         if (topSince == null) topSince = t;
-        if (t - topSince > 1200) depth = Math.min(0.35, (t - topSince - 1200) / 800);
+        if (t - topSince > 1200) { lowering = true; depth = Math.min(0.35, (t - topSince - 1200) / 800); }
+        return depth;
+      }
+      if (lowering && st.phase === "top") {
+        depth = Math.min(0.40, depth + 0.02);
         return depth;
       }
       topSince = null;
       if (st.phase === "hold") { depth = 1; return depth; }
-      if (st.phase === "down" || st.phase === "up") { depth = Math.max(0, Math.min(1, Number(st.guide) || 0)); return depth; }
+      if (st.phase === "down") { depth = Math.max(depth, Math.max(0, Math.min(1, Number(st.guide) || 0))); return depth; }
+      if (st.phase === "up") {
+        depth = Math.max(0, Math.min(1, Number(st.guide) || 0));
+        if (depth <= 0.02) { depth = 0; lowering = false; }
+        return depth;
+      }
+      if (/Rest and breathe/i.test(shown)) { depth = 0; lowering = false; return 0; }
       return depth;
     };
   }
   for (const level of ["beginner", "standard", "advanced"]) {
     const L = Slow.levelOf(level);
-    const repsWanted = 3;
+    const repsWanted = L.reps;
     const span = repsWanted * (L.downMs + L.holdMs + L.upMs + 1500) + 2500;
     for (const mode of ["sets", "long"]) {
       const linear = await run(HTML, { mode, pace: "slow", slowLevel: level, script: linearTempo(level), ms: 14500 + span });
-      check("harness: " + mode + " " + level + " linear original tempo counts 3 full reps to the top", linear.reps === 3, JSON.stringify({ reps: linear.reps, slow: linear.slow }));
-      const cued = await run(HTML, { mode, pace: "slow", slowLevel: level, drive: cueDriver(), ms: 14500 + span + 4000 });
-      check("harness: " + mode + " " + level + " following the live cues counts 3 full reps to the top", cued.reps === 3, JSON.stringify({ reps: cued.reps, slow: cued.slow }));
+      check("harness: " + mode + " " + level + " linear original tempo counts " + repsWanted + " full reps to the top", linear.reps === repsWanted, JSON.stringify({ reps: linear.reps, slow: linear.slow }));
+      const cued = await run(HTML, { mode, pace: "slow", slowLevel: level, drive: cueDriver(), ms: 14500 + span + 8000 });
+      check("harness: " + mode + " " + level + " following the live cues counts " + repsWanted + " full reps to the top", cued.reps === repsWanted, JSON.stringify({ reps: cued.reps, slow: cued.slow }));
     }
+  }
+
+  function shallowRepeat(t) {
+    if (t < 14500) return { d: 0 };
+    const local = (t - 14500) % 8500;
+    if (local < 3000) return { d: 0.45 * local / 3000 };
+    if (local < 4000) return { d: 0.45 };
+    if (local < 7000) return { d: 0.45 * (1 - (local - 4000) / 3000) };
+    return { d: 0 };
+  }
+  function noHoldRepeat(t) {
+    if (t < 14500) return { d: 0 };
+    const local = (t - 14500) % 7500;
+    if (local < 3000) return { d: local / 3000 };
+    if (local < 6000) return { d: 1 - (local - 3000) / 3000 };
+    return { d: 0 };
+  }
+  for (const mode of ["sets", "long"]) {
+    const sh = await run(HTML, { mode, pace: "slow", slowLevel: "beginner", script: shallowRepeat, ms: 42000 });
+    check("harness: " + mode + " repeated 45% shallow reps count 0", sh.reps === 0, JSON.stringify({ reps: sh.reps, slow: sh.slow }));
+    const nh = await run(HTML, { mode, pace: "slow", slowLevel: "beginner", script: noHoldRepeat, ms: 42000 });
+    check("harness: " + mode + " repeated no-hold reps count 0", nh.reps === 0, JSON.stringify({ reps: nh.reps, slow: nh.slow }));
+    const mixed = await run(HTML, { mode, pace: "slow", slowLevel: "beginner", ms: 42000, script: (t) => {
+      if (t < 14500) return { d: 0 };
+      const u = t - 14500;
+      if (u < 7000) return shallowRepeat(t);
+      if (u < 8500) return { d: 0 };
+      const v = u - 8500;
+      if (v < 3000) return { d: v / 3000 };
+      if (v < 4000) return { d: 1 };
+      if (v < 7000) return { d: 1 - (v - 4000) / 3000 };
+      return { d: 0 };
+    }});
+    check("harness: " + mode + " a shallow rep followed by a valid rep counts only the valid rep", mixed.reps === 1, JSON.stringify({ reps: mixed.reps, slow: mixed.slow }));
+  }
+
+  const rest45 = await run(HTML, { mode: "sets", pace: "slow", slowLevel: "beginner", ms: 14500 + 7000 + 45000, script: (t) => {
+    if (t < 14500) return { d: 0 };
+    const u = t - 14500;
+    if (u < 3000) return { d: u / 3000 };
+    if (u < 4000) return { d: 1 };
+    if (u < 7000) return { d: 1 - (u - 4000) / 3000 };
+    return { d: 0 };
+  }});
+  check("harness: a 45 s top rest after one Beginner rep adds no extra TUT", rest45.reps === 1 && rest45.tut < 9000 && rest45.slow && rest45.slow.phase === "top", JSON.stringify({ reps: rest45.reps, tut: rest45.tut, slow: rest45.slow, finished: rest45.finished }));
+  const rest45Long = await run(HTML, { mode: "long", pace: "slow", slowLevel: "beginner", ms: 14500 + 7000 + 45000, script: (t) => {
+    if (t < 14500) return { d: 0 };
+    const u = t - 14500;
+    if (u < 3000) return { d: u / 3000 };
+    if (u < 4000) return { d: 1 };
+    if (u < 7000) return { d: 1 - (u - 4000) / 3000 };
+    return { d: 0 };
+  }});
+  check("harness: long a 45 s top rest after one Beginner rep adds no extra TUT", rest45Long.reps === 1 && rest45Long.slow && rest45Long.slow.tutMs < 9000 && rest45Long.slow.phase === "top", JSON.stringify({ reps: rest45Long.reps, tut: rest45Long.tut, slow: rest45Long.slow }));
+
+  const dip = await run(HTML, { mode: "sets", pace: "slow", slowLevel: "beginner", ms: 28000, script: (t) => {
+    if (t < 14500) return { d: 0 };
+    const u = t - 14500;
+    if (u < 800) return { d: 0.25 * u / 800 };
+    if (u < 1600) return { d: 0.25 * (1 - (u - 800) / 800) };
+    if (u < 4000) return { d: 0 };
+    const v = u - 4000;
+    if (v < 3000) return { d: v / 3000 };
+    if (v < 4000) return { d: 1 };
+    if (v < 7000) return { d: 1 - (v - 4000) / 3000 };
+    return { d: 0 };
+  }});
+  check("harness: a shallow dip that returns to the top restores rest and a later valid rep still counts", dip.reps === 1 && dip.slow && (dip.slow.phase === "top" || dip.slow.done), JSON.stringify({ reps: dip.reps, tut: dip.tut, slow: dip.slow }));
+  const dipLong = await run(HTML, { mode: "long", pace: "slow", slowLevel: "beginner", ms: 28000, script: (t) => {
+    if (t < 14500) return { d: 0 };
+    const u = t - 14500;
+    if (u < 800) return { d: 0.25 * u / 800 };
+    if (u < 1600) return { d: 0.25 * (1 - (u - 800) / 800) };
+    if (u < 4000) return { d: 0 };
+    const v = u - 4000;
+    if (v < 3000) return { d: v / 3000 };
+    if (v < 4000) return { d: 1 };
+    if (v < 7000) return { d: 1 - (v - 4000) / 3000 };
+    return { d: 0 };
+  }});
+  check("harness: long a shallow dip that returns to the top restores rest and a later valid rep still counts", dipLong.reps === 1, JSON.stringify({ reps: dipLong.reps, slow: dipLong.slow }));
+
+  const halfUp = await run(HTML, { mode: "long", pace: "slow", slowLevel: "beginner", ms: 28000, script: (t) => {
+    if (t < 14500) return { d: 0 };
+    const u = t - 14500;
+    if (u < 3000) return { d: u / 3000 };
+    if (u < 4000) return { d: 1 };
+    if (u < 7000) return { d: Math.max(0.25, 1 - (u - 4000) / 3000) };
+    return { d: 0.25 };
+  }});
+  check("harness: a press-up that stops at 75% of the way up does not count", halfUp.reps === 0, JSON.stringify({ reps: halfUp.reps, slow: halfUp.slow }));
+  const halfUpSets = await run(HTML, { mode: "sets", pace: "slow", slowLevel: "beginner", ms: 28000, script: (t) => {
+    if (t < 14500) return { d: 0 };
+    const u = t - 14500;
+    if (u < 3000) return { d: u / 3000 };
+    if (u < 4000) return { d: 1 };
+    if (u < 7000) return { d: Math.max(0.25, 1 - (u - 4000) / 3000) };
+    return { d: 0.25 };
+  }});
+  check("harness: sets a press-up that stops at 75% of the way up does not count", halfUpSets.reps === 0, JSON.stringify({ reps: halfUpSets.reps, slow: halfUpSets.slow }));
+
+  const lostHold = await run(HTML, {
+    mode: "sets", pace: "slow", slowLevel: "beginner", ms: 36000,
+    frames: (t) => {
+      if (t > 17500 && t < 19000) return [];
+      const w = linearTempo("beginner")(t);
+      return S.frameFor(w.d, S.BASE, t);
+    }
+  });
+  check("harness: brief tracking loss during a Beginner hold still allows later valid reps", lostHold.reps >= 1 && lostHold.finished !== true, JSON.stringify({ reps: lostHold.reps, tut: lostHold.tut, slow: lostHold.slow, finished: lostHold.finished }));
+  const lostHoldLong = await run(HTML, {
+    mode: "long", pace: "slow", slowLevel: "beginner", ms: 36000,
+    frames: (t) => {
+      if (t > 17500 && t < 19000) return [];
+      const w = linearTempo("beginner")(t);
+      return S.frameFor(w.d, S.BASE, t);
+    }
+  });
+  check("harness: long brief tracking loss during a Beginner hold still allows later valid reps", lostHoldLong.reps >= 1, JSON.stringify({ reps: lostHoldLong.reps, tut: lostHoldLong.tut, slow: lostHoldLong.slow }));
+
+  { // browser-like irregular frame timing still counts a Beginner 3-1-3
+    const p = Slow.createSlowPace({ level: "beginner", reps: 3 }); p.reset(0);
+    const steps = [17, 33, 41, 24, 50, 16, 33];
+    let t = 0, i = 0, rom = 0;
+    p.tick({ t: 0, kps: kps(true), rom: 0 });
+    while (t < 4100) { t += steps[i++ % steps.length]; p.tick({ t, kps: kps(true), rom: 0 }); }
+    const drivePhase = (dur, from, to) => {
+      const t0 = t, t1 = t + dur;
+      while (t < t1) { t += steps[i++ % steps.length]; const u = Math.min(1, (t - t0) / dur); rom = from + (to - from) * u; p.tick({ t, kps: kps(true), rom }); }
+    };
+    for (let r = 0; r < 3; r++) {
+      drivePhase(3000, 0, 1);
+      drivePhase(1000, 1, 1);
+      drivePhase(3000, 1, 0);
+      drivePhase(1200, 0, 0);
+    }
+    check("irregular browser-like frames still count 3 Beginner reps", p.state().reps === 3, JSON.stringify(p.state()));
+  }
+
+  {
+    const p = Slow.createSlowPace({ level: "beginner", reps: 3 }); p.reset(0);
+    p.tick({ t: 0, kps: kps(true), rom: 0 });
+    step(p, 100, 4100, 0);
+    p.tick({ t: 4200, kps: kps(true), rom: 0.3 });
+    step(p, 4300, 7000, 0.55);
+    step(p, 7100, 7300, 1);
+    step(p, 7400, 8500, 1);
+    step(p, 8600, 11400, 0.4);
+    step(p, 11500, 11700, 0.1);
+    const after = p.state();
+    const rest = step(p, 11800, 14000, 0.101);
+    check("resting at ROM 0.101 after a counted rep stays at the top and adds no TUT", after.reps === 1 && rest.phase === "top" && rest.tutMs === after.tutMs, JSON.stringify({ after, rest }));
   }
 
   console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

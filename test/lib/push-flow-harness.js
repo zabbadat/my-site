@@ -37,7 +37,8 @@ function tickSlowPace(pose, tFrame) {
   if (!pushPaceIsSlow() || !pushSlow) return null;
   const kps = pose ? pose.keypoints : [];
   const stC = pushCounter && pushCounter.state ? pushCounter.state() : null;
-  const st = pushSlow.tick({ t: tFrame, kps: kps, seen: window.ZabbadatSlow.bodySeen(kps), counter: stC });
+  const rom = stC && stC.top != null && stC.bottom != null && stC.smooth != null && stC.bottom !== stC.top ? (stC.smooth - stC.top) / (stC.bottom - stC.top) : null;
+  const st = pushSlow.tick({ t: tFrame, kps: kps, seen: window.ZabbadatSlow.bodySeen(kps), rom: rom, counter: stC });
   if (pushState.running && !pushState.finished) {
     pushState.tut = st.tutMs;
     if (st.repJustCounted) pushState.reps = st.reps;

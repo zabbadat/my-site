@@ -18,12 +18,17 @@
   var SET_END = { stallMs: 28000, setsIdleMs: 45000, stuckMs: 5000, halfStuckMs: 65000, halfStallMs: 65000, frameMs: 10000, topIdleMs: 45000 };
   var FORM_TIP = "Keep the hips from dropping.";
   var GOLD = "#D4A017";
-  // Tolerances wide enough for camera jitter, tight enough that a half rep does not pass.
-  var POS = { top: 0.32, leaveTop: 0.22, bottom: 0.68, hold: 0.60, halfLo: 0.38, halfHi: 0.68 };
+  // One set of bands for every phase. Lockout finishes a press and is the rest position.
+  // Leaving the top band starts a lower. Full depth starts the hold. A press must return
+  // close to the top (lockout) before the rep counts.
+  var POS = { top: 0.20, lockout: 0.20, leaveTop: 0.24, bottom: 0.68, hold: 0.60, halfLo: 0.38, halfHi: 0.68 };
   // First-rep range before the counter locks top/bottom. A partial dip must not read as full depth:
   // the running max is never treated as 100% until it reaches a full push-up drop.
+  // Counter calibration from a shallow dip is ignored until the locked range is a full drop.
   var PROVISIONAL_RANGE = 0.50;
+  var FULL_RANGE = 0.50;
   var HOLD_STABLE = 0.08;
+  var RUSH_FRAC = 0.70;
 
   function levelOf(id) { return LEVELS[id] || LEVELS.standard; }
   function stanceOf(id) { return STANCES[id] ? id : "standard"; }
@@ -39,11 +44,19 @@
     }
     return false;
   }
+  function counterRange(counter) {
+    if (!counter || counter.top == null || counter.bottom == null) return null;
+    var range = Number(counter.bottom) - Number(counter.top);
+    return isFinite(range) ? range : null;
+  }
   function romOf(counter) {
     if (!counter) return null;
-    if (counter.rom != null && isFinite(counter.rom)) return Math.max(0, Math.min(1.2, Number(counter.rom)));
-    if (counter.top != null && counter.bottom != null && counter.smooth != null && counter.bottom !== counter.top) {
-      return (counter.smooth - counter.top) / (counter.bottom - counter.top);
+    var range = counterRange(counter);
+    if (range != null && range >= FULL_RANGE && counter.smooth != null) {
+      return (counter.smooth - counter.top) / range;
+    }
+    if (counter.rom != null && isFinite(counter.rom) && range != null && range >= FULL_RANGE) {
+      return Math.max(0, Math.min(1.2, Number(counter.rom)));
     }
     return null;
   }
@@ -73,10 +86,8 @@
     var sw = sh.length === 2 ? Math.hypot(ls.x - rs.x, ls.y - rs.y) : 80;
     return hpy - shy > sw * 1.15;
   }
-  function atTop(rom) { return rom != null && rom <= POS.top; }
-  // True lockout, near the end of a paced press. rom <= 0.20 is still mid-press on a steady tempo.
-  function pressFinished(rom) { return rom != null && rom <= 0.10; }
-  var PRESS_GRACE_MS = 900;
+  function atLockout(rom) { return rom != null && rom <= POS.lockout; }
+  function leftTop(rom) { return rom != null && rom > POS.leaveTop; }
   function atBottom(rom) { return rom != null && rom >= POS.bottom; }
   function holdingBottom(rom) { return rom != null && rom >= POS.hold; }
   function atHalfway(rom, kps) {
@@ -101,7 +112,8 @@
         reps: 0, guide: 0, cue: "Place the phone to the side so the camera sees your whole body.",
         paceNote: "", formHits: { hip: 0, rush: 0, shallow: 0 },
         done: false, started: false, repJustCounted: false,
-        topS: null, botS: null, holdPeak: null, lastRom: null, needTop: false, downPeak: 0
+        topS: null, botS: null, holdPeak: null, lastRom: null, downPeak: 0,
+        lockoutAt: null, rushedLower: false, firstBottomMs: null
       };
     }
     reset(null);
@@ -134,30 +146,56 @@
 
     function enter(phase) {
       s.phase = phase; s.cue = cueFor(phase); s.paceNote = ""; s.guide = guideAt(phase);
-      if (phase === "down") { s.downMs = 0; s.downPeak = 0; }
+      if (phase === "down") { s.downPeak = 0; s.holdMs = 0; s.upMs = 0; s.rushedLower = false; s.firstBottomMs = null; }
       if (phase === "hold") { s.holdMs = 0; s.holdPeak = null; }
       if (phase === "up") s.upMs = 0;
-      if (phase === "top" || phase === "down") s.holdPeak = null;
+      if (phase === "top") { s.holdPeak = null; s.downPeak = 0; s.rushedLower = false; s.firstBottomMs = null; s.downMs = 0; s.holdMs = 0; s.upMs = 0; }
     }
 
-    function readRom(input) {
-      if (input.rom != null && isFinite(input.rom)) return Math.max(0, Math.min(1.2, Number(input.rom)));
-      var c = input.counter, fromC = romOf(c);
-      if (fromC != null) return fromC;
-      var y = c && c.smooth != null ? Number(c.smooth) : null;
+    function provisionalRom(y) {
       if (y == null || !isFinite(y)) return null;
-      // Track a provisional top/bottom from the first frames so rep 1 is visible before calibration locks.
       if (s.topS == null || ((s.phase === "top" || s.phase === "breath" || s.phase === "wait") && y < s.topS)) s.topS = y;
       if (s.topS != null && y > s.topS && (s.botS == null || y > s.botS)) s.botS = y;
       if (s.topS == null) return null;
-      // Keep a full-rep floor so a 45% dip cannot normalize itself to the bottom.
       var range = Math.max(s.botS != null ? s.botS - s.topS : 0, PROVISIONAL_RANGE);
       return Math.max(0, Math.min(1.2, (y - s.topS) / range));
     }
 
+    function readRom(input) {
+      var c = input.counter;
+      var y = c && c.smooth != null ? Number(c.smooth) : null;
+      // Always keep the provisional top/bottom so a later full dip can replace a shallow lock.
+      if (y != null && isFinite(y)) provisionalRom(y);
+      var range = counterRange(c);
+      // Trust calibrated ROM only after a full-depth lock. A 45% first dip must not
+      // turn later 45% dips into "full depth".
+      if (range != null && range >= FULL_RANGE && y != null && isFinite(y) && c.bottom !== c.top) {
+        return Math.max(0, Math.min(1.2, (y - c.top) / range));
+      }
+      if (y != null && isFinite(y) && s.topS != null) return provisionalRom(y);
+      if (input.rom != null && isFinite(input.rom) && (range == null || range >= FULL_RANGE)) {
+        return Math.max(0, Math.min(1.2, Number(input.rom)));
+      }
+      var fromC = romOf(c);
+      if (fromC != null) return Math.max(0, Math.min(1.2, fromC));
+      return null;
+    }
+
     function abortToTop() {
-      s.downMs = 0; s.holdMs = 0; s.upMs = 0; s.holdPeak = null; s.downPeak = 0; s.needTop = true;
+      s.downMs = 0; s.holdMs = 0; s.upMs = 0; s.holdPeak = null; s.downPeak = 0;
+      s.rushedLower = false; s.firstBottomMs = null;
       enter("top");
+    }
+    // The lower clock starts at lockout, and full depth is ROM 0.68, so a steady
+    // tempo reaches the bottom well before the advertised lower time ends.
+    function minLowerMs() { return Math.round(level.downMs * (POS.bottom - POS.lockout) * 0.80); }
+
+    function countRep() {
+      s.reps += 1; s.repJustCounted = true;
+      if (s.reps >= target) {
+        if (halfway) enter("halfway");
+        else { s.done = true; enter("done"); }
+      } else enter("top");
     }
 
     function tick(input) {
@@ -170,6 +208,7 @@
       var rom = readRom(input);
       s.lastT = t; s.seen = seen;
       if (input.kps && hipDrop(input.kps)) s.formHits.hip += 1;
+      if (atLockout(rom)) s.lockoutAt = t;
 
       if (!seen) {
         if (!s.paused) s.lostAt = t;
@@ -195,33 +234,48 @@
 
       if (s.phase === "top") {
         s.guide = 0; s.cue = cueFor("top"); s.paceNote = "";
-        // Resting at the top never starts a lower, even right after calibration locks.
-        if (s.needTop) { if (pressFinished(rom) || (rom != null && rom <= 0.12)) s.needTop = false; }
-        else if (rom != null && rom > 0.10) enter("down");
+        s.downMs = 0; s.holdMs = 0; s.upMs = 0;
+        // Resting in the top band never starts a lower and never adds time under tension.
+        if (leftTop(rom)) {
+          enter("down");
+          s.downPeak = rom;
+          // Include the time already spent leaving lockout so a steady 3 s or 5 s
+          // lower still reaches the hold window on arrival at the bottom.
+          s.downMs = s.lockoutAt != null ? Math.max(dt, t - s.lockoutAt) : dt;
+          s.tutMs += dt;
+          s.guide = guideAt("down"); s.cue = cueFor("down");
+        }
+        s.lastRom = rom;
         return snapshot();
       }
 
       if (s.phase === "down") {
-        // Count the whole descent. The top band overlaps the start of a paced lower.
         if (rom != null && rom > s.downPeak) s.downPeak = rom;
-        // A paced lower can still read inside the top band. Abort only after a real descent returns to the top.
-        if (rom != null && rom <= 0.12 && s.downPeak > POS.leaveTop && s.downMs > 400) { abortToTop(); return snapshot(); }
-        s.downMs += dt; s.tutMs += dt;
+        // Any return to lockout after leaving the top restores the rest state.
+        if (atLockout(rom) && s.downPeak > POS.leaveTop) { abortToTop(); s.lastRom = rom; return snapshot(); }
+        s.downMs += dt;
+        s.tutMs += dt;
         s.guide = guideAt("down"); s.cue = cueFor("down");
+        if (atBottom(rom) && s.firstBottomMs == null) s.firstBottomMs = s.downMs;
+        if (s.firstBottomMs != null && s.firstBottomMs < minLowerMs()) s.rushedLower = true;
         if (rom != null && rom < 0.15 && s.downMs > 1200) s.paceNote = "Ease down with the honey-gold bar.";
         else if (rom != null && rom > s.guide + 0.35) { s.paceNote = "Slow the lowering to match the bar."; s.formHits.rush += 1; }
-        else if (s.downMs >= level.downMs && !atBottom(rom)) s.paceNote = "Reach the bottom.";
+        else if (s.rushedLower || (s.downMs >= minLowerMs() && !atBottom(rom))) s.paceNote = "Reach the bottom.";
         else s.paceNote = "";
-        if (s.downMs + 300 >= level.downMs && atBottom(rom)) enter("hold");
+        // Hold starts only after a full-enough lower, at full depth, and only once
+        // the body has stopped sinking. The last part of a descent is still the lower.
+        var sinking = s.lastRom != null && rom != null && rom > s.lastRom + 0.003;
+        if (!s.rushedLower && s.downMs >= minLowerMs() && atBottom(rom) && !sinking) enter("hold");
         s.lastRom = rom;
         return snapshot();
       }
 
       if (s.phase === "hold") {
-        if (atTop(rom)) { abortToTop(); return snapshot(); }
-        var stable = holdingBottom(rom) && (s.holdPeak == null || rom >= s.holdPeak - HOLD_STABLE);
+        if (atLockout(rom)) { abortToTop(); s.lastRom = rom; return snapshot(); }
+        var sinking = s.lastRom != null && rom != null && rom > s.lastRom + 0.003;
+        var stable = holdingBottom(rom) && !sinking && (s.holdPeak == null || rom >= s.holdPeak - HOLD_STABLE);
         if (rom != null && (s.holdPeak == null || rom > s.holdPeak)) s.holdPeak = rom;
-        if (!atTop(rom)) s.tutMs += dt;
+        if (!atLockout(rom)) s.tutMs += dt;
         if (stable) s.holdMs += dt;
         s.guide = 1; s.cue = cueFor("hold");
         if (!stable) { s.paceNote = "Stay low for the hold."; s.formHits.shallow += 1; }
@@ -232,22 +286,17 @@
       }
 
       if (s.phase === "up") {
-        // A paced press passes rom 0.20 before the tempo ends. Only a true lockout can finish or rush the press.
-        // Resting at the top does not add press time or time under tension.
-        if (pressFinished(rom) && s.upMs + PRESS_GRACE_MS < level.upMs) { abortToTop(); return snapshot(); }
-        if (!pressFinished(rom)) { s.upMs += dt; s.tutMs += dt; }
+        s.upMs += dt;
+        // Time under tension stops at lockout. The press clock keeps running so a
+        // steady tempo that reaches the top band near the end can still finish.
+        if (!atLockout(rom)) s.tutMs += dt;
         s.guide = guideAt("up"); s.cue = cueFor("up");
+        if (atLockout(rom) && s.upMs < level.upMs * RUSH_FRAC) { abortToTop(); s.lastRom = rom; return snapshot(); }
         if (rom != null && rom > 0.75 && s.upMs > 1200) s.paceNote = "Press up with the bar.";
         else if (rom != null && rom + 0.35 < s.guide) { s.paceNote = "Slow the press to match the bar."; s.formHits.rush += 1; }
-        else if (s.upMs >= level.upMs && !atTop(rom)) s.paceNote = "Press all the way up.";
+        else if (s.upMs >= level.upMs && !atLockout(rom)) s.paceNote = "Press all the way up.";
         else s.paceNote = "";
-        if (s.upMs + PRESS_GRACE_MS >= level.upMs && atTop(rom) && s.upMs > 0) {
-          s.reps += 1; s.repJustCounted = true;
-          if (s.reps >= target) {
-            if (halfway) enter("halfway");
-            else { s.done = true; enter("done"); }
-          } else { s.needTop = true; enter("top"); }
-        }
+        if (s.upMs >= level.upMs && atLockout(rom)) countRep();
         s.lastRom = rom;
         return snapshot();
       }
