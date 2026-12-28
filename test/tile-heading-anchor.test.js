@@ -76,8 +76,8 @@ check("section headings have scroll-margin-top so a native hash jump also clears
 // TUTS card: bold definition line, bold Movements heading, four linked movements; Practice intro lines.
 check("TUT card: bold line directly under the definition",
   /<p class="tut-def"[^>]*>[^<]*<\/p>\s*<p><strong>TUT is every second you hold the load\.<\/strong><\/p>/.test(html));
-check("TUT card: bold Time Under Tension Movements heading over a four-item numbered list of session-style buttons",
-  /<p><strong>Time Under Tension Movements<\/strong><\/p>\s*<ol class="tut-moves">\s*<li><a class="btn tut-move-btn" href="#push" id="tutMovePpp">Plank Push Press<\/a><\/li>\s*<li><a class="btn tut-move-btn" href="#plank">Plank House<\/a><\/li>\s*<li><a class="btn tut-move-btn" href="#squats">Gyatt Squats<\/a><\/li>\s*<li><a class="btn tut-move-btn" href="#limbo" id="tutMoveLimbo">Gyatt Limbo Squats<\/a><\/li>\s*<\/ol>/.test(html));
+check("TUT card: bold Time Under Tension Movements heading over a numbered list of session-style buttons, with SloTUT directly under Plank Push Press",
+  /<p><strong>Time Under Tension Movements<\/strong><\/p>\s*<ol class="tut-moves">\s*<li><a class="btn tut-move-btn" href="#push" id="tutMovePpp">Plank Push Press<\/a><\/li>\s*<li><a class="btn tut-move-btn" href="#push" id="tutMoveSlotut">SloTUT<\/a><\/li>\s*<li><a class="btn tut-move-btn" href="#plank">Plank House<\/a><\/li>\s*<li><a class="btn tut-move-btn" href="#squats">Gyatt Squats<\/a><\/li>\s*<li><a class="btn tut-move-btn" href="#limbo" id="tutMoveLimbo">Gyatt Limbo Squats<\/a><\/li>\s*<\/ol>/.test(html));
 check("TUT movement buttons use a yellow-orange-coral gradient (no pink) at 0.9x session-button size",
   html.includes("background:linear-gradient(135deg,#C6FF00,#FF8A00,#E2553D)!important")
   && html.includes("padding:.765rem 1.35rem")
@@ -86,7 +86,7 @@ check("TUT movement buttons use a yellow-orange-coral gradient (no pink) at 0.9x
   && html.includes(".card ol.tut-moves a.tut-move-btn")
   && !html.includes(".card ol.tut-moves a.tut-move-btn{background:var(--grad)"));
 check("list links reuse the tile paths (Plank Push Press = heroGo long; limbo = peScrollToId limbo)",
-  html.includes('$("tutMovePpp").onclick = (e) => heroGo("long", e)') && html.includes('peScrollToId("limbo", { smooth: false })'));
+  html.includes('$("tutMovePpp").onclick = (e) => heroGo("long", e)') && html.includes('id="tutMoveSlotut"') && /tutMoveSlotut"\)\) \$\("tutMoveSlotut"\)\.onclick/.test(html) && html.includes('setPushPace("slow")') && html.includes('peScrollToId("limbo", { smooth: false })'));
 check("Practice: two new p.lead lines sit in order above the Learned coordination line",
   /<h2>The practice<\/h2>\s*<p class="lead">A movement building hub for everyone to move, breathe, belong, and go live, grow your hive\.<\/p>\s*<p class="lead">Zabbadat turns everyday movement into a daily practice for the whole body\.<\/p>\s*<p class="lead">Learned coordination, breath, attention, and time under tension, a game that makes being active the point\. Health equity starts here\.<\/p>/.test(html));
 check("the dropped 'A game that makes being active the point.' line is not added", !html.includes('<p class="lead">A game that makes being active the point.</p>'));

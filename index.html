@@ -362,19 +362,49 @@
     .mode-toggle button { background: transparent; color: var(--text); border: 0; padding: .55rem 1.1rem; font: inherit; font-size: .9rem; cursor: pointer; }
     .mode-toggle button[aria-pressed="true"] { background: var(--accent); color: #0e1412; font-weight: 600; }
     .mode-toggle button:disabled { opacity: .5; cursor: not-allowed; }
-    #slowPacePanel { margin-top: .7rem; }
+    #slowPacePanel { margin-top: .55rem; }
     #slowPacePanel[hidden], #slowPaceGuide[hidden], #slowPaceResult[hidden], #pushPaceToggle[hidden] { display: none !important; }
+    #pushControls { display: flex; flex-direction: column; gap: .55rem; margin-top: .7rem; }
+    #push .mode-toggle { display: flex !important; flex-wrap: nowrap; gap: 0 !important; width: 100%; margin-top: 0; border: 1px solid rgba(198,255,0,.4) !important; border-radius: 12px !important; overflow: hidden !important; background: rgba(8,12,10,.35); }
+    #push .mode-toggle button { flex: 1 1 0; min-width: 0 !important; border: 0 !important; border-radius: 0 !important; border-right: 1px solid rgba(198,255,0,.22) !important; padding: .58rem .45rem !important; box-shadow: none !important; background: transparent; font-size: .82rem; line-height: 1.25; }
+    #push .mode-toggle button:last-child { border-right: 0 !important; }
+    #push .mode-toggle button:hover:not(:disabled), #push .mode-toggle button:active:not(:disabled) { transform: none; box-shadow: none !important; }
+    #push .mode-toggle button[aria-pressed="true"] { font-weight: 700; }
+    #pushOgBtn, #pushPaceToggle, #pushChallengeSlotut { width: 100%; }
+    #pushOgBtn { display: flex !important; }
+    #pushChallengeSlotut { display: flex; gap: .55rem; align-items: stretch; }
+    #pushChallengeSlotut .mode-toggle { flex: 1 1 0; width: auto; }
+    #pushPaceToggle button, #pushOgBtn button, #pushChallengeSlotut button { font-size: .88rem; padding: .62rem .7rem !important; }
+    #slowPaceOptions { margin: .15rem 0 0; border: 1px solid rgba(212,160,23,.35); border-radius: 12px; background: rgba(8,12,10,.28); }
+    #slowPaceOptions > summary { cursor: pointer; list-style: none; padding: .62rem .8rem; color: #F3E2A0; font-weight: 700; font-size: .88rem; }
+    #slowPaceOptions > summary::-webkit-details-marker { display: none; }
+    #slowPaceOptions > summary::after { content: " ▾"; color: #D4A017; font-weight: 700; }
+    #slowPaceOptions[open] > summary::after { content: " ▴"; }
+    #slowPaceOptionsBody { padding: 0 .7rem .7rem; display: flex; flex-direction: column; gap: .5rem; }
+    #slowPaceOptions:not([open]) #slowPaceOptionsBody, #slowPaceOptions:not([open]) #slowLevelToggle, #slowPaceOptions:not([open]) #slowStanceToggle { display: none !important; }
+    #slowPaceLead, #slowPaceHelp, #slowTutScience { margin-top: .45rem; }
+    @media (max-width: 430px) {
+      #push .push-mode-toggle, #push #slowLevelToggle { flex-wrap: wrap !important; }
+      #push .push-mode-toggle button, #push #slowLevelToggle button { flex: 1 1 100%; border-right: 0 !important; border-bottom: 1px solid rgba(198,255,0,.22) !important; }
+      #push .push-mode-toggle button:last-child, #push #slowLevelToggle button:last-child { border-bottom: 0 !important; }
+    }
     #slowPaceGuide { margin: .8rem auto 0; max-width: 22rem; }
+    #camStage { position: relative; }
     #slowHalfwayWrap { display: inline-flex; align-items: flex-start; gap: .45rem; margin-top: .55rem; max-width: 36rem; }
     #slowHalfway { width: auto; flex: 0 0 auto; margin: .2rem 0 0; padding: 0; }
-    #camWrap:fullscreen #slowPaceGuide, #camWrap:-webkit-full-screen #slowPaceGuide, #camWrap.cam-fs #slowPaceGuide{position:absolute;left:.6rem;right:.6rem;bottom:calc(4.6rem + env(safe-area-inset-bottom,0px));z-index:4;margin:0;max-width:none;padding:.45rem .6rem .35rem;border-radius:12px;background:rgba(8,12,10,.62);pointer-events:none}
+    #camWrap:fullscreen #camStage, #camWrap:-webkit-full-screen #camStage, #camWrap.cam-fs #camStage{position:absolute;inset:0}
+    #camWrap:fullscreen #slowPaceGuide, #camWrap:-webkit-full-screen #slowPaceGuide, #camWrap.cam-fs #slowPaceGuide{position:absolute;left:.6rem;right:.6rem;bottom:var(--slow-pace-clearance, calc(17.5rem + env(safe-area-inset-bottom,0px)));z-index:4;margin:0;max-width:none;padding:.45rem .6rem .35rem;border-radius:12px;background:rgba(8,12,10,.62);pointer-events:none}
     #camWrap:fullscreen #slowPaceTrack, #camWrap:-webkit-full-screen #slowPaceTrack, #camWrap.cam-fs #slowPaceTrack{height:6.4rem}
     #camWrap:fullscreen #slowPaceCue, #camWrap:-webkit-full-screen #slowPaceCue, #camWrap.cam-fs #slowPaceCue,
     #camWrap:fullscreen #slowPaceNoteLine, #camWrap:-webkit-full-screen #slowPaceNoteLine, #camWrap.cam-fs #slowPaceNoteLine{color:#F3E2A0;text-shadow:0 1px 4px #000}
+    @media (max-height: 520px) {
+      #camWrap:fullscreen #slowPaceTrack, #camWrap:-webkit-full-screen #slowPaceTrack, #camWrap.cam-fs #slowPaceTrack{height:4.2rem}
+    }
     #slowPaceTrack { position: relative; height: 9.5rem; width: 1.15rem; margin: 0 auto; border-radius: 999px; background: rgba(212,160,23,.18); border: 1.5px solid #D4A017; }
     #slowPaceBar { position: absolute; left: 0; right: 0; height: 1.15rem; border-radius: 999px; background: #D4A017; box-shadow: 0 0 10px rgba(212,160,23,.55); top: 0; }
     #slowPaceCue { text-align: center; color: #D4A017; font-weight: 700; margin: .45rem 0 0; }
     #slowPaceNoteLine { text-align: center; }
+    #slowPaceNoteLine:empty { display: none; }
     #slowPaceResult { margin-top: .6rem; }
     .mode-toggle .btn-tut { display: block; font-weight: 800; text-transform: uppercase; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; color: var(--accent-2); font-size: 1rem; letter-spacing: .08em; line-height: 1.4; }
     .mode-toggle button[aria-pressed="true"] .btn-tut { color: #0e1412; }
@@ -2434,6 +2464,7 @@ try{
         <p><strong>Time Under Tension Movements</strong></p>
         <ol class="tut-moves">
           <li><a class="btn tut-move-btn" href="#push" id="tutMovePpp">Plank Push Press</a></li>
+          <li><a class="btn tut-move-btn" href="#push" id="tutMoveSlotut">SloTUT</a></li>
           <li><a class="btn tut-move-btn" href="#plank">Plank House</a></li>
           <li><a class="btn tut-move-btn" href="#squats">Gyatt Squats</a></li>
           <li><a class="btn tut-move-btn" href="#limbo" id="tutMoveLimbo">Gyatt Limbo Squats</a></li>
@@ -3501,7 +3532,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
     <p class="fine">Stop if you get dizzy. Same 4-count as the cooling box.</p>
   </section>
 <section id="push">
-    <h2 class="push-brand"><span class="tuts-brand">TUTS</span> &amp; OG PUSH up sets</h2>
+    <h2 class="push-brand">Push-Up <span class="tuts-brand">TUTS</span></h2>
     <p class="push-tagline">Step equity, breath equity</p>
     <p class="tut-theme" id="pushTutLine"><strong>Stay under tension the whole set.</strong> Every second in position counts.</p>
     <ul class="lead push-rules">
@@ -3511,16 +3542,25 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
       <li data-app-copy='[["Hold the top 30 seconds straight for the hold bonus", "Hold a plank push press 30 seconds straight for the bonus"]]'>Hold the top 30 seconds straight for the hold bonus, once per set.</li>
       <li class="note">Same login as Zashers. This isn't a form judge, and it isn't medical treatment.</li>
     </ul>
-<div class="mode-toggle" role="group" aria-label="Pushup mode">
+<div id="pushControls">
+    <div class="mode-toggle push-mode-toggle" role="group" aria-label="Pushup mode">
       <button type="button" id="modeLongBtn" aria-pressed="true">Plank Push Press TUT Set</button>
-      <button type="button" id="modeSetsBtn" aria-pressed="false">OG push-ups</button>
-      <button type="button" id="modeChallengeBtn" aria-pressed="false">Two-minute challenge</button>
     </div>
-    <div class="mode-toggle" id="pushPaceToggle" role="group" aria-label="Push-up pace">
-      <button type="button" id="paceStandardBtn" aria-pressed="true">Standard pace</button>
-      <button type="button" id="paceSlowBtn" aria-pressed="false">Slow TUT</button>
+    <div class="mode-toggle" id="pushOgBtn" role="group" aria-label="OG Push-Ups">
+      <button type="button" id="modeSetsBtn" aria-pressed="false">OG Push-Ups</button>
+    </div>
+    <div id="pushChallengeSlotut">
+      <div class="mode-toggle" role="group" aria-label="Two-minute challenge">
+        <button type="button" id="modeChallengeBtn" aria-pressed="false">Two-minute challenge</button>
+      </div>
+      <div class="mode-toggle" id="pushPaceToggle" role="group" aria-label="SloTUT">
+        <button type="button" id="paceSlowBtn" aria-pressed="false">SloTUT</button>
+      </div>
     </div>
     <div id="slowPacePanel" hidden>
+      <details id="slowPaceOptions">
+        <summary id="slowPaceSummary">SloTUT options · Regular · 5 reps · Standard stance</summary>
+        <div id="slowPaceOptionsBody">
       <p class="note" id="slowPaceLead">Slow TUT is another time-under-tension push-up pace. It works with OG push-ups and the Plank Push Press TUT Set. Standard pace stays the default. Place the phone to the side so the camera sees your whole body. Choose a stance, then start once the camera recognizes you and you take one calm breath. The camera checks each phase before a rep counts.</p>
       <div class="mode-toggle" id="slowLevelToggle" role="group" aria-label="Slow TUT level">
         <button type="button" id="slowBeginnerBtn" aria-pressed="false">Beginner · 3 reps</button>
@@ -3532,8 +3572,11 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
         <button type="button" id="slowStanceRaisedBtn" aria-pressed="false">Raised surface</button>
       </div>
       <label class="note" id="slowHalfwayWrap"><input id="slowHalfway" type="checkbox"> <span>Optional halfway hold at the end, elbows near 90 degrees, up to 60 seconds</span></label>
+        </div>
+      </details>
       <p class="note" id="slowPaceHelp">Each rep: inhale while lowering, hold at the bottom, exhale while pushing up. Rest and breathe at the top before the next rep. The honey-gold bar sets the pace. Slow push-ups earn the same ZA as the same workout at standard pace.</p>
       <p class="note" id="slowTutScience">Time under tension is how long a muscle stays loaded. While it is loaded, muscle fibers keep producing force. A slower lower, hold, and press lengthen that work in each rep, which supports strength and endurance. Breathe steadily while the muscle is working.</p>
+    </div>
     </div>
     <div class="olt-banner" id="oltBanner"><span>TIME UNDER TENSION SET</span><span><a class="tut-link" href="#tut-board">TUT</a></span></div>
     <p class="note" id="longNote" hidden>Time under tension set. The clock runs non-stop. Do as many push-ups as you can, or hold a plank push press. A TUT set counts even with zero push-ups, as long as form isn't broken. Ends only on knees down or a failure motion. Time, reps and TUT sets will post.</p>
@@ -3569,14 +3612,10 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
         <div class="arcade-pr" id="camHudRecord" hidden><span class="arcade-pr-lbl">Your record</span><span class="arcade-pr-val"></span></div>
       </div>
       <div class="violation" id="pushViolFlag" hidden></div>
+      <div id="camStage">
       <button class="btn ghost" id="camFsBtn" type="button">Full screen</button>
       <button class="btn cam-end-btn" id="camEndBtn" type="button" aria-label="End set and turn the camera off">End set</button>
       <video id="camVid" autoplay playsinline muted style="width:100%;border-radius:0 0 14px 14px;background:#101816;transform:scaleX(-1);display:block"></video>
-      <div id="slowPaceGuide" hidden>
-        <div id="slowPaceTrack" aria-hidden="true"><div id="slowPaceBar"></div></div>
-        <p class="note" id="slowPaceCue">Rest and breathe at the top.</p>
-        <p class="note" id="slowPaceNoteLine"></p>
-      </div>
       <div class="wl-dock" data-wl="camWrap">
         <button type="button" class="wl-btn" data-wl-go>Go live</button>
         <button type="button" class="wl-btn wl-stop" data-wl-stop hidden>Stop live</button>
@@ -3588,6 +3627,12 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
           <label class="wl-hive" data-wl-hive hidden><input type="checkbox" data-wl-hive-on checked> List on Hive live</label>
           <p class="wl-status" data-wl-status role="status" aria-live="polite"></p>
         </div>
+      </div>
+      </div>
+      <div id="slowPaceGuide" hidden>
+        <div id="slowPaceTrack" aria-hidden="true"><div id="slowPaceBar"></div></div>
+        <p class="note" id="slowPaceCue">Rest and breathe at the top.</p>
+        <p class="note" id="slowPaceNoteLine"></p>
       </div>
     </div>
     <div class="note" id="challengeResult" hidden></div>
@@ -5311,7 +5356,7 @@ function renderPushMode() {
   const long = pushMode === "long", chal = pushMode === "challenge", lockMode = !window.ZabbadatSession.canSwitchMode(pushState);
   const set = (id, k, v) => { if ($(id)) $(id)[k] = v; };
   set("modeSetsBtn", "disabled", lockMode); set("modeLongBtn", "disabled", lockMode); set("modeChallengeBtn", "disabled", lockMode);
-  if ($("modeSetsBtn")) $("modeSetsBtn").setAttribute("aria-pressed", String(pushMode === "sets"));
+  if ($("modeSetsBtn")) $("modeSetsBtn").setAttribute("aria-pressed", String(pushMode === "sets" && (typeof pushPace === "undefined" || pushPace !== "slow")));
   if ($("modeChallengeBtn")) $("modeChallengeBtn").setAttribute("aria-pressed", String(chal));
   if (typeof paintSlowPaceUi === "function") paintSlowPaceUi(lockMode);
   set("challengeNote", "hidden", !chal); if (!chal) set("challengeResult", "hidden", true);
@@ -5372,14 +5417,17 @@ function setPushMode(m) {
   if (postureGuard) postureGuard.reset();
   renderPush();
 }
-if ($("modeSetsBtn")) $("modeSetsBtn").onclick = () => setPushMode("sets");
+if ($("modeSetsBtn")) $("modeSetsBtn").onclick = () => {
+  if (!window.ZabbadatSession.canSwitchMode(pushState)) { $("pushStatus").textContent = "End or reset first to switch modes."; return; }
+  setPushMode("sets");
+  if (pushPace === "slow") setPushPace("standard");
+};
 if ($("modeLongBtn")) $("modeLongBtn").onclick = () => setPushMode("long");
 if ($("modeChallengeBtn")) $("modeChallengeBtn").onclick = () => setPushMode("challenge");
 function paintSlowPaceUi(lockMode) {
   const slow = typeof pushPaceIsSlow === "function" && pushPaceIsSlow();
   const locked = !!lockMode || !window.ZabbadatSession.canSwitchMode(pushState);
-  ["paceStandardBtn", "paceSlowBtn", "slowBeginnerBtn", "slowStandardBtn", "slowAdvancedBtn", "slowStanceStdBtn", "slowStanceRaisedBtn"].forEach((id) => { if ($(id)) $(id).disabled = locked; });
-  if ($("paceStandardBtn")) $("paceStandardBtn").setAttribute("aria-pressed", String(pushPace !== "slow"));
+  ["paceSlowBtn", "slowBeginnerBtn", "slowStandardBtn", "slowAdvancedBtn", "slowStanceStdBtn", "slowStanceRaisedBtn"].forEach((id) => { if ($(id)) $(id).disabled = locked; });
   if ($("paceSlowBtn")) $("paceSlowBtn").setAttribute("aria-pressed", String(pushPace === "slow"));
   if ($("pushPaceToggle")) $("pushPaceToggle").hidden = pushMode === "challenge";
   if ($("slowPacePanel")) $("slowPacePanel").hidden = !slow;
@@ -5389,7 +5437,13 @@ function paintSlowPaceUi(lockMode) {
   if ($("slowStanceStdBtn")) $("slowStanceStdBtn").setAttribute("aria-pressed", String(slowStance === "standard"));
   if ($("slowStanceRaisedBtn")) $("slowStanceRaisedBtn").setAttribute("aria-pressed", String(slowStance === "raised"));
   if ($("slowHalfway")) $("slowHalfway").checked = !!slowHalfwayOn;
+  if ($("slowPaceSummary")) {
+    const levelBtn = slowLevel === "beginner" ? $("slowBeginnerBtn") : slowLevel === "advanced" ? $("slowAdvancedBtn") : $("slowStandardBtn");
+    const stanceLbl = slowStance === "raised" ? "Raised surface" : "Standard stance";
+    $("slowPaceSummary").textContent = "SloTUT options · " + ((levelBtn && levelBtn.textContent) || "Regular · 5 reps") + " · " + stanceLbl;
+  }
   if ($("slowPaceGuide")) $("slowPaceGuide").hidden = !(slow && camOn);
+  if (typeof layoutSlowGuide === "function") layoutSlowGuide();
   if ($("camNote") && !pushState.running && !camOn) $("camNote").textContent = slow ? CAM_NOTE_SIDE : CAM_NOTE_FRONT;
 }
 function setPushPace(p) {
@@ -5420,7 +5474,6 @@ function setSlowStance(id) {
   if (pushSlow) pushSlow.setStance(slowStance);
   renderPush();
 }
-if ($("paceStandardBtn")) $("paceStandardBtn").onclick = () => setPushPace("standard");
 if ($("paceSlowBtn")) $("paceSlowBtn").onclick = () => setPushPace("slow");
 if ($("slowBeginnerBtn")) $("slowBeginnerBtn").onclick = () => setSlowLevel("beginner");
 if ($("slowStandardBtn")) $("slowStandardBtn").onclick = () => setSlowLevel("standard");
@@ -5434,6 +5487,30 @@ function applyPushCounter() {
   const opts = (typeof pushPaceIsSlow === "function" && pushPaceIsSlow() && window.ZabbadatSlow) ? window.ZabbadatSlow.counterOpts(base) : base;
   pushCounter = window.ZabbadatPush.createCounter(opts);
 }
+function camWrapIsFs() {
+  const wrap = $("camWrap");
+  return !!(wrap && (wrap.classList.contains("cam-fs") || document.fullscreenElement === wrap || document.webkitFullscreenElement === wrap));
+}
+function layoutSlowGuide() {
+  const wrap = $("camWrap"), guide = $("slowPaceGuide");
+  if (!wrap || !guide) return;
+  if (guide.hidden || !camWrapIsFs()) { wrap.style.removeProperty("--slow-pace-clearance"); return; }
+  const wr = wrap.getBoundingClientRect();
+  let minTop = wr.bottom;
+  const consider = (el) => {
+    if (!el || el.hidden) return;
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden") return;
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return;
+    minTop = Math.min(minTop, r.top);
+  };
+  consider($("camEndBtn"));
+  consider($("camFsBtn"));
+  consider(wrap.querySelector(".wl-dock"));
+  const clearance = Math.max(0, Math.ceil(wr.bottom - minTop + 10));
+  wrap.style.setProperty("--slow-pace-clearance", clearance + "px");
+}
 function paintSlowGuide(st) {
   if (!$("slowPaceGuide")) return;
   $("slowPaceGuide").hidden = !(typeof pushPaceIsSlow === "function" && pushPaceIsSlow() && camOn);
@@ -5444,6 +5521,7 @@ function paintSlowGuide(st) {
     const travel = Math.max(0, (track && track.clientHeight ? track.clientHeight : 0) - (bar.clientHeight || 0));
     bar.style.top = Math.round((Number(st.guide) || 0) * travel) + "px";
   }
+  layoutSlowGuide();
 }
 function tickSlowPace(pose, tFrame, counted) {
   if (!(typeof pushPaceIsSlow === "function" && pushPaceIsSlow()) || !pushSlow) return null;
@@ -5713,6 +5791,15 @@ function goToTuts(e) {
 // hash handler lands on the section heading, exactly like their tiles. Gyatt Limbo Squats has no section of its own: #limbo is
 // the limbo block inside #squats, so it gets the same instant heading-aligned landing.
 if ($("tutMovePpp")) $("tutMovePpp").onclick = (e) => heroGo("long", e);
+if ($("tutMoveSlotut")) $("tutMoveSlotut").onclick = (e) => {
+  e.preventDefault();
+  if (!window.ZabbadatSession.canSwitchMode(pushState)) $("pushStatus").textContent = "A session is running. Finish or end it to switch modes.";
+  else {
+    if (pushMode === "challenge") setPushMode("long");
+    if (typeof setPushPace === "function") setPushPace("slow");
+  }
+  peScrollToId("push", { smooth: false });
+};
 if ($("tutMoveLimbo")) $("tutMoveLimbo").onclick = (e) => {
   e.preventDefault();
   if (history && history.replaceState) history.replaceState(null, "", "#limbo");
@@ -6583,6 +6670,7 @@ function camFs(id, on) {
     if (!on && id === "camWrap") camExitFs(); else w.classList.toggle("cam-fs", !!on);
     if (on && id !== "camWrap" && w.querySelector && !w.querySelector(".cam-fs-exit")) { const b = document.createElement("button"); b.type = "button"; b.className = "btn ghost cam-fs-exit"; b.textContent = "Exit full screen"; b.onclick = () => camFs(id, false); w.appendChild(b); }
     if (id === "camWrap") camFsLabel();
+    if (id === "camWrap" && typeof layoutSlowGuide === "function") layoutSlowGuide();
     if (window.ZabRec) window.ZabRec.onFs(id, !!on); // armed Record starts with full screen, stops when it ends
   } catch (e) {}
 }
@@ -6591,11 +6679,16 @@ $("camFsBtn").onclick = () => {
   const w = $("camWrap");
   if (camIsFs()) { camExitFs(); camFsLabel(); return; }
   const req = w.requestFullscreen || w.webkitRequestFullscreen;
-  if (req) Promise.resolve(req.call(w)).catch(() => w.classList.add("cam-fs")).then(camFsLabel);
-  else { w.classList.add("cam-fs"); camFsLabel(); }
+  if (req) Promise.resolve(req.call(w)).catch(() => w.classList.add("cam-fs")).then(() => { camFsLabel(); if (typeof layoutSlowGuide === "function") layoutSlowGuide(); });
+  else { w.classList.add("cam-fs"); camFsLabel(); if (typeof layoutSlowGuide === "function") layoutSlowGuide(); }
 };
-document.addEventListener("fullscreenchange", camFsLabel);
-document.addEventListener("webkitfullscreenchange", camFsLabel);
+document.addEventListener("fullscreenchange", () => { camFsLabel(); if (typeof layoutSlowGuide === "function") layoutSlowGuide(); });
+document.addEventListener("webkitfullscreenchange", () => { camFsLabel(); if (typeof layoutSlowGuide === "function") layoutSlowGuide(); });
+window.addEventListener("resize", () => { if (typeof layoutSlowGuide === "function") layoutSlowGuide(); });
+if (typeof ResizeObserver === "function") {
+  const slowDock = document.querySelector('#camWrap .wl-dock');
+  if (slowDock) new ResizeObserver(() => { if (typeof layoutSlowGuide === "function") layoutSlowGuide(); }).observe(slowDock);
+}
 paintPushRows(localPush());
 renderPush();
 // ---- Plank contest (side camera, pure logic in plank-session.js) ----
