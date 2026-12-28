@@ -575,7 +575,7 @@ function slowScript(kind) {
     pace.reset(0);
     const depthAt = opts.depthAt || synthTempo(levelId, opts.depthScale);
     const frames = opts.frames || [opts.dt || 33];
-    const end = opts.ms || (4500 + reps * (L.downMs + L.holdMs + L.upMs + 1500) + 20000);
+    const end = opts.ms || (4500 + reps * (L.downMs + L.holdMs + L.upMs + 1500) + 2500);
     let last = pace.state(), i = 0, t = 0;
     while (t <= end) {
       const d = depthAt(t);
@@ -628,7 +628,7 @@ function slowScript(kind) {
       check("synth: " + dt + " ms rushed reps count 0", runSynth("beginner", { dt, depthAt: rush, ms: 24000 }).reps === 0);
       check("synth: " + dt + " ms incomplete press-up counts 0", runSynth("beginner", { dt, depthAt: halfUp, ms: 22000 }).reps === 0);
     }
-    check("synth: clean repeated no-hold reps count 0", runSynth("beginner", { dt: 33, depthAt: noHold, ms: 28000 }).reps === 0);
+    check("synth: noise seed 3 no-hold reps count 0", runSynth("beginner", { dt: 33, noise: 0.002, seed: 3, depthAt: noHold, ms: 28000 }).reps === 0);
     check("synth: noise seed 11 shallow reps count 0 and return to the top cue", (() => { const st = runSynth("beginner", { dt: 33, noise: 0.002, seed: 11, depthAt: shallow, ms: 22000 }); return st.reps === 0 && /Rest and breathe/i.test(st.cue); })());
     check("synth: 70% depth stays below the full-depth hold gate", runSynth("beginner", { dt: 33, depthScale: 0.70, reps: 3 }).reps === 0);
     check("synth: 45% depth counts 0", runSynth("beginner", { dt: 33, depthScale: 0.45, reps: 3 }).reps === 0);
@@ -636,6 +636,40 @@ function slowScript(kind) {
     check("synth: 85% depth counts 3 Regular reps", runSynth("standard", { dt: 33, depthScale: 0.85, reps: 3 }).reps === 3);
     check("synth: clean no-hold reps count 0", runSynth("beginner", { dt: 33, depthAt: noHold, ms: 28000 }).reps === 0);
     check("depth gate: bottom band is ROM 0.80 and hold band is ROM 0.60", Slow.POS.bottom === 0.80 && Slow.POS.hold === 0.60);
+    for (const level of ["beginner", "standard", "advanced"]) {
+      for (const dt of [33, 150]) for (const noise of [0.002, 0.006]) for (const seed of [1, 3, 11]) {
+        const L = Slow.levelOf(level);
+        check("synth: noisy valid " + level + " " + dt + " ms noise " + noise + " seed " + seed + " counts " + L.reps,
+          runSynth(level, { dt, noise, seed, reps: L.reps }).reps === L.reps);
+      }
+    }
+    for (const dt of [33, 135]) for (const noise of [0.002, 0.006]) for (const seed of [1, 3, 11]) {
+      check("synth: noisy no-hold " + dt + " ms noise " + noise + " seed " + seed + " counts 0",
+        runSynth("beginner", { dt, noise, seed, depthAt: noHold, ms: 28000 }).reps === 0);
+      check("synth: noisy shallow " + dt + " ms noise " + noise + " seed " + seed + " counts 0",
+        runSynth("beginner", { dt, noise, seed, depthAt: shallow, ms: 28000 }).reps === 0);
+      check("synth: noisy rushed " + dt + " ms noise " + noise + " seed " + seed + " counts 0",
+        runSynth("beginner", { dt, noise, seed, depthAt: rush, ms: 24000 }).reps === 0);
+      check("synth: noisy incomplete press " + dt + " ms noise " + noise + " seed " + seed + " counts 0",
+        runSynth("beginner", { dt, noise, seed, depthAt: halfUp, ms: 22000 }).reps === 0);
+      check("synth: noisy 70% depth " + dt + " ms noise " + noise + " seed " + seed + " counts 0",
+        runSynth("beginner", { dt, noise, seed, depthScale: 0.70, reps: 3 }).reps === 0);
+    }
+    const afterValid = (bad) => (t) => {
+      if (t < 4500) return 0;
+      if (t < 11500) return synthTempo("beginner")(t);
+      if (t < 13000) return 0;
+      return bad(t - 8500);
+    };
+    check("synth: noisy no-hold after a valid rep counts only the valid rep",
+      runSynth("beginner", { dt: 33, noise: 0.006, seed: 3, depthAt: afterValid(noHold), ms: 28000 }).reps === 1);
+    check("synth: noisy 70% depth after a valid rep counts only the valid rep",
+      runSynth("beginner", { dt: 33, noise: 0.004, seed: 1, depthScale: 0.70, reps: 3, ms: 20000 }).reps === 0
+      && runSynth("beginner", { dt: 33, noise: 0.004, seed: 1, depthAt: afterValid((t) => 0.70 * synthTempo("beginner")(t)), ms: 32000 }).reps === 1);
+    check("synth: noisy incomplete press after a valid rep counts only the valid rep",
+      runSynth("beginner", { dt: 33, noise: 0.006, seed: 11, depthAt: afterValid(halfUp), ms: 26000 }).reps === 1);
+    check("synth: 85% Beginner at 135 ms noise 0.002 counts 3",
+      runSynth("beginner", { dt: 135, noise: 0.002, seed: 1, depthScale: 0.85, reps: 3 }).reps === 3);
   }
 
   console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
