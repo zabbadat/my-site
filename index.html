@@ -362,6 +362,20 @@
     .mode-toggle button { background: transparent; color: var(--text); border: 0; padding: .55rem 1.1rem; font: inherit; font-size: .9rem; cursor: pointer; }
     .mode-toggle button[aria-pressed="true"] { background: var(--accent); color: #0e1412; font-weight: 600; }
     .mode-toggle button:disabled { opacity: .5; cursor: not-allowed; }
+    #slowPacePanel { margin-top: .7rem; }
+    #slowPacePanel[hidden], #slowPaceGuide[hidden], #slowPaceResult[hidden], #pushPaceToggle[hidden] { display: none !important; }
+    #slowPaceGuide { margin: .8rem auto 0; max-width: 22rem; }
+    #slowHalfwayWrap { display: inline-flex; align-items: flex-start; gap: .45rem; margin-top: .55rem; max-width: 36rem; }
+    #slowHalfway { width: auto; flex: 0 0 auto; margin: .2rem 0 0; padding: 0; }
+    #camWrap:fullscreen #slowPaceGuide, #camWrap:-webkit-full-screen #slowPaceGuide, #camWrap.cam-fs #slowPaceGuide{position:absolute;left:.6rem;right:.6rem;bottom:calc(4.6rem + env(safe-area-inset-bottom,0px));z-index:4;margin:0;max-width:none;padding:.45rem .6rem .35rem;border-radius:12px;background:rgba(8,12,10,.62);pointer-events:none}
+    #camWrap:fullscreen #slowPaceTrack, #camWrap:-webkit-full-screen #slowPaceTrack, #camWrap.cam-fs #slowPaceTrack{height:6.4rem}
+    #camWrap:fullscreen #slowPaceCue, #camWrap:-webkit-full-screen #slowPaceCue, #camWrap.cam-fs #slowPaceCue,
+    #camWrap:fullscreen #slowPaceNoteLine, #camWrap:-webkit-full-screen #slowPaceNoteLine, #camWrap.cam-fs #slowPaceNoteLine{color:#F3E2A0;text-shadow:0 1px 4px #000}
+    #slowPaceTrack { position: relative; height: 9.5rem; width: 1.15rem; margin: 0 auto; border-radius: 999px; background: rgba(212,160,23,.18); border: 1.5px solid #D4A017; }
+    #slowPaceBar { position: absolute; left: 0; right: 0; height: 1.15rem; border-radius: 999px; background: #D4A017; box-shadow: 0 0 10px rgba(212,160,23,.55); top: 0; }
+    #slowPaceCue { text-align: center; color: #D4A017; font-weight: 700; margin: .45rem 0 0; }
+    #slowPaceNoteLine { text-align: center; }
+    #slowPaceResult { margin-top: .6rem; }
     .mode-toggle .btn-tut { display: block; font-weight: 800; text-transform: uppercase; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; color: var(--accent-2); font-size: 1rem; letter-spacing: .08em; line-height: 1.4; }
     .mode-toggle button[aria-pressed="true"] .btn-tut { color: #0e1412; }
     .violation { position: absolute; top: .5rem; right: .5rem; background: rgba(214,92,72,.92); color: #fff; border-radius: 10px; padding: .35rem .6rem; font-size: .8rem; font-weight: 600; }
@@ -2416,6 +2430,7 @@ try{
         <p>Time under tension is how long squats, the plank, and push-ups keep your muscles loaded.</p>
         <p>Your time under tension adds up rep by rep.</p>
         <p>You can rank it on the tuts board.</p>
+        <p id="tutScience">Time under tension is how long a muscle stays loaded. While it is loaded, muscle fibers keep producing force. A slower lower, hold, and press lengthen that work in each rep, which supports strength and endurance. Breathe steadily while the muscle is working.</p>
         <p><strong>Time Under Tension Movements</strong></p>
         <ol class="tut-moves">
           <li><a class="btn tut-move-btn" href="#push" id="tutMovePpp">Plank Push Press</a></li>
@@ -3501,6 +3516,25 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
       <button type="button" id="modeSetsBtn" aria-pressed="false">OG push-ups</button>
       <button type="button" id="modeChallengeBtn" aria-pressed="false">Two-minute challenge</button>
     </div>
+    <div class="mode-toggle" id="pushPaceToggle" role="group" aria-label="Push-up pace">
+      <button type="button" id="paceStandardBtn" aria-pressed="true">Standard pace</button>
+      <button type="button" id="paceSlowBtn" aria-pressed="false">Slow TUT</button>
+    </div>
+    <div id="slowPacePanel" hidden>
+      <p class="note" id="slowPaceLead">Slow TUT is another time-under-tension push-up pace. It works with OG push-ups and the Plank Push Press TUT Set. Standard pace stays the default. Place the phone to the side so the camera sees your whole body. Choose a stance, then start once the camera recognizes you and you take one calm breath. The camera checks each phase before a rep counts.</p>
+      <div class="mode-toggle" id="slowLevelToggle" role="group" aria-label="Slow TUT level">
+        <button type="button" id="slowBeginnerBtn" aria-pressed="false">Beginner · 3 reps</button>
+        <button type="button" id="slowStandardBtn" aria-pressed="true">Regular · 5 reps</button>
+        <button type="button" id="slowAdvancedBtn" aria-pressed="false">Advanced · 8 reps</button>
+      </div>
+      <div class="mode-toggle" id="slowStanceToggle" role="group" aria-label="Slow TUT stance">
+        <button type="button" id="slowStanceStdBtn" aria-pressed="true">Standard</button>
+        <button type="button" id="slowStanceRaisedBtn" aria-pressed="false">Raised surface</button>
+      </div>
+      <label class="note" id="slowHalfwayWrap"><input id="slowHalfway" type="checkbox"> <span>Optional halfway hold at the end, elbows near 90 degrees, up to 60 seconds</span></label>
+      <p class="note" id="slowPaceHelp">Each rep: inhale while lowering, hold at the bottom, exhale while pushing up. Rest and breathe at the top before the next rep. The honey-gold bar sets the pace. Slow push-ups earn the same ZA as the same workout at standard pace.</p>
+      <p class="note" id="slowTutScience">Time under tension is how long a muscle stays loaded. While it is loaded, muscle fibers keep producing force. A slower lower, hold, and press lengthen that work in each rep, which supports strength and endurance. Breathe steadily while the muscle is working.</p>
+    </div>
     <div class="olt-banner" id="oltBanner"><span>TIME UNDER TENSION SET</span><span><a class="tut-link" href="#tut-board">TUT</a></span></div>
     <p class="note" id="longNote" hidden>Time under tension set. The clock runs non-stop. Do as many push-ups as you can, or hold a plank push press. A TUT set counts even with zero push-ups, as long as form isn't broken. Ends only on knees down or a failure motion. Time, reps and TUT sets will post.</p>
     <p class="note" id="pushTutRecordLine" aria-live="polite">No record yet — be the first.</p>
@@ -3538,6 +3572,11 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
       <button class="btn ghost" id="camFsBtn" type="button">Full screen</button>
       <button class="btn cam-end-btn" id="camEndBtn" type="button" aria-label="End set and turn the camera off">End set</button>
       <video id="camVid" autoplay playsinline muted style="width:100%;border-radius:0 0 14px 14px;background:#101816;transform:scaleX(-1);display:block"></video>
+      <div id="slowPaceGuide" hidden>
+        <div id="slowPaceTrack" aria-hidden="true"><div id="slowPaceBar"></div></div>
+        <p class="note" id="slowPaceCue">Rest and breathe at the top.</p>
+        <p class="note" id="slowPaceNoteLine"></p>
+      </div>
       <div class="wl-dock" data-wl="camWrap">
         <button type="button" class="wl-btn" data-wl-go>Go live</button>
         <button type="button" class="wl-btn wl-stop" data-wl-stop hidden>Stop live</button>
@@ -3552,6 +3591,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
       </div>
     </div>
     <div class="note" id="challengeResult" hidden></div>
+    <div class="note" id="slowPaceResult" hidden></div>
    <p class="note" id="camNote">Lean your phone up in front of you, camera facing you, shoulders and hands in frame. The camera counts each full rep. Video stays on this phone.</p>
     <p class="note" id="pushGetSetNote">Tap Start to turn on the camera and hear setup, then "Set up, go on three. One, two, three, Go." Counting starts at Go. Your first full push-up counts. The Two-minute challenge uses Hold instead of Go.</p>
     <p class="note" id="camStatus" aria-live="polite"></p>
@@ -4184,6 +4224,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
   </footer>
   <script src="/step-detector.js"></script>
   <script src="/push-session.js"></script>
+  <script src="/push-slow.js"></script>
   <script src="/pfp.js"></script>
   <script src="/rec.js"></script>
   <script src="/push-challenge.js"></script>
@@ -4486,6 +4527,15 @@ let relockTimer = null;
 let wbHook = null; // Zabba Washer Battle hooks (set below; null = solo only)
 const pushState = { reps: 0, running: false, startedAt: 0, elapsed: 0, tick: null, finished: false, tut: 0 };
 let pushMode = (function (m) { return m === "sets" || m === "challenge" ? m : "long"; })(localStorage.getItem("zabbadat-push-mode"));
+let pushPace = localStorage.getItem("zabbadat-push-pace") === "slow" ? "slow" : "standard";
+let slowLevel = (function (v) { return v === "beginner" || v === "advanced" ? v : "standard"; })(localStorage.getItem("zabbadat-slow-level"));
+let slowStance = (function (v) { return v === "raised" ? v : "standard"; })(localStorage.getItem("zabbadat-slow-stance"));
+let pushTargetBeforeSlow = null;
+const CAM_NOTE_FRONT = "Lean your phone up in front of you, camera facing you, shoulders and hands in frame. The camera counts each full rep. Video stays on this phone.";
+const CAM_NOTE_SIDE = "Place the phone to the side so the camera sees your whole body. Video stays on this phone.";
+let slowHalfwayOn = localStorage.getItem("zabbadat-slow-halfway") === "1";
+let pushSlow = window.ZabbadatSlow && window.ZabbadatSlow.createSlowPace ? window.ZabbadatSlow.createSlowPace({ level: slowLevel, stance: slowStance, halfway: slowHalfwayOn }) : null;
+function pushPaceIsSlow() { return pushPace === "slow" && pushMode !== "challenge" && !!pushSlow; }
 // Two-minute challenge (Nov 16, owner): a 2:00 clock counting down while you hold a push-up plank (push-challenge.js createHoldChallenge).
 // It ends complete at 0:00, or failed on a form break (same failWatch as the TUT set) / End set / Stop camera, with the time held shown.
 const TWO_MIN_MS = 120000;
@@ -5239,7 +5289,8 @@ function renderPush() {
   const shown = pushMode === "challenge" ? Math.max(0, TWO_MIN_MS - now) : now; // challenge: count down from 2:00
   if ($("pushClock")) $("pushClock").textContent = formatTime(shown);
   if ($("pushLiveTut")) {
-    const loadMs = (typeof pushLoadClock !== "undefined" && pushLoadClock) ? pushLoadClock.ms() : (pushMode === "long" || pushMode === "challenge" ? now : pushState.tut);
+    const slowLive = typeof pushPaceIsSlow === "function" && pushPaceIsSlow();
+    const loadMs = slowLive ? pushState.tut : ((typeof pushLoadClock !== "undefined" && pushLoadClock) ? pushLoadClock.ms() : (pushMode === "long" || pushMode === "challenge" ? now : pushState.tut));
     $("pushLiveTut").textContent = formatTut(loadMs);
   }
   if ($("camHudReps")) $("camHudReps").textContent = pushState.reps;
@@ -5262,6 +5313,7 @@ function renderPushMode() {
   set("modeSetsBtn", "disabled", lockMode); set("modeLongBtn", "disabled", lockMode); set("modeChallengeBtn", "disabled", lockMode);
   if ($("modeSetsBtn")) $("modeSetsBtn").setAttribute("aria-pressed", String(pushMode === "sets"));
   if ($("modeChallengeBtn")) $("modeChallengeBtn").setAttribute("aria-pressed", String(chal));
+  if (typeof paintSlowPaceUi === "function") paintSlowPaceUi(lockMode);
   set("challengeNote", "hidden", !chal); if (!chal) set("challengeResult", "hidden", true);
   if (chal) {
     if ($("modeLongBtn")) $("modeLongBtn").setAttribute("aria-pressed", "false"); set("oltBanner", "hidden", true);
@@ -5323,6 +5375,97 @@ function setPushMode(m) {
 if ($("modeSetsBtn")) $("modeSetsBtn").onclick = () => setPushMode("sets");
 if ($("modeLongBtn")) $("modeLongBtn").onclick = () => setPushMode("long");
 if ($("modeChallengeBtn")) $("modeChallengeBtn").onclick = () => setPushMode("challenge");
+function paintSlowPaceUi(lockMode) {
+  const slow = typeof pushPaceIsSlow === "function" && pushPaceIsSlow();
+  const locked = !!lockMode || !window.ZabbadatSession.canSwitchMode(pushState);
+  ["paceStandardBtn", "paceSlowBtn", "slowBeginnerBtn", "slowStandardBtn", "slowAdvancedBtn", "slowStanceStdBtn", "slowStanceRaisedBtn"].forEach((id) => { if ($(id)) $(id).disabled = locked; });
+  if ($("paceStandardBtn")) $("paceStandardBtn").setAttribute("aria-pressed", String(pushPace !== "slow"));
+  if ($("paceSlowBtn")) $("paceSlowBtn").setAttribute("aria-pressed", String(pushPace === "slow"));
+  if ($("pushPaceToggle")) $("pushPaceToggle").hidden = pushMode === "challenge";
+  if ($("slowPacePanel")) $("slowPacePanel").hidden = !slow;
+  if ($("slowBeginnerBtn")) $("slowBeginnerBtn").setAttribute("aria-pressed", String(slowLevel === "beginner"));
+  if ($("slowStandardBtn")) $("slowStandardBtn").setAttribute("aria-pressed", String(slowLevel === "standard"));
+  if ($("slowAdvancedBtn")) $("slowAdvancedBtn").setAttribute("aria-pressed", String(slowLevel === "advanced"));
+  if ($("slowStanceStdBtn")) $("slowStanceStdBtn").setAttribute("aria-pressed", String(slowStance === "standard"));
+  if ($("slowStanceRaisedBtn")) $("slowStanceRaisedBtn").setAttribute("aria-pressed", String(slowStance === "raised"));
+  if ($("slowHalfway")) $("slowHalfway").checked = !!slowHalfwayOn;
+  if ($("slowPaceGuide")) $("slowPaceGuide").hidden = !(slow && camOn);
+  if ($("camNote") && !pushState.running && !camOn) $("camNote").textContent = slow ? CAM_NOTE_SIDE : CAM_NOTE_FRONT;
+}
+function setPushPace(p) {
+  if (!window.ZabbadatSession.canSwitchMode(pushState)) { $("pushStatus").textContent = "End or reset first to switch pace."; return; }
+  const next = p === "slow" ? "slow" : "standard";
+  if (next === "slow" && pushPace !== "slow" && $("pushTarget")) pushTargetBeforeSlow = $("pushTarget").value || "10";
+  pushPace = next;
+  localStorage.setItem("zabbadat-push-pace", pushPace);
+  if ($("pushTarget")) {
+    if (pushPace === "slow") $("pushTarget").value = String((window.ZabbadatSlow.levelOf(slowLevel) || {}).reps || 5);
+    else if (pushTargetBeforeSlow != null) { $("pushTarget").value = pushTargetBeforeSlow; pushTargetBeforeSlow = null; }
+  }
+  if (typeof applyPushCounter === "function") applyPushCounter();
+  renderPush();
+}
+function setSlowLevel(id) {
+  if (!window.ZabbadatSession.canSwitchMode(pushState)) return;
+  slowLevel = id === "beginner" || id === "advanced" ? id : "standard";
+  localStorage.setItem("zabbadat-slow-level", slowLevel);
+  if (pushSlow) { pushSlow.setLevel(slowLevel); pushSlow.setTarget(window.ZabbadatSlow.levelOf(slowLevel).reps); }
+  if ($("pushTarget")) $("pushTarget").value = String(window.ZabbadatSlow.levelOf(slowLevel).reps);
+  renderPush();
+}
+function setSlowStance(id) {
+  if (!window.ZabbadatSession.canSwitchMode(pushState)) return;
+  slowStance = id === "raised" ? id : "standard";
+  localStorage.setItem("zabbadat-slow-stance", slowStance);
+  if (pushSlow) pushSlow.setStance(slowStance);
+  renderPush();
+}
+if ($("paceStandardBtn")) $("paceStandardBtn").onclick = () => setPushPace("standard");
+if ($("paceSlowBtn")) $("paceSlowBtn").onclick = () => setPushPace("slow");
+if ($("slowBeginnerBtn")) $("slowBeginnerBtn").onclick = () => setSlowLevel("beginner");
+if ($("slowStandardBtn")) $("slowStandardBtn").onclick = () => setSlowLevel("standard");
+if ($("slowAdvancedBtn")) $("slowAdvancedBtn").onclick = () => setSlowLevel("advanced");
+if ($("slowStanceStdBtn")) $("slowStanceStdBtn").onclick = () => setSlowStance("standard");
+if ($("slowStanceRaisedBtn")) $("slowStanceRaisedBtn").onclick = () => setSlowStance("raised");
+if ($("slowHalfway")) $("slowHalfway").onchange = () => { slowHalfwayOn = !!$("slowHalfway").checked; localStorage.setItem("zabbadat-slow-halfway", slowHalfwayOn ? "1" : "0"); if (pushSlow) pushSlow.setHalfway(slowHalfwayOn); };
+function applyPushCounter() {
+  if (!window.ZabbadatPush) return;
+  const base = isNativeApp() ? { app: true } : {};
+  const opts = (typeof pushPaceIsSlow === "function" && pushPaceIsSlow() && window.ZabbadatSlow) ? window.ZabbadatSlow.counterOpts(base) : base;
+  pushCounter = window.ZabbadatPush.createCounter(opts);
+}
+function paintSlowGuide(st) {
+  if (!$("slowPaceGuide")) return;
+  $("slowPaceGuide").hidden = !(typeof pushPaceIsSlow === "function" && pushPaceIsSlow() && camOn);
+  if ($("slowPaceCue")) $("slowPaceCue").textContent = (st && (st.paceNote || st.cue)) || "";
+  if ($("slowPaceNoteLine")) $("slowPaceNoteLine").textContent = st && st.paused ? "Paused. Untracked time is not counted. Stay out of view and the set ends." : "";
+  if ($("slowPaceBar") && st) {
+    const track = $("slowPaceTrack"), bar = $("slowPaceBar");
+    const travel = Math.max(0, (track && track.clientHeight ? track.clientHeight : 0) - (bar.clientHeight || 0));
+    bar.style.top = Math.round((Number(st.guide) || 0) * travel) + "px";
+  }
+}
+function tickSlowPace(pose, tFrame, counted) {
+  if (!(typeof pushPaceIsSlow === "function" && pushPaceIsSlow()) || !pushSlow) return null;
+  const kps = pose ? pose.keypoints : [];
+  const stC = pushCounter && pushCounter.state ? pushCounter.state() : null;
+  const rom = window.ZabbadatPush && stC && stC.top != null && stC.bottom != null && stC.smooth != null && stC.bottom !== stC.top ? (stC.smooth - stC.top) / (stC.bottom - stC.top) : null;
+  const st = pushSlow.tick({ t: tFrame, kps: kps, seen: window.ZabbadatSlow.bodySeen(kps), rom: rom, counter: stC });
+  paintSlowGuide(st);
+  if (pushState.running && !pushState.finished) {
+    pushState.tut = st.tutMs;
+    if (st.repJustCounted) {
+      pushState.reps = st.reps;
+      renderPush();
+      $("camNote").textContent = "Counted " + pushState.reps + ".";
+      if (typeof sayRep === "function") sayRep(pushState.reps);
+      typeof prHitCheck === "function" && prHitCheck("pushups", pushState.reps);
+    }
+    if (st.paused && $("camNote") && !/^Counted /.test($("camNote").textContent || "")) $("camNote").textContent = st.cue;
+    if (st.done && typeof finishPushSet === "function") finishPushSet();
+  }
+  return st;
+}
 // Two-minute challenge end: endHoldChallenge (below) shows the result card and saves the try; it never goes through finishPushSet.
 // Exception: One long set at 60 s or more with at least 1 rep posts instead (finishPushSet, same as End session).
 // A camera-detected failure in a TUT mode (One long set / Two-minute challenge) ends the set at once. With at least 1 rep it POSTS the time under
@@ -5347,6 +5490,13 @@ function failExtra(st, w, pose, more) {
   if (pose && pose.knee3D) o.knee3D = pose.knee3D;
   else if (pose && pose.pose3d && pose.pose3d.kneeAngleDeg) o.knee3D = pose.pose3d.kneeAngleDeg;
   return o;
+}
+let slowLostSince = null;
+function slowHoldLeave(kps, now) {
+  if (!(typeof pushPaceIsSlow === "function" && pushPaceIsSlow()) || !window.ZabbadatSlow) { slowLostSince = null; return false; }
+  if (window.ZabbadatSlow.bodySeen(kps)) { slowLostSince = null; return false; }
+  if (slowLostSince == null) slowLostSince = now;
+  return now - slowLostSince < 10000;
 }
 function discardZeroRepSet(why, failedAtPerf) {
   if (pushState.finished || !pushState.running) return;
@@ -5414,6 +5564,8 @@ function freshPushSet(opts) {
   if (typeof pushChallenge !== "undefined" && pushChallenge) pushChallenge.reset();
   if (typeof holdReward !== "undefined" && holdReward) holdReward.reset();
   if (typeof pushLoadClock !== "undefined" && pushLoadClock) pushLoadClock.reset();
+  if (typeof pushSlow !== "undefined" && pushSlow) pushSlow.reset(null);
+  if ($("slowPaceGuide")) $("slowPaceGuide").hidden = true;
   if (typeof pushHoldsThisSet !== "undefined") pushHoldsThisSet = 0;
   if ($("pushHoldTimer")) $("pushHoldTimer").hidden = true;
   if ($("challengeResult")) $("challengeResult").hidden = true;
@@ -5728,7 +5880,14 @@ function finishPushSet(endedBy) {
   const why = endedBy ? " Ended: " + endedBy + "." : "";
   const what = pushMode === "long" ? "Session" : pushMode === "challenge" ? "Challenge" : "Set";
   const loadMs = (typeof pushLoadClock !== "undefined" && pushLoadClock) ? pushLoadClock.ms() : (pushMode === "long" ? ms : doneTut);
-  const tutBit = " Time under tension " + formatTut(loadMs) + ".";
+  const slowDone = typeof pushPaceIsSlow === "function" && pushPaceIsSlow();
+  const tutBit = " Time under tension " + formatTut(slowDone ? doneTut : loadMs) + ".";
+  if (slowDone && $("slowPaceResult")) {
+    const tip = typeof pushSlow !== "undefined" && pushSlow && pushSlow.state ? pushSlow.state().formTip : (window.ZabbadatSlow && window.ZabbadatSlow.FORM_TIP) || "Keep the hips from dropping.";
+    const preview = window.ZabbadatSlow && window.ZabbadatSlow.zaPreview ? window.ZabbadatSlow.zaPreview(record.reps, record.tutMs, window.ZabBalance ? { pushups: (n) => window.ZabBalance.zabFor("pushups", n), tut: (ms) => window.ZabBalance.zabFor("tut", window.ZabBalance.qtyFrom("tut", ms)), round: window.ZabCurrency && window.ZabCurrency.roundZab } : null) : null;
+    $("slowPaceResult").hidden = false;
+    $("slowPaceResult").textContent = "Slow TUT set: " + record.reps + " reps. Time under tension " + formatTut(doneTut) + "." + (preview ? " Estimated ZA " + preview.credited + "." : "") + " " + tip;
+  } else if ($("slowPaceResult")) $("slowPaceResult").hidden = true;
   const head = category === "tut-set" ? "TUT set complete: " + record.reps + " reps, " + formatTime(ms) + "." : failedTut ? "Set failed: " + record.reps + " reps, " + formatTime(ms) + ". Ready for the next set." : what + " done: " + record.reps + " reps, " + formatTime(ms) + ".";
   typeof prHitCheck === "function" && prHitCheck("pushups", record.reps); // "New PR hit." fallback on the saved reps (once-per-set guard stops a repeat)
   if (typeof prUpdate === "function") prUpdate("pushups", record.reps); // silent personal records (signed in only): most push-ups in a set, longest TUT set
@@ -5761,6 +5920,7 @@ function finishPushSet(endedBy) {
         else if (Number(tk.tut) > 0) z += zabNote({ credited: tk.tut });
       }
       $("pushStatus").textContent = posted + z + tutBit;
+      if (slowDone && $("slowPaceResult") && !$("slowPaceResult").hidden && tk) $("slowPaceResult").textContent = $("slowPaceResult").textContent.replace(/Estimated ZA [0-9.]+/, "ZA " + zabRound(tk.credited) + ".");
       if (typeof zabRing === "function") zabRing($("pushStatus"));
     })
     .catch((err) => { $("pushStatus").textContent = "Saved locally. Live post failed: " + (err.message || err) + tutBit; });
@@ -5800,7 +5960,8 @@ const POSITION_MS = 2000, POSITION_SPOKEN_MAX_MS = 10000;
 // cap POSITION_SPOKEN_MAX_MS); with no speech, place resolves at once and criteria shows for POSITION_MS.
 function showPositioning(kind, el, cancelled, part) {
   const G = window.ZabbadatGetSet, lines = G && G.coachLines ? G.coachLines(kind) : null, place = part === "place";
-  const txt = lines ? (place ? lines.place : lines.criteria) : "Get in position";
+  let txt = lines ? (place ? lines.place : lines.criteria) : "Get in position";
+  if ((kind === "pushups" || kind === "tut") && typeof pushPaceIsSlow === "function" && pushPaceIsSlow()) txt = place ? "Place the phone to the side so the camera sees your whole body." : "Whole body in frame, from the side.";
   if (el) { el.textContent = txt; if (el.style) el.style.whiteSpace = "pre-line"; }
   const pv = kind === "plank" && G && G.PLANK_VOICE ? { queue: true } : {};
   // criteria is spoken once the camera is up: lead with the camera-on line (get-set.js withCameraOn; restarts skip criteria).
@@ -5874,6 +6035,11 @@ function beginPushClock() {
   pushState.running = true;
   if (typeof prHitReset === "function") { prHitReset("pushups"); prHitReset("tut"); if (pushMode === "challenge") prHitReset("challenge"); } // "New PR hit." once per set: every set start re-arms push-ups and TUT (sets mode saves a TUT time too), challenge only in challenge mode
   if (typeof pushLoadClock !== "undefined" && pushLoadClock) pushLoadClock.reset();
+  if (typeof pushPaceIsSlow === "function" && pushPaceIsSlow() && pushSlow) {
+    pushSlow.setLevel(slowLevel); pushSlow.setStance(slowStance); pushSlow.setHalfway(slowHalfwayOn); pushSlow.setTarget(window.ZabbadatSlow.levelOf(slowLevel).reps);
+    pushSlow.reset(performance.now());
+    if (typeof applyPushCounter === "function") applyPushCounter();
+  }
   pushState.startedAt = Date.now();
   if (typeof pushSetEnd !== "undefined" && pushSetEnd) pushSetEnd.reset(performance.now()); // end-of-set watch starts with the clock
   if (typeof pushTutQualified !== "undefined") pushTutQualified = false;
@@ -5884,7 +6050,7 @@ function beginPushClock() {
   pushState.tick = setInterval(renderPush, 200);
   if (pushWake) pushWake.start().catch(() => {});
   if (pushMode === "long" && postureGuard) postureGuard.reset();
-  $("pushStatus").textContent = pushMode === "challenge" ? "Challenge on. 2:00 on the clock: hold your push-up plank, arms straight." : pushMode === "long" ? "Session on. The clock runs nonstop; the camera counts each full rep." : "Set on. The camera counts each full rep.";
+  $("pushStatus").textContent = pushMode === "challenge" ? "Challenge on. 2:00 on the clock: hold your push-up plank, arms straight." : (typeof pushPaceIsSlow === "function" && pushPaceIsSlow()) ? "Slow TUT set on. Get into position, then take one calm breath." : pushMode === "long" ? "Session on. The clock runs nonstop; the camera counts each full rep." : "Set on. The camera counts each full rep.";
   renderPush();
 }
 if ($("pushStartBtn")) $("pushStartBtn").onclick = () => startPush();
@@ -5941,6 +6107,7 @@ function loadCamLibs() {
         // App only: shoulder-and-arm counting, no 6 s speed refusal, refusal reasons; plus framing / light coaching.
         if (!pushCounter && window.ZabbadatPush && isNativeApp()) pushCounter = window.ZabbadatPush.createCounter({ app: true });
         if (!pushCounter && window.ZabbadatPush) pushCounter = window.ZabbadatPush.createCounter();
+        if (typeof pushPaceIsSlow === "function" && pushPaceIsSlow() && typeof applyPushCounter === "function") applyPushCounter();
         if (isNativeApp() && !pushCoach && window.ZabbadatPushCoach) pushCoach = window.ZabbadatPushCoach.createCoach();
       })
       .catch((e) => { camLibsPromise = null; throw e; });
@@ -6160,7 +6327,9 @@ async function poseTick(id = poseLoopId) {
       if (g.event && pushMode === "challenge") challengeFlags[g.event] = (challengeFlags[g.event] || 0) + 1;
       if (g.event) $("pushStatus").textContent = (g.event === "knees" ? "Knees down" : "Stood up / left plank") + " flagged: fix it now or the set ends.";
       const fw = typeof modeWatch === "function" ? modeWatch() : (typeof failWatch !== "undefined" ? failWatch : null);
-      const failed = fw ? fw.update(pose ? pose.keypoints : [], performance.now(), st.topSize ? st.topSize * w : 0, failExtra(st, w, pose, pushMode === "challenge" ? twoMinFailExtra(performance.now()) : {})) : null;
+      const extraL = failExtra(st, w, pose, pushMode === "challenge" ? twoMinFailExtra(performance.now()) : {});
+      if (typeof slowHoldLeave === "function" && slowHoldLeave(pose ? pose.keypoints : [], performance.now())) extraL.allowLeave = false;
+      const failed = fw ? fw.update(pose ? pose.keypoints : [], performance.now(), st.topSize ? st.topSize * w : 0, extraL) : null;
       if (failed) voidTutSet(failed, fw.failedAt && fw.failedAt()); // clock stops at the last valid moment
       const f = $("pushViolFlag");
       if (f) { f.hidden = !g.active; if (g.active) f.textContent = (g.active === "knees" ? "Knees down" : "Standing") + " · " + g.count; }
@@ -6175,7 +6344,7 @@ async function poseTick(id = poseLoopId) {
       const cls = hasBody && window.ZabbadatSession && window.ZabbadatSession.classify ? window.ZabbadatSession.classify(kps, topW) : null;
       const broken = stPg === "knees" || stPg === "standing" || cls === "knees" || cls === "standing";
       pushLoadClock.tick(tFrame, hasBody && !broken);
-      if ($("pushLiveTut")) $("pushLiveTut").textContent = formatTut(pushLoadClock.ms());
+      if ($("pushLiveTut") && !(typeof pushPaceIsSlow === "function" && pushPaceIsSlow())) $("pushLiveTut").textContent = formatTut(pushLoadClock.ms());
     }
     if (typeof holdReward !== "undefined" && holdReward && pushState.running && !pushState.finished && pushCounter) {
       const hg = postureGuard && postureGuard.state ? postureGuard.state().active === "knees" : false;
@@ -6200,7 +6369,7 @@ async function poseTick(id = poseLoopId) {
     if (pushMode === "challenge" && pushChallenge && pushState.running && !pushState.finished) {
       const c = pushChallenge.update(performance.now()); // a hold: reps are not counted
       if (c.ended) finishChallenge();
-    } else if (r.counted && pushState.running && !pushState.finished) {
+    } else if (r.counted && pushState.running && !pushState.finished && !(typeof pushPaceIsSlow === "function" && pushPaceIsSlow())) {
       pushState.reps += 1;
       pushState.tut += window.ZabbadatPush.tutForRep(r.repMs, 10000);
       renderPush();
@@ -6210,15 +6379,21 @@ async function poseTick(id = poseLoopId) {
     // Nov 17: checked AFTER the rep count, so a rep completed on this frame is counted before any set end on it.
     if (pushMode === "sets" && pushState.running && !pushState.finished && typeof failWatch !== "undefined" && failWatch) {
       const st = pushCounter.state();
-      const failed = failWatch.update(pose ? pose.keypoints : [], performance.now(), st.topSize ? st.topSize * w : 0, failExtra(st, w, pose));
+      const extraS = failExtra(st, w, pose);
+      if (typeof slowHoldLeave === "function" && slowHoldLeave(pose ? pose.keypoints : [], performance.now())) extraS.allowLeave = false;
+      const failed = failWatch.update(pose ? pose.keypoints : [], performance.now(), st.topSize ? st.topSize * w : 0, extraS);
       if (failed) { const why = (window.ZabbadatSession.FAIL_TEXT || {})[failed] || "Set ended"; if (pushState.reps >= 1) { freezePushClock(failWatch.failedAt && failWatch.failedAt()); finishPushSet(why); } else { discardZeroRepSet(why, failWatch.failedAt && failWatch.failedAt()); } }
     }
+    // Slow TUT: camera-check each phase on every running frame, even when the set-end watch is idle.
+    const slowNow = typeof pushPaceIsSlow === "function" && pushPaceIsSlow();
+    const slowSt = slowNow && pushState.running && !pushState.finished && typeof tickSlowPace === "function" ? tickSlowPace(pose, tFrame) : null;
     // End of set (every push-up mode): a stall after the last rep ends the set through the normal save path, and the set end
     // leaves camera mode (exitPushCam). The rep target never ends a set. Rep counting above is unchanged.
     if (typeof pushSetEnd !== "undefined" && pushSetEnd && pushState.running && !pushState.finished && pushMode !== "challenge") {
       const C = window.ZabbadatChallenge, stE = pushCounter.state();
       const liftedAt = typeof failWatch !== "undefined" && failWatch && failWatch.liftedAt ? failWatch.liftedAt() : null; // phone pickup never ends a set
-      const ended = pushSetEnd.update({ mode: pushMode, reps: pushState.reps, t: performance.now(), atTop: !!(C && C.atTopFrom && C.atTopFrom(stE)), counter: stE, kps: pose ? pose.keypoints : [], liftedAt });
+      const slowEnd = slowNow && window.ZabbadatSlow && window.ZabbadatSlow.setEndFor ? window.ZabbadatSlow.setEndFor(slowSt) : null;
+      const ended = pushSetEnd.update({ mode: pushMode, reps: pushState.reps, t: performance.now(), atTop: !!(C && C.atTopFrom && C.atTopFrom(stE)), counter: stE, kps: pose ? pose.keypoints : [], liftedAt, stallMs: slowEnd ? slowEnd.stallMs : undefined, setsIdleMs: slowEnd ? slowEnd.setsIdleMs : undefined, stuckMs: slowEnd ? slowEnd.stuckMs : undefined });
       if (ended && typeof endPushSetAuto === "function") endPushSetAuto(ended, pushSetEnd.endedAt ? pushSetEnd.endedAt() : null);
     }
   } catch (e) {
@@ -6297,7 +6472,7 @@ async function openCam() {
       vid.setAttribute("playsinline", "");
       await vid.play();
       if (!current()) return false;
-      const camReadyNote = "Get into a push-press plank. After Go, your first full push-up counts.";
+      const camReadyNote = (typeof pushPaceIsSlow === "function" && pushPaceIsSlow()) ? "Place the phone to the side so the camera sees your whole body. After Go, your first full slow push-up counts." : "Get into a push-press plank. After Go, your first full push-up counts.";
       $("camNote").textContent = (typeof poseDetector === "undefined" || poseDetector) ? camReadyNote : "Loading pose model…"; // the model now loads on the Start tap for signed-out visitors: say so while it does
       await loadCamLibs();
       if (!current()) return false;

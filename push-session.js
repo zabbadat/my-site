@@ -783,15 +783,18 @@ var GUARD = { hiddenKneeFold: true, minScore: 0.4, kneeMin: 0.5, minFrames: 5, h
       if (o.stuckModes[s.mode] && seen && ema != null) {
         if (ema < o.stuckFrac || lifting) still = null;
         else if (!still || Math.abs(ema - still.frac) > o.moveFrac) still = { since: t, frac: ema };
-        if (still && t - still.since >= o.stuckMs && t - lastRepT >= o.stuckMs) return end("failed", still.since);
+        var stuckMs = s.stuckMs != null ? Number(s.stuckMs) : o.stuckMs;
+        if (still && t - still.since >= stuckMs && t - lastRepT >= stuckMs) return end("failed", still.since);
       }
       // Left the frame (Sets): body gone 10 s, and the last thing seen was not a phone pickup.
       if (o.frameModes[s.mode] && !seen && t - lastSeenT >= o.frameMs) {
         if (!(lift != null && lift >= lastSeenT - o.liftGraceMs)) return end("frame", lastSeenT);
       }
       if (!seen || topNow || lifting) offSince = null; else if (offSince == null) offSince = t;
-      if (offSince != null && t - offSince >= o.stallMs && t - lastRepT >= o.stallMs) return end("stalled", t);
-      if (s.mode === "sets" && t - idleFrom >= o.setsIdleMs) return end("stalled", t);
+      var stallMs = s.stallMs != null ? Number(s.stallMs) : o.stallMs;
+      var idleMs = s.setsIdleMs != null ? Number(s.setsIdleMs) : o.setsIdleMs;
+      if (offSince != null && t - offSince >= stallMs && t - lastRepT >= stallMs) return end("stalled", t);
+      if (s.mode === "sets" && t - idleFrom >= idleMs) return end("stalled", t);
       return null;
     }
     return { update: update, reset: reset, ended: function () { return ended; }, endedAt: function () { return endedAt; }, options: o };
