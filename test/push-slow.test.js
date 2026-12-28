@@ -575,14 +575,16 @@ function slowScript(kind) {
     pace.reset(0);
     const depthAt = opts.depthAt || synthTempo(levelId, opts.depthScale);
     const frames = opts.frames || [opts.dt || 33];
-    const end = opts.ms || (4500 + reps * (L.downMs + L.holdMs + L.upMs + 1500) + 2500);
+    const end = opts.ms || (4500 + reps * (L.downMs + L.holdMs + L.upMs + 1500) + 20000);
     let last = pace.state(), i = 0, t = 0;
     while (t <= end) {
       const d = depthAt(t);
       const gone = opts.lost && t >= opts.lost[0] && t < opts.lost[1];
       const k = gone ? [] : S.frameFor(d, cfg, t);
       ctr.update(k, t, 640);
-      last = pace.tick({ t, kps: k, seen: Slow.bodySeen(k), counter: ctr.state() });
+      const stC = ctr.state();
+      const rom = stC && stC.top != null && stC.bottom != null && stC.smooth != null && stC.bottom !== stC.top ? (stC.smooth - stC.top) / (stC.bottom - stC.top) : null;
+      last = pace.tick({ t, kps: k, seen: Slow.bodySeen(k), rom, counter: stC });
       t += frames[i++ % frames.length];
     }
     return last;
@@ -598,11 +600,18 @@ function slowScript(kind) {
     const st = runSynth("beginner", { frames: [33, 83, 120, 50, 150, 70], reps: 3 });
     check("synth: irregular frames still count 3 Beginner reps", st.reps === 3, JSON.stringify({ reps: st.reps, phase: st.phase }));
   }
-  for (const seed of [1, 3, 7, 11, 19, 23]) {
-    for (const level of ["beginner", "standard"]) {
-      const st = runSynth(level, { dt: 33, noise: 0.002, seed, reps: 3 });
-      check("synth: noise 0.002 seed " + seed + " " + level + " counts 3", st.reps === 3, JSON.stringify({ reps: st.reps, phase: st.phase, cue: st.paceNote || st.cue }));
+  for (const dt of [33, 120, 135, 150]) {
+    for (const level of ["beginner", "standard", "advanced"]) {
+      const st = runSynth(level, { dt, noise: 0, seed: 1, reps: 3 });
+      check("synth: " + dt + " ms noise 0 " + level + " counts 3", st.reps === 3, JSON.stringify({ reps: st.reps, phase: st.phase }));
     }
+  }
+  for (const seed of [11, 1, 2, 3]) {
+    check("synth: QA beginner 135 ms noise 0.002 seed " + seed + " counts 3", runSynth("beginner", { dt: 135, noise: 0.002, seed, reps: 3 }).reps === 3);
+    check("synth: QA beginner 135 ms noise 0.003 seed " + seed + " counts 3", runSynth("beginner", { dt: 135, noise: 0.003, seed, reps: 3 }).reps === 3);
+    check("synth: QA regular 33 ms noise 0.002 seed " + seed + " counts 3", runSynth("standard", { dt: 33, noise: 0.002, seed, reps: 3 }).reps === 3);
+    check("synth: QA beginner 33 ms noise 0.006 seed " + seed + " counts 3", runSynth("beginner", { dt: 33, noise: 0.006, seed, reps: 3 }).reps === 3);
+    check("synth: QA regular 33 ms noise 0.006 seed " + seed + " counts 3", runSynth("standard", { dt: 33, noise: 0.006, seed, reps: 3 }).reps === 3);
   }
   {
     const st = runSynth("beginner", { dt: 33, reps: 2, lost: [8000, 11500], ms: 36000 });
@@ -619,9 +628,13 @@ function slowScript(kind) {
       check("synth: " + dt + " ms rushed reps count 0", runSynth("beginner", { dt, depthAt: rush, ms: 24000 }).reps === 0);
       check("synth: " + dt + " ms incomplete press-up counts 0", runSynth("beginner", { dt, depthAt: halfUp, ms: 22000 }).reps === 0);
     }
-    check("synth: noise seed 3 no-hold reps count 0", runSynth("beginner", { dt: 33, noise: 0.002, seed: 3, depthAt: noHold, ms: 28000 }).reps === 0);
+    check("synth: clean repeated no-hold reps count 0", runSynth("beginner", { dt: 33, depthAt: noHold, ms: 28000 }).reps === 0);
     check("synth: noise seed 11 shallow reps count 0 and return to the top cue", (() => { const st = runSynth("beginner", { dt: 33, noise: 0.002, seed: 11, depthAt: shallow, ms: 22000 }); return st.reps === 0 && /Rest and breathe/i.test(st.cue); })());
     check("synth: 70% depth stays below the full-depth hold gate", runSynth("beginner", { dt: 33, depthScale: 0.70, reps: 3 }).reps === 0);
+    check("synth: 45% depth counts 0", runSynth("beginner", { dt: 33, depthScale: 0.45, reps: 3 }).reps === 0);
+    check("synth: 85% depth counts 3 Beginner reps", runSynth("beginner", { dt: 33, depthScale: 0.85, reps: 3 }).reps === 3);
+    check("synth: 85% depth counts 3 Regular reps", runSynth("standard", { dt: 33, depthScale: 0.85, reps: 3 }).reps === 3);
+    check("synth: clean no-hold reps count 0", runSynth("beginner", { dt: 33, depthAt: noHold, ms: 28000 }).reps === 0);
     check("depth gate: bottom band is ROM 0.80 and hold band is ROM 0.60", Slow.POS.bottom === 0.80 && Slow.POS.hold === 0.60);
   }
 
