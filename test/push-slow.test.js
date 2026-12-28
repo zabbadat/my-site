@@ -552,5 +552,78 @@ function slowScript(kind) {
     check("resting at ROM 0.101 after a counted rep stays at the top and adds no TUT", after.reps === 1 && rest.phase === "top" && rest.tutMs === after.tutMs, JSON.stringify({ after, rest }));
   }
 
+  function synthTempo(levelId, depthScale) {
+    const L = Slow.levelOf(levelId);
+    return (t) => {
+      if (t < 4500) return 0;
+      const u = t - 4500, cycle = L.downMs + L.holdMs + L.upMs, rest = 1500;
+      const local = u % (cycle + rest);
+      let d = 0;
+      if (local < L.downMs) d = local / L.downMs;
+      else if (local < L.downMs + L.holdMs) d = 1;
+      else if (local < cycle) d = 1 - (local - L.downMs - L.holdMs) / L.upMs;
+      return depthScale == null ? d : d * depthScale;
+    };
+  }
+  function runSynth(levelId, opts) {
+    const L = Slow.levelOf(levelId);
+    const reps = opts.reps == null ? L.reps : opts.reps;
+    if (opts.seed != null) S.reseed(opts.seed);
+    const cfg = Object.assign({}, S.BASE, opts.noise != null ? { noise: opts.noise } : {});
+    const ctr = P.createCounter(Slow.counterOpts());
+    const pace = Slow.createSlowPace({ level: levelId, reps });
+    pace.reset(0);
+    const depthAt = opts.depthAt || synthTempo(levelId, opts.depthScale);
+    const frames = opts.frames || [opts.dt || 33];
+    const end = opts.ms || (4500 + reps * (L.downMs + L.holdMs + L.upMs + 1500) + 2500);
+    let last = pace.state(), i = 0, t = 0;
+    while (t <= end) {
+      const d = depthAt(t);
+      const gone = opts.lost && t >= opts.lost[0] && t < opts.lost[1];
+      const k = gone ? [] : S.frameFor(d, cfg, t);
+      ctr.update(k, t, 640);
+      last = pace.tick({ t, kps: k, seen: Slow.bodySeen(k), counter: ctr.state() });
+      t += frames[i++ % frames.length];
+    }
+    return last;
+  }
+  for (const dt of [33, 83, 120, 135, 150]) {
+    for (const level of ["beginner", "standard", "advanced"]) {
+      const L = Slow.levelOf(level);
+      const st = runSynth(level, { dt, reps: L.reps });
+      check("synth: " + dt + " ms " + level + " original tempo counts " + L.reps, st.reps === L.reps && st.done, JSON.stringify({ reps: st.reps, phase: st.phase, cue: st.cue }));
+    }
+  }
+  {
+    const st = runSynth("beginner", { frames: [33, 83, 120, 50, 150, 70], reps: 3 });
+    check("synth: irregular frames still count 3 Beginner reps", st.reps === 3, JSON.stringify({ reps: st.reps, phase: st.phase }));
+  }
+  for (const seed of [1, 3, 7, 11, 19, 23]) {
+    for (const level of ["beginner", "standard"]) {
+      const st = runSynth(level, { dt: 33, noise: 0.002, seed, reps: 3 });
+      check("synth: noise 0.002 seed " + seed + " " + level + " counts 3", st.reps === 3, JSON.stringify({ reps: st.reps, phase: st.phase, cue: st.paceNote || st.cue }));
+    }
+  }
+  {
+    const st = runSynth("beginner", { dt: 33, reps: 2, lost: [8000, 11500], ms: 36000 });
+    check("synth: brief tracking loss still allows 2 Beginner reps", st.reps >= 2, JSON.stringify({ reps: st.reps, phase: st.phase }));
+  }
+  {
+    const shallow = (t) => { if (t < 4500) return 0; const local = (t - 4500) % 8500; if (local < 3000) return 0.45 * local / 3000; if (local < 4000) return 0.45; if (local < 7000) return 0.45 * (1 - (local - 4000) / 3000); return 0; };
+    const noHold = (t) => { if (t < 4500) return 0; const local = (t - 4500) % 7500; if (local < 3000) return local / 3000; if (local < 6000) return 1 - (local - 3000) / 3000; return 0; };
+    const rush = (t) => { if (t < 4500) return 0; const local = (t - 4500) % 4000; if (local < 400) return local / 400; if (local < 2000) return 1; if (local < 2400) return 1 - (local - 2000) / 400; return 0; };
+    const halfUp = (t) => { if (t < 4500) return 0; const u = t - 4500; if (u < 3000) return u / 3000; if (u < 4000) return 1; if (u < 7000) return Math.max(0.25, 1 - (u - 4000) / 3000); return 0.25; };
+    for (const dt of [33, 150]) {
+      check("synth: " + dt + " ms repeated shallow reps count 0", runSynth("beginner", { dt, depthAt: shallow, ms: 28000 }).reps === 0);
+      check("synth: " + dt + " ms repeated no-hold reps count 0", runSynth("beginner", { dt, depthAt: noHold, ms: 28000 }).reps === 0);
+      check("synth: " + dt + " ms rushed reps count 0", runSynth("beginner", { dt, depthAt: rush, ms: 24000 }).reps === 0);
+      check("synth: " + dt + " ms incomplete press-up counts 0", runSynth("beginner", { dt, depthAt: halfUp, ms: 22000 }).reps === 0);
+    }
+    check("synth: noise seed 3 no-hold reps count 0", runSynth("beginner", { dt: 33, noise: 0.002, seed: 3, depthAt: noHold, ms: 28000 }).reps === 0);
+    check("synth: noise seed 11 shallow reps count 0 and return to the top cue", (() => { const st = runSynth("beginner", { dt: 33, noise: 0.002, seed: 11, depthAt: shallow, ms: 22000 }); return st.reps === 0 && /Rest and breathe/i.test(st.cue); })());
+    check("synth: 70% depth stays below the full-depth hold gate", runSynth("beginner", { dt: 33, depthScale: 0.70, reps: 3 }).reps === 0);
+    check("depth gate: bottom band is ROM 0.80 and hold band is ROM 0.60", Slow.POS.bottom === 0.80 && Slow.POS.hold === 0.60);
+  }
+
   console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

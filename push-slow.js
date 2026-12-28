@@ -21,13 +21,14 @@
   // One set of bands for every phase. Lockout finishes a press and is the rest position.
   // Leaving the top band starts a lower. Full depth starts the hold. A press must return
   // close to the top (lockout) before the rep counts.
-  var POS = { top: 0.20, lockout: 0.20, leaveTop: 0.24, bottom: 0.68, hold: 0.60, halfLo: 0.38, halfHi: 0.68 };
+  var POS = { top: 0.20, lockout: 0.20, leaveTop: 0.24, bottom: 0.80, hold: 0.60, halfLo: 0.38, halfHi: 0.68 };
   // First-rep range before the counter locks top/bottom. A partial dip must not read as full depth:
   // the running max is never treated as 100% until it reaches a full push-up drop.
   // Counter calibration from a shallow dip is ignored until the locked range is a full drop.
   var PROVISIONAL_RANGE = 0.50;
   var FULL_RANGE = 0.50;
-  var HOLD_STABLE = 0.08;
+  var HOLD_STABLE = 0.16;
+  var HOLD_ARRIVE = 0.86;
   var RUSH_FRAC = 0.70;
 
   function levelOf(id) { return LEVELS[id] || LEVELS.standard; }
@@ -112,8 +113,8 @@
         reps: 0, guide: 0, cue: "Place the phone to the side so the camera sees your whole body.",
         paceNote: "", formHits: { hip: 0, rush: 0, shallow: 0 },
         done: false, started: false, repJustCounted: false,
-        topS: null, botS: null, holdPeak: null, lastRom: null, downPeak: 0,
-        lockoutAt: null, rushedLower: false, firstBottomMs: null
+        topS: null, botS: null, lastY: null, romF: null, holdPeak: null, lastRom: null, downPeak: 0,
+        lockoutAt: null, rushedLower: false, firstBottomMs: null, holdWin: [], downWin: [], peakAt: null, deepSince: null, dropPeak: 0, dropPeakAt: null
       };
     }
     reset(null);
@@ -146,8 +147,8 @@
 
     function enter(phase) {
       s.phase = phase; s.cue = cueFor(phase); s.paceNote = ""; s.guide = guideAt(phase);
-      if (phase === "down") { s.downPeak = 0; s.holdMs = 0; s.upMs = 0; s.rushedLower = false; s.firstBottomMs = null; }
-      if (phase === "hold") { s.holdMs = 0; s.holdPeak = null; }
+      if (phase === "down") { s.downPeak = 0; s.holdMs = 0; s.upMs = 0; s.rushedLower = false; s.firstBottomMs = null; s.downWin = []; s.peakAt = null; s.deepSince = null; s.dropPeak = 0; s.dropPeakAt = null; }
+      if (phase === "hold") { s.holdMs = 0; s.holdPeak = null; s.holdWin = []; }
       if (phase === "up") s.upMs = 0;
       if (phase === "top") { s.holdPeak = null; s.downPeak = 0; s.rushedLower = false; s.firstBottomMs = null; s.downMs = 0; s.holdMs = 0; s.upMs = 0; }
     }
@@ -164,6 +165,7 @@
     function readRom(input) {
       var c = input.counter;
       var y = c && c.smooth != null ? Number(c.smooth) : null;
+      s.lastY = y;
       // Always keep the provisional top/bottom so a later full dip can replace a shallow lock.
       if (y != null && isFinite(y)) provisionalRom(y);
       var range = counterRange(c);
@@ -189,6 +191,28 @@
     // The lower clock starts at lockout, and full depth is ROM 0.68, so a steady
     // tempo reaches the bottom well before the advertised lower time ends.
     function minLowerMs() { return Math.round(level.downMs * (POS.bottom - POS.lockout) * 0.80); }
+    function fullDepthNow(rom) {
+      if (rom == null || rom < HOLD_ARRIVE) return false;
+      var range = null;
+      // Before a full calibration lock, require a near-full shoulder drop so a
+      // noisy partial descent cannot look deep enough to start the hold.
+      if (s.topS != null && s.lastY != null && isFinite(s.lastY)) {
+        var drop = s.lastY - s.topS;
+        if (!(drop >= 0.47)) return false;
+      }
+      return true;
+    }
+    function parkedBottom(win, rom, t) {
+      if (rom == null || rom < POS.bottom || !win || win.length < 2) return false;
+      if (t - win[0][0] < 80) return false;
+      var lo = rom, hi = rom, i;
+      for (i = 0; i < win.length; i++) {
+        if (win[i][1] < lo) lo = win[i][1];
+        if (win[i][1] > hi) hi = win[i][1];
+      }
+      var trend = rom - win[0][1];
+      return hi - lo <= 0.16 && trend > -0.05 && trend < 0.04;
+    }
 
     function countRep() {
       s.reps += 1; s.repJustCounted = true;
@@ -216,7 +240,7 @@
         s.cue = cueFor("paused");
         return snapshot();
       }
-      if (s.paused) { s.paused = false; s.lostAt = null; }
+      if (s.paused) { s.paused = false; s.lostAt = null; s.holdWin = []; s.downWin = []; }
 
       if (s.phase === "wait") {
         s.cue = cueFor("wait");
@@ -239,6 +263,7 @@
         if (leftTop(rom)) {
           enter("down");
           s.downPeak = rom;
+          s.peakAt = t;
           // Include the time already spent leaving lockout so a steady 3 s or 5 s
           // lower still reaches the hold window on arrival at the bottom.
           s.downMs = s.lockoutAt != null ? Math.max(dt, t - s.lockoutAt) : dt;
@@ -250,9 +275,11 @@
       }
 
       if (s.phase === "down") {
-        if (rom != null && rom > s.downPeak) s.downPeak = rom;
-        // Any return to lockout after leaving the top restores the rest state.
-        if (atLockout(rom) && s.downPeak > POS.leaveTop) { abortToTop(); s.lastRom = rom; return snapshot(); }
+        if (rom != null && rom > s.downPeak + 0.03 && rom < 0.98) { s.downPeak = rom; s.peakAt = t; }
+        else if (rom != null && rom > s.downPeak) s.downPeak = rom;
+        // Any return into the top band after leaving the top restores the rest state.
+        // Use the leave-top band so smoothing lag cannot leave the cue on "Inhale".
+        if (rom != null && rom <= POS.leaveTop && s.downPeak > POS.leaveTop) { abortToTop(); s.lastRom = rom; return snapshot(); }
         s.downMs += dt;
         s.tutMs += dt;
         s.guide = guideAt("down"); s.cue = cueFor("down");
@@ -262,25 +289,44 @@
         else if (rom != null && rom > s.guide + 0.35) { s.paceNote = "Slow the lowering to match the bar."; s.formHits.rush += 1; }
         else if (s.rushedLower || (s.downMs >= minLowerMs() && !atBottom(rom))) s.paceNote = "Reach the bottom.";
         else s.paceNote = "";
-        // Hold starts only after a full-enough lower, at full depth, and only once
-        // the body has stopped sinking. The last part of a descent is still the lower.
-        var sinking = s.lastRom != null && rom != null && rom > s.lastRom + 0.003;
-        if (!s.rushedLower && s.downMs >= minLowerMs() && atBottom(rom) && !sinking) enter("hold");
+        // Hold starts only after a full-enough lower, full depth, and a parked bottom.
+        // A short ROM window ignores filter catch-up and single-frame jitter, while
+        // a continuing descent still moves too far to look parked.
+        if (!s.downWin) s.downWin = [];
+        if (rom != null) s.downWin.push([t, rom]);
+        while (s.downWin.length && t - s.downWin[0][0] > 260) s.downWin.shift();
+        var peakSettled = s.peakAt != null && t - s.peakAt >= 40;
+        if (s.lastY != null && s.topS != null) {
+          var dropNow = s.lastY - s.topS;
+          if (dropNow > (s.dropPeak || 0) + 0.012) { s.dropPeak = dropNow; s.dropPeakAt = t; }
+        }
+        var dropSettled = s.lastY == null || (s.dropPeakAt != null && t - s.dropPeakAt >= 160);
+        if (fullDepthNow(rom)) { if (s.deepSince == null) s.deepSince = t; }
+        else s.deepSince = null;
+        var deepDwell = s.deepSince != null && t - s.deepSince >= 120;
+        if (!s.rushedLower && s.downMs >= minLowerMs() && atBottom(rom) && fullDepthNow(rom) && deepDwell && dropSettled && peakSettled && parkedBottom(s.downWin, rom, t)) enter("hold");
         s.lastRom = rom;
         return snapshot();
       }
 
       if (s.phase === "hold") {
         if (atLockout(rom)) { abortToTop(); s.lastRom = rom; return snapshot(); }
-        var sinking = s.lastRom != null && rom != null && rom > s.lastRom + 0.003;
-        var stable = holdingBottom(rom) && !sinking && (s.holdPeak == null || rom >= s.holdPeak - HOLD_STABLE);
+        // Count the hold only while the bottom is parked. Filter lag and small
+        // jitter stay inside the window; a press trends down and pauses the hold.
+        if (!s.holdWin) s.holdWin = [];
+        if (rom != null) s.holdWin.push([t, rom]);
+        while (s.holdWin.length && t - s.holdWin[0][0] > 260) s.holdWin.shift();
+        var winMax = rom, wi;
+        for (wi = 0; wi < s.holdWin.length; wi++) if (s.holdWin[wi][1] > winMax) winMax = s.holdWin[wi][1];
+        var pressing = rom != null && winMax != null && winMax - rom > 0.14;
+        var stable = holdingBottom(rom) && !pressing && (s.holdPeak == null || rom >= s.holdPeak - HOLD_STABLE);
         if (rom != null && (s.holdPeak == null || rom > s.holdPeak)) s.holdPeak = rom;
         if (!atLockout(rom)) s.tutMs += dt;
         if (stable) s.holdMs += dt;
         s.guide = 1; s.cue = cueFor("hold");
         if (!stable) { s.paceNote = "Stay low for the hold."; s.formHits.shallow += 1; }
         else s.paceNote = "";
-        if (s.holdMs >= level.holdMs && stable) enter("up");
+        if (s.holdMs + Math.min(Math.max(dt, 80), 180) >= level.holdMs && stable) enter("up");
         s.lastRom = rom;
         return snapshot();
       }
