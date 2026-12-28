@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="bppIconTitle">
+  <title id="bppIconTitle">BPP Icon, Breathe Pose Prove</title>
+  <circle cx="128" cy="128" r="118" fill="none" stroke="#ffffff" stroke-width="12"/>
+  <circle cx="128" cy="128" r="96" fill="none" stroke="#ffffff" stroke-width="3" opacity=".55"/>
+  <text x="128" y="122" text-anchor="middle" font-family="Outfit, Arial Black, sans-serif" font-size="64" font-weight="800" fill="#ffffff" letter-spacing="4">BPP</text>
+  <text x="128" y="158" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-size="16" font-weight="700" fill="#ffffff" letter-spacing="1.4">BREATHE · POSE · PROVE</text>
+</svg>
