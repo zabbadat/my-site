@@ -164,8 +164,9 @@ function step(p, t0, t1, rom, seen, dt) {
   check("default counter still rejects a 10 s rep", def.reps === 3, String(def.reps));
 }
 
-check("page: standard pace stays the default and existing mode buttons stay",
-  html.includes('id="paceStandardBtn" aria-pressed="true"') && html.includes('id="modeSetsBtn" aria-pressed="false">OG push-ups</button>')
+check("page: OG Push-Ups stays the default standard path and SloTUT is its own button",
+  html.includes('id="modeSetsBtn" aria-pressed="false">OG Push-Ups</button>') && html.includes('id="paceSlowBtn" aria-pressed="false">SloTUT</button>')
+  && !/id="paceStandardBtn"/.test(html) && !/>Standard pace</.test(html)
   && html.includes('id="modeLongBtn" aria-pressed="true">Plank Push Press TUT Set</button>'));
 check("page: Slow TUT is offered in the default TUT set and OG push-ups, not the challenge",
   /function pushPaceIsSlow\(\) \{ return pushPace === "slow" && pushMode !== "challenge"/.test(html)

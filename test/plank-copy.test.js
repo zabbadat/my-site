@@ -42,7 +42,7 @@ check("homepage plank-prompt is gone; Plank House sits after #squats (Gyatt Limb
   html.indexOf('<section id="plank">') < html.indexOf('<section id="battles-hub">') &&
   !/<section id="play-and-earn">/.test(html) &&
   html.search(/<section id="battles"[^>]*>/) < html.indexOf('<section id="za-honey"') &&
-  ((html.slice(html.indexOf('<section id="push">')).match(/<h2[^>]*>([\s\S]*?)<\/h2>/) || ["",""])[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim() === "TUTS & OG PUSH up sets") &&
+  ((html.slice(html.indexOf('<section id="push">')).match(/<h2[^>]*>([\s\S]*?)<\/h2>/) || ["",""])[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim() === "Push-Up TUTS") &&
   plankLead === "Longest good plank in the House wins. The camera times your hold. Same login as Zashers and pushups." &&
   html.split("Go on, hold on three. One, two, three, hold.").length === 1 /* challenge note no longer quotes the spoken cue; behavior still uses it */ &&
   !/id="magicEye"/.test(html) && !/magic-eye\.js/.test(html));
