@@ -38,7 +38,7 @@ check("fullscreen cameras keep the picker host inside the wrap, not hidden by ca
 check("Mirror-21 test page is unchanged: no stream-cam.js and no camera picker host",
   !/stream-cam\.js/.test(m21) && !/data-wl-cam-host="m21Wrap"/.test(m21));
 check("Full screen and Exit full screen sit at the top-right, clear of Go live",
-  /#camFsBtn\{[^}]*top:calc\(3\.35rem/.test(html) && /\.cam-fs > \.cam-fs-exit\{[^}]*top:calc\(3\.35rem/.test(html));
+  /#camFsBtn\{[^}]*top:calc\(3\.35rem/.test(html) && /\.cam-fs > \.cam-fs-exit\{[^}]*top:calc\(\.4rem/.test(html));
 check("Live tab static DJI hint stays in markup once and is hidden when the flow picker is present",
   (html.match(/id="zlCamHint"/g) || []).length === 1
   && /#zmLiveSlot:has\(\[data-wl-cam\]\) #zlCamHint/.test(html));

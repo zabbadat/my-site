@@ -921,6 +921,7 @@ body.arcade-live{padding-top:calc(env(safe-area-inset-top,0px) + 5.6rem)}
 .twomin-card h3{margin:0 0 .5rem}
 .twomin-card p{margin:.35rem 0;white-space:pre-line}
 #camWrap:fullscreen .arcade-strip,#camWrap:-webkit-full-screen .arcade-strip,#camWrap.cam-fs .arcade-strip{flex:0 0 auto;border-radius:0;padding-top:calc(.45rem + env(safe-area-inset-top,0px))}
+#camWrap.cam-fs #camStage,#camWrap:fullscreen #camStage,#camWrap:-webkit-full-screen #camStage{flex:1 1 auto;min-height:0;position:relative}
 #camWrap:fullscreen video,#camWrap:-webkit-full-screen video,#camWrap.cam-fs video{position:absolute;inset:0;z-index:0;flex:none;width:100%;height:100%;min-height:0;object-fit:contain;border-radius:0;background:#000}
 #camWrap:fullscreen .arcade-strip,#camWrap:-webkit-full-screen .arcade-strip,#camWrap.cam-fs .arcade-strip{position:absolute;top:0;left:0;right:0;z-index:2;flex:none;border-radius:0;padding:.4rem .6rem;padding-top:calc(.4rem + env(safe-area-inset-top,0px));background:linear-gradient(to bottom,rgba(0,0,0,.72),rgba(0,0,0,.12) 90%,transparent);border-bottom:0;box-shadow:none}
 #camWrap:fullscreen #camFsBtn,#camWrap:-webkit-full-screen #camFsBtn,#camWrap.cam-fs #camFsBtn{display:none!important}
@@ -941,26 +942,44 @@ body.arcade-live{padding-top:calc(env(safe-area-inset-top,0px) + 5.6rem)}
 #tbCamWrap.cam-fs video,#plankWrap.cam-fs video{flex:1 1 auto;width:100%;height:100%;min-height:0;object-fit:contain;border-radius:0!important}
 #plankWrap.cam-fs .arcade-strip{flex:0 0 auto;border-radius:0;padding-top:calc(.45rem + env(safe-area-inset-top,0px))}
 #plankWrap.cam-fs #plankStage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-#plankWrap.cam-fs #plankSidePrompt,#plankWrap:fullscreen #plankSidePrompt,#plankWrap:-webkit-full-screen #plankSidePrompt{top:calc(3.35rem + 3.2rem + env(safe-area-inset-top,0px));z-index:3}
-/* Fullscreen plank: #plankMsg / #plankStatus live outside #plankWrap, so hoist them above the overlay. */
-html:has(#plankWrap.cam-fs),html:has(#plankWrap:fullscreen),html:has(#plankWrap:-webkit-full-screen){--wl-fs-picker:12.5rem}
-body:has(#plankWrap.cam-fs) #plankMsg,body:has(#plankWrap:fullscreen) #plankMsg,body:has(#plankWrap:-webkit-full-screen) #plankMsg{
-  position:fixed;left:4%;right:4%;top:auto;bottom:calc(var(--wl-fs-picker,12.5rem) + var(--wl-plank-msg-lift,8.6rem) + env(safe-area-inset-bottom,0px));z-index:10001;
-  margin:0;text-align:center;color:#fff;background:rgba(16,24,22,.78);padding:.4rem .55rem;border-radius:8px;
-  font-size:clamp(1rem,4.2vw,1.45rem)!important;line-height:1.25;pointer-events:none;
+#plankWrap.cam-fs #plankSidePrompt,#plankWrap:fullscreen #plankSidePrompt,#plankWrap:-webkit-full-screen #plankSidePrompt{top:auto;bottom:.55rem;z-index:3}
+/* Fullscreen camera bottoms are one in-flow stack: messages, then the button row, then the picker. */
+.cam-fs > .cam-fs-bottom,:fullscreen > .cam-fs-bottom,:-webkit-full-screen > .cam-fs-bottom{
+  flex:0 0 auto;display:flex;flex-direction:column;align-items:stretch;gap:.45rem;width:100%;
+  margin:0;padding:.45rem .65rem calc(.5rem + env(safe-area-inset-bottom,0px));
+  background:rgba(8,12,10,.94);box-sizing:border-box;position:relative;z-index:9
 }
-body:has(#plankWrap.cam-fs) #plankStatus,body:has(#plankWrap:fullscreen) #plankStatus,body:has(#plankWrap:-webkit-full-screen) #plankStatus{
-  position:fixed;left:4%;right:4%;top:auto;bottom:calc(var(--wl-fs-picker,12.5rem) + var(--wl-plank-status-lift,5.8rem) + env(safe-area-inset-bottom,0px));z-index:10001;
-  margin:0;text-align:center;color:#e8f4ee;background:rgba(16,24,22,.78);padding:.35rem .5rem;border-radius:8px;
-  font-size:.9rem;line-height:1.3;pointer-events:none;
+.cam-fs .cam-fs-actions,:fullscreen .cam-fs-actions,:-webkit-full-screen .cam-fs-actions{
+  display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:.5rem;width:100%
 }
-@media (max-height:500px){
-  body:has(#plankWrap.cam-fs) #plankMsg,body:has(#plankWrap:fullscreen) #plankMsg,body:has(#plankWrap:-webkit-full-screen) #plankMsg{
-    top:calc(3.15rem + env(safe-area-inset-top,0px));bottom:auto;padding:.25rem .45rem;font-size:clamp(.9rem,3.2vw,1.15rem)!important;
-  }
-  body:has(#plankWrap.cam-fs) #plankStatus,body:has(#plankWrap:fullscreen) #plankStatus,body:has(#plankWrap:-webkit-full-screen) #plankStatus{
-    bottom:calc(var(--wl-fs-picker,12.5rem) + var(--wl-plank-status-lift,5.8rem) + env(safe-area-inset-bottom,0px));padding:.25rem .45rem;font-size:.8rem;
-  }
+.cam-fs .cam-fs-actions .cam-end-btn,:fullscreen .cam-fs-actions .cam-end-btn,:-webkit-full-screen .cam-fs-actions .cam-end-btn,
+.cam-fs .cam-fs-actions .cooling-cam-stop{
+  position:static;left:auto;right:auto;bottom:auto;max-width:46%;margin:0
+}
+.cam-fs .cam-fs-actions .wl-dock,:fullscreen .cam-fs-actions .wl-dock,:-webkit-full-screen .cam-fs-actions .wl-dock{
+  position:static;left:auto;right:auto;bottom:auto;max-width:52%;margin:0;align-items:flex-end;pointer-events:none
+}
+.cam-fs .cam-fs-bottom > [data-wl-cam-host],:fullscreen .cam-fs-bottom > [data-wl-cam-host]{
+  flex:0 0 auto;margin:0;max-width:none;width:100%;padding:0;background:transparent;position:static
+}
+.cam-fs .cam-fs-bottom #plankMsg,.cam-fs .cam-fs-bottom #plankStatus{
+  position:static;left:auto;right:auto;top:auto;bottom:auto;margin:0;width:100%;
+  text-align:center;color:#fff;background:rgba(16,24,22,.78);padding:.4rem .55rem;border-radius:8px;
+  line-height:1.25;pointer-events:none;box-sizing:border-box
+}
+.cam-fs .cam-fs-bottom #plankMsg{font-size:clamp(1rem,4.2vw,1.45rem)!important}
+.cam-fs .cam-fs-bottom #plankStatus{color:#e8f4ee;font-size:.9rem;line-height:1.3;padding:.35rem .5rem}
+.cam-fs .cam-fs-bottom .cooling-cam-cue{
+  position:static;left:auto;right:auto;bottom:auto;align-self:center;margin:0
+}
+.cam-fs .cam-fs-bottom #plankSidePrompt{
+  position:static;left:auto;right:auto;top:auto;bottom:auto;margin:0;width:100%;z-index:auto
+}
+#camWrap.cam-fs .arcade-strip,#camWrap:fullscreen .arcade-strip,#camWrap:-webkit-full-screen .arcade-strip{
+  position:relative;top:auto;left:auto;right:auto
+}
+#camWrap.cam-fs video,#camWrap:fullscreen video,#camWrap:-webkit-full-screen video{
+  position:absolute;inset:0
 }
 /* Gyatt Squats camera: same full-screen column as the plank camera (HUD on top, video, End set bottom-left) */
 #sqWrap.cam-fs{position:fixed!important;inset:0;z-index:9999;max-width:none!important;width:100%;height:100%;margin:0!important;background:#000;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
@@ -969,7 +988,7 @@ body:has(#plankWrap.cam-fs) #plankStatus,body:has(#plankWrap:fullscreen) #plankS
 #sqWrap.cam-fs video{flex:1 1 auto;width:100%;height:100%;min-height:0;object-fit:contain;border-radius:0!important}
 #tbCamWrap.cam-fs{padding-top:env(safe-area-inset-top,0px)}
 .cam-fs-exit{display:none}
-.cam-fs > .cam-fs-exit{display:block;position:absolute;right:calc(8px + env(safe-area-inset-right,0px));top:calc(3.35rem + env(safe-area-inset-top,0px));bottom:auto;z-index:9;padding:.35rem .6rem;font-size:.85rem}
+.cam-fs > .cam-fs-exit{display:block;position:absolute;right:calc(8px + env(safe-area-inset-right,0px));top:calc(.4rem + env(safe-area-inset-top,0px));bottom:auto;z-index:12;padding:.35rem .6rem;font-size:.85rem}
 /* Record & Share: arm before the camera starts; recording runs while the exercise is full screen */
 .rec-btn{display:inline-flex;align-items:center;gap:.45rem}
 .rec-btn[hidden],.row:has(> #tbCam[hidden]) > .rec-btn[data-rec="tbCamWrap"]{display:none!important}
@@ -1012,26 +1031,9 @@ body:has(#plankWrap.cam-fs) #plankStatus,body:has(#plankWrap:fullscreen) #plankS
 .wl-cam-flow[hidden],[data-wl-cam][hidden],[data-wl-cam-host][hidden]{display:none!important}
 #glbCamWrap[hidden]+[data-wl-cam-host="glbCamWrap"]{display:none!important}
 /* Fullscreen cameras keep the picker in a bottom flow bar so camera and quality stay reachable. */
-#camWrap.cam-fs > [data-wl-cam-host="camWrap"],#camWrap:fullscreen > [data-wl-cam-host="camWrap"],#camWrap:-webkit-full-screen > [data-wl-cam-host="camWrap"],
-#plankWrap.cam-fs > [data-wl-cam-host="plankWrap"],#plankWrap:fullscreen > [data-wl-cam-host="plankWrap"],#plankWrap:-webkit-full-screen > [data-wl-cam-host="plankWrap"],
-#sqWrap.cam-fs > [data-wl-cam-host="sqWrap"],#sqWrap:fullscreen > [data-wl-cam-host="sqWrap"],#sqWrap:-webkit-full-screen > [data-wl-cam-host="sqWrap"],
-#coolingWrap.cam-fs > [data-wl-cam-host="coolingWrap"],#coolingWrap:fullscreen > [data-wl-cam-host="coolingWrap"],#coolingWrap:-webkit-full-screen > [data-wl-cam-host="coolingWrap"]{
-  flex:0 0 auto;margin-top:auto;max-width:none;width:100%;margin-left:0;margin-right:0;margin-bottom:0;
-  padding:.45rem .7rem calc(.5rem + env(safe-area-inset-bottom,0px));background:rgba(8,12,10,.94);z-index:9;position:relative;box-sizing:border-box
-}
-#camWrap.cam-fs .cam-end-btn,#camWrap:fullscreen .cam-end-btn,#plankWrap.cam-fs .cam-end-btn,#sqWrap.cam-fs .cam-end-btn,
-#coolingWrap.cam-fs .cooling-cam-stop,#coolingWrap:fullscreen .cooling-cam-stop{
-  bottom:calc(var(--wl-fs-picker,0px) + 10px + env(safe-area-inset-bottom,0px))
-}
-#camWrap.cam-fs .wl-dock,#camWrap:fullscreen .wl-dock,#plankWrap.cam-fs .wl-dock,#sqWrap.cam-fs .wl-dock,
-#coolingWrap.cam-fs .wl-dock,#coolingWrap:fullscreen .wl-dock{
-  bottom:calc(var(--wl-fs-picker,12.5rem) + 220px + env(safe-area-inset-bottom,0px))
-}
-#coolingWrap.cam-fs .cooling-cam-cue,#coolingWrap:fullscreen .cooling-cam-cue{
-  bottom:calc(var(--wl-fs-picker,0px) + 14px + env(safe-area-inset-bottom,0px))
-}
-#plankWrap.cam-fs .wl-dock,#plankWrap:fullscreen .wl-dock,#plankWrap:-webkit-full-screen .wl-dock{
-  bottom:calc(var(--wl-fs-picker,12.5rem) + 10px + env(safe-area-inset-bottom,0px))
+#camWrap.cam-fs .cam-fs-bottom > [data-wl-cam-host="camWrap"],#plankWrap.cam-fs .cam-fs-bottom > [data-wl-cam-host="plankWrap"],
+#sqWrap.cam-fs .cam-fs-bottom > [data-wl-cam-host="sqWrap"],#coolingWrap.cam-fs .cam-fs-bottom > [data-wl-cam-host="coolingWrap"]{
+  flex:0 0 auto;margin:0;max-width:none;width:100%;padding:0;background:transparent;position:static;box-sizing:border-box
 }
 /* Inline plank/squat: End set and Go live sit above the in-flow picker, not on the hint. */
 #plankWrap:not(.cam-fs) .cam-end-btn,#sqWrap:not(.cam-fs) .cam-end-btn,#coolingWrap:not(.cam-fs) .cam-end-btn,
@@ -1057,9 +1059,7 @@ body:has(#plankWrap.cam-fs) #plankStatus,body:has(#plankWrap:fullscreen) #plankS
 #glbCamWrap[hidden]+[data-wl-cam-host],#glbCamWrap[hidden]+[data-wl-cam-host]+.wl-dock-limbo,#glbCamWrap[hidden]+.wl-dock-limbo{display:none!important}
 .wl-dock-limbo{position:static;right:auto;bottom:auto;left:auto;z-index:8;align-items:stretch;max-width:min(16rem,100%);width:min(16rem,100%);margin:.5rem auto 0;pointer-events:auto}
 .cam-fs > .wl-dock{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
-/* Plank full screen hoists #plankMsg / #plankStatus above the wrap (z-index 10001). Keep the live dock above those bars. */
-body:has(#plankWrap.cam-fs) #plankWrap .wl-dock,body:has(#plankWrap:fullscreen) #plankWrap .wl-dock,body:has(#plankWrap:-webkit-full-screen) #plankWrap .wl-dock{z-index:10002;bottom:calc(var(--wl-fs-picker,12.5rem) + 10px + env(safe-area-inset-bottom,0px))}
-#plankWrap .wl-dock{z-index:10002}
+#plankWrap .wl-dock{z-index:8}
 
 /* Washers live camera full screen (single + split): CSS-fixed .cam-fs (iOS-safe).
    Solo/cast: the live camera fills the phone to the top edge (PFP cover unchanged, object-fit contain, object-position default/center so the shield stays aligned). Score, time, names, scoring keys, Undo and Submit stay hidden. End and More are small bottom pills; More opens the extra controls sheet. Watch-both split view is unchanged. Exit is End, browser Back / the phone back gesture, or Escape. */
@@ -2742,7 +2742,7 @@ try{
 html.zab-cooling-fs,html.zab-cooling-fs body{overflow:hidden!important;overscroll-behavior:none!important}
 html.zab-cooling-fs #pinHead,html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .promo-banner,html.zab-cooling-fs #pfpProtectDef,html.zab-cooling-fs #playEarn10k,html.zab-cooling-fs #playEarnNutrition,html.zab-cooling-fs .home-art,html.zab-cooling-fs .home-line,html.zab-cooling-fs #bppRoom{display:none!important;visibility:hidden!important;pointer-events:none!important}
 
-#coolingWrap:fullscreen,#coolingWrap:-webkit-full-screen,#coolingWrap.cam-fs{position:fixed!important;inset:0;z-index:2147483000;max-width:none!important;width:100%;width:100vw;height:100vh;height:100dvh;height:100lvh;min-height:100vh;min-height:100dvh;margin:0!important;padding:0!important;background:#000;display:flex;flex-direction:column;align-items:stretch;justify-content:center;overflow:hidden}
+#coolingWrap:fullscreen,#coolingWrap:-webkit-full-screen,#coolingWrap.cam-fs{position:fixed!important;inset:0;z-index:2147483000;max-width:none!important;width:100%;width:100vw;height:100vh;height:100dvh;height:100lvh;min-height:100vh;min-height:100dvh;margin:0!important;padding:0!important;background:#000;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:hidden}
 #coolingWrap:fullscreen #coolingStage,#coolingWrap:-webkit-full-screen #coolingStage,#coolingWrap.cam-fs #coolingStage{position:relative;flex:1 1 auto;min-height:0;width:100%;height:auto;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000}
 #coolingWrap:fullscreen #coolingVid,#coolingWrap:-webkit-full-screen #coolingVid,#coolingWrap.cam-fs #coolingVid{width:100%;height:100%;object-fit:contain;border-radius:0!important;background:#000}
 #coolingWrap:fullscreen #coolingCloseHint,#coolingWrap:-webkit-full-screen #coolingCloseHint,#coolingWrap.cam-fs #coolingCloseHint{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:6;margin:0;max-width:min(88vw,24rem);background:rgba(14,20,18,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -6721,6 +6721,7 @@ if ($("camEndBtn")) $("camEndBtn").onclick = endSetNow;
 function camIsFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement) || $("camWrap").classList.contains("cam-fs"); }
 function camExitFs() {
   $("camWrap").classList.remove("cam-fs");
+  if (typeof camFsStack === "function") camFsStack("camWrap", false);
   if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
   else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
 }
@@ -6733,17 +6734,97 @@ function camFs(id, on) {
     if (!on && id === "camWrap") camExitFs(); else w.classList.toggle("cam-fs", !!on);
     if (on && id !== "camWrap" && w.querySelector && !w.querySelector(".cam-fs-exit")) { const b = document.createElement("button"); b.type = "button"; b.className = "btn ghost cam-fs-exit"; b.textContent = "Exit full screen"; b.onclick = () => camFs(id, false); w.appendChild(b); }
     if (id === "camWrap") camFsLabel();
+    if (typeof camFsStack === "function") camFsStack(id, !!on);
     if (id === "camWrap" && typeof layoutSlowGuide === "function") layoutSlowGuide();
     if (window.ZabRec) window.ZabRec.onFs(id, !!on); // armed Record starts with full screen, stops when it ends
   } catch (e) {}
 }
 function camFsLabel() { $("camFsBtn").textContent = camIsFs() ? "Exit full screen" : "Full screen"; }
+window.camFs = camFs;
+const camFsHome = {};
+function camFsRemember(el) {
+  if (!el || camFsHome[el.id]) return;
+  camFsHome[el.id] = { parent: el.parentNode, next: el.nextSibling };
+}
+function camFsRestore(id) {
+  const home = camFsHome[id];
+  const el = $(id);
+  if (!home || !el || !home.parent) return;
+  if (home.next && home.next.parentNode === home.parent) home.parent.insertBefore(el, home.next);
+  else home.parent.appendChild(el);
+}
+function camFsStack(id, on) {
+  const wrap = $(id);
+  if (!wrap) return;
+  const spec = {
+    plankWrap: { end: "plankEndBtn", msgs: ["plankMsg", "plankStatus"], cue: "plankSidePrompt" },
+    camWrap: { end: "camEndBtn" },
+    sqWrap: { end: "sqEndBtn" },
+    coolingWrap: { end: "coolingCamStopBtn", cue: "coolingCamCue" }
+  }[id];
+  if (!spec) return;
+  let bottom = wrap.querySelector(":scope > .cam-fs-bottom");
+  if (!on) {
+    (spec.msgs || []).forEach(camFsRestore);
+    if (spec.cue) camFsRestore(spec.cue);
+    camFsRestore(spec.end);
+    const dock = wrap.querySelector('.wl-dock[data-wl="' + id + '"]') || document.querySelector('.wl-dock[data-wl="' + id + '"]');
+    if (dock && dock.id) camFsRestore(dock.id);
+    else if (dock && camFsHome["dock:" + id]) {
+      const home = camFsHome["dock:" + id];
+      if (home.next && home.next.parentNode === home.parent) home.parent.insertBefore(dock, home.next);
+      else home.parent.appendChild(dock);
+    }
+    const host = wrap.querySelector('[data-wl-cam-host="' + id + '"]');
+    if (host && camFsHome["host:" + id]) {
+      const home = camFsHome["host:" + id];
+      if (home.next && home.next.parentNode === home.parent) home.parent.insertBefore(host, home.next);
+      else home.parent.appendChild(host);
+    }
+    if (bottom) bottom.remove();
+    return;
+  }
+  if (!bottom) {
+    bottom = document.createElement("div");
+    bottom.className = "cam-fs-bottom";
+    wrap.appendChild(bottom);
+  }
+  let actions = bottom.querySelector(".cam-fs-actions");
+  if (!actions) {
+    actions = document.createElement("div");
+    actions.className = "cam-fs-actions";
+    bottom.appendChild(actions);
+  }
+  (spec.msgs || []).forEach((mid) => {
+    const el = $(mid);
+    if (!el) return;
+    camFsRemember(el);
+    bottom.insertBefore(el, actions);
+  });
+  if (spec.cue) {
+    const cue = $(spec.cue);
+    if (cue) { camFsRemember(cue); bottom.insertBefore(cue, actions); }
+  }
+  const end = $(spec.end);
+  if (end) { camFsRemember(end); actions.appendChild(end); }
+  const dock = wrap.querySelector('.wl-dock[data-wl="' + id + '"]') || document.querySelector('.cam-fs-bottom .wl-dock[data-wl="' + id + '"]');
+  if (dock) {
+    if (!dock.id) dock.id = "wlDock-" + id;
+    if (!camFsHome[dock.id]) camFsHome[dock.id] = { parent: dock.parentNode, next: dock.nextSibling };
+    actions.appendChild(dock);
+  }
+  const host = document.querySelector('[data-wl-cam-host="' + id + '"]');
+  if (host) {
+    if (!camFsHome["host:" + id]) camFsHome["host:" + id] = { parent: host.parentNode, next: host.nextSibling };
+    bottom.appendChild(host);
+  }
+}
 $("camFsBtn").onclick = () => {
   const w = $("camWrap");
   if (camIsFs()) { camExitFs(); camFsLabel(); return; }
   const req = w.requestFullscreen || w.webkitRequestFullscreen;
-  if (req) Promise.resolve(req.call(w)).catch(() => w.classList.add("cam-fs")).then(() => { camFsLabel(); if (typeof layoutSlowGuide === "function") layoutSlowGuide(); });
-  else { w.classList.add("cam-fs"); camFsLabel(); if (typeof layoutSlowGuide === "function") layoutSlowGuide(); }
+  if (req) Promise.resolve(req.call(w)).catch(() => w.classList.add("cam-fs")).then(() => { camFsLabel(); if (typeof camFsStack === "function") camFsStack("camWrap", true); if (typeof layoutSlowGuide === "function") layoutSlowGuide(); });
+  else { w.classList.add("cam-fs"); camFsLabel(); if (typeof camFsStack === "function") camFsStack("camWrap", true); if (typeof layoutSlowGuide === "function") layoutSlowGuide(); }
 };
 document.addEventListener("fullscreenchange", () => { camFsLabel(); if (typeof layoutSlowGuide === "function") layoutSlowGuide(); });
 document.addEventListener("webkitfullscreenchange", () => { camFsLabel(); if (typeof layoutSlowGuide === "function") layoutSlowGuide(); });
