@@ -90,17 +90,26 @@ async function browser() {
   ];
   try {
     for (const camCount of [1, 2, 3]) {
-    for (const vp of [{ w: 390, h: 844, name: "390" }, { w: 1280, h: 800, name: "1280" }, { w: 844, h: 390, name: "844x390" }]) {
-      const c = await b.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: vp.w < 700, hasTouch: vp.w < 700 });
+    for (const vp of [{ w: 390, h: 844, name: "390" }, { w: 1280, h: 800, name: "1280" }, { w: 844, h: 390, name: "844x390" }, { w: 740, h: 360, name: "740x360" }]) {
+      const c = await b.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: vp.w < 900, hasTouch: vp.w < 900 });
       await c.addInitScript((list) => {
         const devices = list.map((d) => ({ ...d, groupId: "g", toJSON() { return this; } }));
         const md = navigator.mediaDevices;
-        if (!md) return;
-        md.enumerateDevices = async () => devices;
+        if (md) md.enumerateDevices = async () => devices;
+        let gate;
+        Object.defineProperty(window, "SignInGate", {
+          configurable: true,
+          set(v) {
+            const create = v.createSignInGate.bind(v);
+            v.createSignInGate = (opts) => create(Object.assign({}, opts, { isSignedIn: () => true }));
+            gate = v;
+          },
+          get() { return gate; }
+        });
       }, cameras[camCount]);
       const p = await c.newPage();
       for (const wrap of wraps) {
-        await p.goto("http://127.0.0.1:" + port + "/" + wrap.hash, { waitUntil: "domcontentloaded" });
+        await p.goto("http://127.0.0.1:" + port + "/?cam=" + camCount + "-" + vp.name + "-" + wrap.id + wrap.hash, { waitUntil: "domcontentloaded" });
         await p.waitForTimeout(900);
         if (wrap.id === "coolingWrap") {
           await p.evaluate(() => {
@@ -112,12 +121,24 @@ async function browser() {
           await p.click("#coolingCamBtn");
           await p.waitForTimeout(800);
         }
+        if (wrap.id === "plankWrap") {
+          await p.click("#plankCamBtn");
+          await p.waitForTimeout(900);
+        } else if (wrap.id === "camWrap") {
+          await p.click("#pushStartBtn");
+          await p.waitForTimeout(900);
+        } else if (wrap.id === "sqWrap") {
+          await p.evaluate(() => {
+            if (window.ZabSquatHost) {
+              window.ZabSquatHost.user = () => ({ uid: "layout-test" });
+              window.ZabSquatHost.requireSignIn = () => true;
+            }
+          });
+          await p.click("#sqStartBtn");
+          await p.waitForTimeout(900);
+        }
         await p.evaluate((cfg) => {
           const el = document.getElementById(cfg.id);
-          if (cfg.id !== "coolingWrap") {
-            if (el) { el.hidden = false; el.removeAttribute("hidden"); }
-            if (typeof window.camFs === "function") window.camFs(cfg.id, true);
-          }
           if (cfg.id === "plankWrap") {
             const msg = document.getElementById("plankMsg");
             if (msg) msg.textContent = "Get into plank";
@@ -246,15 +267,42 @@ async function browser() {
           lay.wrapFs && lay.stacked && lay.hostInWrap && lay.hostDisplay !== "none" && !!lay.quality && !!lay.host && pickOk && sideBySide
           && lay.videoH >= 160 && lay.hintBottom <= lay.viewH + 1 && lay.indText === "720p · Face cover active" && hits.length === 0,
           JSON.stringify({ hits, lay }));
+        const texts = await p.evaluate((cfg) => {
+          const wrapEl = document.getElementById(cfg.id);
+          const vis = (el) => {
+            if (!el || el.hidden) return false;
+            const s = getComputedStyle(el);
+            if (s.display === "none" || s.visibility === "hidden") return false;
+            const r = el.getBoundingClientRect();
+            return r.width > 1 && r.height > 1;
+          };
+          const nodes = [...wrapEl.querySelectorAll("p, button, span, select, label")].filter(vis);
+          const items = {};
+          const kin = {};
+          nodes.forEach((el, i) => {
+            const r = el.getBoundingClientRect();
+            items["t" + i] = { left: r.left, top: r.top, right: r.right, bottom: r.bottom, el };
+          });
+          const names = Object.keys(items);
+          for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+            const a = items[names[i]].el, b = items[names[j]].el;
+            if (a.contains(b) || b.contains(a)) kin[names[i] + "|" + names[j]] = true;
+          }
+          const rects = {};
+          names.forEach((n) => { const r = items[n]; rects[n] = { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; });
+          return { rects, kin, labels: nodes.map((el) => (el.id || el.className || el.tagName) + ":" + String(el.textContent || "").trim().slice(0, 40)) };
+        }, wrap);
+        const textHits = pairHits(texts.rects, texts.kin);
+        check("browser " + camCount + "cam " + vp.name + " " + wrap.id + " fullscreen visible text and pills do not overlap",
+          textHits.length === 0, JSON.stringify({ textHits, labels: texts.labels }));
       }
 
       for (const state of plankStates) {
-        await p.goto("http://127.0.0.1:" + port + "/#plank", { waitUntil: "domcontentloaded" });
+        await p.goto("http://127.0.0.1:" + port + "/?st=" + camCount + "-" + vp.name + "-" + state.name + "#plank", { waitUntil: "domcontentloaded" });
         await p.waitForTimeout(500);
+        await p.click("#plankCamBtn");
+        await p.waitForTimeout(700);
         await p.evaluate((st) => {
-          const el = document.getElementById("plankWrap");
-          el.hidden = false; el.removeAttribute("hidden");
-          if (typeof window.camFs === "function") window.camFs("plankWrap", true);
           document.getElementById("plankMsg").textContent = st.msg;
           document.getElementById("plankStatus").textContent = st.status;
           const cue = document.getElementById("plankSidePrompt");
@@ -370,7 +418,7 @@ async function browser() {
         { id: "sqWrap", hash: "#squats", end: "sqEndBtn" },
         { id: "coolingWrap", hash: "#cooling-box", end: "coolingCamStopBtn" }
       ]) {
-        await p.goto("http://127.0.0.1:" + port + "/" + inlineWrap.hash, { waitUntil: "domcontentloaded" });
+        await p.goto("http://127.0.0.1:" + port + "/?in=" + camCount + "-" + vp.name + "-" + inlineWrap.id + inlineWrap.hash, { waitUntil: "domcontentloaded" });
         await p.waitForTimeout(800);
         await p.evaluate((cfg) => {
           const el = document.getElementById(cfg.id);

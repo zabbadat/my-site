@@ -989,7 +989,7 @@ body.arcade-live{padding-top:calc(env(safe-area-inset-top,0px) + 5.6rem)}
 }
 @media (orientation:landscape) and (max-height:500px){
   #plankWrap.cam-fs,#sqWrap.cam-fs,#coolingWrap.cam-fs,#camWrap.cam-fs,#camWrap:fullscreen{
-    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(15.5rem,20.5rem);
+    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(14.5rem,17.5rem);
     grid-template-rows:auto minmax(10rem,1fr);align-items:stretch;overflow:hidden
   }
   #plankWrap.cam-fs .arcade-strip,#sqWrap.cam-fs .arcade-strip,#camWrap.cam-fs .arcade-strip,#camWrap:fullscreen .arcade-strip{
@@ -1000,19 +1000,26 @@ body.arcade-live{padding-top:calc(env(safe-area-inset-top,0px) + 5.6rem)}
   }
   #coolingWrap.cam-fs #coolingStage{grid-row:1 / -1}
   #plankWrap.cam-fs > .cam-fs-bottom,#sqWrap.cam-fs > .cam-fs-bottom,#coolingWrap.cam-fs > .cam-fs-bottom,#camWrap.cam-fs > .cam-fs-bottom,#camWrap:fullscreen > .cam-fs-bottom{
-    grid-column:2;grid-row:1 / -1;overflow:auto;max-height:100dvh;align-self:stretch;gap:.25rem;padding:.3rem .45rem .35rem;padding-top:2.5rem
+    grid-column:2;grid-row:1 / -1;overflow:auto;max-height:100dvh;align-self:stretch;gap:.25rem;padding:.3rem .55rem .35rem;padding-top:2.5rem;box-sizing:border-box;max-width:100%
   }
   #plankWrap.cam-fs .cam-fs-bottom #plankMsg,#plankWrap.cam-fs .cam-fs-bottom #plankStatus,#plankWrap.cam-fs .cam-fs-bottom #plankSidePrompt{
     padding:.2rem .4rem;font-size:.82rem!important
   }
   #plankWrap.cam-fs .arcade-strip > .cam-fs-exit,#sqWrap.cam-fs .arcade-strip > .cam-fs-exit{
-    position:absolute;right:calc(8px + env(safe-area-inset-right,0px));top:calc(.35rem + env(safe-area-inset-top,0px))
+    position:static;align-self:flex-end
   }
   .cam-fs .cam-fs-bottom select{min-height:36px}
   .cam-fs .cam-fs-bottom [data-wl-cam-hint]{font-size:.72rem;line-height:1.25}
   #coolingWrap.cam-fs .cam-fs-bottom .cooling-cam-ring-wrap,
-  #coolingWrap.cam-fs .cam-fs-bottom .cooling-cam-ring-wrap>svg{width:88px;height:88px}
+  #coolingWrap.cam-fs .cam-fs-bottom .cooling-cam-ring-wrap>svg{width:72px;height:72px}
+  #coolingWrap.cam-fs .cam-fs-actions .cam-end-btn,#coolingWrap.cam-fs .cam-fs-actions .wl-btn{min-height:36px}
   #coolingWrap.cam-fs .cam-fs-bottom{padding-top:.35rem}
+  #coolingWrap.cam-fs .cam-fs-bottom #coolingCamClock{
+    position:static;align-self:flex-end;top:auto;right:auto;margin:0
+  }
+  #coolingWrap.cam-fs #coolingCloseHint{
+    left:25%;max-width:min(46%,18rem)
+  }
   #plankWrap.cam-fs video,#sqWrap.cam-fs video,#coolingWrap.cam-fs #coolingVid,#camWrap.cam-fs video{
     min-height:10rem;height:100%
   }
@@ -1027,9 +1034,9 @@ body.arcade-live{padding-top:calc(env(safe-area-inset-top,0px) + 5.6rem)}
 #sqWrap.cam-fs video{flex:1 1 auto;width:100%;height:100%;min-height:0;object-fit:contain;border-radius:0!important}
 #tbCamWrap.cam-fs{padding-top:env(safe-area-inset-top,0px)}
 .cam-fs-exit{display:none}
-.cam-fs > .cam-fs-exit,.cam-fs .arcade-strip > .cam-fs-exit{display:block;position:absolute;right:calc(8px + env(safe-area-inset-right,0px));top:calc(.4rem + env(safe-area-inset-top,0px));bottom:auto;z-index:12;padding:.35rem .6rem;font-size:.85rem}
-.cam-fs .arcade-strip{position:relative}
-.cam-fs .arcade-strip > .cam-fs-exit{position:absolute}
+.cam-fs > .cam-fs-exit,.cam-fs .arcade-strip > .cam-fs-exit{display:block;position:static;right:auto;top:auto;bottom:auto;z-index:12;padding:.35rem .6rem;font-size:.85rem;width:max-content!important;max-width:max-content;align-self:flex-end;margin:.15rem .4rem .2rem auto}
+.cam-fs .arcade-strip{position:relative;display:flex;flex-direction:column;align-items:stretch;box-sizing:border-box}
+.cam-fs .arcade-strip > .cam-fs-exit{position:static}
 /* Record & Share: arm before the camera starts; recording runs while the exercise is full screen */
 .rec-btn{display:inline-flex;align-items:center;gap:.45rem}
 .rec-btn[hidden],.row:has(> #tbCam[hidden]) > .rec-btn[data-rec="tbCamWrap"]{display:none!important}
@@ -2786,7 +2793,7 @@ html.zab-cooling-fs #pinHead,html.zab-cooling-fs nav,html.zab-cooling-fs #sessio
 #coolingWrap:fullscreen,#coolingWrap:-webkit-full-screen,#coolingWrap.cam-fs{position:fixed!important;inset:0;z-index:2147483000;max-width:none!important;width:100%;width:100vw;height:100vh;height:100dvh;height:100lvh;min-height:100vh;min-height:100dvh;margin:0!important;padding:0!important;background:#000;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:hidden}
 #coolingWrap:fullscreen #coolingStage,#coolingWrap:-webkit-full-screen #coolingStage,#coolingWrap.cam-fs #coolingStage{position:relative;flex:1 1 auto;min-height:0;width:100%;height:auto;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000}
 #coolingWrap:fullscreen #coolingVid,#coolingWrap:-webkit-full-screen #coolingVid,#coolingWrap.cam-fs #coolingVid{width:100%;height:100%;object-fit:contain;border-radius:0!important;background:#000}
-#coolingWrap:fullscreen #coolingCloseHint,#coolingWrap:-webkit-full-screen #coolingCloseHint,#coolingWrap.cam-fs #coolingCloseHint{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:6;margin:0;max-width:min(88vw,24rem);background:rgba(14,20,18,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#coolingWrap:fullscreen #coolingCloseHint,#coolingWrap:-webkit-full-screen #coolingCloseHint,#coolingWrap.cam-fs #coolingCloseHint{position:absolute;top:calc(52px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:6;margin:0;max-width:min(88vw,24rem);background:rgba(14,20,18,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #coolingWrap:fullscreen #coolingProofCaption,#coolingWrap:-webkit-full-screen #coolingProofCaption,#coolingWrap.cam-fs #coolingProofCaption{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));z-index:5;margin:0;padding:.25rem .6rem;border-radius:999px;background:rgba(14,20,18,.68);color:rgba(238,244,241,.86);pointer-events:none}
 #coolingWrap:fullscreen .rec-stop,#coolingWrap:-webkit-full-screen .rec-stop,#coolingWrap.cam-fs .rec-stop{bottom:calc(68px + env(safe-area-inset-bottom,0px));left:calc(12px + env(safe-area-inset-left,0px));z-index:7}
 /* Lower-right cue: exact same 168px dial as the solo ring (size, colors, animation). */
@@ -6794,6 +6801,21 @@ function camFsRestore(id) {
   if (home.next && home.next.parentNode === home.parent) home.parent.insertBefore(el, home.next);
   else home.parent.appendChild(el);
 }
+function coolingLandscape() {
+  try { return window.matchMedia("(orientation:landscape) and (max-height:500px)").matches; } catch (e) { return false; }
+}
+function placeCoolingClock() {
+  const wrap = $("coolingWrap"), clock = $("coolingCamClock"), stage = $("coolingStage");
+  if (!wrap || !clock || !stage) return;
+  const stack = wrap.querySelector(":scope > .cam-fs-bottom");
+  if (wrap.classList.contains("cam-fs") && stack && coolingLandscape()) {
+    camFsRemember(clock);
+    if (clock.parentNode !== stack) stack.insertBefore(clock, stack.firstChild);
+  } else if (clock.parentNode !== stage) {
+    stage.appendChild(clock);
+  }
+}
+window.addEventListener("resize", () => { try { placeCoolingClock(); } catch (e) {} });
 function camFsStack(id, on) {
   const wrap = $(id);
   if (!wrap) return;
@@ -6801,13 +6823,14 @@ function camFsStack(id, on) {
     plankWrap: { end: "plankEndBtn", msgs: ["plankMsg", "plankStatus"], cue: "plankSidePrompt" },
     camWrap: { end: "camEndBtn" },
     sqWrap: { end: "sqEndBtn" },
-    coolingWrap: { end: "coolingCamStopBtn", cue: "coolingCamCue" }
+    coolingWrap: { end: "coolingCamStopBtn", cue: "coolingCamCue", clock: "coolingCamClock" }
   }[id];
   if (!spec) return;
   let bottom = wrap.querySelector(":scope > .cam-fs-bottom");
   if (!on) {
     (spec.msgs || []).forEach(camFsRestore);
     if (spec.cue) camFsRestore(spec.cue);
+    if (spec.clock) camFsRestore(spec.clock);
     camFsRestore(spec.end);
     const dock = wrap.querySelector('.wl-dock[data-wl="' + id + '"]') || document.querySelector('.wl-dock[data-wl="' + id + '"]');
     if (dock && dock.id) camFsRestore(dock.id);
@@ -6846,6 +6869,7 @@ function camFsStack(id, on) {
     const cue = $(spec.cue);
     if (cue) { camFsRemember(cue); bottom.insertBefore(cue, actions); }
   }
+  placeCoolingClock();
   const end = $(spec.end);
   if (end) { camFsRemember(end); actions.appendChild(end); }
   const dock = wrap.querySelector('.wl-dock[data-wl="' + id + '"]') || document.querySelector('.cam-fs-bottom .wl-dock[data-wl="' + id + '"]');
