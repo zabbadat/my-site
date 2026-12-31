@@ -478,20 +478,53 @@
   }
 
   function dockOf(wrapId) { return docks[wrapId] || (docks[wrapId] = doc.querySelector('[data-wl="' + wrapId + '"]')); }
+  function camBarHost(wrapId) {
+    try { return doc.querySelector('[data-wl-cam-host="' + wrapId + '"]'); } catch (e) { return null; }
+  }
+  function camBarShown(wrapId) {
+    if (wrapId === "zmCamWrap") {
+      var box = $("zmCamBox");
+      return !!(box && !box.hidden);
+    }
+    if (wrapId === "zmLiveSlot") {
+      var slot = $("zmLiveSlot");
+      return !!(slot && !slot.hidden);
+    }
+    return wrapOpen(wrapId);
+  }
+  function placeCamBar(bar, dock, wrapId) {
+    var host = camBarHost(wrapId);
+    if (host) {
+      if (bar.parentNode !== host) host.appendChild(bar);
+      return;
+    }
+    var wrap = $(wrapId);
+    if (wrap && wrap.parentNode) {
+      if (bar.parentNode !== wrap.parentNode || bar.previousSibling !== wrap) wrap.parentNode.insertBefore(bar, wrap.nextSibling);
+      return;
+    }
+    if (dock && dock.parentNode && bar.parentNode !== dock.parentNode) dock.parentNode.insertBefore(bar, dock);
+  }
   function paintCamDock(dock) {
     if (!dock || !root.ZabStreamCam) return;
     var C = root.ZabStreamCam;
-    var bar = dock.querySelector("[data-wl-cam]");
+    var wrapId = dock.getAttribute("data-wl");
+    var bar = (camBarHost(wrapId) && camBarHost(wrapId).querySelector("[data-wl-cam]"))
+      || doc.querySelector('[data-wl-cam="' + wrapId + '"]')
+      || dock.querySelector("[data-wl-cam]");
     if (!bar) {
       bar = doc.createElement("div");
-      bar.setAttribute("data-wl-cam", "1");
-      bar.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:.35rem 0;max-width:100%";
-      bar.innerHTML = '<select data-wl-cam-pick aria-label="Camera" style="min-height:44px;max-width:100%;flex:1 1 10rem"></select><select data-wl-quality aria-label="Stream quality" style="min-height:44px"><option value="standard">Standard 720p</option><option value="pro">Pro 1080p</option></select><span data-wl-cam-ind class="small"></span><p class="small" data-wl-cam-hint style="flex:1 1 100%;margin:0"></p>';
-      dock.insertBefore(bar, dock.firstChild);
+      bar.className = "wl-cam-flow";
+      bar.setAttribute("data-wl-cam", wrapId || "1");
+      bar.innerHTML = '<select data-wl-quality aria-label="Stream quality"><option value="standard">Standard 720p</option><option value="pro">Pro 1080p</option></select><select data-wl-cam-pick aria-label="Camera"></select><p class="small" data-wl-cam-ind></p><p class="small" data-wl-cam-hint></p>';
       var pick = bar.querySelector("[data-wl-cam-pick]"), qual = bar.querySelector("[data-wl-quality]");
-      if (pick) pick.addEventListener("change", function () { C.saveDevice(pick.value, null, true); if (typeof root.zabRestartWorkoutCam === "function") root.zabRestartWorkoutCam(dock.getAttribute("data-wl")); });
-      if (qual) qual.addEventListener("change", function () { C.saveQuality(qual.value); if (typeof root.zabRestartWorkoutCam === "function") root.zabRestartWorkoutCam(dock.getAttribute("data-wl")); });
+      if (pick) pick.addEventListener("change", function () { C.saveDevice(pick.value, null, true); if (typeof root.zabRestartWorkoutCam === "function") root.zabRestartWorkoutCam(wrapId); });
+      if (qual) qual.addEventListener("change", function () { C.saveQuality(qual.value); if (typeof root.zabRestartWorkoutCam === "function") root.zabRestartWorkoutCam(wrapId); });
     }
+    placeCamBar(bar, dock, wrapId);
+    bar.hidden = !camBarShown(wrapId);
+    var hostEl = camBarHost(wrapId);
+    if (hostEl) hostEl.hidden = !camBarShown(wrapId);
     var pickEl = bar.querySelector("[data-wl-cam-pick]"), qualEl = bar.querySelector("[data-wl-quality]"), ind = bar.querySelector("[data-wl-cam-ind]"), hint = bar.querySelector("[data-wl-cam-hint]");
     if (qualEl) qualEl.value = C.storedQuality();
     if (hint) hint.textContent = C.HINT;
@@ -592,6 +625,14 @@
         var mo = new MutationObserver(function () { if (!wrapOpen(id)) stopFor(id); else paintDock(id); });
         mo.observe(w, { attributes: true, attributeFilter: ["hidden", "class"] });
       } catch (e) {}
+    });
+    [["zmCamBox", "zmCamWrap"], ["zmLiveSlot", "zmLiveSlot"]].forEach(function (pair) {
+      var el = $(pair[0]); if (!el || el.__wlCamObs) return;
+      el.__wlCamObs = true;
+      try {
+        var moBox = new MutationObserver(function () { paintDock(pair[1]); });
+        moBox.observe(el, { attributes: true, attributeFilter: ["hidden", "class"] });
+      } catch (eBox) {}
     });
   }
 

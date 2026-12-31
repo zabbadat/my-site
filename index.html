@@ -1005,8 +1005,22 @@ body:has(#plankWrap.cam-fs) #plankStatus,body:has(#plankWrap:fullscreen) #plankS
 .wl-hive{display:flex;align-items:center;gap:.35rem;margin:.3rem 0 0;color:#e8ffe8}
 .wl-out{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;left:0;bottom:0;z-index:0}
 #coolingWrap .wl-dock,#plankWrap .wl-dock,#camWrap .wl-dock,#sqWrap .wl-dock,#glbCamWrap .wl-dock,#zmCamBox .wl-dock,#zmLiveSlot .wl-dock{z-index:8}
+/* Camera picker sits in normal flow, never inside the overlay Go live dock. */
+.wl-cam-flow,[data-wl-cam]{display:flex;flex-direction:column;align-items:stretch;gap:.4rem;width:100%;max-width:22rem;margin:.45rem 0;box-sizing:border-box;position:static}
+.wl-cam-flow[hidden],[data-wl-cam][hidden],[data-wl-cam-host][hidden]{display:none!important}
+#plankWrap[hidden]+[data-wl-cam-host="plankWrap"],#coolingWrap[hidden]+[data-wl-cam-host="coolingWrap"],#sqWrap[hidden]+[data-wl-cam-host="sqWrap"],#glbCamWrap[hidden]+[data-wl-cam-host="glbCamWrap"],#m21Wrap[hidden]+[data-wl-cam-host="m21Wrap"]{display:none!important}
+#camWrap.cam-fs [data-wl-cam-host="camWrap"],#camWrap:fullscreen [data-wl-cam-host="camWrap"],#plankWrap.cam-fs+[data-wl-cam-host="plankWrap"],#plankWrap:fullscreen+[data-wl-cam-host="plankWrap"],#coolingWrap.cam-fs+[data-wl-cam-host="coolingWrap"],#coolingWrap:fullscreen+[data-wl-cam-host="coolingWrap"],#sqWrap.cam-fs+[data-wl-cam-host="sqWrap"],#sqWrap:fullscreen+[data-wl-cam-host="sqWrap"]{display:none!important}
+.wl-cam-flow select,[data-wl-cam] select{min-height:44px;max-width:100%;width:100%;box-sizing:border-box}
+.wl-cam-flow [data-wl-cam-ind],[data-wl-cam] [data-wl-cam-ind]{margin:0;font-weight:800;color:#c6ff00}
+.wl-cam-flow [data-wl-cam-hint],[data-wl-cam] [data-wl-cam-hint]{margin:0;overflow-wrap:anywhere}
+[data-wl-cam-host]:empty{display:none}
+/* Zashers match camera and Live tab: every control stays in document flow so the picker and Go live cannot cover Camera, Show my PFP, help, or Watch both cameras. */
+#zmCamBox .wl-dock,#zmLiveSlot .wl-dock{position:static;right:auto;bottom:auto;left:auto;align-items:flex-start;max-width:100%;width:auto;margin:.55rem 0 0;pointer-events:auto}
+#zmCamBox.cam-fs .wl-dock,#zmLiveSlot.cam-fs .wl-dock,#zmGame.cam-fs #zmLiveSlot .wl-dock{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));left:auto;align-items:flex-end;max-width:min(18.5rem,58vw);width:auto;margin:0;pointer-events:none}
+#zmCamBox.cam-fs [data-wl-cam],#zmLiveSlot.cam-fs [data-wl-cam],#zmGame.cam-fs #zmLiveSlot [data-wl-cam],#zmCamBox.cam-fs [data-wl-cam-host],#zmLiveSlot.cam-fs [data-wl-cam-host]{display:none!important}
+#zmLiveSlot:has([data-wl-cam]) #zlCamHint,#zmLiveSlot:has([data-wl-cam]) #zlCamInd,#zmLiveSlot:has([data-wl-cam]) #zlQuality,#zmLiveSlot:has([data-wl-cam]) #zlCamPick{display:none!important}
 /* Limbo camera wrap is only ~16rem: keep Go live in normal flow under the preview so the live panel never covers player names or the camera. */
-#glbCamWrap[hidden]+.wl-dock-limbo{display:none!important}
+#glbCamWrap[hidden]+[data-wl-cam-host],#glbCamWrap[hidden]+[data-wl-cam-host]+.wl-dock-limbo,#glbCamWrap[hidden]+.wl-dock-limbo{display:none!important}
 .wl-dock-limbo{position:static;right:auto;bottom:auto;left:auto;z-index:8;align-items:stretch;max-width:min(16rem,100%);width:min(16rem,100%);margin:.5rem auto 0;pointer-events:auto}
 .cam-fs > .wl-dock{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 /* Plank full screen hoists #plankMsg / #plankStatus above the wrap (z-index 10001). Keep the live dock above those bars. */
@@ -2788,6 +2802,7 @@ html.zab-cooling-fs #pinHead,html.zab-cooling-fs nav,html.zab-cooling-fs #sessio
             </div>
           </div>
         </div>
+        <div class="wl-cam-flow" data-wl-cam-host="coolingWrap"></div>
         <div class="cooling-ring-wrap" id="coolingAlignRing" hidden aria-hidden="true">
           <svg viewBox="0 0 120 120" width="96" height="96" focusable="false">
             <circle class="cooling-ring-track" cx="60" cy="60" r="44" fill="none" stroke-width="2.2"/>
@@ -3633,6 +3648,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
         </div>
       </div>
       </div>
+      <div class="wl-cam-flow" data-wl-cam-host="camWrap"></div>
       <div id="slowPaceGuide" hidden>
         <div id="slowPaceTrack" aria-hidden="true"><div id="slowPaceBar"></div></div>
         <p class="note" id="slowPaceCue">Rest and breathe at the top.</p>
@@ -3736,6 +3752,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
             </div>
           </div>
     </div>
+    <div class="wl-cam-flow" data-wl-cam-host="sqWrap"></div>
     <p class="note" id="sqStatus" aria-live="polite">Face the camera, whole body in view. A set is ten reps and ends after the tenth. It also ends early if you stay down 15 seconds, go 45 seconds without a rep, sit down and stay down, put your hands on the floor, or leave the frame for 3 seconds. Small wobbles never end a set.</p>
     <p class="fine">Reps come from the camera, not the voice. Today's squats reset at Eastern midnight. Signed-in sets are saved and earn <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span>. Video never uploads.</p>
     <div id="limbo" aria-labelledby="limboTitle" style="margin-top:2rem">
@@ -3808,6 +3825,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
         </div>
       </div>
     </div>
+    <div class="wl-cam-flow" data-wl-cam-host="plankWrap"></div>
     <p class="note" id="plankStatus" aria-live="polite">Clock starts on a proper plank.</p>
     <p class="fine">Every camera hold of 10 seconds or more counts as one set. New hold starts the next set without stopping the camera. Signed-in holds post to the Plank House board and today's sets board. Unsigned stays on this phone. Video never uploads.</p>
     <h3 style="margin-top:1.6rem">Plank House board</h3>
@@ -3904,9 +3922,11 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
         <div class="zm-banner" id="zmBanner" aria-live="polite"><span class="zm-ph" id="zmBannerPh"></span><span class="zm-banner-text" id="zmBannerText">…</span><b class="zm-timer" id="zmTimer"></b><b class="zm-clock" id="zmElapsed" title="Elapsed time">00:00</b></div>
         <div class="zm-seats" id="zmSeats"></div>
         <div id="zmCamBox" class="zm-cam-box" hidden>
+          <div class="wl-cam-flow" data-wl-cam-host="zmCamWrap"></div>
           <div class="row"><button class="btn ghost" id="zmCamBtn" type="button" aria-pressed="false">Camera</button><button class="btn ghost" id="zmCamFacing" type="button" hidden>Front camera</button></div>
           <label class="pfp-row zm-pfp-row" id="zmShowPfpRow" for="zmShowPfp" title="Same setting as Enable profile protection at the top. When on, your profile picture (or the Zabbadat logo) floats above your head here, follows you, and shows in recordings. Off turns all of that off."><input type="checkbox" id="zmShowPfp" role="switch" aria-checked="true" checked><span class="pfp-sw" aria-hidden="true"></span><span class="pfp-lbl">Show my PFP</span><span class="pfp-hint">Picture floats above your head</span></label>
           <div class="zm-cam" id="zmCamWrap" hidden><video id="zmCamVid" autoplay playsinline muted></video><canvas id="zmCamOverlay"></canvas></div>
+          <p class="note" id="zmCamNote">Local preview only. Video stays on this phone unless you tap Go live. Tracks one person (the most confident in the frame). The logo stays on the head from the back (tripod facing out) and follows when you turn toward the camera. Accuracy still drops at a long distance.</p>
           <div class="wl-dock" data-wl="zmCamWrap">
             <button type="button" class="wl-btn" data-wl-go>Go live</button>
             <button type="button" class="wl-btn wl-stop" data-wl-stop hidden>Stop live</button>
@@ -3919,7 +3939,6 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
               <p class="wl-status" data-wl-status role="status" aria-live="polite"></p>
             </div>
           </div>
-          <p class="note" id="zmCamNote">Local preview only. Video stays on this phone unless you tap Go live. Tracks one person (the most confident in the frame). The logo stays on the head from the back (tripod facing out) and follows when you turn toward the camera. Accuracy still drops at a long distance.</p>
         </div>
         <div id="zmPad" hidden>
           <div class="zm-slots" id="zmSlots" aria-label="Your pack of 3"></div>
@@ -3932,9 +3951,10 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
         <ol class="zm-log" id="zmLog"></ol>
         <div class="row"><button class="btn danger" id="zmForfeit" type="button" hidden>Forfeit</button><button class="btn ghost" id="zmCancel" type="button" hidden>Cancel match</button><button class="btn ghost" id="zmLeave" type="button" hidden>Close</button></div>
         <div id="zmLiveSlot" class="zl-cast" hidden style="position:relative"><!-- Live tab: this player's camera to viewers (zabba-live.js) -->
+          <div class="wl-cam-flow" data-wl-cam-host="zmLiveSlot"></div>
           <p class="note" id="zlCastHelp">Go live so your opponent and anyone with the code can watch your throws. Prop the phone behind you, tilted at the board. Your face stays covered when Profile is on. Record saves a clip on this phone only until you share it. Video is not uploaded to us.</p>
           <div class="row" id="zlLiveControls"><button class="btn" id="zlGoLive" type="button" hidden>Go live</button><button class="btn ghost rec-btn" id="zmRecBtn" type="button" data-rec="zmLiveSlot" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button><button class="btn ghost" id="zlMute" type="button" hidden aria-pressed="false">Mute</button><button class="btn ghost" id="zlFlip" type="button" hidden>Switch camera</button><select id="zlCamPick" aria-label="Camera" hidden></select><select id="zlQuality" aria-label="Stream quality" hidden><option value="standard">Standard 720p</option><option value="pro">Pro 1080p</option></select><button class="btn ghost" id="zlStop" type="button" hidden>Stop live</button><button class="btn ghost" id="zlWatchBoth" type="button">Watch both cameras</button><button class="btn ghost" id="zlYtBtn" type="button" hidden>YouTube</button><button class="btn ghost" id="zlFsBtn" type="button">Full screen</button><button class="btn" id="zlEndBtn" type="button" hidden>End</button><button class="btn ghost" id="zlMoreBtn" type="button" hidden aria-expanded="false" aria-controls="zlLiveControls">More</button></div>
-          <p class="small" id="zlCamHint" style="max-width:100%;overflow-wrap:anywhere">DJI Osmo Pocket / USB webcam supported — 1080p Pro keeps Profile Protection active on every frame</p>
+          <p class="small" id="zlCamHint" hidden style="max-width:100%;overflow-wrap:anywhere">DJI Osmo Pocket / USB webcam supported — 1080p Pro keeps Profile Protection active on every frame</p>
           <p class="small" id="zlCamInd" hidden></p>
           <div class="zl-self-wrap" style="position:relative"><video class="zl-self" id="zlSelf" playsinline muted autoplay hidden></video></div>
           <div class="wl-dock" data-wl="zmLiveSlot">
@@ -4028,6 +4048,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
       <div id="glbBoard" class="card wb-board" hidden aria-live="off"><div class="arc-head"><strong>Gyatt Limbo Squat Battles live board</strong></div><div id="glbBoardBody" class="arc"><div class="arc-fx"></div><div class="arc-main"></div></div></div>
       <p class="battle-count" id="glbGo" hidden aria-live="assertive">Go</p>
       <div id="glbCamWrap" hidden style="margin:.6rem auto;max-width:16rem;position:relative"><video id="glbVid" autoplay playsinline muted style="width:100%;border-radius:14px;background:#101816;transform:scaleX(-1)"></video><button class="btn cam-end-btn" id="glbEndBtn" type="button" aria-label="End set and turn the camera off">End set</button></div>
+          <div class="wl-cam-flow" data-wl-cam-host="glbCamWrap"></div>
           <div class="wl-dock wl-dock-limbo" data-wl="glbCamWrap">
             <button type="button" class="wl-btn" data-wl-go>Go live</button>
             <button type="button" class="wl-btn wl-stop" data-wl-stop hidden>Stop live</button>
