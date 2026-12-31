@@ -530,15 +530,36 @@
     if (!host || host.hidden) {
       clearPickerVar(wrap, "--wl-fs-picker");
       clearPickerVar(wrap, "--wl-cam-picker");
+      clearPickerVar(wrap, "--wl-plank-status-lift");
+      clearPickerVar(wrap, "--wl-plank-msg-lift");
       return;
     }
     var h = Math.max(0, hostHeight(host));
     setPickerVar(wrap, "--wl-cam-picker", h + "px");
     if (!wrapIsFs(wrap)) {
       clearPickerVar(wrap, "--wl-fs-picker");
+      clearPickerVar(wrap, "--wl-plank-status-lift");
+      clearPickerVar(wrap, "--wl-plank-msg-lift");
       return;
     }
     setPickerVar(wrap, "--wl-fs-picker", h + "px");
+    if (wrapId === "plankWrap") layoutPlankFsMessages(wrap, h);
+  }
+  function layoutPlankFsMessages(wrap, pickerH) {
+    var end = $("plankEndBtn"), go = wrap.querySelector("[data-wl-go]");
+    var status = $("plankStatus"), msg = $("plankMsg");
+    var rowH = 52;
+    try {
+      if (end && !end.hidden) rowH = Math.max(rowH, Math.ceil(end.getBoundingClientRect().height) || 0);
+      if (go && !go.hidden) rowH = Math.max(rowH, Math.ceil(go.getBoundingClientRect().height) || 0);
+    } catch (e) {}
+    var statusH = 32, msgH = 36;
+    try { if (status) statusH = Math.max(statusH, Math.ceil(status.getBoundingClientRect().height) || 0); } catch (e2) {}
+    try { if (msg) msgH = Math.max(msgH, Math.ceil(msg.getBoundingClientRect().height) || 0); } catch (e3) {}
+    var statusLift = 10 + rowH + 10;
+    var msgLift = statusLift + statusH + 8;
+    setPickerVar(wrap, "--wl-plank-status-lift", statusLift + "px");
+    setPickerVar(wrap, "--wl-plank-msg-lift", msgLift + "px");
   }
   function paintCamDock(dock) {
     if (!dock || !root.ZabStreamCam) return;
