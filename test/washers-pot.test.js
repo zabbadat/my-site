@@ -2,12 +2,12 @@
 const P = require("../washers-pot.js"), W = require("../zaba-wager.js"), WH = require("./lib/washers-match.js"), HA = require("./lib/arena-match.js"), mockFs = require("./lib/mockfs.js"), fsx = require("fs");
 const R = []; const check = (n, ok) => { console.log(`${ok ? "PASS" : "FAIL"}  ${n}`); R.push(!!ok); };
 const caught = async (p) => { try { await p; return null; } catch (e) { return e; } };
-// ---------- label: the word Zab, THEN the ring, then the number ----------
-const h1 = P.html("Lock in Zab 50? Final once confirmed."), h2 = P.html("Pot: Zab 0 so far"), h3 = P.html("You won Zab +75."), h4 = P.html("Not enough Zab: you have 3.");
-check("amount renders as the word Zab, then the ring, then the number", /<span class="zab zab-wager"><span class="za-gold">ZA<\/span>[\s\S]*?<svg class="zab-ring"[^>]*>.*<\/svg> 50<\/span>/.test(h1) && /<span class="za-gold">ZA<\/span>[\s\S]*?<svg[^>]*>.*<\/svg> \+75<\/span>/.test(h3) && /><span class="za-gold">ZA<\/span>[\s\S]*?<svg class="zab-ring"/.test(h4));
-check("the ring never comes before the word, and no ZAB / Zob appears in rendered wager text", [h1, h2, h3, h4, P.labelHtml(), P.amountHtml(5)].every((x) => !/<svg[^>]*class="zab-ring"[^>]*>(?:(?!<\/svg>).)*<\/svg>\s*Zab/.test(x) && !/ZAB|Zob|zab\b/.test(x.replace(/class="[^"]*"/g, ""))) && P.WORD === "Zab" && P.amountText(50) === "Zab 50");
-check("html() escapes everything else (names / markup cannot inject)", P.html('<img src=x onerror=1> Zab 5').indexOf("<img") < 0 && /&lt;img/.test(P.html("<img>")));
-check("Zab capitalisation is exact: the label constant is Zab (never ZAB, Zob, zab)", P.WORD === "Zab" && !/ZAB|Zob/.test(P.WORD));
+// ---------- label: the word ZAB, THEN the ring, then the number ----------
+const h1 = P.html("Lock in ZAB 50? Final once confirmed."), h2 = P.html("Pot: ZAB 0 so far"), h3 = P.html("You won ZAB +75."), h4 = P.html("Not enough ZAB: you have 3.");
+check("amount renders as the word ZAB, then the ring, then the number", /<span class="zab zab-wager">ZAB[\s\S]*?<svg class="zab-ring"[^>]*>.*<\/svg> 50<\/span>/.test(h1) && /ZAB[\s\S]*?<svg[^>]*>.*<\/svg> \+75<\/span>/.test(h3) && />ZAB[\s\S]*?<svg class="zab-ring"/.test(h4));
+check("the ring never comes before the word, and no Zob appears in rendered wager text", [h1, h2, h3, h4, P.labelHtml(), P.amountHtml(5)].every((x) => !/<svg[^>]*class="zab-ring"[^>]*>(?:(?!<\/svg>).)*<\/svg>\s*ZAB/.test(x) && !/Zob/.test(x.replace(/class="[^"]*"/g, ""))) && P.WORD === "ZAB" && P.amountText(50) === "ZAB 50");
+check("html() escapes everything else (names / markup cannot inject)", P.html('<img src=x onerror=1> ZAB 5').indexOf("<img") < 0 && /&lt;img/.test(P.html("<img>")));
+check("ZAB capitalisation is exact: the label constant is ZAB (never Zab, Zob, zab)", P.WORD === "ZAB" && P.WORD === P.WORD.toUpperCase() && !/Zob|zab/.test(P.WORD));
 // ---------- summary / validation ----------
 const room = (w, ag, extra) => Object.assign({ code: "K7QX", status: "waiting", startAt: null, createdAt: 500, players: { a: { name: "A", ready: false, joinedAt: 1, ...(w[0] != null ? { wager: w[0] } : null), ...(ag ? { agreed: ag[0] } : null) }, b: { name: "B", ready: false, joinedAt: 2, ...(w[1] != null ? { wager: w[1] } : null), ...(ag ? { agreed: ag[1] } : null) } } }, extra || {});
 let m = P.summary(room([50, 30]));
@@ -27,7 +27,7 @@ check("split in tenths: sum is exactly the pot, parts differ by at most 0.1, odd
   const r1 = await P.submit(S.fs, "K7QX", "a", 50, 100); check("first submit writes seats' own wager once", r1.ok && S.docs.K7QX.players.a.wager === 50 && S.docs.K7QX.players.b.wager === undefined);
   for (const [lbl, v] of [["higher", 60], ["lower", 10], ["zero", 0], ["same", 50]]) { const e = await caught(P.submit(S.fs, "K7QX", "a", v, 100)); check(`second write rejected (${lbl}): the first value is final`, e && /already final/.test(e.message) && S.docs.K7QX.players.a.wager === 50); }
   let e = await caught(P.submit(S.fs, "K7QX", "zz", 5)); check("a non-seated user cannot write a wager", e && S.docs.K7QX.players.zz === undefined);
-  e = await caught(P.submit(S.fs, "K7QX", "b", 500, 100)); check("over the player's own balance is refused", e && /Not enough Zab/.test(e.message) && S.docs.K7QX.players.b.wager === undefined);
+  e = await caught(P.submit(S.fs, "K7QX", "b", 500, 100)); check("over the player's own balance is refused", e && /Not enough ZAB/.test(e.message) && S.docs.K7QX.players.b.wager === undefined);
   e = await caught(P.submit(S.fs, "K7QX", "b", -5, 100)); check("negative / fractional / text amounts refused", e && !!(await caught(P.submit(S.fs, "K7QX", "b", 1.55))) && !!(await caught(P.submit(S.fs, "K7QX", "b", "9"))) && S.docs.K7QX.players.b.wager === undefined);
   e = await caught(P.agree(S.fs, "K7QX", "a")); check("agreeing before everyone locked in is refused", e && /lock in/.test(e.message) && S.docs.K7QX.players.a.agreed === undefined);
   await P.submit(S.fs, "K7QX", "b", 30, 100); const ag = await P.agree(S.fs, "K7QX", "a");
@@ -85,7 +85,7 @@ check("split in tenths: sum is exactly the pot, parts differ by at most 0.1, odd
   r = mkRoom(5, 5); db[r.ref].players.b.wager = undefined; delete db[r.ref].players.b.wager; e = await caught(P.formPot(fs, "a", "room", r.code)); check("a player who has not locked in blocks the pot", e && e.status === 409);
   setU("poor", 3); r = mkRoom(5, 5); db[r.ref].players = { a: db[r.ref].players.a, poor: Object.assign({}, db[r.ref].players.b) }; const b0 = [bal("a"), bal("poor")];
   e = await caught(P.formPot(fs, "a", "room", r.code)); check("a player whose balance fell below their wager: 402, nobody charged, no escrow (all or nothing)", e && e.status === 402 && bal("a") === b0[0] && bal("poor") === b0[1] && !db["wagers/" + r.key] && !/poor/.test(e.message));
-  e = await caught(P.formPot(fs, "poor", "room", r.code)); check("the underfunded player is told their own shortfall", e && e.status === 402 && /Not enough Zab: you have 3/.test(e.message));
+  e = await caught(P.formPot(fs, "poor", "room", r.code)); check("the underfunded player is told their own shortfall", e && e.status === 402 && /Not enough ZAB: you have 3/.test(e.message));
   e = await caught(P.formPot(fs, "zzz", "room", r.code)); check("only a seated player can ask for the pot", e && e.status === 403);
   e = await caught(P.formPot(fs, null, "room", r.code)); check("signed-out refused", e && e.status === 401);
   db[r.ref].status = "countdown"; db[r.ref].startAt = 5; e = await caught(P.formPot(fs, "a", "room", r.code)); check("no pot once the countdown has started", e && e.status === 409);

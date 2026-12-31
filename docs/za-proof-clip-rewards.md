@@ -1,6 +1,6 @@
-# Proof-clip ZA rewards (Zabbadat)
+# Proof-clip ZAB rewards (Zabbadat)
 
-Honey-gold ZA for face-covered Proof Clips on `/prove`. Amounts are tenths, same as the existing ZA ledger (`zab-currency.js` `roundZab` / `isZab`). Days and weeks follow `et-day.js`: **America/New_York**, Eastern midnight, DST-safe.
+Honey-gold ZAB for face-covered Proof Clips on `/prove`. Amounts are tenths, same as the existing ZAB ledger (`zab-currency.js` `roundZab` / `isZab`). Days and weeks follow `et-day.js`: **America/New_York**, Eastern midnight, DST-safe.
 
 This work is staged on a feature branch. It does **not** go live until the owner says fire, QA/Distro, and Check A/B. Publishing `firestore.rules` in the Firebase Console is a separate manual step (Netlify does not deploy rules).
 
@@ -10,20 +10,20 @@ This work is staged on a feature branch. It does **not** go live until the owner
 | --- | --- |
 | Minimum clip length | 30 seconds (Record-only and Go live) |
 | Face / quality gate | ≥ 70% of frames in MoveNet face-cover mode (`S.frames.cover` / total frames **during that clip**) |
-| 30–59 s verified clip | 0.5 ZA |
-| 60 s+ verified clip | 1.0 ZA |
-| Live bonus (Hive wall or YouTube relay, not record-only) | +0.5 ZA |
-| Daily cap | 3.0 ZA, resets at Eastern midnight |
-| Weekly cap | 15.0 ZA, Eastern week starts Monday 00:00 ET |
-| Day 7+ of an active streak | daily cap becomes 4.5 ZA (1.5×) |
-| 3-day streak milestone | +1.0 ZA once when the streak first reaches 3 |
-| 7-day streak milestone | +3.0 ZA once when the streak first reaches 7 |
+| 30–59 s verified clip | 0.5 ZAB |
+| 60 s+ verified clip | 1.0 ZAB |
+| Live bonus (Hive wall or YouTube relay, not record-only) | +0.5 ZAB |
+| Daily cap | 3.0 ZAB, resets at Eastern midnight |
+| Weekly cap | 15.0 ZAB, Eastern week starts Monday 00:00 ET |
+| Day 7+ of an active streak | daily cap becomes 4.5 ZAB (1.5×) |
+| 3-day streak milestone | +1.0 ZAB once when the streak first reaches 3 |
+| 7-day streak milestone | +3.0 ZAB once when the streak first reaches 7 |
 
 A day counts toward the streak when the member finishes at least one clip that passes the duration and face gates, even if the daily or weekly cap then pays 0. Missing an Eastern day resets the streak to 1 on the next qualifying clip. The 1.5× daily cap applies on day 7 and later while the streak stays active.
 
-Clip pay is applied first against the remaining daily and weekly room. The streak milestone is applied next against whatever room is left. All proof-clip ZA that day (clip + live bonus + streak bonus) counts toward both caps.
+Clip pay is applied first against the remaining daily and weekly room. The streak milestone is applied next against whatever room is left. All proof-clip ZAB that day (clip + live bonus + streak bonus) counts toward both caps.
 
-Blank, dark, or lens-covered recordings fail the 70% face-cover gate and earn 0 ZA. They do not advance the streak.
+Blank, dark, or lens-covered recordings fail the 70% face-cover gate and earn 0 ZAB. They do not advance the streak.
 
 ## Firestore schema (Phase 1)
 
@@ -61,8 +61,8 @@ Phase 1 `recordClaim` writes the clip, the pending claim, and the counters in **
 
 - One claim doc per clip id. A retry returns the stored amount and credits nothing extra.
 - Daily and weekly counters only move up, and only with a matching claim in the same batch (`getAfter` in rules).
-- Daily cap is 3.0 ZA, or 4.5 ZA when `getAfter(proveZaStreak/{uid}).streak >= 7`.
-- Weekly cap is 15.0 ZA.
+- Daily cap is 3.0 ZAB, or 4.5 ZAB when `getAfter(proveZaStreak/{uid}).streak >= 7`.
+- Weekly cap is 15.0 ZAB.
 - Claim `amount` is a tenth, ≥ 0, ≤ 4.5.
 - Clip `ms` is 0…12 h. Face ratio is 0…1. Frame counts are non-negative ints.
 - Rules cannot compute America/New_York. The client writes `day` / `week` strings; Phase 2 re-derives them from server time and rejects a mismatch.

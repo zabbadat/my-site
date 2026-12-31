@@ -183,13 +183,13 @@ check("page: OG sets save tutMs 0 for both paces; long sets save elapsed TUT; tu
   /record\.tutMs = pushMode === "long" && window\.ZabbadatSession \? Math\.round\(window\.ZabbadatSession\.tutToAdd\(pushMode, ms, doneTut\)\) : 0;/.test(html)
   && /awardZab\("pushups", id\), record\.tutMs > 0 \? awardZab\("tut", id\)/.test(html)
   && (html.match(/awardZab\("tut", id\)/g) || []).length === 1
-  && /Estimated ZA/.test(html));
+  && /Estimated ZAB/.test(html));
 check("page: knees stance is gone, Regular level name, challenge hides the pace toggle, fullscreen keeps the guide",
   !/slowStanceKneesBtn|allowKnees|stance === "knees"/.test(html + fs.readFileSync(path.join(__dirname, "..", "push-slow.js"), "utf8"))
   && /Regular · 5 reps/.test(html) && /#pushPaceToggle\[hidden\]/.test(html)
   && /#camWrap\.cam-fs #slowPaceGuide/.test(html) && /pushTargetBeforeSlow/.test(html)
   && /CAM_NOTE_FRONT/.test(html) && /Whole body in frame, from the side/.test(html)
-  && /ZA " \+ zabRound\(tk\.credited\) \+ "\."/.test(html) && /track\.clientHeight/.test(html));
+  && /ZAB " \+ zabRound\(tk\.credited\) \+ "\."/.test(html) && /track\.clientHeight/.test(html));
 check("same mode, same ZA: OG slow preview uses reps only; long slow uses elapsed TUT like standard long",
   Slow.zaPreview(5, 0).credited === 0.5 && SS.tutToAdd("sets", 90000, 40000) === 40000 && SS.tutToAdd("long", 90000, 40000) === 90000);
 check("page: slow paint does not overwrite Target reps, and counted-rep notes are not replaced by pace cues",

@@ -77,7 +77,7 @@ check("Sunday 11:59 PM ET still belongs to the Monday-start week", R.weekKey(T("
   check("missing an Eastern day resets the streak to 1 and the daily cap to 3.0", miss.streak === 1 && miss.dayCap === 3 && miss.streakBonus === 0);
 }
 
-check("pill HTML uses honey-gold ZA and the gold ring", /za-gold/.test(R.pillHtml(R.compute(clip({ ms: 60000 }), fresh(), T("2026-12-21T17:00:00Z")))) && /zab-ring/.test(R.pillHtml(R.compute(clip({ ms: 60000 }), fresh(), T("2026-12-21T17:00:00Z")))));
+check("pill HTML uses uniform ZAB and the ring emblem", /ZAB/.test(R.pillHtml(R.compute(clip({ ms: 60000 }), fresh(), T("2026-12-21T17:00:00Z")))) && /zab-ring/.test(R.pillHtml(R.compute(clip({ ms: 60000 }), fresh(), T("2026-12-21T17:00:00Z")))) && !/za-gold/.test(R.pillHtml(R.compute(clip({ ms: 60000 }), fresh(), T("2026-12-21T17:00:00Z")))));
 check("pill explains a short clip", /30 seconds/.test(R.pillText(R.compute(clip({ ms: 12000 }), fresh(), T("2026-12-21T17:00:00Z")))));
 check("pill explains the face gate", /70%/.test(R.pillText(R.compute(clip({ coverFrames: 1, blanketFrames: 9 }), fresh(), T("2026-12-21T17:00:00Z")))));
 check("ledger helper uses tenths and source proveClip", (() => { const e = R.buildLedgerEarn("u1", "clipabcd", 1.5); return e && e.id === "proveClip-clipabcd" && e.tx.amount === 1.5 && e.tx.source === "proveClip" && ZC.isZab(e.tx.amount); })());

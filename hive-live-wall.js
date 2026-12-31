@@ -57,7 +57,7 @@
   var PROMO_VIDEO_SRC = "/promo/zabbadat-hero-promo.mp4";
   var PROMO_PLAYLIST = [
     { type: "spot", id: "live-hive", kicker: "Live from the Hive", title: "Live from the Hive", line: "Brand up, face down. Go live, get seen without being seen, and grow your hive.", href: "/prove.html", cta: "Go live", pic: "/zd-square.png" },
-    { type: "spot", id: "steps", kicker: "Health equity", title: "Move. Breathe. Walk 10,000 Steps.", line: "Health equity you can train, wellness you can score. Earn ZA and rank up.", href: "#playEarn10k", cta: "Walk 10,000 steps", pic: "/zd-square.png" },
+    { type: "spot", id: "steps", kicker: "Health equity", title: "Move. Breathe. Walk 10,000 Steps.", line: "Health equity you can train, wellness you can score. Earn ZAB and rank up.", href: "#playEarn10k", cta: "Walk 10,000 steps", pic: "/zd-square.png" },
     { type: "spot", id: "za-honey", kicker: "Za Honey", title: "Za Honey", line: "All natural, local. Gold Za periodic tile with the ZD mark.", href: "#za-honey", cta: "See Za Honey", pic: "/za-honey-tile.png", logo: "/za-honey-logo.png" },
     { type: "spot", id: "prove", kicker: "Prove Any Action", title: "Prove Any Action", line: "Face-covered camera proof clips & live relays. Track and promote your movement.", href: "/prove", cta: "Prove it", pic: "/zd-square.png" },
     { type: "spot", id: "slot", kicker: "Hive schedule", title: "Schedule a 10-Minute Live Slot", line: "Claim your live window on the homepage stage and build your brand.", href: "#hiveSlots", cta: "Schedule slot", pic: "/zd-square.png" }

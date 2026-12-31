@@ -1,4 +1,4 @@
-/* Zabba Washer Battle: per-player Zab wagers forming ONE combined pot (1v1 rooms and 2v2 arenas).
+/* Zabba Washer Battle: per-player ZAB wagers forming ONE combined pot (1v1 rooms and 2v2 arenas).
  * Flow: every seated player enters their OWN amount, taps Submit, then Confirm: the amount is written once to their seat (seat.wager,
  * integer >= 0, 0 = no wager) and is FINAL (rules deny any second write; submit() refuses it too). Once every seat of a FULL room has
  * locked in and the total is above 0, each player taps "Agree to the pot": seat.agreed = the pot total they agreed to (a yes/no on fixed
@@ -8,8 +8,8 @@
  * player who leaves before the pot forms simply takes their seat (and its locked amount) away.
  * Payout (decided from the room/arena doc with the shared decide(), idempotent, exactly the existing guard pattern): the winner of a 1v1 takes
  * the whole pot; the winning team of a 2v2 splits it equally (in tenths; an odd tenth goes to the winning team's lowest seat). Ties, everyone out, a match
- * that never starts, a room abandoned before the start = every player gets their own amount back. No Zab is created or destroyed.
- * Label: the wager currency in this flow is always written "Zab" (capital Z, lowercase a, b) followed by the ring icon, then the number.
+ * that never starts, a room abandoned before the start = every player gets their own amount back. No ZAB is created or destroyed.
+ * Label: the wager currency in this flow is always written "ZAB" followed by the ring icon, then the number.
  * Every wager string goes through html()/set() so the ring is placed after the word and never before it.
  * Browser: window.ZabbaWasherPot. Node: require("./washers-pot.js").
  */
@@ -17,8 +17,8 @@
   const NODE = typeof module !== "undefined" && !!module.exports;
   const WB = NODE ? require("./washers-battle.js") : root && root.ZabbaWasherBattle, AR = NODE ? require("./washers-arena.js") : root && root.ZabbaArena,
     BR = NODE ? require("./battle-rooms.js") : root && root.ZabbaBattles,
-    ZC = NODE ? require("./zab-currency.js") : root && root.ZabCurrency; // wagers are Zab in tenths, like balances
-  const WORD = "Zab", MIN_WAGER = 0.1, MAX_WAGER = 1000000000, MAX_GAME_MS = 4 * 3600000;
+    ZC = NODE ? require("./zab-currency.js") : root && root.ZabCurrency; // wagers are ZAB in tenths, like balances
+  const WORD = "ZAB", MIN_WAGER = 0.1, MAX_WAGER = 1000000000, MAX_GAME_MS = 4 * 3600000;
   const COL = { room: "washersBattles", arena: "washersArenas" }, GAME = { room: "washers", arena: "arena" };
   const isInt = (v) => typeof v === "number" && Number.isInteger(v);
   const err = (status, message) => Object.assign(new Error(message), { status });
@@ -26,11 +26,11 @@
   const RING = '<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>';
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const num = (n) => (typeof n === "number" && isFinite(n) ? ZC.fmtZab(n) : esc(n));
-  const labelHtml = () => '<span class="zab zab-wager"><span class="za-gold">ZA</span>' + RING + "</span>";
-  const amountHtml = (n) => '<span class="zab zab-wager"><span class="za-gold">ZA</span>' + RING + " " + num(n) + "</span>";
+  const labelHtml = () => '<span class="zab zab-wager">ZAB' + RING + "</span>";
+  const amountHtml = (n) => '<span class="zab zab-wager">ZAB' + RING + " " + num(n) + "</span>";
   const amountText = (n) => WORD + " " + (typeof n === "number" ? ZC.fmtZab(n) : n);
-  // any wager text -> safe HTML: "Zab 50" / "Zab +50" become word + ring + number, a lone "Zab" becomes word + ring
-  const html = (s) => esc(s).replace(/\bZab\b(?: (\+?\d[\d,]*(?:\.\d)?))?/g, (m, n) => (n ? amountHtml(n) : labelHtml()));
+  // any wager text -> safe HTML: "ZAB 50" / "ZAB +50" become word + ring + number, a lone "ZAB" becomes word + ring
+  const html = (s) => esc(s).replace(/\bZAB\b(?: (\+?\d[\d,]*(?:\.\d)?))?/g, (m, n) => (n ? amountHtml(n) : labelHtml()));
   function set(el, text) { if (el) el.innerHTML = html(text); return el; }
   // ---- seats / summary (works on a 1v1 room: players, and a 2v2 arena: seats) ----
   const seatsOf = (r) => (r && (r.seats || r.players)) || {};
@@ -50,15 +50,15 @@
   }
   // ---- validation (client checks mirror the rules; the rules are what bind) ----
   const validWager = (n) => ZC.isZab(n) && n <= MAX_WAGER && (n === 0 || n >= MIN_WAGER);
-  const wagerError = (n) => (!ZC.isZab(n) ? "Enter an amount of Zab in steps of 0.1, or 0 for no wager." : n > MAX_WAGER ? "Maximum wager is " + amountText(MAX_WAGER) + "." : "");
+  const wagerError = (n) => (!ZC.isZab(n) ? "Enter an amount of ZAB in steps of 0.1, or 0 for no wager." : n > MAX_WAGER ? "Maximum wager is " + amountText(MAX_WAGER) + "." : "");
   function submitError(r, uid, n, balance) {
     const s = seatsOf(r)[uid];
     if (!r) return "No room with that code.";
     if (!s) return "Join the room first.";
     if (r.status !== "waiting" || r.startAt != null) return "Wagers close when the countdown starts.";
     if (hasWager(s)) return "Your wager is already final.";
-    if (!validWager(n)) return wagerError(n) || "Enter an amount of Zab in steps of 0.1, or 0 for no wager.";
-    if (ZC && ZC.isZab(balance) && n > balance) return "Not enough Zab: you have " + ZC.fmtZab(balance) + ", the wager is " + ZC.fmtZab(n) + ".";
+    if (!validWager(n)) return wagerError(n) || "Enter an amount of ZAB in steps of 0.1, or 0 for no wager.";
+    if (ZC && ZC.isZab(balance) && n > balance) return "Not enough ZAB: you have " + ZC.fmtZab(balance) + ", the wager is " + ZC.fmtZab(n) + ".";
     return "";
   }
   function agreeError(r, uid) {
@@ -111,7 +111,7 @@
         const balOf = (u) => (u && ZC.isZab(u.zabBalance) ? ZC.roundZab(u.zabBalance) : 0);
         const short = seatIds.findIndex((u, i) => { const a = S[u].wager, b = balOf(users[i]); return a > b; });
         if (short >= 0) { const mine = seatIds[short] === uid, b = balOf(users[short]);
-          throw err(402, mine ? "Not enough Zab: you have " + ZC.fmtZab(b) + ", your wager is " + ZC.fmtZab(S[uid].wager) + ". Nobody was charged." : "Another player doesn't have enough Zab for this pot. Nobody was charged."); }
+          throw err(402, mine ? "Not enough ZAB: you have " + ZC.fmtZab(b) + ", your wager is " + ZC.fmtZab(S[uid].wager) + ". Nobody was charged." : "Another player doesn't have enough ZAB for this pot. Nobody was charged."); }
         if (prior.some(Boolean)) throw err(409, "Wager ledger already has an entry for this room.");
         const players = {}; seatIds.forEach((u) => { players[u] = { amount: S[u].wager, at: fs.ts() }; });
         seatIds.forEach((u, i) => { const a = S[u].wager; if (a <= 0) return; const bal = balOf(users[i]);          t.update(["users", u], { zabBalance: ZC.roundZab(bal - a), lastTxId: txId, updatedAt: fs.ts() });
@@ -148,8 +148,8 @@
     if (!w || !w.pot) return "";
     if (w.status === "open") return "Pot formed: " + amountText(w.total) + ", held until the match ends.";
     if (w.status === "paid") { const got = w.paid && w.paid[uid]; const won = Array.isArray(w.winners) && w.winners.indexOf(uid) >= 0;
-      return won ? "You won Zab +" + ZC.fmtZab(got || 0) + " from the pot of " + amountText(w.total) + "." : "Your side lost its Zab wager (" + amountText((w.players[uid] && w.players[uid].amount) || 0) + ")."; }
-    return "Wager refunded: Zab +" + ZC.fmtZab((w.players && w.players[uid] && w.players[uid].amount) || 0) + ".";  }
+      return won ? "You won ZAB +" + ZC.fmtZab(got || 0) + " from the pot of " + amountText(w.total) + "." : "Your side lost its ZAB wager (" + amountText((w.players[uid] && w.players[uid].amount) || 0) + ")."; }
+    return "Wager refunded: ZAB +" + ZC.fmtZab((w.players && w.players[uid] && w.players[uid].amount) || 0) + ".";  }
   const api = { WORD, MIN_WAGER, MAX_WAGER, MAX_GAME_MS, COL, GAME, RING, esc, labelHtml, amountHtml, amountText, html, set, seatsOf, seatField, kindOf, sizeOf, hasWager, summary, validWager,
     wagerError, submitError, agreeError, submit, agree, covers, canStart, split, potKey, formPot, outcome, plan, resultText };
   if (NODE) module.exports = api;
