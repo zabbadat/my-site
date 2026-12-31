@@ -981,6 +981,45 @@ body.arcade-live{padding-top:calc(env(safe-area-inset-top,0px) + 5.6rem)}
 #camWrap.cam-fs video,#camWrap:fullscreen video,#camWrap:-webkit-full-screen video{
   position:absolute;inset:0
 }
+#plankWrap.cam-fs #plankStage,#sqWrap.cam-fs #sqStage,#coolingWrap.cam-fs #coolingStage,#camWrap.cam-fs #camStage{
+  min-height:12rem
+}
+#plankWrap.cam-fs video,#sqWrap.cam-fs video,#coolingWrap.cam-fs #coolingVid{
+  min-height:12rem
+}
+@media (orientation:landscape) and (max-height:500px){
+  #plankWrap.cam-fs,#sqWrap.cam-fs,#coolingWrap.cam-fs,#camWrap.cam-fs,#camWrap:fullscreen{
+    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(15.5rem,20.5rem);
+    grid-template-rows:auto minmax(10rem,1fr);align-items:stretch;overflow:hidden
+  }
+  #plankWrap.cam-fs .arcade-strip,#sqWrap.cam-fs .arcade-strip,#camWrap.cam-fs .arcade-strip,#camWrap:fullscreen .arcade-strip{
+    grid-column:1;grid-row:1
+  }
+  #plankWrap.cam-fs #plankStage,#sqWrap.cam-fs #sqStage,#coolingWrap.cam-fs #coolingStage,#camWrap.cam-fs #camStage,#camWrap:fullscreen #camStage{
+    grid-column:1;grid-row:2;min-height:10rem;position:relative
+  }
+  #coolingWrap.cam-fs #coolingStage{grid-row:1 / -1}
+  #plankWrap.cam-fs > .cam-fs-bottom,#sqWrap.cam-fs > .cam-fs-bottom,#coolingWrap.cam-fs > .cam-fs-bottom,#camWrap.cam-fs > .cam-fs-bottom,#camWrap:fullscreen > .cam-fs-bottom{
+    grid-column:2;grid-row:1 / -1;overflow:auto;max-height:100dvh;align-self:stretch;gap:.25rem;padding:.3rem .45rem .35rem;padding-top:2.5rem
+  }
+  #plankWrap.cam-fs .cam-fs-bottom #plankMsg,#plankWrap.cam-fs .cam-fs-bottom #plankStatus,#plankWrap.cam-fs .cam-fs-bottom #plankSidePrompt{
+    padding:.2rem .4rem;font-size:.82rem!important
+  }
+  #plankWrap.cam-fs .arcade-strip > .cam-fs-exit,#sqWrap.cam-fs .arcade-strip > .cam-fs-exit{
+    position:absolute;right:calc(8px + env(safe-area-inset-right,0px));top:calc(.35rem + env(safe-area-inset-top,0px))
+  }
+  .cam-fs .cam-fs-bottom select{min-height:36px}
+  .cam-fs .cam-fs-bottom [data-wl-cam-hint]{font-size:.72rem;line-height:1.25}
+  #coolingWrap.cam-fs .cam-fs-bottom .cooling-cam-ring-wrap,
+  #coolingWrap.cam-fs .cam-fs-bottom .cooling-cam-ring-wrap>svg{width:88px;height:88px}
+  #coolingWrap.cam-fs .cam-fs-bottom{padding-top:.35rem}
+  #plankWrap.cam-fs video,#sqWrap.cam-fs video,#coolingWrap.cam-fs #coolingVid,#camWrap.cam-fs video{
+    min-height:10rem;height:100%
+  }
+  #plankWrap.cam-fs > .cam-fs-exit,#sqWrap.cam-fs > .cam-fs-exit{
+    right:calc(8px + env(safe-area-inset-right,0px));max-width:calc(100% - 16px)
+  }
+}
 /* Gyatt Squats camera: same full-screen column as the plank camera (HUD on top, video, End set bottom-left) */
 #sqWrap.cam-fs{position:fixed!important;inset:0;z-index:9999;max-width:none!important;width:100%;height:100%;margin:0!important;background:#000;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
 #sqWrap.cam-fs .arcade-strip{flex:0 0 auto;border-radius:0;padding-top:calc(.45rem + env(safe-area-inset-top,0px))}
@@ -988,7 +1027,9 @@ body.arcade-live{padding-top:calc(env(safe-area-inset-top,0px) + 5.6rem)}
 #sqWrap.cam-fs video{flex:1 1 auto;width:100%;height:100%;min-height:0;object-fit:contain;border-radius:0!important}
 #tbCamWrap.cam-fs{padding-top:env(safe-area-inset-top,0px)}
 .cam-fs-exit{display:none}
-.cam-fs > .cam-fs-exit{display:block;position:absolute;right:calc(8px + env(safe-area-inset-right,0px));top:calc(.4rem + env(safe-area-inset-top,0px));bottom:auto;z-index:12;padding:.35rem .6rem;font-size:.85rem}
+.cam-fs > .cam-fs-exit,.cam-fs .arcade-strip > .cam-fs-exit{display:block;position:absolute;right:calc(8px + env(safe-area-inset-right,0px));top:calc(.4rem + env(safe-area-inset-top,0px));bottom:auto;z-index:12;padding:.35rem .6rem;font-size:.85rem}
+.cam-fs .arcade-strip{position:relative}
+.cam-fs .arcade-strip > .cam-fs-exit{position:absolute}
 /* Record & Share: arm before the camera starts; recording runs while the exercise is full screen */
 .rec-btn{display:inline-flex;align-items:center;gap:.45rem}
 .rec-btn[hidden],.row:has(> #tbCam[hidden]) > .rec-btn[data-rec="tbCamWrap"]{display:none!important}
@@ -6732,7 +6773,7 @@ function camFs(id, on) {
   try {
     const w = (id === "tbCamWrap" && $("tbLobby")) ? $("tbLobby") : $(id); if (!w || !w.classList) return;
     if (!on && id === "camWrap") camExitFs(); else w.classList.toggle("cam-fs", !!on);
-    if (on && id !== "camWrap" && w.querySelector && !w.querySelector(".cam-fs-exit")) { const b = document.createElement("button"); b.type = "button"; b.className = "btn ghost cam-fs-exit"; b.textContent = "Exit full screen"; b.onclick = () => camFs(id, false); w.appendChild(b); }
+    if (on && id !== "camWrap" && id !== "coolingWrap" && w.querySelector && !w.querySelector(".cam-fs-exit")) { const b = document.createElement("button"); b.type = "button"; b.className = "btn ghost cam-fs-exit"; b.textContent = "Exit full screen"; b.onclick = () => camFs(id, false); const hud = w.querySelector(".arcade-strip"); (hud || w).appendChild(b); }
     if (id === "camWrap") camFsLabel();
     if (typeof camFsStack === "function") camFsStack(id, !!on);
     if (id === "camWrap" && typeof layoutSlowGuide === "function") layoutSlowGuide();

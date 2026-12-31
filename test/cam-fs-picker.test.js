@@ -11,15 +11,20 @@ function overlap(a, b, gap) {
 function contains(a, b) {
   return a && b && a.left <= b.left + 1 && a.top <= b.top + 1 && a.right >= b.right - 1 && a.bottom >= b.bottom - 1;
 }
-function pairHits(items) {
+function related(nodes, a, b) {
+  const na = nodes && nodes[a], nb = nodes && nodes[b];
+  return !!(na && nb && (na === nb || na.contains(nb) || nb.contains(na)));
+}
+function pairHits(items, kin) {
   const hits = [];
   const names = Object.keys(items);
   for (let i = 0; i < names.length; i++) {
     for (let j = i + 1; j < names.length; j++) {
       const a = items[names[i]], b = items[names[j]];
       if (!a || !b) continue;
-      if (contains(a, b) || contains(b, a)) continue;
-      if (overlap(a, b, 1)) hits.push(names[i] + " x " + names[j]);
+      const key = names[i] + "|" + names[j], key2 = names[j] + "|" + names[i];
+      if (kin && (kin[key] || kin[key2]) && (contains(a, b) || contains(b, a))) continue;
+      if (overlap(a, b, 1) || contains(a, b) || contains(b, a)) hits.push(names[i] + " x " + names[j]);
     }
   }
   return hits;
@@ -85,7 +90,7 @@ async function browser() {
   ];
   try {
     for (const camCount of [1, 2, 3]) {
-    for (const vp of [{ w: 390, h: 844, name: "390" }, { w: 1280, h: 800, name: "1280" }]) {
+    for (const vp of [{ w: 390, h: 844, name: "390" }, { w: 1280, h: 800, name: "1280" }, { w: 844, h: 390, name: "844x390" }]) {
       const c = await b.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: vp.w < 700, hasTouch: vp.w < 700 });
       await c.addInitScript((list) => {
         const devices = list.map((d) => ({ ...d, groupId: "g", toJSON() { return this; } }));
@@ -97,16 +102,22 @@ async function browser() {
       for (const wrap of wraps) {
         await p.goto("http://127.0.0.1:" + port + "/" + wrap.hash, { waitUntil: "domcontentloaded" });
         await p.waitForTimeout(900);
+        if (wrap.id === "coolingWrap") {
+          await p.evaluate(() => {
+            if (window.ZabCoolingHost) {
+              window.ZabCoolingHost.user = () => ({ uid: "layout-test" });
+              window.ZabCoolingHost.requireSignIn = () => true;
+            }
+          });
+          await p.click("#coolingCamBtn");
+          await p.waitForTimeout(800);
+        }
         await p.evaluate((cfg) => {
           const el = document.getElementById(cfg.id);
-          if (el) { el.hidden = false; el.removeAttribute("hidden"); el.classList.add("cam-fs"); }
-          if (cfg.id === "coolingWrap") {
-            const stop = document.getElementById("coolingCamStopBtn");
-            if (stop) { stop.hidden = false; stop.removeAttribute("hidden"); }
-            const cue = document.getElementById("coolingCamCue");
-            if (cue) { cue.hidden = false; cue.removeAttribute("hidden"); }
+          if (cfg.id !== "coolingWrap") {
+            if (el) { el.hidden = false; el.removeAttribute("hidden"); }
+            if (typeof window.camFs === "function") window.camFs(cfg.id, true);
           }
-          if (typeof window.camFs === "function") window.camFs(cfg.id, true);
           if (cfg.id === "plankWrap") {
             const msg = document.getElementById("plankMsg");
             if (msg) msg.textContent = "Get into plank";
@@ -187,8 +198,36 @@ async function browser() {
             indText: (host && host.querySelector("[data-wl-cam-ind]") || {}).textContent || "",
             hostDisplay: host ? getComputedStyle(host).display : "",
             wrapFs: !!(wrapEl && wrapEl.classList.contains("cam-fs")),
+            stacked: !!(wrapEl && wrapEl.querySelector(":scope > .cam-fs-bottom")),
+            videoH: (() => { const v = document.getElementById(cfg.vid); return v ? v.getBoundingClientRect().height : 0; })(),
+            hintBottom: (() => { const h = host && host.querySelector("[data-wl-cam-hint]"); return h ? h.getBoundingClientRect().bottom : 0; })(),
+            viewH: window.innerHeight,
             endTop: (document.getElementById(cfg.end) || {}).getBoundingClientRect ? document.getElementById(cfg.end).getBoundingClientRect().top : 0,
-            goTop: (document.querySelector('[data-wl="' + cfg.id + '"] [data-wl-go]') || { getBoundingClientRect: () => ({ top: 0 }) }).getBoundingClientRect().top
+            goTop: (document.querySelector('[data-wl="' + cfg.id + '"] [data-wl-go]') || { getBoundingClientRect: () => ({ top: 0 }) }).getBoundingClientRect().top,
+            kin: (() => {
+              const els = {
+                go: document.querySelector('[data-wl="' + cfg.id + '"] [data-wl-go]'),
+                end: document.getElementById(cfg.end),
+                exit: wrapEl && wrapEl.querySelector(".cam-fs-exit"),
+                cue: document.getElementById("coolingCamCue"),
+                ring: document.getElementById("coolingCamRing"),
+                plankMsg: document.getElementById("plankMsg"),
+                plankStatus: document.getElementById("plankStatus"),
+                plankCue: document.getElementById("plankSidePrompt"),
+                hud, timer: document.getElementById(cfg.id === "plankWrap" ? "plankHudClock" : cfg.id === "camWrap" ? "camHudClock" : cfg.id === "sqWrap" ? "sqHudTut" : "coolingCamClock"),
+                host, quality: host && host.querySelector("[data-wl-quality]"),
+                pick: host && host.querySelector("[data-wl-cam-pick]"),
+                ind: host && host.querySelector("[data-wl-cam-ind]"),
+                hint: host && host.querySelector("[data-wl-cam-hint]")
+              };
+              const kin = {};
+              const names = Object.keys(els);
+              for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+                const a = els[names[i]], b = els[names[j]];
+                if (a && b && (a === b || a.contains(b) || b.contains(a))) kin[names[i] + "|" + names[j]] = true;
+              }
+              return kin;
+            })()
           };
         }, wrap);
         const hits = pairHits({
@@ -200,12 +239,12 @@ async function browser() {
           plankCue: wrap.id === "plankWrap" ? lay.plankCue : null,
           hud: lay.hud, timer: lay.timer, logo: lay.logo,
           host: lay.host, quality: lay.quality, pick: lay.pick, ind: lay.ind, hint: lay.hint
-        });
+        }, lay.kin);
         const pickOk = camCount === 1 ? lay.pickHidden || !lay.pick : !!lay.pick;
         const sideBySide = !lay.go || !lay.end || Math.abs(lay.endTop - lay.goTop) < 28;
         check("browser " + camCount + "cam " + vp.name + " " + wrap.id + " fullscreen picker is visible and clear of controls",
-          lay.wrapFs && lay.hostInWrap && lay.hostDisplay !== "none" && !!lay.quality && !!lay.host && pickOk && sideBySide
-          && lay.indText === "720p · Face cover active" && hits.length === 0,
+          lay.wrapFs && lay.stacked && lay.hostInWrap && lay.hostDisplay !== "none" && !!lay.quality && !!lay.host && pickOk && sideBySide
+          && lay.videoH >= 160 && lay.hintBottom <= lay.viewH + 1 && lay.indText === "720p · Face cover active" && hits.length === 0,
           JSON.stringify({ hits, lay }));
       }
 
@@ -266,14 +305,32 @@ async function browser() {
             pick: box(host && host.querySelector("[data-wl-cam-pick]")),
             hint: box(host && host.querySelector("[data-wl-cam-hint]")),
             msgText: document.getElementById("plankMsg").textContent,
-            statusText: document.getElementById("plankStatus").textContent
+            statusText: document.getElementById("plankStatus").textContent,
+            kin: (() => {
+              const els = {
+                msg: document.getElementById("plankMsg"), status: document.getElementById("plankStatus"),
+                cue: document.getElementById("plankSidePrompt"), end: document.getElementById("plankEndBtn"),
+                go: document.querySelector('[data-wl="plankWrap"] [data-wl-go]'),
+                exit: document.querySelector("#plankWrap .cam-fs-exit"),
+                hud: document.getElementById("plankHud"), timer: document.getElementById("plankHudClock"),
+                host, quality: host && host.querySelector("[data-wl-quality]"),
+                pick: host && host.querySelector("[data-wl-cam-pick]"), hint: host && host.querySelector("[data-wl-cam-hint]")
+              };
+              const kin = {};
+              const names = Object.keys(els);
+              for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+                const a = els[names[i]], b = els[names[j]];
+                if (a && b && (a.contains(b) || b.contains(a))) kin[names[i] + "|" + names[j]] = true;
+              }
+              return kin;
+            })()
           };
         });
         const stateHits = pairHits({
           msg: stLay.msg, status: stLay.status, cue: stLay.cue, end: stLay.end, go: stLay.go,
           exit: stLay.exit, hud: stLay.hud, timer: stLay.timer, logo: stLay.logo,
           host: stLay.host, quality: stLay.quality, pick: stLay.pick, hint: stLay.hint
-        });
+        }, stLay.kin);
         check("browser " + camCount + "cam " + vp.name + " plank " + state.name + " messages stay clear of controls",
           stLay.msgText === state.msg && stLay.statusText === state.status && stateHits.length === 0,
           JSON.stringify({ stateHits, stLay }));
@@ -355,7 +412,24 @@ async function browser() {
             plankStatus: box(document.getElementById("plankStatus")),
             plankCue: box(document.getElementById("plankSidePrompt")),
             coolCue: box(document.getElementById("coolingCamCue")),
-            fs: document.getElementById(cfg.id).classList.contains("cam-fs")
+            fs: document.getElementById(cfg.id).classList.contains("cam-fs"),
+            kin: (() => {
+              const els = {
+                host, quality: host && host.querySelector("[data-wl-quality]"),
+                pick: host && host.querySelector("[data-wl-cam-pick]"), hint: host && host.querySelector("[data-wl-cam-hint]"),
+                end: document.getElementById(cfg.end), go: document.querySelector('[data-wl="' + cfg.id + '"] [data-wl-go]'),
+                fsBtn: document.getElementById("camFsBtn"),
+                plankMsg: document.getElementById("plankMsg"), plankStatus: document.getElementById("plankStatus"),
+                plankCue: document.getElementById("plankSidePrompt"), coolCue: document.getElementById("coolingCamCue")
+              };
+              const kin = {};
+              const names = Object.keys(els);
+              for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+                const a = els[names[i]], b = els[names[j]];
+                if (a && b && (a.contains(b) || b.contains(a))) kin[names[i] + "|" + names[j]] = true;
+              }
+              return kin;
+            })()
           };
         }, inlineWrap);
         const inlineHits = pairHits({
@@ -366,7 +440,7 @@ async function browser() {
           plankStatus: inlineWrap.id === "plankWrap" ? row.plankStatus : null,
           plankCue: inlineWrap.id === "plankWrap" ? row.plankCue : null,
           coolCue: inlineWrap.id === "coolingWrap" ? row.coolCue : null
-        });
+        }, row.kin);
         check("browser " + camCount + "cam " + vp.name + " " + inlineWrap.id + " inline visible controls and messages do not overlap",
           !row.fs && !!row.host && !!row.hint && inlineHits.length === 0,
           JSON.stringify({ inlineHits, row }));

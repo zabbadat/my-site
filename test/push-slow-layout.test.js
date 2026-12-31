@@ -73,7 +73,8 @@ async function browser() {
           await p.evaluate(({ mode, cue, paused }) => {
             const wrap = document.getElementById("camWrap");
             wrap.hidden = false; wrap.removeAttribute("hidden");
-            wrap.classList.toggle("cam-fs", mode === "fs");
+            if (typeof window.camFs === "function") window.camFs("camWrap", mode === "fs");
+            else wrap.classList.toggle("cam-fs", mode === "fs");
             const guide = document.getElementById("slowPaceGuide");
             guide.hidden = false; guide.removeAttribute("hidden");
             document.getElementById("slowPaceCue").textContent = cue;
