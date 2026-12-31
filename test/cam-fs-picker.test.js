@@ -63,6 +63,19 @@ async function browser() {
             if (cue) { cue.hidden = false; cue.removeAttribute("hidden"); }
           }
           if (typeof window.camFs === "function") window.camFs(cfg.id, true);
+          if (cfg.id === "plankWrap") {
+            const msg = document.getElementById("plankMsg");
+            if (msg) msg.textContent = "Get into plank";
+            const st = document.getElementById("plankStatus");
+            if (st) st.textContent = "Clock starts on a proper plank.";
+            const cue = document.getElementById("plankSidePrompt");
+            if (cue) { cue.hidden = false; cue.removeAttribute("hidden"); cue.textContent = "Turn your phone to the side for optimal framing."; }
+            if (!el.querySelector(".cam-fs-exit")) {
+              const b = document.createElement("button");
+              b.type = "button"; b.className = "btn ghost cam-fs-exit"; b.textContent = "Exit full screen";
+              el.appendChild(b);
+            }
+          }
           if (window.ZabWorkoutLive && window.ZabWorkoutLive.paintDock) window.ZabWorkoutLive.paintDock(cfg.id);
         }, wrap);
         await p.waitForTimeout(600);
@@ -80,6 +93,7 @@ async function browser() {
           return {
             hostInWrap: !!(wrapEl && host && wrapEl.contains(host)),
             quality: box(host && host.querySelector("[data-wl-quality]")),
+            pick: box(host && host.querySelector("[data-wl-cam-pick]")),
             ind: box(host && host.querySelector("[data-wl-cam-ind]")),
             hint: box(host && host.querySelector("[data-wl-cam-hint]")),
             host: box(host),
@@ -88,18 +102,31 @@ async function browser() {
             fsBtn: box(document.getElementById("camFsBtn")),
             exit: box(wrapEl && wrapEl.querySelector(".cam-fs-exit")),
             cue: box(document.getElementById("coolingCamCue")),
+            plankMsg: box(document.getElementById("plankMsg")),
+            plankStatus: box(document.getElementById("plankStatus")),
+            plankCue: box(document.getElementById("plankSidePrompt")),
             indText: (host && host.querySelector("[data-wl-cam-ind]") || {}).textContent || "",
             hostDisplay: host ? getComputedStyle(host).display : "",
             wrapFs: !!(wrapEl && wrapEl.classList.contains("cam-fs"))
           };
         }, wrap);
         const hits = [];
-        const controls = { go: lay.go, end: lay.end, fsBtn: wrap.id === "camWrap" ? null : lay.fsBtn, exit: lay.exit, cue: wrap.id === "coolingWrap" ? lay.cue : null };
+        const controls = {
+          go: lay.go, end: lay.end, fsBtn: wrap.id === "camWrap" ? null : lay.fsBtn, exit: lay.exit,
+          cue: wrap.id === "coolingWrap" ? lay.cue : null,
+          plankMsg: wrap.id === "plankWrap" ? lay.plankMsg : null,
+          plankStatus: wrap.id === "plankWrap" ? lay.plankStatus : null,
+          plankCue: wrap.id === "plankWrap" ? lay.plankCue : null
+        };
+        const pickerBits = { host: lay.host, quality: lay.quality, pick: lay.pick, hint: lay.hint };
         for (const [name, rect] of Object.entries(controls)) {
-          if (overlap(lay.host, rect, 1) || overlap(lay.quality, rect, 1) || overlap(lay.hint, rect, 1)) hits.push(name);
+          for (const [bit, prect] of Object.entries(pickerBits)) {
+            if (overlap(prect, rect, 1)) hits.push(name + " x " + bit);
+          }
         }
         if (lay.go && lay.fsBtn && overlap(lay.go, lay.fsBtn, 1)) hits.push("go x fsBtn");
         if (lay.go && lay.exit && overlap(lay.go, lay.exit, 1)) hits.push("go x exit");
+        if (lay.exit && lay.plankCue && overlap(lay.exit, lay.plankCue, 1)) hits.push("exit x plankCue");
         check("browser " + vp.name + " " + wrap.id + " fullscreen picker is visible and clear of controls",
           lay.wrapFs && lay.hostInWrap && lay.hostDisplay !== "none" && !!lay.quality && !!lay.host
           && lay.indText === "720p · Face cover active" && hits.length === 0,
@@ -133,6 +160,61 @@ async function browser() {
       check("browser " + vp.name + " push inline Go live does not cover Full screen or End set",
         !!inline.go && !!inline.fsBtn && !overlap(inline.go, inline.fsBtn, 1) && !overlap(inline.go, inline.end, 1),
         JSON.stringify(inline));
+
+      for (const inlineWrap of [
+        { id: "plankWrap", hash: "#plank", end: "plankEndBtn" },
+        { id: "sqWrap", hash: "#squats", end: "sqEndBtn" }
+      ]) {
+        await p.goto("http://127.0.0.1:" + port + "/" + inlineWrap.hash, { waitUntil: "domcontentloaded" });
+        await p.waitForTimeout(800);
+        await p.evaluate((cfg) => {
+          const el = document.getElementById(cfg.id);
+          if (el) { el.hidden = false; el.removeAttribute("hidden"); }
+          if (typeof window.camFs === "function") { window.camFs(cfg.id, true); window.camFs(cfg.id, false); }
+          if (el) el.classList.remove("cam-fs");
+          if (cfg.id === "plankWrap") {
+            const msg = document.getElementById("plankMsg");
+            if (msg) msg.textContent = "Get into plank";
+            const st = document.getElementById("plankStatus");
+            if (st) st.textContent = "Clock starts on a proper plank.";
+          }
+          if (window.ZabWorkoutLive && window.ZabWorkoutLive.paintDock) window.ZabWorkoutLive.paintDock(cfg.id);
+        }, inlineWrap);
+        await p.waitForTimeout(500);
+        const row = await p.evaluate((cfg) => {
+          const box = (el) => {
+            if (!el || el.hidden) return null;
+            const s = getComputedStyle(el);
+            if (s.display === "none" || s.visibility === "hidden") return null;
+            const r = el.getBoundingClientRect();
+            if (r.width < 1 || r.height < 1) return null;
+            return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+          };
+          const host = document.querySelector('[data-wl-cam-host="' + cfg.id + '"]');
+          return {
+            host: box(host),
+            quality: box(host && host.querySelector("[data-wl-quality]")),
+            pick: box(host && host.querySelector("[data-wl-cam-pick]")),
+            hint: box(host && host.querySelector("[data-wl-cam-hint]")),
+            end: box(document.getElementById(cfg.end)),
+            go: box(document.querySelector('[data-wl="' + cfg.id + '"] [data-wl-go]')),
+            plankMsg: box(document.getElementById("plankMsg")),
+            plankStatus: box(document.getElementById("plankStatus")),
+            fs: document.getElementById(cfg.id).classList.contains("cam-fs")
+          };
+        }, inlineWrap);
+        const inlineHits = [];
+        const pickerBits = { host: row.host, quality: row.quality, pick: row.pick, hint: row.hint };
+        const texts = { end: row.end, go: row.go, plankMsg: inlineWrap.id === "plankWrap" ? row.plankMsg : null, plankStatus: inlineWrap.id === "plankWrap" ? row.plankStatus : null };
+        for (const [name, rect] of Object.entries(texts)) {
+          for (const [bit, prect] of Object.entries(pickerBits)) {
+            if (overlap(prect, rect, 1)) inlineHits.push(name + " x " + bit);
+          }
+        }
+        check("browser " + vp.name + " " + inlineWrap.id + " inline End set and Go live stay clear of the picker",
+          !row.fs && !!row.host && !!row.hint && inlineHits.length === 0,
+          JSON.stringify({ inlineHits, row }));
+      }
       await c.close();
     }
   } finally {

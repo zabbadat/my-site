@@ -513,19 +513,32 @@
       return fs === wrap;
     } catch (e) { return false; }
   }
+  function setPickerVar(wrap, name, value) {
+    try { if (wrap && wrap.style) wrap.style.setProperty(name, value); } catch (e) {}
+    try { if (doc.documentElement && doc.documentElement.style) doc.documentElement.style.setProperty(name, value); } catch (e2) {}
+  }
+  function clearPickerVar(wrap, name) {
+    try { if (wrap && wrap.style) wrap.style.removeProperty(name); } catch (e) {}
+    try { if (doc.documentElement && doc.documentElement.style) doc.documentElement.style.removeProperty(name); } catch (e2) {}
+  }
+  function hostHeight(host) {
+    try { return Math.ceil((host.getBoundingClientRect && host.getBoundingClientRect().height) || host.offsetHeight || 0); } catch (e) { return 0; }
+  }
   function syncFsPickerClearance(wrapId) {
     var wrap = $(wrapId), host = camBarHost(wrapId);
     if (!wrap || !wrap.style) return;
-    if (!host || host.hidden || !wrapIsFs(wrap)) {
-      try { wrap.style.removeProperty("--wl-fs-picker"); } catch (e) {}
-      try { if (doc.documentElement && doc.documentElement.style) doc.documentElement.style.removeProperty("--wl-fs-picker"); } catch (eHtml) {}
+    if (!host || host.hidden) {
+      clearPickerVar(wrap, "--wl-fs-picker");
+      clearPickerVar(wrap, "--wl-cam-picker");
       return;
     }
-    try {
-      var h = Math.ceil((host.getBoundingClientRect && host.getBoundingClientRect().height) || host.offsetHeight || 0);
-      wrap.style.setProperty("--wl-fs-picker", Math.max(0, h) + "px");
-      if (doc.documentElement && doc.documentElement.style) doc.documentElement.style.setProperty("--wl-fs-picker", Math.max(0, h) + "px");
-    } catch (e2) {}
+    var h = Math.max(0, hostHeight(host));
+    setPickerVar(wrap, "--wl-cam-picker", h + "px");
+    if (!wrapIsFs(wrap)) {
+      clearPickerVar(wrap, "--wl-fs-picker");
+      return;
+    }
+    setPickerVar(wrap, "--wl-fs-picker", h + "px");
   }
   function paintCamDock(dock) {
     if (!dock || !root.ZabStreamCam) return;
