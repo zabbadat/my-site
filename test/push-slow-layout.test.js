@@ -17,7 +17,7 @@ check("Slow TUT cues, science blurb, and unified ZA stay in place",
   && /id="slowTutScience">Time under tension is how long a muscle stays loaded\./.test(html)
   && !/Soviet|Russia|USSR/i.test(html)
   && !/Pona/i.test(html)
-  && /Slow push-ups earn the same ZA as the same workout at standard pace/.test(html));
+  && /Slow push-ups earn the same ZAB as the same workout at standard pace/.test(html));
 check("push-up heading and pace buttons use the owner names Push-Up TUTS, OG Push-Ups, and SloTUT",
   /<h2 class="push-brand">Push-Up <span class="tuts-brand">TUTS<\/span><\/h2>/.test(html)
   && /id="modeSetsBtn" aria-pressed="false">OG Push-Ups<\/button>/.test(html)

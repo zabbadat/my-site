@@ -49,7 +49,7 @@ check("five advertising slides carry the owner captions and Za Honey art",
   && H.PROMO_PLAYLIST[0].title === "Live from the Hive"
   && H.PROMO_PLAYLIST[0].line === "Brand up, face down. Go live, get seen without being seen, and grow your hive."
   && H.PROMO_PLAYLIST[1].title === "Move. Breathe. Walk 10,000 Steps."
-  && H.PROMO_PLAYLIST[1].line === "Health equity you can train, wellness you can score. Earn ZA and rank up."
+  && H.PROMO_PLAYLIST[1].line === "Health equity you can train, wellness you can score. Earn ZAB and rank up."
   && H.PROMO_PLAYLIST[2].title === "Za Honey"
   && H.PROMO_PLAYLIST[2].line === "All natural, local. Gold Za periodic tile with the ZD mark."
   && H.PROMO_PLAYLIST[2].pic === "/za-honey-tile.png" && H.PROMO_PLAYLIST[2].logo === "/za-honey-logo.png"

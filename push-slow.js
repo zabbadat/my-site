@@ -1,7 +1,7 @@
 /* Zabbadat slow TUT push-ups: optional pace inside the existing push-up set.
  * Camera only. Live cues follow the phase clock. A rep counts only after the
  * recorded path from leaving the top until lockout fits a full lower, hold, and press.
- * Tracking loss pauses every timer and awards no untracked time. ZA stays on the existing
+ * Tracking loss pauses every timer and awards no untracked time. ZAB stays on the existing
  * push-up and TUT rates (same balance). Default push-ups never load a different counter
  * unless this pace is selected. */
 (function (root) {
