@@ -113,8 +113,8 @@ async function browser() {
             if (overlap(lay.cue, rect, 1) || overlap(lay.guide, rect, 1) || overlap(lay.note, rect, 1) || overlap(lay.bar, rect, 1)) hits.push(name);
           }
           check("browser " + vp.name + " " + mode + " cue stays clear: " + cue,
-            (mode === "fs" || lay.indText === "720p · Face cover active") && hits.length === 0 && !!lay.cue && !!lay.bar,
-            JSON.stringify({ hits, cue: lay.cue, ind: lay.ind, dock: lay.dock, end: lay.end }));
+            lay.indText === "720p · Face cover active" && hits.length === 0 && !!lay.cue && !!lay.bar && !!lay.ind && !!lay.camBar,
+            JSON.stringify({ hits, cue: lay.cue, ind: lay.ind, dock: lay.dock, end: lay.end, camBar: lay.camBar }));
         }
         await c.close();
       }

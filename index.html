@@ -943,12 +943,12 @@ body.arcade-live{padding-top:calc(env(safe-area-inset-top,0px) + 5.6rem)}
 #plankWrap.cam-fs #plankStage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 /* Fullscreen plank: #plankMsg / #plankStatus live outside #plankWrap, so hoist them above the overlay. */
 body:has(#plankWrap.cam-fs) #plankMsg,body:has(#plankWrap:fullscreen) #plankMsg,body:has(#plankWrap:-webkit-full-screen) #plankMsg{
-  position:fixed;left:4%;right:4%;top:auto;bottom:calc(7.2rem + env(safe-area-inset-bottom,0px));z-index:10001;
+  position:fixed;left:4%;right:4%;top:auto;bottom:calc(var(--wl-fs-picker,0px) + 7.2rem + env(safe-area-inset-bottom,0px));z-index:10001;
   margin:0;text-align:center;color:#fff;background:rgba(16,24,22,.78);padding:.4rem .55rem;border-radius:8px;
   font-size:clamp(1rem,4.2vw,1.45rem)!important;line-height:1.25;pointer-events:none;
 }
 body:has(#plankWrap.cam-fs) #plankStatus,body:has(#plankWrap:fullscreen) #plankStatus,body:has(#plankWrap:-webkit-full-screen) #plankStatus{
-  position:fixed;left:4%;right:4%;top:auto;bottom:calc(4.4rem + env(safe-area-inset-bottom,0px));z-index:10001;
+  position:fixed;left:4%;right:4%;top:auto;bottom:calc(var(--wl-fs-picker,0px) + 4.4rem + env(safe-area-inset-bottom,0px));z-index:10001;
   margin:0;text-align:center;color:#e8f4ee;background:rgba(16,24,22,.78);padding:.35rem .5rem;border-radius:8px;
   font-size:.9rem;line-height:1.3;pointer-events:none;
 }
@@ -957,7 +957,7 @@ body:has(#plankWrap.cam-fs) #plankStatus,body:has(#plankWrap:fullscreen) #plankS
     top:calc(3.15rem + env(safe-area-inset-top,0px));bottom:auto;padding:.25rem .45rem;font-size:clamp(.9rem,3.2vw,1.15rem)!important;
   }
   body:has(#plankWrap.cam-fs) #plankStatus,body:has(#plankWrap:fullscreen) #plankStatus,body:has(#plankWrap:-webkit-full-screen) #plankStatus{
-    bottom:calc(3.5rem + env(safe-area-inset-bottom,0px));padding:.25rem .45rem;font-size:.8rem;
+    bottom:calc(var(--wl-fs-picker,0px) + 3.5rem + env(safe-area-inset-bottom,0px));padding:.25rem .45rem;font-size:.8rem;
   }
 }
 /* Gyatt Squats camera: same full-screen column as the plank camera (HUD on top, video, End set bottom-left) */
@@ -967,7 +967,7 @@ body:has(#plankWrap.cam-fs) #plankStatus,body:has(#plankWrap:fullscreen) #plankS
 #sqWrap.cam-fs video{flex:1 1 auto;width:100%;height:100%;min-height:0;object-fit:contain;border-radius:0!important}
 #tbCamWrap.cam-fs{padding-top:env(safe-area-inset-top,0px)}
 .cam-fs-exit{display:none}
-.cam-fs > .cam-fs-exit{display:block;position:absolute;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:3;padding:.35rem .6rem;font-size:.85rem}
+.cam-fs > .cam-fs-exit{display:block;position:absolute;right:calc(8px + env(safe-area-inset-right,0px));top:calc(3.35rem + env(safe-area-inset-top,0px));bottom:auto;z-index:9;padding:.35rem .6rem;font-size:.85rem}
 /* Record & Share: arm before the camera starts; recording runs while the exercise is full screen */
 .rec-btn{display:inline-flex;align-items:center;gap:.45rem}
 .rec-btn[hidden],.row:has(> #tbCam[hidden]) > .rec-btn[data-rec="tbCamWrap"]{display:none!important}
@@ -981,7 +981,7 @@ body:has(#plankWrap.cam-fs) #plankStatus,body:has(#plankWrap:fullscreen) #plankS
 .rec-preview .rec-card{width:100%;max-width:26rem;background:#0e1412;border:1px solid #ff2e93;border-radius:16px;padding:1rem}
 .rec-preview video{width:100%;max-height:60vh;border-radius:10px;background:#000;display:block;margin:.5rem 0}
 .rec-preview .row{display:flex;flex-wrap:wrap;gap:.5rem}
-#camFsBtn{position:absolute;right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));z-index:3;padding:.35rem .6rem;font-size:.85rem}
+#camFsBtn{position:absolute;right:calc(8px + env(safe-area-inset-right));top:calc(3.35rem + env(safe-area-inset-top,0px));bottom:auto;z-index:9;padding:.35rem .6rem;font-size:.85rem}
 /* End set (every exercise camera screen): secondary fallback only — auto fail/end is primary and never depends on this button.
    Bottom-left over the video, muted outline, large 52px tap target, always visible while the camera is on; clear of the top counters, the PFP row
    (nav, top) and the bottom-right Full screen / Exit full screen button; safe-area aware in full screen on phones. */
@@ -1008,8 +1008,29 @@ body:has(#plankWrap.cam-fs) #plankStatus,body:has(#plankWrap:fullscreen) #plankS
 /* Camera picker sits in normal flow, never inside the overlay Go live dock. */
 .wl-cam-flow,[data-wl-cam]{display:flex;flex-direction:column;align-items:stretch;gap:.4rem;width:100%;max-width:22rem;margin:.45rem 0;box-sizing:border-box;position:static}
 .wl-cam-flow[hidden],[data-wl-cam][hidden],[data-wl-cam-host][hidden]{display:none!important}
-#plankWrap[hidden]+[data-wl-cam-host="plankWrap"],#coolingWrap[hidden]+[data-wl-cam-host="coolingWrap"],#sqWrap[hidden]+[data-wl-cam-host="sqWrap"],#glbCamWrap[hidden]+[data-wl-cam-host="glbCamWrap"],#m21Wrap[hidden]+[data-wl-cam-host="m21Wrap"]{display:none!important}
-#camWrap.cam-fs [data-wl-cam-host="camWrap"],#camWrap:fullscreen [data-wl-cam-host="camWrap"],#plankWrap.cam-fs+[data-wl-cam-host="plankWrap"],#plankWrap:fullscreen+[data-wl-cam-host="plankWrap"],#coolingWrap.cam-fs+[data-wl-cam-host="coolingWrap"],#coolingWrap:fullscreen+[data-wl-cam-host="coolingWrap"],#sqWrap.cam-fs+[data-wl-cam-host="sqWrap"],#sqWrap:fullscreen+[data-wl-cam-host="sqWrap"]{display:none!important}
+#glbCamWrap[hidden]+[data-wl-cam-host="glbCamWrap"]{display:none!important}
+/* Fullscreen cameras keep the picker in a bottom flow bar so camera and quality stay reachable. */
+#camWrap.cam-fs > [data-wl-cam-host="camWrap"],#camWrap:fullscreen > [data-wl-cam-host="camWrap"],#camWrap:-webkit-full-screen > [data-wl-cam-host="camWrap"],
+#plankWrap.cam-fs > [data-wl-cam-host="plankWrap"],#plankWrap:fullscreen > [data-wl-cam-host="plankWrap"],#plankWrap:-webkit-full-screen > [data-wl-cam-host="plankWrap"],
+#sqWrap.cam-fs > [data-wl-cam-host="sqWrap"],#sqWrap:fullscreen > [data-wl-cam-host="sqWrap"],#sqWrap:-webkit-full-screen > [data-wl-cam-host="sqWrap"],
+#coolingWrap.cam-fs > [data-wl-cam-host="coolingWrap"],#coolingWrap:fullscreen > [data-wl-cam-host="coolingWrap"],#coolingWrap:-webkit-full-screen > [data-wl-cam-host="coolingWrap"]{
+  flex:0 0 auto;margin-top:auto;max-width:none;width:100%;margin-left:0;margin-right:0;margin-bottom:0;
+  padding:.45rem .7rem calc(.5rem + env(safe-area-inset-bottom,0px));background:rgba(8,12,10,.94);z-index:9;position:relative;box-sizing:border-box
+}
+#camWrap.cam-fs .cam-end-btn,#camWrap:fullscreen .cam-end-btn,#plankWrap.cam-fs .cam-end-btn,#sqWrap.cam-fs .cam-end-btn,
+#coolingWrap.cam-fs .cooling-cam-stop,#coolingWrap:fullscreen .cooling-cam-stop{
+  bottom:calc(var(--wl-fs-picker,0px) + 10px + env(safe-area-inset-bottom,0px))
+}
+#camWrap.cam-fs .wl-dock,#camWrap:fullscreen .wl-dock,#plankWrap.cam-fs .wl-dock,#sqWrap.cam-fs .wl-dock,
+#coolingWrap.cam-fs .wl-dock,#coolingWrap:fullscreen .wl-dock{
+  bottom:calc(var(--wl-fs-picker,0px) + 190px + env(safe-area-inset-bottom,0px))
+}
+#coolingWrap.cam-fs .cooling-cam-cue,#coolingWrap:fullscreen .cooling-cam-cue{
+  bottom:calc(var(--wl-fs-picker,0px) + 14px + env(safe-area-inset-bottom,0px))
+}
+#plankWrap.cam-fs .wl-dock,#plankWrap:fullscreen .wl-dock,#plankWrap:-webkit-full-screen .wl-dock{
+  bottom:calc(var(--wl-fs-picker,0px) + 10.6rem + env(safe-area-inset-bottom,0px))
+}
 .wl-cam-flow select,[data-wl-cam] select{min-height:44px;max-width:100%;width:100%;box-sizing:border-box}
 .wl-cam-flow [data-wl-cam-ind],[data-wl-cam] [data-wl-cam-ind]{margin:0;font-weight:800;color:#c6ff00}
 .wl-cam-flow [data-wl-cam-hint],[data-wl-cam] [data-wl-cam-hint]{margin:0;overflow-wrap:anywhere}
@@ -1024,7 +1045,7 @@ body:has(#plankWrap.cam-fs) #plankStatus,body:has(#plankWrap:fullscreen) #plankS
 .wl-dock-limbo{position:static;right:auto;bottom:auto;left:auto;z-index:8;align-items:stretch;max-width:min(16rem,100%);width:min(16rem,100%);margin:.5rem auto 0;pointer-events:auto}
 .cam-fs > .wl-dock{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 /* Plank full screen hoists #plankMsg / #plankStatus above the wrap (z-index 10001). Keep the live dock above those bars. */
-body:has(#plankWrap.cam-fs) #plankWrap .wl-dock,body:has(#plankWrap:fullscreen) #plankWrap .wl-dock,body:has(#plankWrap:-webkit-full-screen) #plankWrap .wl-dock{z-index:10002;bottom:calc(10.6rem + env(safe-area-inset-bottom,0px))}
+body:has(#plankWrap.cam-fs) #plankWrap .wl-dock,body:has(#plankWrap:fullscreen) #plankWrap .wl-dock,body:has(#plankWrap:-webkit-full-screen) #plankWrap .wl-dock{z-index:10002;bottom:calc(var(--wl-fs-picker,0px) + 10.6rem + env(safe-area-inset-bottom,0px))}
 #plankWrap .wl-dock{z-index:10002}
 
 /* Washers live camera full screen (single + split): CSS-fixed .cam-fs (iOS-safe).
@@ -2709,7 +2730,7 @@ html.zab-cooling-fs,html.zab-cooling-fs body{overflow:hidden!important;overscrol
 html.zab-cooling-fs #pinHead,html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .promo-banner,html.zab-cooling-fs #pfpProtectDef,html.zab-cooling-fs #playEarn10k,html.zab-cooling-fs #playEarnNutrition,html.zab-cooling-fs .home-art,html.zab-cooling-fs .home-line,html.zab-cooling-fs #bppRoom{display:none!important;visibility:hidden!important;pointer-events:none!important}
 
 #coolingWrap:fullscreen,#coolingWrap:-webkit-full-screen,#coolingWrap.cam-fs{position:fixed!important;inset:0;z-index:2147483000;max-width:none!important;width:100%;width:100vw;height:100vh;height:100dvh;height:100lvh;min-height:100vh;min-height:100dvh;margin:0!important;padding:0!important;background:#000;display:flex;flex-direction:column;align-items:stretch;justify-content:center;overflow:hidden}
-#coolingWrap:fullscreen #coolingStage,#coolingWrap:-webkit-full-screen #coolingStage,#coolingWrap.cam-fs #coolingStage{position:relative;flex:1 1 auto;min-height:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000}
+#coolingWrap:fullscreen #coolingStage,#coolingWrap:-webkit-full-screen #coolingStage,#coolingWrap.cam-fs #coolingStage{position:relative;flex:1 1 auto;min-height:0;width:100%;height:auto;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000}
 #coolingWrap:fullscreen #coolingVid,#coolingWrap:-webkit-full-screen #coolingVid,#coolingWrap.cam-fs #coolingVid{width:100%;height:100%;object-fit:contain;border-radius:0!important;background:#000}
 #coolingWrap:fullscreen #coolingCloseHint,#coolingWrap:-webkit-full-screen #coolingCloseHint,#coolingWrap.cam-fs #coolingCloseHint{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:6;margin:0;max-width:min(88vw,24rem);background:rgba(14,20,18,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #coolingWrap:fullscreen #coolingProofCaption,#coolingWrap:-webkit-full-screen #coolingProofCaption,#coolingWrap.cam-fs #coolingProofCaption{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));z-index:5;margin:0;padding:.25rem .6rem;border-radius:999px;background:rgba(14,20,18,.68);color:rgba(238,244,241,.86);pointer-events:none}
@@ -2801,8 +2822,8 @@ html.zab-cooling-fs #pinHead,html.zab-cooling-fs nav,html.zab-cooling-fs #sessio
               <p class="wl-status" data-wl-status role="status" aria-live="polite"></p>
             </div>
           </div>
+          <div class="wl-cam-flow" data-wl-cam-host="coolingWrap"></div>
         </div>
-        <div class="wl-cam-flow" data-wl-cam-host="coolingWrap"></div>
         <div class="cooling-ring-wrap" id="coolingAlignRing" hidden aria-hidden="true">
           <svg viewBox="0 0 120 120" width="96" height="96" focusable="false">
             <circle class="cooling-ring-track" cx="60" cy="60" r="44" fill="none" stroke-width="2.2"/>
@@ -3751,8 +3772,8 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
               <p class="wl-status" data-wl-status role="status" aria-live="polite"></p>
             </div>
           </div>
+      <div class="wl-cam-flow" data-wl-cam-host="sqWrap"></div>
     </div>
-    <div class="wl-cam-flow" data-wl-cam-host="sqWrap"></div>
     <p class="note" id="sqStatus" aria-live="polite">Face the camera, whole body in view. A set is ten reps and ends after the tenth. It also ends early if you stay down 15 seconds, go 45 seconds without a rep, sit down and stay down, put your hands on the floor, or leave the frame for 3 seconds. Small wobbles never end a set.</p>
     <p class="fine">Reps come from the camera, not the voice. Today's squats reset at Eastern midnight. Signed-in sets are saved and earn <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span>. Video never uploads.</p>
     <div id="limbo" aria-labelledby="limboTitle" style="margin-top:2rem">
@@ -3824,8 +3845,8 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
           <p class="wl-status" data-wl-status role="status" aria-live="polite"></p>
         </div>
       </div>
+      <div class="wl-cam-flow" data-wl-cam-host="plankWrap"></div>
     </div>
-    <div class="wl-cam-flow" data-wl-cam-host="plankWrap"></div>
     <p class="note" id="plankStatus" aria-live="polite">Clock starts on a proper plank.</p>
     <p class="fine">Every camera hold of 10 seconds or more counts as one set. New hold starts the next set without stopping the camera. Signed-in holds post to the Plank House board and today's sets board. Unsigned stays on this phone. Video never uploads.</p>
     <h3 style="margin-top:1.6rem">Plank House board</h3>
@@ -5536,6 +5557,7 @@ function layoutSlowGuide() {
   consider($("camEndBtn"));
   consider($("camFsBtn"));
   consider(wrap.querySelector(".wl-dock"));
+  consider(wrap.querySelector('[data-wl-cam-host="camWrap"]'));
   const clearance = Math.max(0, Math.ceil(wr.bottom - minTop + 10));
   wrap.style.setProperty("--slow-pace-clearance", clearance + "px");
 }
@@ -6716,6 +6738,8 @@ window.addEventListener("resize", () => { if (typeof layoutSlowGuide === "functi
 if (typeof ResizeObserver === "function") {
   const slowDock = document.querySelector('#camWrap .wl-dock');
   if (slowDock) new ResizeObserver(() => { if (typeof layoutSlowGuide === "function") layoutSlowGuide(); }).observe(slowDock);
+  const slowPicker = document.querySelector('#camWrap [data-wl-cam-host="camWrap"]');
+  if (slowPicker) new ResizeObserver(() => { if (typeof layoutSlowGuide === "function") layoutSlowGuide(); }).observe(slowPicker);
 }
 paintPushRows(localPush());
 renderPush();

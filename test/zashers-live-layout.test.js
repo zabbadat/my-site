@@ -26,9 +26,19 @@ check("Zashers Live tab keeps quality host, help, Watch both cameras, then Go li
   && html.indexOf('id="zlWatchBoth"') < html.indexOf('data-wl="zmLiveSlot"'));
 check("Zashers Go live docks sit in normal flow, not absolute overlay",
   /#zmCamBox \.wl-dock,#zmLiveSlot \.wl-dock\{position:static;/.test(html));
-check("shared camera hosts exist for push, plank, breath, squats, limbo, and Mirror-21",
-  ["camWrap", "plankWrap", "coolingWrap", "sqWrap", "glbCamWrap"].every((id) => html.includes('data-wl-cam-host="' + id + '"'))
-  && /data-wl-cam-host="m21Wrap"/.test(m21));
+check("shared camera hosts exist for push, plank, breath, squats, and limbo",
+  ["camWrap", "plankWrap", "coolingWrap", "sqWrap", "glbCamWrap"].every((id) => html.includes('data-wl-cam-host="' + id + '"')));
+check("fullscreen cameras keep the picker host inside the wrap, not hidden by cam-fs",
+  /id="camWrap"[\s\S]*data-wl-cam-host="camWrap"/.test(html)
+  && /id="plankWrap"[\s\S]*data-wl-cam-host="plankWrap"[\s\S]*id="plankStatus"/.test(html)
+  && /id="sqWrap"[\s\S]*data-wl-cam-host="sqWrap"[\s\S]*id="sqStatus"/.test(html)
+  && /id="coolingWrap"[\s\S]*data-wl-cam-host="coolingWrap"/.test(html)
+  && !/#coolingWrap\.cam-fs\+\[data-wl-cam-host="coolingWrap"\]\{display:none!important\}/.test(html)
+  && !/#camWrap\.cam-fs \[data-wl-cam-host="camWrap"\][^{]*\{display:none!important\}/.test(html));
+check("Mirror-21 test page is unchanged: no stream-cam.js and no camera picker host",
+  !/stream-cam\.js/.test(m21) && !/data-wl-cam-host="m21Wrap"/.test(m21));
+check("Full screen and Exit full screen sit at the top-right, clear of Go live",
+  /#camFsBtn\{[^}]*top:calc\(3\.35rem/.test(html) && /\.cam-fs > \.cam-fs-exit\{[^}]*top:calc\(3\.35rem/.test(html));
 check("Live tab static DJI hint stays in markup once and is hidden when the flow picker is present",
   (html.match(/id="zlCamHint"/g) || []).length === 1
   && /#zmLiveSlot:has\(\[data-wl-cam\]\) #zlCamHint/.test(html));

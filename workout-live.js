@@ -505,6 +505,28 @@
     }
     if (dock && dock.parentNode && bar.parentNode !== dock.parentNode) dock.parentNode.insertBefore(bar, dock);
   }
+  function wrapIsFs(wrap) {
+    if (!wrap) return false;
+    try {
+      if (wrap.classList && wrap.classList.contains("cam-fs")) return true;
+      var fs = doc.fullscreenElement || doc.webkitFullscreenElement;
+      return fs === wrap;
+    } catch (e) { return false; }
+  }
+  function syncFsPickerClearance(wrapId) {
+    var wrap = $(wrapId), host = camBarHost(wrapId);
+    if (!wrap || !wrap.style) return;
+    if (!host || host.hidden || !wrapIsFs(wrap)) {
+      try { wrap.style.removeProperty("--wl-fs-picker"); } catch (e) {}
+      try { if (doc.documentElement && doc.documentElement.style) doc.documentElement.style.removeProperty("--wl-fs-picker"); } catch (eHtml) {}
+      return;
+    }
+    try {
+      var h = Math.ceil((host.getBoundingClientRect && host.getBoundingClientRect().height) || host.offsetHeight || 0);
+      wrap.style.setProperty("--wl-fs-picker", Math.max(0, h) + "px");
+      if (doc.documentElement && doc.documentElement.style) doc.documentElement.style.setProperty("--wl-fs-picker", Math.max(0, h) + "px");
+    } catch (e2) {}
+  }
   function paintCamDock(dock) {
     if (!dock || !root.ZabStreamCam) return;
     var C = root.ZabStreamCam;
@@ -525,6 +547,7 @@
     bar.hidden = !camBarShown(wrapId);
     var hostEl = camBarHost(wrapId);
     if (hostEl) hostEl.hidden = !camBarShown(wrapId);
+    syncFsPickerClearance(wrapId);
     var pickEl = bar.querySelector("[data-wl-cam-pick]"), qualEl = bar.querySelector("[data-wl-quality]"), ind = bar.querySelector("[data-wl-cam-ind]"), hint = bar.querySelector("[data-wl-cam-hint]");
     if (qualEl) qualEl.value = C.storedQuality();
     if (hint) hint.textContent = C.HINT;
@@ -539,6 +562,8 @@
         pickEl.hidden = list.length < 2;
       }
       if (ind) ind.textContent = C.indicatorText({ quality: C.storedQuality(), coverOn: !(root.ZabPfp && root.ZabPfp.isOn) || root.ZabPfp.isOn() });
+      syncFsPickerClearance(wrapId);
+      if (typeof root.layoutSlowGuide === "function") root.layoutSlowGuide();
     }).catch(function () {});
   }
   function paintDock(wrapId) {
