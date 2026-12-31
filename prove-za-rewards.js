@@ -1,6 +1,6 @@
-/* Proof-clip ZA rewards for Zabbadat /prove.
+/* Proof-clip ZAB rewards for Zabbadat /prove.
  * Phase 1 (this file): pure calculation, claim / daily / weekly / streak writes,
- * and the honey-gold ZA pill for the post-clip Share/Save card.
+ * and the ZAB pill for the post-clip Share/Save card.
  * Ledger credit (users/{uid}.zabBalance + users/{uid}/zabLedger) stays server-only,
  * matching zab-earn.js. Helpers below build the same tenths ledger shape for Phase 2.
  * Days and weeks use America/New_York (et-day.js): Eastern midnight, Monday-start week.
@@ -154,18 +154,18 @@
 
   function reasonText(r) {
     if (!r) return "";
-    if (r.reason === "short") return "Clips under 30 seconds earn 0 ZA.";
+    if (r.reason === "short") return "Clips under 30 seconds earn 0 ZAB.";
     if (r.reason === "face") return "This clip needs the face covered and tracked for at least 70% of frames.";
-    if (r.reason === "daily-cap") return r.amount > 0 ? "Daily ZA cap reached for proof clips." : "Daily ZA cap reached. Come back after Eastern midnight.";
-    if (r.reason === "weekly-cap") return r.amount > 0 ? "Weekly ZA cap reached for proof clips." : "Weekly ZA cap reached. The week resets Monday at Eastern midnight.";
+    if (r.reason === "daily-cap") return r.amount > 0 ? "Daily ZAB cap reached for proof clips." : "Daily ZAB cap reached. Come back after Eastern midnight.";
+    if (r.reason === "weekly-cap") return r.amount > 0 ? "Weekly ZAB cap reached for proof clips." : "Weekly ZAB cap reached. The week resets Monday at Eastern midnight.";
     if (r.reason === "duplicate") return "This clip was already counted.";
-    if (r.reason === "signed-out") return "Sign in to earn ZA for proof clips.";
+    if (r.reason === "signed-out") return "Sign in to earn ZAB for proof clips.";
     return "";
   }
   function streakText(r) {
     if (!r || !r.qualified) return "";
     var n = r.streak || 0;
-    if (n >= 7) return n + "-day streak. Daily cap is 4.5 ZA.";
+    if (n >= 7) return n + "-day streak. Daily cap is 4.5 ZAB.";
     if (n >= 3) return n + "-day streak.";
     if (n === 2) return "2-day streak. One more day unlocks the 3-day bonus.";
     if (n === 1) return "1-day streak.";
@@ -173,7 +173,7 @@
   }
   function amountHtml(n) {
     if (ZC && ZC.amountHtml) return ZC.amountHtml(n);
-    return String(n) + " ZA";
+    return String(n) + " ZAB";
   }
   function pillHtml(r) {
     r = r || {};
@@ -182,7 +182,7 @@
     var streak = streakText(r);
     var bits = [];
     if (earned >= 0.1) bits.push('<span class="clip-za-amt">Earned ' + amountHtml(earned) + "</span>");
-    else bits.push('<span class="clip-za-amt">0 ZA</span>');
+    else bits.push('<span class="clip-za-amt">0 ZAB</span>');
     if (r.live && r.qualified && earned >= 0.1) bits.push('<span class="clip-za-live">Live bonus included</span>');
     if (streak) bits.push('<span class="clip-za-streak">' + (ZC && ZC.esc ? ZC.esc(streak) : streak) + "</span>");
     if (why && (earned < 0.1 || r.capped)) bits.push('<span class="clip-za-why">' + (ZC && ZC.esc ? ZC.esc(why) : why) + "</span>");
@@ -191,7 +191,7 @@
   function pillText(r) {
     r = r || {};
     var earned = round(r.amount || 0);
-    var parts = [earned >= 0.1 ? ("Earned " + earned + " ZA") : "0 ZA"];
+    var parts = [earned >= 0.1 ? ("Earned " + earned + " ZAB") : "0 ZAB"];
     var s = streakText(r); if (s) parts.push(s);
     var w = reasonText(r); if (w && (earned < 0.1 || r.capped)) parts.push(w);
     return parts.join(" ");

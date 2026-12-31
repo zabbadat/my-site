@@ -207,7 +207,7 @@
     return { source: src, amount: (amt < 0 ? "−" + ZC.fmtZab(Math.abs(amt)) : "+" + ZC.fmtZab(amt)), qty: UNIT[t.source] ? UNIT[t.source](q) : q + " " + (t.units || ""), when: when };
   }
   function txRowsHtml(list, esc) {
-    if (!list || !list.length) return '<tr><td colspan="4">No <span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> earned yet. Finish a set, plank or walk to earn your first.</td></tr>';
+    if (!list || !list.length) return '<tr><td colspan="4">No <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span> earned yet. Finish a set, plank or walk to earn your first.</td></tr>';
     return list.map(function (t) { var l = txLine(t); return "<tr><td>" + esc(l.source) + "</td><td>" + esc(l.amount) + (ZC ? " " + ZC.html("ZAB") : " ZAB") + "</td><td>" + esc(l.qty) + "</td><td>" + esc(l.when) + "</td></tr>"; }).join("");
   }
   // Header badge when signed in: "<n> ZAB (ring)" (no name, so nothing to leak); signed out: "Sign in".

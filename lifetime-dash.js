@@ -531,8 +531,8 @@
       '<p class="fine dash-foot">Steps count days posted while signed in. Push-ups and TUT sets come from posted camera sets (the Nov 8\u201313 posts that the category/holdMs rule refused are not in Firestore). A plank set complete is one continuous hold of 60 seconds or more. Activity streak counts any posted day (steps, sets, planks, or Zashers games).</p>';
   }
 
-  // Dec 18 (local): visible ZAB currency words in the dashboard read as the honey-gold ZA sign with its ring.
-  var ZA_SIGN = '<span class="zab"><span class="za-gold">ZA</span><svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span>';
+  // Visible ZAB currency words in the dashboard read as ZAB plus the ring emblem.
+  var ZA_SIGN = '<span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span>';
   function zaSigns(h) { return String(h).replace(/\bZAB\b/g, ZA_SIGN); }
 
   function cardHtml(sum, escapeFn) {
