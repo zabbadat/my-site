@@ -1039,7 +1039,7 @@ body.arcade-live{padding-top:calc(env(safe-area-inset-top,0px) + 5.6rem)}
 #sqWrap.cam-fs video{flex:1 1 auto;width:100%;height:100%;min-height:0;object-fit:contain;border-radius:0!important}
 #tbCamWrap.cam-fs{padding-top:env(safe-area-inset-top,0px)}
 .cam-fs-exit{display:none}
-.cam-fs > .cam-fs-exit,.cam-fs .arcade-strip > .cam-fs-exit{display:block;position:absolute;right:calc(8px + env(safe-area-inset-right,0px));top:calc(.4rem + env(safe-area-inset-top,0px));bottom:auto;z-index:12;padding:.35rem .6rem;font-size:.85rem;width:max-content!important;max-width:max-content;white-space:nowrap;overflow:visible}
+.cam-fs > .cam-fs-exit,.cam-fs .arcade-strip > .cam-fs-exit{display:block;position:absolute;right:calc(8px + env(safe-area-inset-right,0px));top:calc(.4rem + env(safe-area-inset-top,0px));bottom:auto;z-index:30;padding:.4rem .6rem .48rem;font-size:.85rem;line-height:1.25;width:max-content!important;max-width:max-content;white-space:nowrap;overflow:visible}
 .cam-fs .arcade-strip{position:relative}
 .cam-fs .arcade-strip > .cam-fs-exit{position:absolute}
 #plankWrap.cam-fs .arcade-strip,#sqWrap.cam-fs .arcade-strip{padding-right:15.4rem;box-sizing:border-box}
@@ -1160,7 +1160,7 @@ html.zab-solo-cam-fs #pinHead,html.zab-solo-cam-fs nav,html.zab-solo-cam-fs #ses
 #zmGame.cam-fs #zlCastHelp,#zmGame.cam-fs #zlCastNote,#zmGame.cam-fs #zmCamNote,#zmGame.cam-fs #zmLog,#zmGame.cam-fs #zmBanner,#zmLiveSlot.cam-fs #zlCastHelp,#zlStage.cam-fs .zm-banner{display:none!important}
 #zmGame.cam-fs #zmCamBox{display:none!important}
 #zmGame.cam-fs #zmLiveSlot{display:block!important;position:absolute;inset:0;flex:none;min-height:0;margin:0;padding:0;border:0;overflow:hidden}
-body:has(#zmGame.cam-fs) #sessionStrip,body:has(#zmLiveSlot.cam-fs) #sessionStrip,body:has(#camWrap.cam-fs) #sessionStrip,body:has(#camWrap:fullscreen) #sessionStrip{display:none!important}
+body:has(#zmGame.cam-fs) #sessionStrip,body:has(#zmLiveSlot.cam-fs) #sessionStrip,body:has(#camWrap.cam-fs) #sessionStrip,body:has(#camWrap:fullscreen) #sessionStrip,body:has(#plankWrap.cam-fs) #sessionStrip,body:has(#sqWrap.cam-fs) #sessionStrip{display:none!important}
 
 #pushRepsBig.arcade-page,#pushClock.arcade-page,#plankClock.arcade-page,#score.arcade-page,#stepsStat.arcade-page,#clock.arcade-page{
   font-family:ui-monospace,"Courier New",monospace;

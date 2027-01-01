@@ -317,6 +317,44 @@ async function browser() {
         const textHits = pairHits(texts.rects, texts.kin);
         check("browser " + camCount + "cam " + vp.name + " " + wrap.id + " fullscreen visible text and pills do not overlap",
           textHits.length === 0, JSON.stringify({ textHits, labels: texts.labels }));
+        await p.waitForTimeout(3500);
+        const exitPaint = await p.evaluate((cfg) => {
+          const wrapEl = document.getElementById(cfg.id);
+          const exit = wrapEl.querySelector(".cam-fs-exit")
+            || (cfg.id === "camWrap" ? document.getElementById("camFsBtn") : null)
+            || (cfg.id === "coolingWrap" ? document.getElementById("coolingCamStopBtn") : null);
+          if (!exit || exit.hidden || getComputedStyle(exit).display === "none") return { skipped: true };
+          const r = exit.getBoundingClientRect();
+          const inset = Math.min(8, r.width / 4, r.height / 4);
+          const pts = [
+            [r.left + r.width / 2, r.top + r.height / 2],
+            [r.left + inset, r.top + inset],
+            [r.right - inset, r.top + inset],
+            [r.left + inset, r.bottom - inset],
+            [r.right - inset, r.bottom - inset]
+          ];
+          const tops = pts.map(([x, y]) => {
+            const hit = document.elementFromPoint(x, y);
+            return hit === exit || (hit && exit.contains(hit));
+          });
+          const range = document.createRange();
+          range.selectNodeContents(exit);
+          const t = range.getBoundingClientRect();
+          const strip = document.getElementById("sessionStrip");
+          const stripBox = strip && getComputedStyle(strip).display !== "none" && !strip.hidden ? strip.getBoundingClientRect() : null;
+          const stripOver = !!(stripBox && !(stripBox.right <= r.left || stripBox.left >= r.right || stripBox.bottom <= r.top || stripBox.top >= r.bottom));
+          return {
+            skipped: false,
+            tops,
+            textFits: t.left >= r.left - 0.5 && t.right <= r.right + 0.5 && t.top >= r.top - 0.5 && t.bottom <= r.bottom + 0.5,
+            inView: r.left >= -1 && r.top >= -1 && r.right <= window.innerWidth + 1 && r.bottom <= window.innerHeight + 1,
+            overflowClip: exit.scrollWidth > exit.clientWidth + 1 || exit.scrollHeight > exit.clientHeight + 1,
+            stripOver
+          };
+        }, wrap);
+        check("browser " + camCount + "cam " + vp.name + " " + wrap.id + " fullscreen Exit stays painted and unclipped",
+          exitPaint.skipped || (exitPaint.tops.every(Boolean) && exitPaint.textFits && exitPaint.inView && !exitPaint.overflowClip && !exitPaint.stripOver),
+          JSON.stringify(exitPaint));
       }
 
       for (const state of plankStates) {
