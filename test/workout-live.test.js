@@ -56,7 +56,7 @@ function timers() {
     return /data-wl-stop[^>]*>Stop live</.test(chunk) && /data-wl-code/.test(chunk) && /data-wl-viewers/.test(chunk) && /data-wl-share[^>]*>Share</.test(chunk) && /data-wl-hive/.test(chunk);
   }));
   check("squared broadcast-monitor CSS (no rounded live pills)", /\.wl-btn\{[^}]*border-radius:0/.test(html) && /\.wl-box\{[^}]*border-radius:0/.test(html) && /\.wl-btn\{[^}]*"Press Start 2P"/.test(html));
-  check("plank live dock sits above the hoisted hold status bars", /body:has\(#plankWrap\.cam-fs\) #plankWrap \.wl-dock[^}]*z-index:10002/.test(html));
+  check("plank live dock sits in the fullscreen bottom stack with End set", /function camFsStack\(/.test(html) && /\.cam-fs \.cam-fs-actions \.wl-dock/.test(html));
   check("index loads prove-stream.js then workout-live.js after zabba-live.js", html.indexOf('src="/zabba-live.js"') < html.indexOf('src="/prove-stream.js"') && html.indexOf('src="/prove-stream.js"') < html.indexOf('src="/workout-live.js"'));
   check("prove-stream.js wires the prove camera only on the prove page (home load stays helpers-only)", /function provePage\(/.test(prove) && /if \(provePage\(\)\)/.test(prove));
   check("workout-live.js never calls getUserMedia and never reads a raw camera srcObject", !/getUserMedia/.test(js) && !/srcObject/.test(js) && /shieldCanvas/.test(js) && /captureStream/.test(js));
@@ -69,7 +69,7 @@ function timers() {
   check("Hive list switch stays hidden unless a public directory is actually available", WL.hiveDirectoryAvailable({}) === false && WL.hiveDirectoryAvailable({ ZabHiveLive: { publish() {} } }) === true);
   check("Go live dock is on the Zashers match camera (#zmCamWrap) and Live tab camera (#zmLiveSlot)", /data-wl="zmCamWrap"[\s\S]*data-wl-go[^>]*>Go live</.test(html) && /data-wl="zmLiveSlot"[\s\S]*data-wl-go[^>]*>Go live</.test(html));
   check("Go live dock is on Gyatt Squats (#sqWrap) and Limbo Battles (#glbCamWrap)", /id="sqWrap"[\s\S]*data-wl="sqWrap"[\s\S]*data-wl-go[^>]*>Go live</.test(html) && /id="glbCamWrap"[\s\S]*data-wl="glbCamWrap"[\s\S]*data-wl-go[^>]*>Go live</.test(html));
-  check("Limbo Battles Go live dock sits outside #glbCamWrap and flows in normal document order so it cannot cover the camera or player names", /id="glbCamWrap"[^>]*>[\s\S]*?<\/div>\s*<div class="wl-dock wl-dock-limbo" data-wl="glbCamWrap">/.test(html) && /#glbCamWrap\[hidden\]\+\.wl-dock-limbo\{display:none!important\}/.test(html) && /\.wl-dock-limbo\{position:static;/.test(html));
+  check("Limbo Battles Go live dock sits outside #glbCamWrap and flows in normal document order so it cannot cover the camera or player names", /id="glbCamWrap"[^>]*>[\s\S]*?<\/div>\s*<div class="wl-cam-flow" data-wl-cam-host="glbCamWrap"><\/div>\s*<div class="wl-dock wl-dock-limbo" data-wl="glbCamWrap">/.test(html) && /#glbCamWrap\[hidden\]\+\[data-wl-cam-host\],#glbCamWrap\[hidden\]\+\[data-wl-cam-host\]\+\.wl-dock-limbo,#glbCamWrap\[hidden\]\+\.wl-dock-limbo\{display:none!important\}/.test(html) && /\.wl-dock-limbo\{position:static;/.test(html));
   check("new camera docks keep Stop live, code, viewers, Share, and Hive list", ["zmCamWrap", "zmLiveSlot", "sqWrap", "glbCamWrap"].every((id) => {
     const i = html.indexOf('data-wl="' + id + '"'), chunk = html.slice(i, i + 900);
     return /data-wl-stop[^>]*>Stop live</.test(chunk) && /data-wl-code/.test(chunk) && /data-wl-viewers/.test(chunk) && /data-wl-share[^>]*>Share</.test(chunk) && /data-wl-hive/.test(chunk);

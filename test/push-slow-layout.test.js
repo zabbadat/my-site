@@ -73,7 +73,8 @@ async function browser() {
           await p.evaluate(({ mode, cue, paused }) => {
             const wrap = document.getElementById("camWrap");
             wrap.hidden = false; wrap.removeAttribute("hidden");
-            wrap.classList.toggle("cam-fs", mode === "fs");
+            if (typeof window.camFs === "function") window.camFs("camWrap", mode === "fs");
+            else wrap.classList.toggle("cam-fs", mode === "fs");
             const guide = document.getElementById("slowPaceGuide");
             guide.hidden = false; guide.removeAttribute("hidden");
             document.getElementById("slowPaceCue").textContent = cue;
@@ -97,14 +98,14 @@ async function browser() {
               note: box(document.getElementById("slowPaceNoteLine")),
               guide: box(document.getElementById("slowPaceGuide")),
               bar: box(document.getElementById("slowPaceBar")),
-              ind: box(document.querySelector('[data-wl="camWrap"] [data-wl-cam-ind]')),
+              ind: box(document.querySelector('[data-wl-cam-host="camWrap"] [data-wl-cam-ind]')),
               dock: box(document.querySelector('[data-wl="camWrap"]')),
-              camBar: box(document.querySelector('[data-wl="camWrap"] [data-wl-cam]')),
+              camBar: box(document.querySelector('[data-wl-cam-host="camWrap"] [data-wl-cam]')),
               end: box(document.getElementById("camEndBtn")),
               fsBtn: box(document.getElementById("camFsBtn")),
               go: box(document.querySelector('[data-wl="camWrap"] [data-wl-go]')),
-              hint: box(document.querySelector('[data-wl="camWrap"] [data-wl-cam-hint]')),
-              indText: (document.querySelector('[data-wl="camWrap"] [data-wl-cam-ind]') || {}).textContent || ""
+              hint: box(document.querySelector('[data-wl-cam-host="camWrap"] [data-wl-cam-hint]')),
+              indText: (document.querySelector('[data-wl-cam-host="camWrap"] [data-wl-cam-ind]') || {}).textContent || ""
             };
           });
           const targets = { ind: lay.ind, dock: lay.dock, camBar: lay.camBar, end: lay.end, fsBtn: mode === "inline" ? lay.fsBtn : null, go: lay.go, hint: lay.hint };
@@ -113,8 +114,8 @@ async function browser() {
             if (overlap(lay.cue, rect, 1) || overlap(lay.guide, rect, 1) || overlap(lay.note, rect, 1) || overlap(lay.bar, rect, 1)) hits.push(name);
           }
           check("browser " + vp.name + " " + mode + " cue stays clear: " + cue,
-            lay.indText === "720p · Face cover active" && hits.length === 0 && !!lay.cue && !!lay.bar,
-            JSON.stringify({ hits, cue: lay.cue, ind: lay.ind, dock: lay.dock, end: lay.end }));
+            lay.indText === "720p · Face cover active" && hits.length === 0 && !!lay.cue && !!lay.bar && !!lay.ind && !!lay.camBar,
+            JSON.stringify({ hits, cue: lay.cue, ind: lay.ind, dock: lay.dock, end: lay.end, camBar: lay.camBar }));
         }
         await c.close();
       }

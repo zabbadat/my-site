@@ -921,6 +921,7 @@ body.arcade-live{padding-top:calc(env(safe-area-inset-top,0px) + 5.6rem)}
 .twomin-card h3{margin:0 0 .5rem}
 .twomin-card p{margin:.35rem 0;white-space:pre-line}
 #camWrap:fullscreen .arcade-strip,#camWrap:-webkit-full-screen .arcade-strip,#camWrap.cam-fs .arcade-strip{flex:0 0 auto;border-radius:0;padding-top:calc(.45rem + env(safe-area-inset-top,0px))}
+#camWrap.cam-fs #camStage,#camWrap:fullscreen #camStage,#camWrap:-webkit-full-screen #camStage{flex:1 1 auto;min-height:0;position:relative}
 #camWrap:fullscreen video,#camWrap:-webkit-full-screen video,#camWrap.cam-fs video{position:absolute;inset:0;z-index:0;flex:none;width:100%;height:100%;min-height:0;object-fit:contain;border-radius:0;background:#000}
 #camWrap:fullscreen .arcade-strip,#camWrap:-webkit-full-screen .arcade-strip,#camWrap.cam-fs .arcade-strip{position:absolute;top:0;left:0;right:0;z-index:2;flex:none;border-radius:0;padding:.4rem .6rem;padding-top:calc(.4rem + env(safe-area-inset-top,0px));background:linear-gradient(to bottom,rgba(0,0,0,.72),rgba(0,0,0,.12) 90%,transparent);border-bottom:0;box-shadow:none}
 #camWrap:fullscreen #camFsBtn,#camWrap:-webkit-full-screen #camFsBtn,#camWrap.cam-fs #camFsBtn{display:none!important}
@@ -941,24 +942,95 @@ body.arcade-live{padding-top:calc(env(safe-area-inset-top,0px) + 5.6rem)}
 #tbCamWrap.cam-fs video,#plankWrap.cam-fs video{flex:1 1 auto;width:100%;height:100%;min-height:0;object-fit:contain;border-radius:0!important}
 #plankWrap.cam-fs .arcade-strip{flex:0 0 auto;border-radius:0;padding-top:calc(.45rem + env(safe-area-inset-top,0px))}
 #plankWrap.cam-fs #plankStage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-/* Fullscreen plank: #plankMsg / #plankStatus live outside #plankWrap, so hoist them above the overlay. */
-body:has(#plankWrap.cam-fs) #plankMsg,body:has(#plankWrap:fullscreen) #plankMsg,body:has(#plankWrap:-webkit-full-screen) #plankMsg{
-  position:fixed;left:4%;right:4%;top:auto;bottom:calc(7.2rem + env(safe-area-inset-bottom,0px));z-index:10001;
-  margin:0;text-align:center;color:#fff;background:rgba(16,24,22,.78);padding:.4rem .55rem;border-radius:8px;
-  font-size:clamp(1rem,4.2vw,1.45rem)!important;line-height:1.25;pointer-events:none;
+#plankWrap.cam-fs #plankSidePrompt,#plankWrap:fullscreen #plankSidePrompt,#plankWrap:-webkit-full-screen #plankSidePrompt{top:auto;bottom:.55rem;z-index:3}
+/* Fullscreen camera bottoms are one in-flow stack: messages, then the button row, then the picker. */
+.cam-fs > .cam-fs-bottom,:fullscreen > .cam-fs-bottom,:-webkit-full-screen > .cam-fs-bottom{
+  flex:0 0 auto;display:flex;flex-direction:column;align-items:stretch;gap:.45rem;width:100%;
+  margin:0;padding:.45rem .65rem calc(.5rem + env(safe-area-inset-bottom,0px));
+  background:rgba(8,12,10,.94);box-sizing:border-box;position:relative;z-index:9
 }
-body:has(#plankWrap.cam-fs) #plankStatus,body:has(#plankWrap:fullscreen) #plankStatus,body:has(#plankWrap:-webkit-full-screen) #plankStatus{
-  position:fixed;left:4%;right:4%;top:auto;bottom:calc(4.4rem + env(safe-area-inset-bottom,0px));z-index:10001;
-  margin:0;text-align:center;color:#e8f4ee;background:rgba(16,24,22,.78);padding:.35rem .5rem;border-radius:8px;
-  font-size:.9rem;line-height:1.3;pointer-events:none;
+.cam-fs .cam-fs-actions,:fullscreen .cam-fs-actions,:-webkit-full-screen .cam-fs-actions{
+  display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:.5rem;width:100%
 }
-@media (max-height:500px){
-  body:has(#plankWrap.cam-fs) #plankMsg,body:has(#plankWrap:fullscreen) #plankMsg,body:has(#plankWrap:-webkit-full-screen) #plankMsg{
-    top:calc(3.15rem + env(safe-area-inset-top,0px));bottom:auto;padding:.25rem .45rem;font-size:clamp(.9rem,3.2vw,1.15rem)!important;
+.cam-fs .cam-fs-actions .cam-end-btn,:fullscreen .cam-fs-actions .cam-end-btn,:-webkit-full-screen .cam-fs-actions .cam-end-btn,
+.cam-fs .cam-fs-actions .cooling-cam-stop{
+  position:static;left:auto;right:auto;bottom:auto;max-width:46%;margin:0
+}
+.cam-fs .cam-fs-actions .wl-dock,:fullscreen .cam-fs-actions .wl-dock,:-webkit-full-screen .cam-fs-actions .wl-dock{
+  position:static;left:auto;right:auto;bottom:auto;max-width:52%;margin:0;align-items:flex-end;pointer-events:none
+}
+.cam-fs .cam-fs-bottom > [data-wl-cam-host],:fullscreen .cam-fs-bottom > [data-wl-cam-host]{
+  flex:0 0 auto;margin:0;max-width:none;width:100%;padding:0;background:transparent;position:static
+}
+.cam-fs .cam-fs-bottom #plankMsg,.cam-fs .cam-fs-bottom #plankStatus{
+  position:static;left:auto;right:auto;top:auto;bottom:auto;margin:0;width:100%;
+  text-align:center;color:#fff;background:rgba(16,24,22,.78);padding:.4rem .55rem;border-radius:8px;
+  line-height:1.25;pointer-events:none;box-sizing:border-box
+}
+.cam-fs .cam-fs-bottom #plankMsg{font-size:clamp(1rem,4.2vw,1.45rem)!important}
+.cam-fs .cam-fs-bottom #plankStatus{color:#e8f4ee;font-size:.9rem;line-height:1.3;padding:.35rem .5rem}
+.cam-fs .cam-fs-bottom .cooling-cam-cue{
+  position:static;left:auto;right:auto;bottom:auto;align-self:center;margin:0
+}
+.cam-fs .cam-fs-bottom #plankSidePrompt{
+  position:static;left:auto;right:auto;top:auto;bottom:auto;margin:0;width:100%;z-index:auto
+}
+#camWrap.cam-fs .arcade-strip,#camWrap:fullscreen .arcade-strip,#camWrap:-webkit-full-screen .arcade-strip{
+  position:relative;top:auto;left:auto;right:auto
+}
+#camWrap.cam-fs video,#camWrap:fullscreen video,#camWrap:-webkit-full-screen video{
+  position:absolute;inset:0
+}
+#plankWrap.cam-fs #plankStage,#sqWrap.cam-fs #sqStage,#coolingWrap.cam-fs #coolingStage,#camWrap.cam-fs #camStage{
+  min-height:12rem
+}
+#plankWrap.cam-fs video,#sqWrap.cam-fs video,#coolingWrap.cam-fs #coolingVid{
+  min-height:12rem
+}
+@media (orientation:landscape) and (max-height:500px){
+  #plankWrap.cam-fs,#sqWrap.cam-fs,#coolingWrap.cam-fs,#camWrap.cam-fs,#camWrap:fullscreen{
+    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(14.5rem,17.5rem);
+    grid-template-rows:auto minmax(10rem,1fr);align-items:stretch;overflow:hidden
   }
-  body:has(#plankWrap.cam-fs) #plankStatus,body:has(#plankWrap:fullscreen) #plankStatus,body:has(#plankWrap:-webkit-full-screen) #plankStatus{
-    bottom:calc(3.5rem + env(safe-area-inset-bottom,0px));padding:.25rem .45rem;font-size:.8rem;
+  #plankWrap.cam-fs .arcade-strip,#sqWrap.cam-fs .arcade-strip,#camWrap.cam-fs .arcade-strip,#camWrap:fullscreen .arcade-strip{
+    grid-column:1;grid-row:1
   }
+  #plankWrap.cam-fs #plankStage,#sqWrap.cam-fs #sqStage,#coolingWrap.cam-fs #coolingStage,#camWrap.cam-fs #camStage,#camWrap:fullscreen #camStage{
+    grid-column:1;grid-row:2;min-height:10rem;position:relative
+  }
+  #coolingWrap.cam-fs #coolingStage{grid-row:1 / -1}
+  #plankWrap.cam-fs > .cam-fs-bottom,#sqWrap.cam-fs > .cam-fs-bottom,#coolingWrap.cam-fs > .cam-fs-bottom,#camWrap.cam-fs > .cam-fs-bottom,#camWrap:fullscreen > .cam-fs-bottom{
+    grid-column:2;grid-row:1 / -1;overflow:auto;max-height:100dvh;align-self:stretch;gap:.18rem;padding:.28rem .55rem .28rem;padding-top:.4rem;box-sizing:border-box;max-width:100%
+  }
+  #plankWrap.cam-fs .cam-fs-bottom #plankMsg,#plankWrap.cam-fs .cam-fs-bottom #plankStatus,#plankWrap.cam-fs .cam-fs-bottom #plankSidePrompt,#plankWrap.cam-fs .cam-fs-bottom #plankOutlineLbl{
+    padding:.12rem .35rem;font-size:.74rem!important;line-height:1.15
+  }
+  #plankWrap.cam-fs .cam-fs-bottom select,#sqWrap.cam-fs .cam-fs-bottom select,#camWrap.cam-fs .cam-fs-bottom select{min-height:32px}
+  #plankWrap.cam-fs > .cam-fs-exit,#sqWrap.cam-fs > .cam-fs-exit{
+    right:calc(17.5rem + 8px);top:calc(.4rem + env(safe-area-inset-top,0px))
+  }
+  .cam-fs .cam-fs-bottom select{min-height:36px}
+  .cam-fs .cam-fs-bottom [data-wl-cam-hint]{font-size:.72rem;line-height:1.25}
+  #coolingWrap.cam-fs .cam-fs-bottom .cooling-cam-ring-wrap,
+  #coolingWrap.cam-fs .cam-fs-bottom .cooling-cam-ring-wrap>svg{width:56px;height:56px}
+  #coolingWrap.cam-fs .cam-fs-bottom .cooling-cam-cue{gap:0}
+  #coolingWrap.cam-fs .cam-fs-bottom select{min-height:32px}
+  #coolingWrap.cam-fs .cam-fs-actions .cam-end-btn,#coolingWrap.cam-fs .cam-fs-actions .wl-btn{min-height:36px}
+  #coolingWrap.cam-fs .cam-fs-bottom{padding-top:.35rem;gap:.15rem}
+  #coolingWrap.cam-fs .cam-fs-bottom #coolingCloseHint{padding:.2rem .4rem;font-size:.78rem}
+  #coolingWrap.cam-fs .cam-fs-bottom [data-wl-cam-hint]{font-size:.66rem;line-height:1.15}
+  #coolingWrap.cam-fs .cam-fs-bottom #coolingCamClock{
+    position:static;align-self:flex-end;top:auto;right:auto;margin:0
+  }
+  #plankWrap.cam-fs video,#sqWrap.cam-fs video,#coolingWrap.cam-fs #coolingVid,#camWrap.cam-fs video{
+    min-height:10rem;height:100%
+  }
+}
+@media (orientation:landscape) and (max-height:370px){
+  #coolingWrap.cam-fs .cam-fs-bottom{gap:.08rem;padding-top:.15rem;padding-bottom:.15rem}
+  #coolingWrap.cam-fs .cam-fs-bottom .cooling-cam-ring-wrap,
+  #coolingWrap.cam-fs .cam-fs-bottom .cooling-cam-ring-wrap>svg{width:48px;height:48px}
+  #coolingWrap.cam-fs .cam-fs-actions .cam-end-btn,#coolingWrap.cam-fs .cam-fs-actions .wl-btn{min-height:32px}
 }
 /* Gyatt Squats camera: same full-screen column as the plank camera (HUD on top, video, End set bottom-left) */
 #sqWrap.cam-fs{position:fixed!important;inset:0;z-index:9999;max-width:none!important;width:100%;height:100%;margin:0!important;background:#000;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
@@ -967,7 +1039,31 @@ body:has(#plankWrap.cam-fs) #plankStatus,body:has(#plankWrap:fullscreen) #plankS
 #sqWrap.cam-fs video{flex:1 1 auto;width:100%;height:100%;min-height:0;object-fit:contain;border-radius:0!important}
 #tbCamWrap.cam-fs{padding-top:env(safe-area-inset-top,0px)}
 .cam-fs-exit{display:none}
-.cam-fs > .cam-fs-exit{display:block;position:absolute;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:3;padding:.35rem .6rem;font-size:.85rem}
+.cam-fs > .cam-fs-exit,.cam-fs .arcade-strip > .cam-fs-exit{display:block;position:absolute;right:calc(8px + env(safe-area-inset-right,0px));top:calc(.4rem + env(safe-area-inset-top,0px));bottom:auto;z-index:30;padding:.4rem .6rem .48rem;font-size:.85rem;line-height:1.25;width:max-content!important;max-width:max-content;white-space:nowrap;overflow:visible}
+.cam-fs .arcade-strip{position:relative}
+.cam-fs .arcade-strip > .cam-fs-exit{position:absolute}
+#plankWrap.cam-fs .arcade-strip,#sqWrap.cam-fs .arcade-strip{padding-right:15.4rem;box-sizing:border-box}
+#plankWrap.cam-fs .plank-outline{align-items:flex-end;bottom:0}
+#plankWrap.cam-fs .plank-outline span{position:absolute;left:50%;bottom:0;transform:translateX(-50%);border-radius:8px 8px 0 0}
+#plankWrap.cam-fs .arcade-strip .arcade-cells,#sqWrap.cam-fs .arcade-strip .arcade-cells{justify-content:flex-start;gap:.45rem}
+#plankWrap.cam-fs .arcade-strip .arcade-cell,#sqWrap.cam-fs .arcade-strip .arcade-cell{min-width:0;flex:1 1 0}
+@media (orientation:portrait){
+  #plankWrap.cam-fs .arcade-strip{padding-right:8.4rem}
+  #plankWrap.cam-fs .arcade-strip .arcade-cells{flex-direction:column;align-items:flex-start;gap:.1rem}
+  #plankWrap.cam-fs .arcade-strip .arcade-cell{flex:0 0 auto;min-width:max-content;align-items:flex-start}
+  #plankWrap.cam-fs #plankHudClock{display:inline-block;min-width:3.6rem;min-height:24px}
+}
+#coolingWrap.cam-fs .cam-fs-bottom #coolingCloseHint{position:static;left:auto;top:auto;transform:none;max-width:none;width:100%;margin:0}
+#coolingWrap.cam-fs .cam-fs-bottom #coolingProofCaption{position:static;left:auto;top:auto;align-self:flex-start;margin:0}
+#plankWrap.cam-fs .cam-fs-bottom #plankOutlineLbl{align-self:center;position:static;left:auto;bottom:auto;transform:none}
+@media (orientation:portrait) and (max-height:700px){
+  #plankWrap.cam-fs > .cam-fs-bottom{gap:.22rem;padding:.28rem .5rem calc(.28rem + env(safe-area-inset-bottom,0px))}
+  #plankWrap.cam-fs .cam-fs-bottom #plankMsg{font-size:1rem!important;padding:.22rem .4rem}
+  #plankWrap.cam-fs .cam-fs-bottom #plankStatus,#plankWrap.cam-fs .cam-fs-bottom #plankSidePrompt{font-size:.78rem;padding:.18rem .35rem;line-height:1.2}
+  #plankWrap.cam-fs .cam-fs-bottom .cam-end-btn { min-height:40px; }
+  #plankWrap.cam-fs .cam-fs-bottom select{min-height:36px}
+  #plankWrap.cam-fs #plankStage,#plankWrap.cam-fs video{min-height:8.5rem}
+}
 /* Record & Share: arm before the camera starts; recording runs while the exercise is full screen */
 .rec-btn{display:inline-flex;align-items:center;gap:.45rem}
 .rec-btn[hidden],.row:has(> #tbCam[hidden]) > .rec-btn[data-rec="tbCamWrap"]{display:none!important}
@@ -981,7 +1077,7 @@ body:has(#plankWrap.cam-fs) #plankStatus,body:has(#plankWrap:fullscreen) #plankS
 .rec-preview .rec-card{width:100%;max-width:26rem;background:#0e1412;border:1px solid #ff2e93;border-radius:16px;padding:1rem}
 .rec-preview video{width:100%;max-height:60vh;border-radius:10px;background:#000;display:block;margin:.5rem 0}
 .rec-preview .row{display:flex;flex-wrap:wrap;gap:.5rem}
-#camFsBtn{position:absolute;right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));z-index:3;padding:.35rem .6rem;font-size:.85rem}
+#camFsBtn{position:absolute;right:calc(8px + env(safe-area-inset-right));top:calc(3.35rem + env(safe-area-inset-top,0px));bottom:auto;z-index:9;padding:.35rem .6rem;font-size:.85rem}
 /* End set (every exercise camera screen): secondary fallback only — auto fail/end is primary and never depends on this button.
    Bottom-left over the video, muted outline, large 52px tap target, always visible while the camera is on; clear of the top counters, the PFP row
    (nav, top) and the bottom-right Full screen / Exit full screen button; safe-area aware in full screen on phones. */
@@ -1005,13 +1101,40 @@ body:has(#plankWrap.cam-fs) #plankStatus,body:has(#plankWrap:fullscreen) #plankS
 .wl-hive{display:flex;align-items:center;gap:.35rem;margin:.3rem 0 0;color:#e8ffe8}
 .wl-out{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;left:0;bottom:0;z-index:0}
 #coolingWrap .wl-dock,#plankWrap .wl-dock,#camWrap .wl-dock,#sqWrap .wl-dock,#glbCamWrap .wl-dock,#zmCamBox .wl-dock,#zmLiveSlot .wl-dock{z-index:8}
+/* Camera picker sits in normal flow, never inside the overlay Go live dock. */
+.wl-cam-flow,[data-wl-cam]{display:flex;flex-direction:column;align-items:stretch;gap:.4rem;width:100%;max-width:22rem;margin:.45rem 0;box-sizing:border-box;position:static}
+.wl-cam-flow[hidden],[data-wl-cam][hidden],[data-wl-cam-host][hidden]{display:none!important}
+#glbCamWrap[hidden]+[data-wl-cam-host="glbCamWrap"]{display:none!important}
+/* Fullscreen cameras keep the picker in a bottom flow bar so camera and quality stay reachable. */
+#camWrap.cam-fs .cam-fs-bottom > [data-wl-cam-host="camWrap"],#plankWrap.cam-fs .cam-fs-bottom > [data-wl-cam-host="plankWrap"],
+#sqWrap.cam-fs .cam-fs-bottom > [data-wl-cam-host="sqWrap"],#coolingWrap.cam-fs .cam-fs-bottom > [data-wl-cam-host="coolingWrap"]{
+  flex:0 0 auto;margin:0;max-width:none;width:100%;padding:0;background:transparent;position:static;box-sizing:border-box
+}
+/* Inline plank/squat: End set and Go live sit above the in-flow picker, not on the hint. */
+#plankWrap:not(.cam-fs) .cam-end-btn,#sqWrap:not(.cam-fs) .cam-end-btn,#coolingWrap:not(.cam-fs) .cam-end-btn,
+#plankWrap:not(.cam-fs) .wl-dock,#sqWrap:not(.cam-fs) .wl-dock{
+  bottom:calc(var(--wl-cam-picker,11.5rem) + 10px)
+}
+#coolingWrap:not(.cam-fs) .wl-dock{
+  bottom:calc(var(--wl-cam-picker,11.5rem) + 220px)
+}
+#coolingWrap:not(.cam-fs) .cooling-cam-cue{
+  bottom:calc(var(--wl-cam-picker,11.5rem) + 14px)
+}
+.wl-cam-flow select,[data-wl-cam] select{min-height:44px;max-width:100%;width:100%;box-sizing:border-box}
+.wl-cam-flow [data-wl-cam-ind],[data-wl-cam] [data-wl-cam-ind]{margin:0;font-weight:800;color:#c6ff00}
+.wl-cam-flow [data-wl-cam-hint],[data-wl-cam] [data-wl-cam-hint]{margin:0;overflow-wrap:anywhere}
+[data-wl-cam-host]:empty{display:none}
+/* Zashers match camera and Live tab: every control stays in document flow so the picker and Go live cannot cover Camera, Show my PFP, help, or Watch both cameras. */
+#zmCamBox .wl-dock,#zmLiveSlot .wl-dock{position:static;right:auto;bottom:auto;left:auto;align-items:flex-start;max-width:100%;width:auto;margin:.55rem 0 0;pointer-events:auto}
+#zmCamBox.cam-fs .wl-dock,#zmLiveSlot.cam-fs .wl-dock,#zmGame.cam-fs #zmLiveSlot .wl-dock{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));left:auto;align-items:flex-end;max-width:min(18.5rem,58vw);width:auto;margin:0;pointer-events:none}
+#zmCamBox.cam-fs [data-wl-cam],#zmLiveSlot.cam-fs [data-wl-cam],#zmGame.cam-fs #zmLiveSlot [data-wl-cam],#zmCamBox.cam-fs [data-wl-cam-host],#zmLiveSlot.cam-fs [data-wl-cam-host]{display:none!important}
+#zmLiveSlot:has([data-wl-cam]) #zlCamHint,#zmLiveSlot:has([data-wl-cam]) #zlCamInd,#zmLiveSlot:has([data-wl-cam]) #zlQuality,#zmLiveSlot:has([data-wl-cam]) #zlCamPick{display:none!important}
 /* Limbo camera wrap is only ~16rem: keep Go live in normal flow under the preview so the live panel never covers player names or the camera. */
-#glbCamWrap[hidden]+.wl-dock-limbo{display:none!important}
+#glbCamWrap[hidden]+[data-wl-cam-host],#glbCamWrap[hidden]+[data-wl-cam-host]+.wl-dock-limbo,#glbCamWrap[hidden]+.wl-dock-limbo{display:none!important}
 .wl-dock-limbo{position:static;right:auto;bottom:auto;left:auto;z-index:8;align-items:stretch;max-width:min(16rem,100%);width:min(16rem,100%);margin:.5rem auto 0;pointer-events:auto}
 .cam-fs > .wl-dock{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
-/* Plank full screen hoists #plankMsg / #plankStatus above the wrap (z-index 10001). Keep the live dock above those bars. */
-body:has(#plankWrap.cam-fs) #plankWrap .wl-dock,body:has(#plankWrap:fullscreen) #plankWrap .wl-dock,body:has(#plankWrap:-webkit-full-screen) #plankWrap .wl-dock{z-index:10002;bottom:calc(10.6rem + env(safe-area-inset-bottom,0px))}
-#plankWrap .wl-dock{z-index:10002}
+#plankWrap .wl-dock{z-index:8}
 
 /* Washers live camera full screen (single + split): CSS-fixed .cam-fs (iOS-safe).
    Solo/cast: the live camera fills the phone to the top edge (PFP cover unchanged, object-fit contain, object-position default/center so the shield stays aligned). Score, time, names, scoring keys, Undo and Submit stay hidden. End and More are small bottom pills; More opens the extra controls sheet. Watch-both split view is unchanged. Exit is End, browser Back / the phone back gesture, or Escape. */
@@ -1043,7 +1166,7 @@ html.zab-solo-cam-fs #pinHead,html.zab-solo-cam-fs nav,html.zab-solo-cam-fs #ses
 #zmGame.cam-fs #zlCastHelp,#zmGame.cam-fs #zlCastNote,#zmGame.cam-fs #zmCamNote,#zmGame.cam-fs #zmLog,#zmGame.cam-fs #zmBanner,#zmLiveSlot.cam-fs #zlCastHelp,#zlStage.cam-fs .zm-banner{display:none!important}
 #zmGame.cam-fs #zmCamBox{display:none!important}
 #zmGame.cam-fs #zmLiveSlot{display:block!important;position:absolute;inset:0;flex:none;min-height:0;margin:0;padding:0;border:0;overflow:hidden}
-body:has(#zmGame.cam-fs) #sessionStrip,body:has(#zmLiveSlot.cam-fs) #sessionStrip,body:has(#camWrap.cam-fs) #sessionStrip,body:has(#camWrap:fullscreen) #sessionStrip{display:none!important}
+body:has(#zmGame.cam-fs) #sessionStrip,body:has(#zmLiveSlot.cam-fs) #sessionStrip,body:has(#camWrap.cam-fs) #sessionStrip,body:has(#camWrap:fullscreen) #sessionStrip,body:has(#plankWrap.cam-fs) #sessionStrip,body:has(#sqWrap.cam-fs) #sessionStrip{display:none!important}
 
 #pushRepsBig.arcade-page,#pushClock.arcade-page,#plankClock.arcade-page,#score.arcade-page,#stepsStat.arcade-page,#clock.arcade-page{
   font-family:ui-monospace,"Courier New",monospace;
@@ -2694,8 +2817,8 @@ try{
 html.zab-cooling-fs,html.zab-cooling-fs body{overflow:hidden!important;overscroll-behavior:none!important}
 html.zab-cooling-fs #pinHead,html.zab-cooling-fs nav,html.zab-cooling-fs #sessionStrip,html.zab-cooling-fs .promo-banner,html.zab-cooling-fs #pfpProtectDef,html.zab-cooling-fs #playEarn10k,html.zab-cooling-fs #playEarnNutrition,html.zab-cooling-fs .home-art,html.zab-cooling-fs .home-line,html.zab-cooling-fs #bppRoom{display:none!important;visibility:hidden!important;pointer-events:none!important}
 
-#coolingWrap:fullscreen,#coolingWrap:-webkit-full-screen,#coolingWrap.cam-fs{position:fixed!important;inset:0;z-index:2147483000;max-width:none!important;width:100%;width:100vw;height:100vh;height:100dvh;height:100lvh;min-height:100vh;min-height:100dvh;margin:0!important;padding:0!important;background:#000;display:flex;flex-direction:column;align-items:stretch;justify-content:center;overflow:hidden}
-#coolingWrap:fullscreen #coolingStage,#coolingWrap:-webkit-full-screen #coolingStage,#coolingWrap.cam-fs #coolingStage{position:relative;flex:1 1 auto;min-height:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000}
+#coolingWrap:fullscreen,#coolingWrap:-webkit-full-screen,#coolingWrap.cam-fs{position:fixed!important;inset:0;z-index:2147483000;max-width:none!important;width:100%;width:100vw;height:100vh;height:100dvh;height:100lvh;min-height:100vh;min-height:100dvh;margin:0!important;padding:0!important;background:#000;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:hidden}
+#coolingWrap:fullscreen #coolingStage,#coolingWrap:-webkit-full-screen #coolingStage,#coolingWrap.cam-fs #coolingStage{position:relative;flex:1 1 auto;min-height:0;width:100%;height:auto;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000}
 #coolingWrap:fullscreen #coolingVid,#coolingWrap:-webkit-full-screen #coolingVid,#coolingWrap.cam-fs #coolingVid{width:100%;height:100%;object-fit:contain;border-radius:0!important;background:#000}
 #coolingWrap:fullscreen #coolingCloseHint,#coolingWrap:-webkit-full-screen #coolingCloseHint,#coolingWrap.cam-fs #coolingCloseHint{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:6;margin:0;max-width:min(88vw,24rem);background:rgba(14,20,18,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #coolingWrap:fullscreen #coolingProofCaption,#coolingWrap:-webkit-full-screen #coolingProofCaption,#coolingWrap.cam-fs #coolingProofCaption{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));z-index:5;margin:0;padding:.25rem .6rem;border-radius:999px;background:rgba(14,20,18,.68);color:rgba(238,244,241,.86);pointer-events:none}
@@ -2787,6 +2910,7 @@ html.zab-cooling-fs #pinHead,html.zab-cooling-fs nav,html.zab-cooling-fs #sessio
               <p class="wl-status" data-wl-status role="status" aria-live="polite"></p>
             </div>
           </div>
+          <div class="wl-cam-flow" data-wl-cam-host="coolingWrap"></div>
         </div>
         <div class="cooling-ring-wrap" id="coolingAlignRing" hidden aria-hidden="true">
           <svg viewBox="0 0 120 120" width="96" height="96" focusable="false">
@@ -3633,6 +3757,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
         </div>
       </div>
       </div>
+      <div class="wl-cam-flow" data-wl-cam-host="camWrap"></div>
       <div id="slowPaceGuide" hidden>
         <div id="slowPaceTrack" aria-hidden="true"><div id="slowPaceBar"></div></div>
         <p class="note" id="slowPaceCue">Rest and breathe at the top.</p>
@@ -3735,6 +3860,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
               <p class="wl-status" data-wl-status role="status" aria-live="polite"></p>
             </div>
           </div>
+      <div class="wl-cam-flow" data-wl-cam-host="sqWrap"></div>
     </div>
     <p class="note" id="sqStatus" aria-live="polite">Face the camera, whole body in view. A set is ten reps and ends after the tenth. It also ends early if you stay down 15 seconds, go 45 seconds without a rep, sit down and stay down, put your hands on the floor, or leave the frame for 3 seconds. Small wobbles never end a set.</p>
     <p class="fine">Reps come from the camera, not the voice. Today's squats reset at Eastern midnight. Signed-in sets are saved and earn <span class="zab">ZAB<svg class="zab-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span>. Video never uploads.</p>
@@ -3791,7 +3917,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
       </div>
       <div id="plankStage" style="position:relative">
         <video id="plankVid" autoplay playsinline muted style="width:100%;border-radius:0 0 14px 14px;background:#101816;transform:scaleX(-1);display:block"></video>
-        <div id="plankOutline" class="plank-outline" aria-hidden="true"><span>head to heels</span></div>
+        <div id="plankOutline" class="plank-outline" aria-hidden="true"><span id="plankOutlineLbl">head to heels</span></div>
         <p class="plank-side-prompt" id="plankSidePrompt" hidden aria-live="polite"></p>
       </div>
       <button class="btn cam-end-btn" id="plankEndBtn" type="button" aria-label="End set and turn the camera off">End set</button>
@@ -3807,6 +3933,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
           <p class="wl-status" data-wl-status role="status" aria-live="polite"></p>
         </div>
       </div>
+      <div class="wl-cam-flow" data-wl-cam-host="plankWrap"></div>
     </div>
     <p class="note" id="plankStatus" aria-live="polite">Clock starts on a proper plank.</p>
     <p class="fine">Every camera hold of 10 seconds or more counts as one set. New hold starts the next set without stopping the camera. Signed-in holds post to the Plank House board and today's sets board. Unsigned stays on this phone. Video never uploads.</p>
@@ -3904,9 +4031,11 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
         <div class="zm-banner" id="zmBanner" aria-live="polite"><span class="zm-ph" id="zmBannerPh"></span><span class="zm-banner-text" id="zmBannerText">…</span><b class="zm-timer" id="zmTimer"></b><b class="zm-clock" id="zmElapsed" title="Elapsed time">00:00</b></div>
         <div class="zm-seats" id="zmSeats"></div>
         <div id="zmCamBox" class="zm-cam-box" hidden>
+          <div class="wl-cam-flow" data-wl-cam-host="zmCamWrap"></div>
           <div class="row"><button class="btn ghost" id="zmCamBtn" type="button" aria-pressed="false">Camera</button><button class="btn ghost" id="zmCamFacing" type="button" hidden>Front camera</button></div>
           <label class="pfp-row zm-pfp-row" id="zmShowPfpRow" for="zmShowPfp" title="Same setting as Enable profile protection at the top. When on, your profile picture (or the Zabbadat logo) floats above your head here, follows you, and shows in recordings. Off turns all of that off."><input type="checkbox" id="zmShowPfp" role="switch" aria-checked="true" checked><span class="pfp-sw" aria-hidden="true"></span><span class="pfp-lbl">Show my PFP</span><span class="pfp-hint">Picture floats above your head</span></label>
           <div class="zm-cam" id="zmCamWrap" hidden><video id="zmCamVid" autoplay playsinline muted></video><canvas id="zmCamOverlay"></canvas></div>
+          <p class="note" id="zmCamNote">Local preview only. Video stays on this phone unless you tap Go live. Tracks one person (the most confident in the frame). The logo stays on the head from the back (tripod facing out) and follows when you turn toward the camera. Accuracy still drops at a long distance.</p>
           <div class="wl-dock" data-wl="zmCamWrap">
             <button type="button" class="wl-btn" data-wl-go>Go live</button>
             <button type="button" class="wl-btn wl-stop" data-wl-stop hidden>Stop live</button>
@@ -3919,7 +4048,6 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
               <p class="wl-status" data-wl-status role="status" aria-live="polite"></p>
             </div>
           </div>
-          <p class="note" id="zmCamNote">Local preview only. Video stays on this phone unless you tap Go live. Tracks one person (the most confident in the frame). The logo stays on the head from the back (tripod facing out) and follows when you turn toward the camera. Accuracy still drops at a long distance.</p>
         </div>
         <div id="zmPad" hidden>
           <div class="zm-slots" id="zmSlots" aria-label="Your pack of 3"></div>
@@ -3932,9 +4060,10 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
         <ol class="zm-log" id="zmLog"></ol>
         <div class="row"><button class="btn danger" id="zmForfeit" type="button" hidden>Forfeit</button><button class="btn ghost" id="zmCancel" type="button" hidden>Cancel match</button><button class="btn ghost" id="zmLeave" type="button" hidden>Close</button></div>
         <div id="zmLiveSlot" class="zl-cast" hidden style="position:relative"><!-- Live tab: this player's camera to viewers (zabba-live.js) -->
+          <div class="wl-cam-flow" data-wl-cam-host="zmLiveSlot"></div>
           <p class="note" id="zlCastHelp">Go live so your opponent and anyone with the code can watch your throws. Prop the phone behind you, tilted at the board. Your face stays covered when Profile is on. Record saves a clip on this phone only until you share it. Video is not uploaded to us.</p>
           <div class="row" id="zlLiveControls"><button class="btn" id="zlGoLive" type="button" hidden>Go live</button><button class="btn ghost rec-btn" id="zmRecBtn" type="button" data-rec="zmLiveSlot" hidden aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button><button class="btn ghost" id="zlMute" type="button" hidden aria-pressed="false">Mute</button><button class="btn ghost" id="zlFlip" type="button" hidden>Switch camera</button><select id="zlCamPick" aria-label="Camera" hidden></select><select id="zlQuality" aria-label="Stream quality" hidden><option value="standard">Standard 720p</option><option value="pro">Pro 1080p</option></select><button class="btn ghost" id="zlStop" type="button" hidden>Stop live</button><button class="btn ghost" id="zlWatchBoth" type="button">Watch both cameras</button><button class="btn ghost" id="zlYtBtn" type="button" hidden>YouTube</button><button class="btn ghost" id="zlFsBtn" type="button">Full screen</button><button class="btn" id="zlEndBtn" type="button" hidden>End</button><button class="btn ghost" id="zlMoreBtn" type="button" hidden aria-expanded="false" aria-controls="zlLiveControls">More</button></div>
-          <p class="small" id="zlCamHint" style="max-width:100%;overflow-wrap:anywhere">DJI Osmo Pocket / USB webcam supported — 1080p Pro keeps Profile Protection active on every frame</p>
+          <p class="small" id="zlCamHint" hidden style="max-width:100%;overflow-wrap:anywhere">DJI Osmo Pocket / USB webcam supported — 1080p Pro keeps Profile Protection active on every frame</p>
           <p class="small" id="zlCamInd" hidden></p>
           <div class="zl-self-wrap" style="position:relative"><video class="zl-self" id="zlSelf" playsinline muted autoplay hidden></video></div>
           <div class="wl-dock" data-wl="zmLiveSlot">
@@ -4028,6 +4157,7 @@ html:is(:has(#camWrap:not([hidden])),:has(#plankWrap:not([hidden])),:has(#sqWrap
       <div id="glbBoard" class="card wb-board" hidden aria-live="off"><div class="arc-head"><strong>Gyatt Limbo Squat Battles live board</strong></div><div id="glbBoardBody" class="arc"><div class="arc-fx"></div><div class="arc-main"></div></div></div>
       <p class="battle-count" id="glbGo" hidden aria-live="assertive">Go</p>
       <div id="glbCamWrap" hidden style="margin:.6rem auto;max-width:16rem;position:relative"><video id="glbVid" autoplay playsinline muted style="width:100%;border-radius:14px;background:#101816;transform:scaleX(-1)"></video><button class="btn cam-end-btn" id="glbEndBtn" type="button" aria-label="End set and turn the camera off">End set</button></div>
+          <div class="wl-cam-flow" data-wl-cam-host="glbCamWrap"></div>
           <div class="wl-dock wl-dock-limbo" data-wl="glbCamWrap">
             <button type="button" class="wl-btn" data-wl-go>Go live</button>
             <button type="button" class="wl-btn wl-stop" data-wl-stop hidden>Stop live</button>
@@ -5515,6 +5645,7 @@ function layoutSlowGuide() {
   consider($("camEndBtn"));
   consider($("camFsBtn"));
   consider(wrap.querySelector(".wl-dock"));
+  consider(wrap.querySelector('[data-wl-cam-host="camWrap"]'));
   const clearance = Math.max(0, Math.ceil(wr.bottom - minTop + 10));
   wrap.style.setProperty("--slow-pace-clearance", clearance + "px");
 }
@@ -6665,6 +6796,7 @@ if ($("camEndBtn")) $("camEndBtn").onclick = endSetNow;
 function camIsFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement) || $("camWrap").classList.contains("cam-fs"); }
 function camExitFs() {
   $("camWrap").classList.remove("cam-fs");
+  if (typeof camFsStack === "function") camFsStack("camWrap", false);
   if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
   else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
 }
@@ -6675,19 +6807,126 @@ function camFs(id, on) {
   try {
     const w = (id === "tbCamWrap" && $("tbLobby")) ? $("tbLobby") : $(id); if (!w || !w.classList) return;
     if (!on && id === "camWrap") camExitFs(); else w.classList.toggle("cam-fs", !!on);
-    if (on && id !== "camWrap" && w.querySelector && !w.querySelector(".cam-fs-exit")) { const b = document.createElement("button"); b.type = "button"; b.className = "btn ghost cam-fs-exit"; b.textContent = "Exit full screen"; b.onclick = () => camFs(id, false); w.appendChild(b); }
+    if (on && id !== "camWrap" && id !== "coolingWrap" && w.querySelector && !w.querySelector(".cam-fs-exit")) { const b = document.createElement("button"); b.type = "button"; b.className = "btn ghost cam-fs-exit"; b.textContent = "Exit full screen"; b.onclick = () => camFs(id, false); w.appendChild(b); }
     if (id === "camWrap") camFsLabel();
+    if (typeof camFsStack === "function") camFsStack(id, !!on);
     if (id === "camWrap" && typeof layoutSlowGuide === "function") layoutSlowGuide();
     if (window.ZabRec) window.ZabRec.onFs(id, !!on); // armed Record starts with full screen, stops when it ends
   } catch (e) {}
 }
 function camFsLabel() { $("camFsBtn").textContent = camIsFs() ? "Exit full screen" : "Full screen"; }
+window.camFs = camFs;
+const camFsHome = {};
+function camFsRemember(el) {
+  if (!el || camFsHome[el.id]) return;
+  camFsHome[el.id] = { parent: el.parentNode, next: el.nextSibling };
+}
+function camFsRestore(id) {
+  const home = camFsHome[id];
+  const el = $(id);
+  if (!home || !el || !home.parent) return;
+  if (home.next && home.next.parentNode === home.parent) home.parent.insertBefore(el, home.next);
+  else home.parent.appendChild(el);
+}
+function coolingLandscape() {
+  try { return window.matchMedia("(orientation:landscape) and (max-height:500px)").matches; } catch (e) { return false; }
+}
+function placeCoolingClock() {
+  const wrap = $("coolingWrap"), clock = $("coolingCamClock"), stage = $("coolingStage");
+  if (!wrap || !clock || !stage) return;
+  const stack = wrap.querySelector(":scope > .cam-fs-bottom");
+  if (wrap.classList.contains("cam-fs") && stack && coolingLandscape()) {
+    camFsRemember(clock);
+    if (clock.parentNode !== stack) stack.insertBefore(clock, stack.firstChild);
+  } else if (clock.parentNode !== stage) {
+    stage.appendChild(clock);
+  }
+}
+window.addEventListener("resize", () => { try { placeCoolingClock(); } catch (e) {} });
+function camFsStack(id, on) {
+  const wrap = $(id);
+  if (!wrap) return;
+  const spec = {
+    plankWrap: { end: "plankEndBtn", msgs: ["plankMsg", "plankStatus"], cue: "plankSidePrompt", hint: "plankOutlineLbl" },
+    camWrap: { end: "camEndBtn" },
+    sqWrap: { end: "sqEndBtn" },
+    coolingWrap: { end: "coolingCamStopBtn", cue: "coolingCamCue", clock: "coolingCamClock", hint: "coolingCloseHint", proof: "coolingProofCaption" }
+  }[id];
+  if (!spec) return;
+  let bottom = wrap.querySelector(":scope > .cam-fs-bottom");
+  if (!on) {
+    (spec.msgs || []).forEach(camFsRestore);
+    if (spec.cue) camFsRestore(spec.cue);
+    if (spec.hint) camFsRestore(spec.hint);
+    if (spec.proof) camFsRestore(spec.proof);
+    if (spec.clock) camFsRestore(spec.clock);
+    camFsRestore(spec.end);
+    const dock = wrap.querySelector('.wl-dock[data-wl="' + id + '"]') || document.querySelector('.wl-dock[data-wl="' + id + '"]');
+    if (dock && dock.id) camFsRestore(dock.id);
+    else if (dock && camFsHome["dock:" + id]) {
+      const home = camFsHome["dock:" + id];
+      if (home.next && home.next.parentNode === home.parent) home.parent.insertBefore(dock, home.next);
+      else home.parent.appendChild(dock);
+    }
+    const host = wrap.querySelector('[data-wl-cam-host="' + id + '"]');
+    if (host && camFsHome["host:" + id]) {
+      const home = camFsHome["host:" + id];
+      if (home.next && home.next.parentNode === home.parent) home.parent.insertBefore(host, home.next);
+      else home.parent.appendChild(host);
+    }
+    if (bottom) bottom.remove();
+    return;
+  }
+  if (!bottom) {
+    bottom = document.createElement("div");
+    bottom.className = "cam-fs-bottom";
+    wrap.appendChild(bottom);
+  }
+  let actions = bottom.querySelector(".cam-fs-actions");
+  if (!actions) {
+    actions = document.createElement("div");
+    actions.className = "cam-fs-actions";
+    bottom.appendChild(actions);
+  }
+  (spec.msgs || []).forEach((mid) => {
+    const el = $(mid);
+    if (!el) return;
+    camFsRemember(el);
+    bottom.insertBefore(el, actions);
+  });
+  if (spec.cue) {
+    const cue = $(spec.cue);
+    if (cue) { camFsRemember(cue); bottom.insertBefore(cue, actions); }
+  }
+  if (spec.hint) {
+    const hint = $(spec.hint);
+    if (hint) { camFsRemember(hint); bottom.insertBefore(hint, bottom.firstChild); }
+  }
+  if (spec.proof) {
+    const proof = $(spec.proof);
+    if (proof) { camFsRemember(proof); bottom.insertBefore(proof, bottom.firstChild); }
+  }
+  placeCoolingClock();
+  const end = $(spec.end);
+  if (end) { camFsRemember(end); actions.appendChild(end); }
+  const dock = wrap.querySelector('.wl-dock[data-wl="' + id + '"]') || document.querySelector('.cam-fs-bottom .wl-dock[data-wl="' + id + '"]');
+  if (dock) {
+    if (!dock.id) dock.id = "wlDock-" + id;
+    if (!camFsHome[dock.id]) camFsHome[dock.id] = { parent: dock.parentNode, next: dock.nextSibling };
+    actions.appendChild(dock);
+  }
+  const host = document.querySelector('[data-wl-cam-host="' + id + '"]');
+  if (host) {
+    if (!camFsHome["host:" + id]) camFsHome["host:" + id] = { parent: host.parentNode, next: host.nextSibling };
+    bottom.appendChild(host);
+  }
+}
 $("camFsBtn").onclick = () => {
   const w = $("camWrap");
   if (camIsFs()) { camExitFs(); camFsLabel(); return; }
   const req = w.requestFullscreen || w.webkitRequestFullscreen;
-  if (req) Promise.resolve(req.call(w)).catch(() => w.classList.add("cam-fs")).then(() => { camFsLabel(); if (typeof layoutSlowGuide === "function") layoutSlowGuide(); });
-  else { w.classList.add("cam-fs"); camFsLabel(); if (typeof layoutSlowGuide === "function") layoutSlowGuide(); }
+  if (req) Promise.resolve(req.call(w)).catch(() => w.classList.add("cam-fs")).then(() => { camFsLabel(); if (typeof camFsStack === "function") camFsStack("camWrap", true); if (typeof layoutSlowGuide === "function") layoutSlowGuide(); });
+  else { w.classList.add("cam-fs"); camFsLabel(); if (typeof camFsStack === "function") camFsStack("camWrap", true); if (typeof layoutSlowGuide === "function") layoutSlowGuide(); }
 };
 document.addEventListener("fullscreenchange", () => { camFsLabel(); if (typeof layoutSlowGuide === "function") layoutSlowGuide(); });
 document.addEventListener("webkitfullscreenchange", () => { camFsLabel(); if (typeof layoutSlowGuide === "function") layoutSlowGuide(); });
@@ -6695,6 +6934,8 @@ window.addEventListener("resize", () => { if (typeof layoutSlowGuide === "functi
 if (typeof ResizeObserver === "function") {
   const slowDock = document.querySelector('#camWrap .wl-dock');
   if (slowDock) new ResizeObserver(() => { if (typeof layoutSlowGuide === "function") layoutSlowGuide(); }).observe(slowDock);
+  const slowPicker = document.querySelector('#camWrap [data-wl-cam-host="camWrap"]');
+  if (slowPicker) new ResizeObserver(() => { if (typeof layoutSlowGuide === "function") layoutSlowGuide(); }).observe(slowPicker);
 }
 paintPushRows(localPush());
 renderPush();

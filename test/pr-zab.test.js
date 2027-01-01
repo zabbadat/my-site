@@ -228,10 +228,10 @@ const html = read("index.html"), rules = read("firestore.rules"), fn = read("net
     && !/\["zabClaims", "pr_" \+ pr\.move \+ "_" \+ today\]/.test(read("zab-earn.js")));
   check("PR toast CSS lives outside the todaysHideCss block",
     !/#prHitToast/.test(hideCss) && /#prHitToast\s*\{/.test(html));
-  check("fullscreen plank hoists #plankMsg and #plankStatus above the cam-fs overlay",
-    /body:has\(#plankWrap\.cam-fs\) #plankMsg/.test(html)
-    && /body:has\(#plankWrap\.cam-fs\) #plankStatus/.test(html)
-    && /z-index:\s*10001/.test(html));
+  check("fullscreen plank puts #plankMsg and #plankStatus in the in-flow bottom stack",
+    /function camFsStack\(/.test(html)
+    && /msgs: \["plankMsg", "plankStatus"\]/.test(html)
+    && /\.cam-fs > \.cam-fs-bottom/.test(html));
   const holdFn = html.slice(html.indexOf("function newPlankHold("), html.indexOf("async function startPlankCam("));
   check("New hold resets the top session strip clock along with the HUD",
     /\$\("plankHudClock"\)\.textContent = "0:00"/.test(holdFn)

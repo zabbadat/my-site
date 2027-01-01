@@ -755,7 +755,8 @@
       try { if (doc.documentElement) doc.documentElement.classList.add("zab-cooling-fs"); } catch (e0) {}
       try { if (doc.body) doc.body.classList.add("zab-cooling-fs"); } catch (e1) {}
       wrap.hidden = false;
-      wrap.classList.add("cam-fs");
+      if (root && typeof root.camFs === "function") root.camFs("coolingWrap", true);
+      else wrap.classList.add("cam-fs");
       if (camStopBtn) camStopBtn.hidden = false;
       if (camCue) camCue.hidden = false;
       var req = wrap.requestFullscreen || wrap.webkitRequestFullscreen || wrap.webkitRequestFullScreen;
@@ -775,7 +776,8 @@
         var exit = doc.exitFullscreen || doc.webkitExitFullscreen;
         if (fsEl() === wrap && exit) Promise.resolve(exit.call(doc)).catch(function () {});
       } catch (e0) {}
-      wrap.classList.remove("cam-fs");
+      if (root && typeof root.camFs === "function") root.camFs("coolingWrap", false);
+      else wrap.classList.remove("cam-fs");
       try { if (doc.documentElement) doc.documentElement.classList.remove("zab-cooling-fs"); } catch (e1) {}
       try { if (doc.body) doc.body.classList.remove("zab-cooling-fs"); } catch (e2) {}
       if (camStopBtn) camStopBtn.hidden = true;
