@@ -9980,25 +9980,27 @@ function zlCastPaint() {
   if (on) zlCastNote("Live · " + zlViewers + " watching (up to " + ZL.MAX_VIEWERS + ")" + (zlFacing === "user" ? " · front camera" : "") + (zlMuted ? " · muted" : ""));
   else if (!zlCaster && open) zlCastNote("This browser can't stream video (no WebRTC).");
 }
+// Module scope: zlGoLive runs in the page's type=module script, so a helper declared
+// inside if (ZL) is invisible there and Go live throws "zlRefreshCams is not defined".
+async function zlRefreshCams(preferNew) {
+  const C = window.ZabStreamCam, pick = $("zlCamPick"); if (!C || !pick) return;
+  const prev = zlCamList || [];
+  const list = await C.enumerate(navigator);
+  zlCamList = list;
+  const added = C.newlyAdded(prev, list), ext = C.pickExternal(added);
+  if (preferNew && ext) C.saveDevice(ext.deviceId);
+  const pref = C.pickPreferred(list, C.storedDevice(), true, C.storedExplicit());
+  if (C.fillPicker) C.fillPicker(pick, list, pref && pref.deviceId, document);
+  else {
+    pick.innerHTML = "";
+    list.forEach((d) => { const o = document.createElement("option"); o.value = d.deviceId; o.textContent = d.label; pick.appendChild(o); });
+    if (pref) pick.value = pref.deviceId;
+  }
+  pick.hidden = !zlCastCode || !(list.length > 1 || (pref && pref.external) || list.some((d) => d.external));
+}
 if (ZL) {
   $("zlGoLive").onclick = () => zlGoLive();
   $("zlStop").onclick = () => zlCastStop("You're off the air.");
-  async function zlRefreshCams(preferNew) {
-    const C = window.ZabStreamCam, pick = $("zlCamPick"); if (!C || !pick) return;
-    const prev = zlCamList || [];
-    const list = await C.enumerate(navigator);
-    zlCamList = list;
-    const added = C.newlyAdded(prev, list), ext = C.pickExternal(added);
-    if (preferNew && ext) C.saveDevice(ext.deviceId);
-    const pref = C.pickPreferred(list, C.storedDevice(), true, C.storedExplicit());
-    if (C.fillPicker) C.fillPicker(pick, list, pref && pref.deviceId, document);
-    else {
-      pick.innerHTML = "";
-      list.forEach((d) => { const o = document.createElement("option"); o.value = d.deviceId; o.textContent = d.label; pick.appendChild(o); });
-      if (pref) pick.value = pref.deviceId;
-    }
-    pick.hidden = !zlCastCode || !(list.length > 1 || (pref && pref.external) || list.some((d) => d.external));
-  }
   async function zlSwitchCam(deviceId) {
     if (!zlCastCode || zlBusy) return; zlBusy = true;
     try {
