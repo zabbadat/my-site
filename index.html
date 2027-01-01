@@ -1047,6 +1047,12 @@ body.arcade-live{padding-top:calc(env(safe-area-inset-top,0px) + 5.6rem)}
 #plankWrap.cam-fs .plank-outline span{position:absolute;left:50%;bottom:0;transform:translateX(-50%);border-radius:8px 8px 0 0}
 #plankWrap.cam-fs .arcade-strip .arcade-cells,#sqWrap.cam-fs .arcade-strip .arcade-cells{justify-content:flex-start;gap:.45rem}
 #plankWrap.cam-fs .arcade-strip .arcade-cell,#sqWrap.cam-fs .arcade-strip .arcade-cell{min-width:0;flex:1 1 0}
+@media (orientation:portrait){
+  #plankWrap.cam-fs .arcade-strip{padding-right:8.4rem}
+  #plankWrap.cam-fs .arcade-strip .arcade-cells{flex-direction:column;align-items:flex-start;gap:.1rem}
+  #plankWrap.cam-fs .arcade-strip .arcade-cell{flex:0 0 auto;min-width:max-content;align-items:flex-start}
+  #plankWrap.cam-fs #plankHudClock{display:inline-block;min-width:3.6rem;min-height:24px}
+}
 #coolingWrap.cam-fs .cam-fs-bottom #coolingCloseHint{position:static;left:auto;top:auto;transform:none;max-width:none;width:100%;margin:0}
 #coolingWrap.cam-fs .cam-fs-bottom #coolingProofCaption{position:static;left:auto;top:auto;align-self:flex-start;margin:0}
 #plankWrap.cam-fs .cam-fs-bottom #plankOutlineLbl{align-self:center;position:static;left:auto;bottom:auto;transform:none}

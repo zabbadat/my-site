@@ -355,6 +355,45 @@ async function browser() {
         check("browser " + camCount + "cam " + vp.name + " " + wrap.id + " fullscreen Exit stays painted and unclipped",
           exitPaint.skipped || (exitPaint.tops.every(Boolean) && exitPaint.textFits && exitPaint.inView && !exitPaint.overflowClip && !exitPaint.stripOver),
           JSON.stringify(exitPaint));
+        if (wrap.id === "plankWrap" || wrap.id === "sqWrap" || wrap.id === "camWrap") {
+          const hudHits = await p.evaluate((cfg) => {
+            const wrapEl = document.getElementById(cfg.id);
+            const vis = (el) => {
+              if (!el || el.hidden) return false;
+              const s = getComputedStyle(el);
+              if (s.display === "none" || s.visibility === "hidden" || Number(s.opacity) === 0) return false;
+              const drawn = el.querySelector && el.querySelector("svg.arcade-crisp");
+              const r = (drawn || el).getBoundingClientRect();
+              return r.width > 1 && r.height > 1;
+            };
+            const textBox = (el) => {
+              const drawn = el.querySelector && el.querySelector("svg.arcade-crisp");
+              const r = (drawn || el).getBoundingClientRect();
+              return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+            };
+            const nodes = [...wrapEl.querySelectorAll("p, button, span, select, label")].filter(vis);
+            const hud = cfg.id === "plankWrap" ? document.getElementById("plankHud")
+              : cfg.id === "sqWrap" ? document.getElementById("sqHud")
+              : document.getElementById("camHud");
+            const focus = cfg.id === "plankWrap"
+              ? [document.getElementById("plankHudClock")].filter(vis)
+              : [...(hud ? hud.querySelectorAll("span, .arcade-num, .arcade-lbl") : [])].filter(vis);
+            const hits = [];
+            focus.forEach((a) => {
+              const ar = textBox(a);
+              nodes.forEach((b) => {
+                if (a === b || a.contains(b) || b.contains(a)) return;
+                const br = textBox(b);
+                if (!(ar.right <= br.left + 1 || ar.left >= br.right - 1 || ar.bottom <= br.top + 1 || ar.top >= br.bottom - 1)) {
+                  hits.push((a.id || a.textContent.trim().slice(0, 16)) + " x " + (b.id || b.textContent.trim().slice(0, 16)));
+                }
+              });
+            });
+            return hits;
+          }, wrap);
+          check("browser " + camCount + "cam " + vp.name + " " + wrap.id + " fullscreen HUD text does not intersect other text",
+            hudHits.length === 0, JSON.stringify(hudHits));
+        }
       }
 
       for (const state of plankStates) {
