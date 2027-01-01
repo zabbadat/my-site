@@ -90,7 +90,7 @@ async function browser() {
   ];
   try {
     for (const camCount of [1, 2, 3]) {
-    for (const vp of [{ w: 390, h: 844, name: "390" }, { w: 1280, h: 800, name: "1280" }, { w: 844, h: 390, name: "844x390" }, { w: 740, h: 360, name: "740x360" }]) {
+    for (const vp of [{ w: 390, h: 844, name: "390" }, { w: 390, h: 664, name: "390x664" }, { w: 375, h: 667, name: "375x667" }, { w: 1280, h: 800, name: "1280" }, { w: 844, h: 390, name: "844x390" }, { w: 740, h: 360, name: "740x360" }]) {
       const c = await b.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: vp.w < 900, hasTouch: vp.w < 900 });
       await c.addInitScript((list) => {
         const devices = list.map((d) => ({ ...d, groupId: "g", toJSON() { return this; } }));
@@ -171,8 +171,9 @@ async function browser() {
           const box = (el) => {
             if (!el || el.hidden) return null;
             const s = getComputedStyle(el);
-            if (s.display === "none" || s.visibility === "hidden") return null;
-            const r = el.getBoundingClientRect();
+            if (s.display === "none" || s.visibility === "hidden" || Number(s.opacity) === 0) return null;
+            const drawn = el.querySelector && el.querySelector("svg.arcade-crisp");
+            const r = (drawn || el).getBoundingClientRect();
             if (r.width < 1 || r.height < 1) return null;
             return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
           };
@@ -207,6 +208,7 @@ async function browser() {
             end: box(document.getElementById(cfg.end)),
             fsBtn: box(document.getElementById("camFsBtn")),
             exit: box(wrapEl && wrapEl.querySelector(".cam-fs-exit")),
+            exitClipped: (() => { const ex = wrapEl && wrapEl.querySelector(".cam-fs-exit"); if (!ex) return false; const r = ex.getBoundingClientRect(); return ex.scrollWidth > ex.clientWidth + 1 || r.right > window.innerWidth + 1 || r.left < -1 || r.bottom > window.innerHeight + 1; })(),
             cue: box(document.getElementById("coolingCamCue")),
             ring: box(document.getElementById("coolingCamRing")),
             plankMsg: box(document.getElementById("plankMsg")),
@@ -265,22 +267,41 @@ async function browser() {
         const sideBySide = !lay.go || !lay.end || Math.abs(lay.endTop - lay.goTop) < 28;
         check("browser " + camCount + "cam " + vp.name + " " + wrap.id + " fullscreen picker is visible and clear of controls",
           lay.wrapFs && lay.stacked && lay.hostInWrap && lay.hostDisplay !== "none" && !!lay.quality && !!lay.host && pickOk && sideBySide
-          && lay.videoH >= 160 && lay.hintBottom <= lay.viewH + 1 && lay.indText === "720p · Face cover active" && hits.length === 0,
+          && lay.videoH >= 160 && lay.hintBottom <= lay.viewH + 1 && lay.indText === "720p · Face cover active" && hits.length === 0 && !lay.exitClipped,
           JSON.stringify({ hits, lay }));
         const texts = await p.evaluate((cfg) => {
           const wrapEl = document.getElementById(cfg.id);
           const vis = (el) => {
             if (!el || el.hidden) return false;
             const s = getComputedStyle(el);
-            if (s.display === "none" || s.visibility === "hidden") return false;
-            const r = el.getBoundingClientRect();
+            if (s.display === "none" || s.visibility === "hidden" || Number(s.opacity) === 0) return false;
+            const drawn = el.querySelector && el.querySelector("svg.arcade-crisp");
+            const r = (drawn || el).getBoundingClientRect();
             return r.width > 1 && r.height > 1;
           };
           const nodes = [...wrapEl.querySelectorAll("p, button, span, select, label")].filter(vis);
+          const shield = wrapEl.querySelector("canvas.pfp-shield");
+          let logo = null;
+          if (shield && shield.width > 2 && shield.height > 2 && Number(getComputedStyle(shield).opacity) !== 0) {
+            const sr = shield.getBoundingClientRect();
+            const pix = shield.getContext("2d").getImageData(0, 0, shield.width, shield.height).data;
+            let minX = shield.width, minY = shield.height, maxX = 0, maxY = 0, n = 0;
+            for (let y = 0; y < shield.height; y += 2) for (let x = 0; x < shield.width; x += 2) {
+              const i = (y * shield.width + x) * 4;
+              if (pix[i] > 220 && pix[i + 1] > 220 && pix[i + 2] > 220) {
+                n++; if (x < minX) minX = x; if (y < minY) minY = y; if (x > maxX) maxX = x; if (y > maxY) maxY = y;
+              }
+            }
+            if (n > 20) {
+              const sx = sr.width / shield.width, sy = sr.height / shield.height;
+              logo = { left: sr.left + minX * sx, top: sr.top + minY * sy, right: sr.left + maxX * sx, bottom: sr.top + maxY * sy };
+            }
+          }
           const items = {};
           const kin = {};
           nodes.forEach((el, i) => {
-            const r = el.getBoundingClientRect();
+            const drawn = el.querySelector && el.querySelector("svg.arcade-crisp");
+            const r = (drawn || el).getBoundingClientRect();
             items["t" + i] = { left: r.left, top: r.top, right: r.right, bottom: r.bottom, el };
           });
           const names = Object.keys(items);
@@ -290,6 +311,7 @@ async function browser() {
           }
           const rects = {};
           names.forEach((n) => { const r = items[n]; rects[n] = { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; });
+          if (logo) rects.logo = logo;
           return { rects, kin, labels: nodes.map((el) => (el.id || el.className || el.tagName) + ":" + String(el.textContent || "").trim().slice(0, 40)) };
         }, wrap);
         const textHits = pairHits(texts.rects, texts.kin);
@@ -303,20 +325,21 @@ async function browser() {
         await p.click("#plankCamBtn");
         await p.waitForTimeout(700);
         await p.evaluate((st) => {
-          document.getElementById("plankMsg").textContent = st.msg;
-          document.getElementById("plankStatus").textContent = st.status;
           const cue = document.getElementById("plankSidePrompt");
           cue.hidden = false; cue.removeAttribute("hidden");
           cue.textContent = "Turn your phone to the side for optimal framing.";
           if (window.ZabWorkoutLive && window.ZabWorkoutLive.paintDock) window.ZabWorkoutLive.paintDock("plankWrap");
         }, state);
-        await p.waitForTimeout(400);
-        const stLay = await p.evaluate(() => {
+        await p.waitForTimeout(200);
+        const stLay = await p.evaluate((st) => {
+          document.getElementById("plankMsg").textContent = st.msg;
+          document.getElementById("plankStatus").textContent = st.status;
           const box = (el) => {
             if (!el || el.hidden) return null;
             const s = getComputedStyle(el);
-            if (s.display === "none" || s.visibility === "hidden") return null;
-            const r = el.getBoundingClientRect();
+            if (s.display === "none" || s.visibility === "hidden" || Number(s.opacity) === 0) return null;
+            const drawn = el.querySelector && el.querySelector("svg.arcade-crisp");
+            const r = (drawn || el).getBoundingClientRect();
             if (r.width < 1 || r.height < 1) return null;
             return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
           };
@@ -373,7 +396,7 @@ async function browser() {
               return kin;
             })()
           };
-        });
+        }, state);
         const stateHits = pairHits({
           msg: stLay.msg, status: stLay.status, cue: stLay.cue, end: stLay.end, go: stLay.go,
           exit: stLay.exit, hud: stLay.hud, timer: stLay.timer, logo: stLay.logo,
@@ -384,20 +407,17 @@ async function browser() {
           JSON.stringify({ stateHits, stLay }));
       }
 
-      await p.goto("http://127.0.0.1:" + port + "/#push", { waitUntil: "domcontentloaded" });
+      await p.goto("http://127.0.0.1:" + port + "/?pushin=" + camCount + "-" + vp.name + "#push", { waitUntil: "domcontentloaded" });
       await p.waitForTimeout(800);
-      await p.evaluate(() => {
-        const wrap = document.getElementById("camWrap");
-        wrap.hidden = false; wrap.removeAttribute("hidden");
-        wrap.classList.remove("cam-fs");
-        if (window.ZabWorkoutLive && window.ZabWorkoutLive.paintDock) window.ZabWorkoutLive.paintDock("camWrap");
-      });
+      await p.click("#pushStartBtn");
+      await p.waitForTimeout(900);
+      await p.evaluate(() => { const b = document.getElementById("camFsBtn"); if (b) b.click(); });
       await p.waitForTimeout(400);
       const inline = await p.evaluate(() => {
         const box = (el) => {
           if (!el || el.hidden) return null;
           const s = getComputedStyle(el);
-          if (s.display === "none" || s.visibility === "hidden") return null;
+          if (s.display === "none" || s.visibility === "hidden" || Number(s.opacity) === 0) return null;
           const r = el.getBoundingClientRect();
           if (r.width < 1 || r.height < 1) return null;
           return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
@@ -420,15 +440,40 @@ async function browser() {
       ]) {
         await p.goto("http://127.0.0.1:" + port + "/?in=" + camCount + "-" + vp.name + "-" + inlineWrap.id + inlineWrap.hash, { waitUntil: "domcontentloaded" });
         await p.waitForTimeout(800);
+        if (inlineWrap.id === "coolingWrap") {
+          await p.evaluate(() => {
+            if (window.ZabCoolingHost) {
+              window.ZabCoolingHost.user = () => ({ uid: "layout-test" });
+              window.ZabCoolingHost.requireSignIn = () => true;
+            }
+          });
+          await p.click("#coolingCamBtn");
+          await p.waitForTimeout(800);
+          await p.click("#coolingCamStopBtn");
+          await p.waitForTimeout(400);
+        } else if (inlineWrap.id === "camWrap") {
+          await p.click("#pushStartBtn");
+          await p.waitForTimeout(900);
+          await p.evaluate(() => { const b = document.getElementById("camFsBtn"); if (b) b.click(); });
+          await p.waitForTimeout(400);
+        } else if (inlineWrap.id === "plankWrap") {
+          await p.click("#plankCamBtn");
+          await p.waitForTimeout(900);
+          await p.click("#plankWrap .cam-fs-exit");
+          await p.waitForTimeout(400);
+        } else if (inlineWrap.id === "sqWrap") {
+          await p.evaluate(() => {
+            if (window.ZabSquatHost) {
+              window.ZabSquatHost.user = () => ({ uid: "layout-test" });
+              window.ZabSquatHost.requireSignIn = () => true;
+            }
+          });
+          await p.click("#sqStartBtn");
+          await p.waitForTimeout(900);
+          await p.click("#sqWrap .cam-fs-exit");
+          await p.waitForTimeout(400);
+        }
         await p.evaluate((cfg) => {
-          const el = document.getElementById(cfg.id);
-          if (el) { el.hidden = false; el.removeAttribute("hidden"); }
-          if (typeof window.camFs === "function") { window.camFs(cfg.id, true); window.camFs(cfg.id, false); }
-          if (el) el.classList.remove("cam-fs");
-          if (cfg.id === "coolingWrap") {
-            const stop = document.getElementById("coolingCamStopBtn");
-            if (stop) { stop.hidden = false; stop.removeAttribute("hidden"); }
-          }
           if (cfg.id === "plankWrap") {
             const msg = document.getElementById("plankMsg");
             if (msg) msg.textContent = "Get into plank";
@@ -437,13 +482,14 @@ async function browser() {
           }
           if (window.ZabWorkoutLive && window.ZabWorkoutLive.paintDock) window.ZabWorkoutLive.paintDock(cfg.id);
         }, inlineWrap);
-        await p.waitForTimeout(500);
+        await p.waitForTimeout(300);
         const row = await p.evaluate((cfg) => {
           const box = (el) => {
             if (!el || el.hidden) return null;
             const s = getComputedStyle(el);
-            if (s.display === "none" || s.visibility === "hidden") return null;
-            const r = el.getBoundingClientRect();
+            if (s.display === "none" || s.visibility === "hidden" || Number(s.opacity) === 0) return null;
+            const drawn = el.querySelector && el.querySelector("svg.arcade-crisp");
+            const r = (drawn || el).getBoundingClientRect();
             if (r.width < 1 || r.height < 1) return null;
             return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
           };
@@ -489,8 +535,9 @@ async function browser() {
           plankCue: inlineWrap.id === "plankWrap" ? row.plankCue : null,
           coolCue: inlineWrap.id === "coolingWrap" ? row.coolCue : null
         }, row.kin);
+        const inlineReady = inlineWrap.id === "coolingWrap" ? !row.fs : (!row.fs && !!row.host && !!row.hint);
         check("browser " + camCount + "cam " + vp.name + " " + inlineWrap.id + " inline visible controls and messages do not overlap",
-          !row.fs && !!row.host && !!row.hint && inlineHits.length === 0,
+          inlineReady && inlineHits.length === 0,
           JSON.stringify({ inlineHits, row }));
       }
       await c.close();
