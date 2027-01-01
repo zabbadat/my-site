@@ -42,7 +42,10 @@ check("hero Fullscreen uses native API then the CSS fallback class, with Exit / 
   && /full\.textContent = on \? "Exit" : "Fullscreen"/.test(wall)
   && /ev\.key === "Escape"/.test(wall));
 check("mobile promo slides get a taller screen so enlarged copy can fit",
-  /#zhHeroStage\[data-reel="slides"\] \.zh-hero-screen\{aspect-ratio:1\/1\}/.test(idx));
+  /#zhHeroStage\[data-reel="slides"\] \.zh-hero-screen\{aspect-ratio:1\/1\}/.test(idx)
+  && /@media \(max-width:767px\) and \(orientation:portrait\)\{[\s\S]*?aspect-ratio:3\/4/.test(idx)
+  && /@media \(max-width:767px\) and \(orientation:portrait\)\{[\s\S]*?\.zh-hero-spot-title\{font-size:clamp\(2\.15rem,9\.4vw,2\.7rem\)/.test(idx)
+  && /@media \(max-width:767px\) and \(orientation:portrait\)\{[\s\S]*?\.zh-hero-spot-line\{font-size:clamp\(1\.32rem,5\.6vw,1\.55rem\)/.test(idx));
 check("Check A camera pose and Check B Google sign-in files are still present",
   fs.existsSync(path.join(root, "prove-stream.js")) && fs.existsSync(path.join(root, "netlify/edge-functions/google-credential.js"))
   && /id="signInBtn"/.test(idx));

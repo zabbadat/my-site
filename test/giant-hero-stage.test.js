@@ -9,6 +9,7 @@ const R = []; const check = (n, ok, why) => { console.log((ok ? "PASS" : "FAIL")
 const LOCKED_H1 = '<h1><span class="za-gold">Za</span>bbadat — health equity, gamified wellness, where real unaffiliated AI movement resides to go live &amp; grow your hive.</h1>';
 const heroBlock = (idx.match(/<div class="zh-hero">[\s\S]*?<\/div>\s*<div class="zh-title"/) || [""])[0];
 const promoPath = path.join(root, "promo", "zabbadat-hero-promo.mp4");
+const promoPortraitPath = path.join(root, "promo", "zabbadat-hero-promo-portrait.mp4");
 
 check("owner-locked homepage h1 is verbatim", idx.includes(LOCKED_H1));
 check("hero eyebrow stays Movement · Brand · Breath · 10,000 steps",
@@ -43,7 +44,17 @@ check("promo video tag points at the real Zabbadat clip with muted autoplay and 
   /<video class="zh-hero-promo"[^>]*playsinline[^>]*muted[^>]*autoplay/.test(idx)
   && /<source src="\/promo\/zabbadat-hero-promo\.mp4" type="video\/mp4">/.test(idx)
   && !/<video class="zh-hero-promo"[^>]*\sloop[\s>]/.test(idx)
-  && fs.existsSync(promoPath) && fs.statSync(promoPath).size > 1000000);
+  && fs.existsSync(promoPath) && fs.statSync(promoPath).size > 1000000
+  && fs.existsSync(promoPortraitPath) && fs.statSync(promoPortraitPath).size > 1000000);
+check("upright portrait phones get a 3:4 hero screen and the portrait promo clip",
+  /@media \(max-width:767px\) and \(orientation:portrait\)\{[\s\S]*?\.zh-hero-screen\{aspect-ratio:3\/4\}/.test(idx)
+  && /zabbadat-hero-promo-portrait\.mp4/.test(wall)
+  && /wantsPortraitPromo/.test(wall) && /promoVideoSrc/.test(wall)
+  && H.PROMO_VIDEO_SRC_PORTRAIT === "/promo/zabbadat-hero-promo-portrait.mp4"
+  && H.wantsPortraitPromo({ innerWidth: 390, innerHeight: 844, matchMedia: () => ({ matches: true }) }) === true
+  && H.wantsPortraitPromo({ innerWidth: 1440, innerHeight: 900, matchMedia: () => ({ matches: false }) }) === false
+  && H.promoVideoSrc({ innerWidth: 390, innerHeight: 844, matchMedia: () => ({ matches: true }) }) === H.PROMO_VIDEO_SRC_PORTRAIT
+  && H.promoVideoSrc({ innerWidth: 1280, innerHeight: 800, matchMedia: () => ({ matches: false }) }) === H.PROMO_VIDEO_SRC);
 check("five advertising slides carry the owner captions and Za Honey art",
   H.PROMO_PLAYLIST.length === 5
   && H.PROMO_PLAYLIST[0].title === "Live from the Hive"
@@ -100,6 +111,7 @@ async function browser() {
       { w: 1280, h: 800, name: "1280" },
       { w: 390, h: 844, name: "390" },
       { w: 375, h: 812, name: "375" },
+      { w: 430, h: 932, name: "430" },
       { w: 1920, h: 1080, name: "1920" }
     ]) {
       const c = await b.newContext({ viewport: { width: vp.w, height: vp.h } });
@@ -144,12 +156,17 @@ async function browser() {
         };
       });
       const minW = vp.w <= 700 ? vp.w * 0.94 : Math.min(1100, vp.w * 0.9);
+      const portraitPhone = vp.w <= 767 && vp.h > vp.w;
+      const ratioOk = portraitPhone ? (home.screenRatio > 0.7 && home.screenRatio < 0.8) : (home.screenRatio > 1.6 && home.screenRatio < 1.9);
+      const srcOk = portraitPhone
+        ? /zabbadat-hero-promo-portrait\.mp4/.test(home.promoSrc || "")
+        : (/zabbadat-hero-promo\.mp4/.test(home.promoSrc || "") && !/portrait/.test(home.promoSrc || ""));
       check("browser " + vp.name + ": giant centered hero screen, promo clip, controls, unclipped eyebrow, small Za Honey tile under Powered by:",
-        !home.overflow && home.centered && home.smallTile && home.noPoweredAbove && home.stageW >= minW && home.screenRatio > 1.6 && home.screenRatio < 1.9
-        && home.mode === "promo" && home.promoVisible && /zabbadat-hero-promo\.mp4/.test(home.promoSrc || "")
+        !home.overflow && home.centered && home.smallTile && home.noPoweredAbove && home.stageW >= minW && ratioOk
+        && home.mode === "promo" && home.promoVisible && srcOk
         && home.mute && home.full && home.dots === 5 && home.pause && home.next
         && home.brand === "ZABBADAT · LIVE HIVE STAGE" && home.reelLbl === "PROMO REEL"
-        && home.eyebrow === "Movement · Brand · Breath · 10,000 steps" && home.eyebrowFits && home.eyebrowSize >= (vp.w <= 390 ? 13 : 28)
+        && home.eyebrow === "Movement · Brand · Breath · 10,000 steps" && home.eyebrowFits && home.eyebrowSize >= (vp.w <= 430 ? 13 : 28)
         && home.h1 === '<span class="za-gold">Za</span>bbadat — health equity, gamified wellness, where real unaffiliated AI movement resides to go live &amp; grow your hive.'
         && home.honeySection,
         JSON.stringify(home));
